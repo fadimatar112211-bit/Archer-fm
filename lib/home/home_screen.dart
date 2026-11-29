@@ -61,11 +61,8 @@ class _ArcherFmHomeScreenState extends State<ArcherFmHomeScreen> {
             final compact = c.maxWidth < 760;
             return Column(children: [
               _topBar(inv?.coins, inv?.accountPower),
-              Expanded(child: Row(children: [
-                Expanded(flex: 6, child: _heroStage(hero, inv, compact)),
-                SizedBox(width: c.maxWidth * (compact ? .39 : .34), child: _menu(compact)),
-              ])),
-              _bottomBar(compact),
+              Expanded(child: _heroStage(hero, inv, compact)),
+              _menu(compact),
             ]);
           })),
         ),
@@ -83,6 +80,8 @@ class _ArcherFmHomeScreenState extends State<ArcherFmHomeScreen> {
       _pill(Icons.shield, 'القوة ' + (power?.toString() ?? '—')),
       const SizedBox(width: 8),
       _pill(Icons.monetization_on, coins?.toString() ?? '—'),
+      const SizedBox(width: 7),
+      const Text('اللعب بلا إعلانات', style: TextStyle(color: Color(0xFF9CCFB0), fontSize: 10, fontWeight: FontWeight.w800)),
       IconButton(tooltip: 'الإعدادات', onPressed: () => _open(const GameSettingsScreen()), icon: const Icon(Icons.settings_outlined, color: Colors.white)),
     ]),
   );
@@ -147,62 +146,82 @@ class _ArcherFmHomeScreenState extends State<ArcherFmHomeScreen> {
     child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, size: 14, color: _gold), const SizedBox(width: 5), Text(label, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700))]),
   );
 
+  // Archero-style home navigation: all destinations sit side-by-side
+  // in one horizontal dock instead of a tall right-hand menu.
   Widget _menu(bool compact) {
     final items = <_HomeEntry>[
       _HomeEntry(Icons.groups_rounded, 'الأبطال', 'اختيار واستعراض الأبطال', () => _open(HeroViewerScreen(loaderFactory: widget.loaderFactory))),
       _HomeEntry(Icons.auto_awesome, 'ترسانة الأبطال', 'الأسلحة والضربات الخاصة', () => _open(const HeroArmoryScreen())),
-      _HomeEntry(Icons.shield_outlined, 'المعدات والتطوير', 'ترقية وتجهيز العتاد', () => _open(EquipmentScreen(initialHeroId: _selectedHeroId))),
-      _HomeEntry(Icons.inventory_2_outlined, 'الحقيبة والصناديق', 'العناصر والمكافآت', () => _open(const ChestsScreen())),
+      _HomeEntry(Icons.shield_outlined, 'المعدات', 'ترقية وتجهيز العتاد', () => _open(EquipmentScreen(initialHeroId: _selectedHeroId))),
+      _HomeEntry(Icons.inventory_2_outlined, 'الحقيبة', 'العناصر والمكافآت', () => _open(const ChestsScreen())),
       _HomeEntry(Icons.pets, 'الوحوش', 'تطوير الوحوش وسعة الحمل', () => _open(const MonsterRosterScreen())),
       _HomeEntry(Icons.sports_esports, 'اللعب الجماعي', 'إنشاء غرفة أو الانضمام', () => _open(MatchLoadoutScreen(social: widget.accountService?.social))),
-      if (widget.accountService != null) _HomeEntry(Icons.shuffle, 'مطابقة اللاعبين', 'العب مع ثلاثة لاعبين', () => _open(MatchmakingScreen(social: widget.accountService!.social))),
+      if (widget.accountService != null) _HomeEntry(Icons.shuffle, 'المطابقة', 'العب مع ثلاثة لاعبين', () => _open(MatchmakingScreen(social: widget.accountService!.social))),
       if (widget.accountService != null) _HomeEntry(Icons.people_outline, 'الأصدقاء', 'الطلبات والدعوات', () => _open(FriendsScreen(social: widget.accountService!.social))),
-      if (widget.accountService != null) _HomeEntry(Icons.account_circle_outlined, 'حساب اللاعب', 'الملف الشخصي', () => _open(PlayerAccountScreen(accountService: widget.accountService!))),
+      if (widget.accountService != null) _HomeEntry(Icons.account_circle_outlined, 'حسابي', 'الملف الشخصي', () => _open(PlayerAccountScreen(accountService: widget.accountService!))),
+      _HomeEntry(Icons.map_outlined, 'الساحات', 'اختيار ساحة المباراة', () => _open(BotsMatchSetupScreen(loaderFactory: widget.loaderFactory))),
+      _HomeEntry(Icons.settings_outlined, 'الإعدادات', 'الصوت والتحكم والرسوم', () => _open(const GameSettingsScreen())),
     ];
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 5, 4, 8),
+
+    final tileWidth = compact ? 78.0 : 104.0;
+    return SizedBox(
+      height: compact ? 82 : 100,
       child: Container(
-        padding: EdgeInsets.all(compact ? 7 : 12),
-        decoration: BoxDecoration(color: const Color(0xE91A2925), borderRadius: BorderRadius.circular(22), border: Border.all(color: Colors.white12)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Padding(padding: const EdgeInsets.only(bottom: 7), child: Text('مرافق القلعة', style: TextStyle(color: _gold, fontWeight: FontWeight.w900, fontSize: compact ? 13 : 16))),
-          Expanded(child: ListView.separated(
-            padding: EdgeInsets.zero, itemCount: items.length, separatorBuilder: (_, __) => const SizedBox(height: 5),
-            itemBuilder: (context, i) {
-              final a = items[i];
-              return Material(color: Colors.white.withValues(alpha: .045), borderRadius: BorderRadius.circular(12), child: InkWell(
-                borderRadius: BorderRadius.circular(12), onTap: a.action,
-                child: Padding(padding: EdgeInsets.symmetric(horizontal: compact ? 6 : 10, vertical: compact ? 8 : 10), child: Row(children: [
-                  Container(width: compact ? 30 : 37, height: compact ? 30 : 37, decoration: BoxDecoration(color: _gold.withValues(alpha: .12), borderRadius: BorderRadius.circular(9)), child: Icon(a.icon, color: _gold, size: compact ? 17 : 21)),
-                  const SizedBox(width: 7),
-                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(a.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: compact ? 11 : 13)),
-                    if (!compact) Text(a.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white54, fontSize: 10)),
-                  ])),
-                  const Icon(Icons.chevron_left, color: Colors.white38, size: 18),
-                ])),
-              ));
-            },
-          )),
-        ]),
+        margin: EdgeInsets.fromLTRB(compact ? 8 : 20, 0, compact ? 8 : 20, 7),
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 6),
+        decoration: BoxDecoration(
+          color: const Color(0xF0182924),
+          borderRadius: BorderRadius.circular(19),
+          border: Border.all(color: _gold.withValues(alpha: .28)),
+          boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 16, offset: Offset(0, -3))],
+        ),
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < items.length; i++)
+                  SizedBox(
+                    width: tileWidth,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      child: Material(
+                        color: Colors.white.withValues(alpha: .045),
+                        borderRadius: BorderRadius.circular(13),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(13),
+                          onTap: items[i].action,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 3),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(items[i].icon, color: _gold, size: compact ? 21 : 25),
+                                const SizedBox(height: 3),
+                                Text(
+                                  items[i].title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(color: Colors.white, fontSize: compact ? 9 : 11, fontWeight: FontWeight.w800),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
-
-  Widget _bottomBar(bool compact) => Padding(
-    padding: EdgeInsets.fromLTRB(compact ? 8 : 20, 0, compact ? 8 : 20, 5),
-    child: Row(children: [
-      Expanded(child: _bottomItem(Icons.map_outlined, 'الساحات', () => _open(BotsMatchSetupScreen(loaderFactory: widget.loaderFactory)))),
-      Expanded(child: _bottomItem(Icons.military_tech, 'تطوير البطل', () => _open(EquipmentScreen(initialHeroId: _selectedHeroId)))),
-      Expanded(child: _bottomItem(Icons.settings_outlined, 'الإعدادات', () => _open(const GameSettingsScreen()))),
-      const Text('اللعب بلا إعلانات', style: TextStyle(color: Color(0xFF9CCFB0), fontSize: 10, fontWeight: FontWeight.w700)),
-    ]),
-  );
-
-  Widget _bottomItem(IconData icon, String label, VoidCallback action) => TextButton.icon(
-    onPressed: action, style: TextButton.styleFrom(foregroundColor: Colors.white70, padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6)),
-    icon: Icon(icon, size: 16), label: Text(label, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700)),
-  );
 }
 
 class _HomeEntry {

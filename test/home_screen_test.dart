@@ -19,6 +19,11 @@ void main() {
     expect(find.text('الأبطال'), findsOneWidget);
     expect(find.text('الإعدادات'), findsOneWidget);
     expect(find.text('ترسانة الأبطال'), findsOneWidget);
+    final homeDock = tester.widget<SingleChildScrollView>(
+      find.byType(SingleChildScrollView).first,
+    );
+    expect(homeDock.scrollDirection, Axis.horizontal);
+    expect(find.text('الساحات'), findsOneWidget);
 
     await tester.tap(find.text('ابدأ اللعب'));
     await tester.pumpAndSettle();
