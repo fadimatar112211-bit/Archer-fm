@@ -141,22 +141,58 @@ jobs:
             adb install build/app/outputs/flutter-apk/app-debug.apk
             adb shell am force-stop com.archerfm.archer_fm || true
             adb shell am start -n com.archerfm.archer_fm/.MainActivity
-            # TCG boot can leave System UI in an ANR dialog while Flutter is still
-            # extracting its first-run assets. Give the app time to finish startup.
-            sleep 60
+            # The first frame must appear quickly even on a software-rendered runner.
+            sleep 30
             adb shell pidof com.archerfm.archer_fm
             adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity'
-            adb logcat -d -t 16000 > build/android-logcat-before-recovery.txt
-            adb shell screencap -p /sdcard/archer-fm-launch.png
-            adb pull /sdcard/archer-fm-launch.png build/archer-fm-launch.png
-            # If the emulator's System UI ANR prompt is still visible, choose Wait.
-            adb shell input tap 520 600 || true
-            sleep 45
-            adb shell pidof com.archerfm.archer_fm
-            adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity'
-            adb shell screencap -p /sdcard/archer-fm-launch-recovered.png
-            adb pull /sdcard/archer-fm-launch-recovered.png build/archer-fm-launch-recovered.png
-            adb logcat -d -t 16000 > build/android-logcat-after-recovery.txt
+            adb shell screencap -p /sdcard/archer-fm-home.png
+            adb pull /sdcard/archer-fm-home.png build/archer-fm-home.png
+            adb shell uiautomator dump --compressed /sdcard/archer-fm-home.xml || true
+            adb pull /sdcard/archer-fm-home.xml build/archer-fm-home.xml || true
+            python3 - <<'PY'
+            import re
+            import subprocess
+            import xml.etree.ElementTree as ET
+            from pathlib import Path
+
+            def tap_text(path, needles):
+                try:
+                    root = ET.parse(path).getroot()
+                except Exception as error:
+                    print(f"UI hierarchy unavailable ({path}): {error}")
+                    return False
+                for node in root.iter("node"):
+                    label = " ".join((node.attrib.get(key, "") for key in ("text", "content-desc")))
+                    if not any(needle in label for needle in needles):
+                        continue
+                    match = re.search(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.attrib.get("bounds", ""))
+                    if not match:
+                        continue
+                    x1, y1, x2, y2 = map(int, match.groups())
+                    x, y = (x1 + x2) // 2, (y1 + y2) // 2
+                    print(f"Tapping visible control {label!r} at {x},{y}")
+                    subprocess.run(["adb", "shell", "input", "tap", str(x), str(y)], check=True)
+                    return True
+                print(f"No visible control matched {needles}")
+                return False
+
+            home_xml = Path("build/archer-fm-home.xml")
+            if tap_text(home_xml, ["العب الآن", "تدريب ضد البوتات"]):
+                subprocess.run(["sleep", "8"], check=True)
+                subprocess.run(["adb", "shell", "uiautomator", "dump", "--compressed", "/sdcard/archer-fm-setup.xml"], check=False)
+                subprocess.run(["adb", "pull", "/sdcard/archer-fm-setup.xml", "build/archer-fm-setup.xml"], check=False)
+                if tap_text(Path("build/archer-fm-setup.xml"), ["ابدأ المباراة"]):
+                    subprocess.run(["sleep", "90"], check=True)
+                    subprocess.run(["adb", "shell", "pidof", "com.archerfm.archer_fm"], check=True)
+                    subprocess.run(["adb", "shell", "dumpsys", "activity", "activities"], stdout=open("build/arena-activity.txt", "w"), check=False)
+                    subprocess.run(["adb", "shell", "screencap", "-p", "/sdcard/archer-fm-arena.png"], check=True)
+                    subprocess.run(["adb", "pull", "/sdcard/archer-fm-arena.png", "build/archer-fm-arena.png"], check=True)
+                else:
+                    print("Match start button was not exposed to UI automation.")
+            else:
+                print("Home play button was not exposed to UI automation.")
+            PY
+            adb logcat -d -t 24000 > build/android-logcat-smoke.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
