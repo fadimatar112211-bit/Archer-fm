@@ -89,7 +89,7 @@ class _ArenaScreenState extends State<ArenaScreen>
   ArenaBots? _bots;
   final Map<String, (double, double)> _lastHeroPositions = {};
   final Map<String, int> _lastHeroHealth = {};
-  final Map<String, int> _lastMonsterHealth = {};
+  final Map<String, double> _lastMonsterHealth = {};
   final Map<String, double> _monsterDeathTimers = {};
 
   Ticker? _ticker;
