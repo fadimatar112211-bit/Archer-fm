@@ -118,8 +118,8 @@ jobs:
           docker system prune --all --force || true
           echo "Disk space after cleanup:"
           df -h /
-      # Keep emulator execution manual: phases 3 and 4 use code/unit validation only.
-      # Run one complete device smoke test after all requested features are ready.
+      # Keep emulator execution manual until the complete feature set is ready.
+      # This lets us run one combined device smoke test later, on demand.
       - name: Final Android emulator smoke test
         if: github.event_name == 'workflow_dispatch'
         uses: reactivecircus/android-emulator-runner@v2
