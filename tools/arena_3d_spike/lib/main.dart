@@ -219,20 +219,111 @@ class _Arena3DSpikeSceneState extends State<Arena3DSpikeScene>
       );
 }
 
-TexturedMeshPrototype _groundMesh() {
-  const texture = MeshTexturePrototype(
-    primaryColor: Color(0xff315b36),
-    secondaryColor: Color(0xff6d8c45),
-    repeatU: 8,
-    repeatV: 8,
+Future<void> _loadArenaTerrain() async {
+  try {
+    final source = await Future.wait([
+      rootBundle.loadString('assets/maps/arena/archer_fm_map.json'),
+      rootBundle.loadString('assets/maps/arena/nav_grid.txt'),
+      rootBundle.loadString('assets/maps/arena/height_map.csv'),
+    ]);
+    final map = ArenaMap.parse(
+      jsonText: source[0],
+      navGridText: source[1],
+      heightMapCsv: source[2],
+    );
+    final terrain = Arena3DTerrainData.fromMap(map);
+    final features = Arena3DFeatureMeshes.fromMap(map);
+    final meshes = <TexturedMeshPrototype>[
+      ...terrain.chunks.map(_terrainMesh),
+      ...features.all.map(_featureMesh),
+    ];
+    if (!mounted) return;
+    setState(() {
+      _meshes = meshes;
+      _status = '96×96 arena • 4 biomes • ${features.all.length} structure/water groups';
+    });
+  } catch (error) {
+    if (mounted) {
+      setState(() => _status = 'Terrain loading failed • fallback active: $error');
+    }
+  }
+}
+
+TexturedMeshPrototype _terrainMesh(Arena3DTerrainChunk chunk) {
+  const side = Arena3DTerrainData.verticesPerSide;
+  const cells = Arena3DTerrainData.cellsPerSide;
+  final texture = MeshTexturePrototype(
+    primaryColor: Color(chunk.groundLowColor),
+    secondaryColor: Color(chunk.groundHighColor),
+    repeatU: 12,
+    repeatV: 12,
   );
-  return TexturedMeshPrototype.plane(
-    width: 10,
-    depth: 10,
-    texture: texture,
-    material: MeshMaterialPrototype.checker(texture, roughnessFactor: 0.94),
-    collider: const MeshColliderPrototype.staticBox(
-      BoxShape(halfWidth: 5, halfHeight: 0.15, halfDepth: 5),
+  final vertices = <MeshVertex>[];
+  for (var row = 0; row < side; row++) {
+    for (var col = 0; col < side; col++) {
+      final current = chunk.vertices[row * side + col];
+      final left = chunk.vertices[row * side + (col == 0 ? 0 : col - 1)];
+      final right = chunk.vertices[row * side + (col == cells ? cells : col + 1)];
+      final north = chunk.vertices[(row == 0 ? 0 : row - 1) * side + col];
+      final south = chunk.vertices[(row == cells ? cells : row + 1) * side + col];
+      final dx = right.x - left.x;
+      final dz = north.z - south.z;
+      final slopeX = dx == 0 ? 0.0 : (right.y - left.y) / dx;
+      final slopeZ = dz == 0 ? 0.0 : (north.y - south.y) / dz;
+      final nx = -slopeX;
+      const ny = 1.0;
+      final nz = -slopeZ;
+      final length = math.sqrt(nx * nx + ny * ny + nz * nz);
+      vertices.add(MeshVertex(
+        position: Vector3(current.x, current.y, current.z),
+        uv: Offset(col / cells, row / cells),
+        normal: Vector3(nx / length, ny / length, nz / length),
+      ));
+    }
+  }
+
+  return TexturedMeshPrototype(
+    vertices: vertices,
+    indices: chunk.indices,
+    material: MeshMaterialPrototype.checker(
+      texture,
+      roughnessFactor: 0.96,
+      doubleSided: true,
+    ),
+  );
+}
+
+TexturedMeshPrototype _featureMesh(Arena3DMeshData mesh) {
+  final base = Color(mesh.color);
+  final texture = MeshTexturePrototype(
+    primaryColor: base,
+    secondaryColor: Color.lerp(base, Colors.white, 0.12)!,
+    repeatU: 2,
+    repeatV: 2,
+  );
+  final vertices = mesh.vertices.map((vertex) => MeshVertex(
+    position: Vector3(
+      vertex.position.x,
+      vertex.position.y,
+      vertex.position.z,
+    ),
+    uv: Offset(vertex.u, vertex.v),
+    normal: Vector3(
+      vertex.normal.x,
+      vertex.normal.y,
+      vertex.normal.z,
+    ),
+  )).toList(growable: false);
+  final isWater = mesh.name == 'water';
+  final isCrystal = mesh.name == 'crystals';
+  return TexturedMeshPrototype(
+    vertices: vertices,
+    indices: mesh.indices,
+    material: MeshMaterialPrototype.checker(
+      texture,
+      metallicFactor: isCrystal ? 0.28 : (isWater ? 0.12 : 0.0),
+      roughnessFactor: isWater ? 0.24 : (isCrystal ? 0.32 : 0.88),
+      doubleSided: true,
     ),
   );
 }
