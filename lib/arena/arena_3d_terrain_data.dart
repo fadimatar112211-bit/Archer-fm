@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'arena_map.dart';
 
 /// Renderer-neutral world-space terrain data built from the authored arena.
@@ -53,6 +55,7 @@ class Arena3DTerrainData {
       final indices = <int>[];
       for (var row = 0; row < cellsPerSide; row++) {
         for (var col = 0; col < cellsPerSide; col++) {
+          if (map.charAt(firstCol + col, firstRow + row) == '~') continue;
           final topLeft = row * verticesPerSide + col;
           final topRight = topLeft + 1;
           final bottomLeft = topLeft + verticesPerSide;
@@ -146,4 +149,401 @@ class ArenaTerrainVertex {
   final double x;
   final double y;
   final double z;
+}
+
+
+/// Static world-space geometry for the authored arena structures and water.
+/// These meshes are visual-only; all gameplay, collision and navigation still
+/// use the original ArenaMap records and grid.
+class Arena3DFeatureMeshes {
+  const Arena3DFeatureMeshes({
+    required this.water,
+    required this.bridges,
+    required this.castles,
+    required this.walls,
+    required this.towers,
+    required this.rocks,
+    required this.crystals,
+    required this.forestProps,
+    required this.desertProps,
+    required this.snowProps,
+    required this.volcanicProps,
+  });
+
+  final Arena3DMeshData water;
+  final Arena3DMeshData bridges;
+  final Arena3DMeshData castles;
+  final Arena3DMeshData walls;
+  final Arena3DMeshData towers;
+  final Arena3DMeshData rocks;
+  final Arena3DMeshData crystals;
+  final Arena3DMeshData forestProps;
+  final Arena3DMeshData desertProps;
+  final Arena3DMeshData snowProps;
+  final Arena3DMeshData volcanicProps;
+
+  List<Arena3DMeshData> get all => [
+        water,
+        bridges,
+        castles,
+        walls,
+        towers,
+        rocks,
+        crystals,
+        forestProps,
+        desertProps,
+        snowProps,
+        volcanicProps,
+      ].where((mesh) => mesh.indices.isNotEmpty).toList(growable: false);
+
+  factory Arena3DFeatureMeshes.fromMap(ArenaMap map) {
+    final water = _Arena3DMeshBuilder();
+    final bridges = _Arena3DMeshBuilder();
+    final castles = _Arena3DMeshBuilder();
+    final walls = _Arena3DMeshBuilder();
+    final towers = _Arena3DMeshBuilder();
+    final rocks = _Arena3DMeshBuilder();
+    final crystals = _Arena3DMeshBuilder();
+    final forest = _Arena3DMeshBuilder();
+    final desert = _Arena3DMeshBuilder();
+    final snow = _Arena3DMeshBuilder();
+    final volcanic = _Arena3DMeshBuilder();
+
+    final waterLevel = map.river?.waterZ ?? -0.65;
+    for (var row = 0; row < ArenaMap.size; row++) {
+      for (var col = 0; col < ArenaMap.size; col++) {
+        if (map.charAt(col, row) != '~') continue;
+        final x = col - ArenaMap.halfExtent;
+        final z = ArenaMap.halfExtent - row;
+        water.addQuad(
+          (x, waterLevel, z - 1),
+          (x + 1, waterLevel, z - 1),
+          (x + 1, waterLevel, z),
+          (x, waterLevel, z),
+          const (0, 1, 0),
+        );
+      }
+    }
+
+    for (final bridge in map.bridges) {
+      final length = bridge.width;
+      final radialLength = math.sqrt(
+        bridge.centerX * bridge.centerX + bridge.centerY * bridge.centerY,
+      );
+      final nx = radialLength == 0 ? 0.0 : bridge.centerX / radialLength;
+      final nz = radialLength == 0 ? 1.0 : bridge.centerY / radialLength;
+      final tx = -nz;
+      final tz = nx;
+      const halfDeckWidth = 1.55;
+      final halfLength = length / 2;
+      final corners = <(double, double)>[
+        (
+          bridge.centerX - nx * halfLength - tx * halfDeckWidth,
+          bridge.centerY - nz * halfLength - tz * halfDeckWidth,
+        ),
+        (
+          bridge.centerX + nx * halfLength - tx * halfDeckWidth,
+          bridge.centerY + nz * halfLength - tz * halfDeckWidth,
+        ),
+        (
+          bridge.centerX + nx * halfLength + tx * halfDeckWidth,
+          bridge.centerY + nz * halfLength + tz * halfDeckWidth,
+        ),
+        (
+          bridge.centerX - nx * halfLength + tx * halfDeckWidth,
+          bridge.centerY - nz * halfLength + tz * halfDeckWidth,
+        ),
+      ];
+      bridges.addPrism(
+        corners,
+        _groundHeight(map, bridge.centerX, bridge.centerY) + 0.18,
+        0.32,
+      );
+    }
+
+    for (final player in map.players) {
+      castles.addPrism(
+        _rectCorners(player.castle),
+        _groundHeight(map, player.castle.centerX, player.castle.centerY),
+        3.2,
+      );
+      final cornerOffset = 0.8;
+      for (final x in [player.castle.left + cornerOffset, player.castle.right - cornerOffset]) {
+        for (final z in [player.castle.bottom + cornerOffset, player.castle.top - cornerOffset]) {
+          castles.addPrism(
+            _rectCorners(ArenaRect(x - 0.35, z - 0.35, x + 0.35, z + 0.35)),
+            _groundHeight(map, x, z) + 3.2,
+            1.0,
+          );
+        }
+      }
+    }
+
+    for (final wall in map.walls) {
+      walls.addPrism(
+        _rectCorners(wall.rect),
+        _groundHeight(map, wall.rect.centerX, wall.rect.centerY),
+        1.55,
+      );
+    }
+    for (final tower in map.towers) {
+      towers.addPrism(
+        _rectCorners(tower.rect),
+        _groundHeight(map, tower.rect.centerX, tower.rect.centerY),
+        4.0,
+      );
+    }
+    for (final rock in map.rocks) {
+      rocks.addRock(
+        rock.rect,
+        _groundHeight(map, rock.rect.centerX, rock.rect.centerY),
+      );
+    }
+    for (final crystal in map.crystals) {
+      crystals.addCrystal(
+        crystal.footprint,
+        _groundHeight(map, crystal.x, crystal.y),
+        crystal.tier == 'heart' ? 3.1 : 2.0,
+      );
+    }
+
+    // Existing ':' terrain cells are sparse decoration anchors. A stable hash
+    // keeps props deterministic between runs and avoids every walkable cell.
+    for (var row = 2; row < ArenaMap.size - 2; row += 2) {
+      for (var col = 2; col < ArenaMap.size - 2; col += 2) {
+        if (map.charAt(col, row) != ':' || (col * 31 + row * 17) % 13 != 0) {
+          continue;
+        }
+        final x = col - ArenaMap.halfExtent + 0.5;
+        final z = ArenaMap.halfExtent - row - 0.5;
+        final biome = map.biomeAt(x, z);
+        final y = _groundHeight(map, x, z);
+        switch (biome) {
+          case ArenaBiome.forest:
+            forest.addTree(x, y, z, 1.7 + ((col + row) % 3) * 0.25);
+          case ArenaBiome.desert:
+            desert.addDuneRock(x, y, z, 0.65 + ((col + row) % 2) * 0.2);
+          case ArenaBiome.snow:
+            snow.addTree(x, y, z, 1.5 + ((col + row) % 3) * 0.2);
+          case ArenaBiome.volcanic:
+            volcanic.addVolcanicSpire(x, y, z, 0.8 + ((col + row) % 3) * 0.2);
+        }
+      }
+    }
+
+    return Arena3DFeatureMeshes(
+      water: water.build('water', 0xFF287A9E),
+      bridges: bridges.build('bridges', 0xFF9A6738),
+      castles: castles.build('castles', 0xFF9B927E),
+      walls: walls.build('walls', 0xFF71695E),
+      towers: towers.build('towers', 0xFF65717B),
+      rocks: rocks.build('rocks', 0xFF625C55),
+      crystals: crystals.build('crystals', 0xFF6FE8F4),
+      forestProps: forest.build('forest-props', 0xFF397B35),
+      desertProps: desert.build('desert-props', 0xFFD4AD70),
+      snowProps: snow.build('snow-props', 0xFFE6F4FA),
+      volcanicProps: volcanic.build('volcanic-props', 0xFF8C4032),
+    );
+  }
+}
+
+class Arena3DMeshData {
+  const Arena3DMeshData({
+    required this.name,
+    required this.vertices,
+    required this.indices,
+    required this.color,
+  });
+
+  final String name;
+  final List<Arena3DMeshVertex> vertices;
+  final List<int> indices;
+  final int color;
+}
+
+class Arena3DMeshVertex {
+  const Arena3DMeshVertex({
+    required this.position,
+    required this.normal,
+    required this.u,
+    required this.v,
+  });
+
+  final ArenaTerrainVertex position;
+  final ArenaTerrainVertex normal;
+  final double u;
+  final double v;
+}
+
+class _Arena3DMeshBuilder {
+  final List<Arena3DMeshVertex> _vertices = [];
+  final List<int> _indices = [];
+
+  void addQuad(
+    (double, double, double) a,
+    (double, double, double) b,
+    (double, double, double) c,
+    (double, double, double) d,
+    (double, double, double) normal,
+  ) {
+    final start = _vertices.length;
+    final points = [a, b, c, d];
+    for (var i = 0; i < points.length; i++) {
+      final p = points[i];
+      _vertices.add(Arena3DMeshVertex(
+        position: ArenaTerrainVertex(x: p.$1, y: p.$2, z: p.$3),
+        normal: ArenaTerrainVertex(x: normal.$1, y: normal.$2, z: normal.$3),
+        u: i == 1 || i == 2 ? 1 : 0,
+        v: i >= 2 ? 1 : 0,
+      ));
+    }
+    _indices.addAll([start, start + 1, start + 2, start, start + 2, start + 3]);
+  }
+
+  void addPrism(List<(double, double)> corners, double baseY, double height) {
+    if (corners.length != 4) return;
+    final topY = baseY + height;
+    addQuad(
+      (corners[0].$1, topY, corners[0].$2),
+      (corners[1].$1, topY, corners[1].$2),
+      (corners[2].$1, topY, corners[2].$2),
+      (corners[3].$1, topY, corners[3].$2),
+      const (0, 1, 0),
+    );
+    for (var i = 0; i < 4; i++) {
+      final a = corners[i];
+      final b = corners[(i + 1) % 4];
+      final dx = b.$1 - a.$1;
+      final dz = b.$2 - a.$2;
+      final length = math.sqrt(dx * dx + dz * dz);
+      final nx = length == 0 ? 0.0 : dz / length;
+      final nz = length == 0 ? 0.0 : -dx / length;
+      addQuad(
+        (a.$1, baseY, a.$2),
+        (b.$1, baseY, b.$2),
+        (b.$1, topY, b.$2),
+        (a.$1, topY, a.$2),
+        (nx, 0, nz),
+      );
+    }
+  }
+
+  void addRock(ArenaRect rect, double baseY) {
+    final insetX = rect.width * 0.18;
+    final insetZ = rect.height * 0.18;
+    addPrism(
+      _rectCorners(ArenaRect(
+        rect.left + insetX,
+        rect.bottom + insetZ,
+        rect.right - insetX,
+        rect.top - insetZ,
+      )),
+      baseY,
+      math.max(0.55, math.min(rect.width, rect.height) * 0.7),
+    );
+  }
+
+  void addCrystal(ArenaRect rect, double baseY, double height) {
+    final cx = rect.centerX;
+    final cz = rect.centerY;
+    final rx = math.max(0.25, rect.width * 0.48);
+    final rz = math.max(0.25, rect.height * 0.48);
+    final ring = <(double, double)>[
+      (cx - rx, cz),
+      (cx, cz - rz),
+      (cx + rx, cz),
+      (cx, cz + rz),
+    ];
+    final tip = (cx, baseY + height, cz);
+    final midY = baseY + height * 0.48;
+    for (var i = 0; i < 4; i++) {
+      final a = ring[i];
+      final b = ring[(i + 1) % 4];
+      final p0 = (a.$1, baseY, a.$2);
+      final p1 = (b.$1, baseY, b.$2);
+      final p2 = (b.$1, midY, b.$2);
+      final p3 = (a.$1, midY, a.$2);
+      _addTriangle(p0, p1, p2);
+      _addTriangle(p0, p2, p3);
+      _addTriangle(p3, p2, tip);
+    }
+  }
+
+  void addTree(double x, double y, double z, double height) {
+    addPrism([
+      (x - 0.12, z - 0.12),
+      (x + 0.12, z - 0.12),
+      (x + 0.12, z + 0.12),
+      (x - 0.12, z + 0.12),
+    ], y, height * 0.42);
+    addCone(x, y + height * 0.28, z, 0.68, height * 0.72);
+    addCone(x, y + height * 0.55, z, 0.48, height * 0.58);
+  }
+
+  void addDuneRock(double x, double y, double z, double height) {
+    addCone(x, y, z, 0.8, height);
+  }
+
+  void addVolcanicSpire(double x, double y, double z, double height) {
+    addCone(x, y, z, 0.62, height);
+    addCone(x, y + height * 0.62, z, 0.24, height * 0.5);
+  }
+
+  void addCone(double x, double baseY, double z, double radius, double height) {
+    const sides = 7;
+    final tip = (x, baseY + height, z);
+    for (var i = 0; i < sides; i++) {
+      final a = i * math.pi * 2 / sides;
+      final b = (i + 1) * math.pi * 2 / sides;
+      final p0 = (x + math.cos(a) * radius, baseY, z + math.sin(a) * radius);
+      final p1 = (x + math.cos(b) * radius, baseY, z + math.sin(b) * radius);
+      _addTriangle(p0, p1, tip);
+    }
+  }
+
+  void _addTriangle(
+    (double, double, double) a,
+    (double, double, double) b,
+    (double, double, double) c,
+  ) {
+    final ab = (b.$1 - a.$1, b.$2 - a.$2, b.$3 - a.$3);
+    final ac = (c.$1 - a.$1, c.$2 - a.$2, c.$3 - a.$3);
+    final nx = ab.$2 * ac.$3 - ab.$3 * ac.$2;
+    final ny = ab.$3 * ac.$1 - ab.$1 * ac.$3;
+    final nz = ab.$1 * ac.$2 - ab.$2 * ac.$1;
+    final length = math.sqrt(nx * nx + ny * ny + nz * nz);
+    final normal = length == 0
+        ? const (0.0, 1.0, 0.0)
+        : (nx / length, ny / length, nz / length);
+    final start = _vertices.length;
+    for (final p in [a, b, c]) {
+      _vertices.add(Arena3DMeshVertex(
+        position: ArenaTerrainVertex(x: p.$1, y: p.$2, z: p.$3),
+        normal: ArenaTerrainVertex(x: normal.$1, y: normal.$2, z: normal.$3),
+        u: 0,
+        v: 0,
+      ));
+    }
+    _indices.addAll([start, start + 1, start + 2]);
+  }
+
+  Arena3DMeshData build(String name, int color) => Arena3DMeshData(
+        name: name,
+        vertices: List.unmodifiable(_vertices),
+        indices: List.unmodifiable(_indices),
+        color: color,
+      );
+}
+
+List<(double, double)> _rectCorners(ArenaRect rect) => [
+      (rect.left, rect.bottom),
+      (rect.right, rect.bottom),
+      (rect.right, rect.top),
+      (rect.left, rect.top),
+    ];
+
+double _groundHeight(ArenaMap map, double x, double y) {
+  final cell = map.worldToCell(x, y);
+  if (!map.insideCell(cell)) return 0;
+  return map.heightAtCell(cell);
 }
