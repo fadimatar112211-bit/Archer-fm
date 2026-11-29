@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:stage_3d/stage_3d.dart';
 
 import '../hero/hero3d.dart';
@@ -52,7 +53,8 @@ class _Arena3DActor {
   final String? animation;
 }
 
-class _Arena3DRendererState extends State<Arena3DRenderer> {
+class _Arena3DRendererState extends State<Arena3DRenderer>
+    with SingleTickerProviderStateMixin {
   late final OrbitCamera _fallbackCamera;
   late final FilamentViewportController _viewport;
   late final RenderEnvironmentController _environment;
@@ -64,6 +66,11 @@ class _Arena3DRendererState extends State<Arena3DRenderer> {
   final Map<String, _Arena3DActor> _actors = {};
   bool _rendererReady = false;
   String? _error;
+  late final Ticker _syncTicker;
+  Duration _lastSync = Duration.zero;
+  double? _lastCameraX;
+  double? _lastCameraY;
+  double? _lastCameraZoom;
 
   @override
   void initState() {
@@ -85,6 +92,7 @@ class _Arena3DRendererState extends State<Arena3DRenderer> {
         ),
       );
     _models = RenderModelController();
+    _syncTicker = createTicker(_onSyncTick);
     final terrain = Arena3DTerrainData.fromMap(widget.map);
     final features = Arena3DFeatureMeshes.fromMap(widget.map);
     _meshes = [
@@ -97,17 +105,30 @@ class _Arena3DRendererState extends State<Arena3DRenderer> {
   @override
   void didUpdateWidget(covariant Arena3DRenderer oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.camera.targetX != widget.camera.targetX ||
-        oldWidget.camera.targetY != widget.camera.targetY ||
-        oldWidget.camera.zoom != widget.camera.zoom) {
-      _updateCamera();
+    // ArenaScreen rebuilds on every simulation tick. Do not forward every
+    // rebuild to Filament: the dedicated sync ticker below caps native
+    // transform/camera traffic at 30 Hz.
+  }
+
+  void _onSyncTick(Duration elapsed) {
+    if (!_rendererReady || elapsed - _lastSync < const Duration(milliseconds: 33)) {
+      return;
     }
-    if (_rendererReady) _syncActors();
+    _lastSync = elapsed;
+    _updateCamera();
+    _syncActors();
   }
 
   void _updateCamera() {
     final x = widget.camera.targetX;
     final z = widget.camera.targetY;
+    final zoom = widget.camera.zoom;
+    if (_lastCameraX == x && _lastCameraY == z && _lastCameraZoom == zoom) {
+      return;
+    }
+    _lastCameraX = x;
+    _lastCameraY = z;
+    _lastCameraZoom = zoom;
     final y = widget.map.heightAtWorld(x, z) + 1.1;
     final distance = (1400 / widget.camera.zoom).clamp(48.0, 155.0).toDouble();
     _viewport.setCamera(StageCamera.orbit(
@@ -132,7 +153,10 @@ class _Arena3DRendererState extends State<Arena3DRenderer> {
         _registerAsset('monster:${type.name}', asset.glb);
       }
       _rendererReady = true;
+      _updateCamera();
       _syncActors();
+      _lastSync = Duration.zero;
+      _syncTicker.start();
       widget.onReady?.call();
       if (mounted) setState(() {});
     } catch (error) {
@@ -327,6 +351,7 @@ class _Arena3DRendererState extends State<Arena3DRenderer> {
 
   @override
   void dispose() {
+    _syncTicker.dispose();
     for (final actor in _actors.values) {
       _models.destroyInstance(actor.instance);
     }
