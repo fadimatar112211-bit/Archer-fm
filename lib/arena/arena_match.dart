@@ -31,7 +31,8 @@ class ArenaDamagePopup {
   final int damage;
   final bool finisher;
   double remainingSeconds = 0.82;
-  double get progress => (1 - remainingSeconds / 0.82).clamp(0.0, 1.0);
+  double get progress =>
+      (1 - remainingSeconds / 0.82).clamp(0.0, 1.0).toDouble();
 }
 
 /// One authoritative hero in the arena match.
