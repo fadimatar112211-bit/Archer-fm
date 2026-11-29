@@ -6,6 +6,7 @@ on:
     branches: [feature/arena3d-visual-diagnostic]
     paths:
       - 'tools/arena_3d_spike/**'
+      - 'lib/arena/arena_3d_renderer.dart'
       - '.github/workflows/arena-3d-spike.yml'
       - 'assets/heroes/ranger/model/ranger_animated.glb'
       - 'assets/monsters/stone-golem/stone-golem.glb'
