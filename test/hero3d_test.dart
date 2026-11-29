@@ -49,7 +49,9 @@ void main() {
 
       for (var step = 0; step < 5; step++) {
         hero.attack();
-        // Check the fresh impact before its short-lived flash fades.
+        // Advance to the scheduled strike; newly spawned effects retain the
+        // portion of the frame after the strike, even on a long frame.
+        hero.update(delays[step]);
         // Ranged hit callbacks are staggered after the projectile launches.
         hero.update(.01);
 
@@ -72,7 +74,6 @@ void main() {
               reason: '$id fifth melee hit must render impact sparks');
         }
 
-        hero.update(delays[step]);
         hero.update(clipDurations[step]);
       }
 
