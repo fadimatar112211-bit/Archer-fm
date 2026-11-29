@@ -23,6 +23,23 @@ The battlefield used to draw its ground, trees and rocks as flat Canvas shapes w
 - The earlier height-map integration passed the visual capture and match-rules/monster checks. A follow-up terrain sampling and lighting refinement is committed; its fresh visual capture, tests and Android validation are queued/running and must pass before it is called validated.
 - The latest Android emulator install/launch result has not yet been confirmed.
 
+## Renderer-neutral true-3D geometry preparation — 29 November 2026
+
+Added `lib/arena/arena_3d_terrain_data.dart` as a renderer-neutral geometry source for the isolated Filament spike. It reads the production `ArenaMap` and creates:
+
+- Four indexed 48x48 biome terrain meshes with shared seam heights and per-vertex elevation.
+- Real water quads for every authored `~` cell; those cells are omitted from the land mesh so the lowered water surface is not hidden under terrain.
+- Vertical river-bank faces along the water/land boundary.
+- Eight oriented bridge-deck prisms, preserving each source bridge center and width.
+- Four castle meshes plus corner battlements, all authored walls, towers, rocks and all 28 crystal meshes.
+- Deterministic lightweight forest, desert, snow and volcanic props seeded only from existing `:` map cells.
+
+The geometry is visual-only. It does not modify the source map JSON, navigation grid, height map, gameplay coordinates, health, ownership, pathfinding or collision rules. The isolated `tools/arena_3d_spike` now reads the same three map assets and converts the geometry into Stage 3D procedural mesh prototypes. The viewport is created only after those meshes are ready, with a full-map fallback plane if source loading fails.
+
+A dedicated test-only workflow `.github/workflows/arena-3d-data-checks.yml` runs dependency resolution, static analysis and the terrain/feature geometry unit tests. It does not build an APK and does not start an emulator.
+
+**Validation boundary:** source changes are committed, but automated analysis/tests are still pending. The Filament scene has not been built or launched; visual depth, lighting, mobile performance and runtime lifecycle remain unverified. The production renderer remains Canvas/2.5D until the user authorizes the separate APK/emulator validation gate.
+
 ## Still required before calling the map fully 3D
 
 This is an initial mesh-based terrain pass, not completion of the final map art. Remaining work includes:
