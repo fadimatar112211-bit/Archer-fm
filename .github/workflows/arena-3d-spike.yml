@@ -22,9 +22,12 @@ jobs:
           cache: true
       - name: Stage existing GLB assets without committing duplicate binaries
         run: |
-          mkdir -p tools/arena_3d_spike/assets
+          mkdir -p tools/arena_3d_spike/assets/maps/arena
           cp assets/heroes/ranger/model/ranger_animated.glb tools/arena_3d_spike/assets/ranger_animated.glb
           cp assets/monsters/stone-golem/stone-golem.glb tools/arena_3d_spike/assets/stone-golem.glb
+          cp assets/maps/arena/archer_fm_map.json tools/arena_3d_spike/assets/maps/arena/archer_fm_map.json
+          cp assets/maps/arena/nav_grid.txt tools/arena_3d_spike/assets/maps/arena/nav_grid.txt
+          cp assets/maps/arena/height_map.csv tools/arena_3d_spike/assets/maps/arena/height_map.csv
       - name: Generate isolated Android runner
         working-directory: tools/arena_3d_spike
         run: flutter create --platforms=android --project-name arena_3d_spike --org com.archerfm --no-pub .
