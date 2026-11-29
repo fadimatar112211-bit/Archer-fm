@@ -244,13 +244,7 @@ class _GameSettingsScreenState extends State<GameSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('الإعدادات'),
-        centerTitle: true,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
+    return Directionality(textDirection: TextDirection.rtl, child: Scaffold(backgroundColor: const Color(0xFF101A18), appBar: AppBar(backgroundColor: const Color(0xFF172720), foregroundColor: Colors.white, title: const Text('الإعدادات'), centerTitle: true), body: DecoratedBox(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF203A30), Color(0xFF101A18)])), child: ListView(padding: const EdgeInsets.all(20),
         children: [
           SwitchListTile(
             value: _hapticsEnabled,
@@ -412,6 +406,8 @@ class _GameSettingsScreenState extends State<GameSettingsScreen> {
             },
           ),
         ],
+      ),
+      ),
       ),
     );
   }
