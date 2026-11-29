@@ -72,6 +72,27 @@ void main() {
     }
   });
 
+  test('heroes capture control points after holding them uncontested', () {
+    final pointState = match.controlPoints.firstWhere(
+      (state) => state.point.id != 'CentralAltar',
+    );
+    final hero = match.heroes.first;
+    for (final other in match.heroes.skip(1)) {
+      other.x = 40;
+      other.y = 40;
+    }
+    hero.x = pointState.point.x;
+    hero.y = pointState.point.y;
+
+    for (var i = 0; i < 9; i++) {
+      match.update(const Duration(seconds: 1));
+    }
+
+    expect(pointState.ownerId, hero.ownerId);
+    expect(pointState.capturingOwnerId, isNull);
+    expect(pointState.captureProgress, 0);
+  });
+
   test('goblin camps spawn after 30 seconds', () {
     final goblinCamps = match.camps
         .where((camp) => camp.camp.type == ArenaCampType.goblin)
@@ -84,8 +105,10 @@ void main() {
         .where((camp) => camp.camp.type == ArenaCampType.goblin)
         .fold<int>(0, (sum, camp) => sum + camp.aliveCount);
     expect(spawned, 24);
-    expect(match.liveMonsters.length, 24);
-    for (final unit in match.liveMonsters) {
+    final campUnits = match.liveMonsters
+        .where((u) => !match.playerArmies.containsKey(u.ownerId));
+    expect(campUnits.length, 24);
+    for (final unit in campUnits) {
       expect(unit.type, MonsterType.blindStalker);
     }
   });
@@ -165,6 +188,12 @@ void main() {
   });
 
   test('camp monsters damage a nearby hero', () {
+    // Remove player armies so only the camp can reach the hero.
+    for (final army in match.playerArmies.values) {
+      for (final unit in army.units) {
+        unit.applyDamage(unit.health);
+      }
+    }
     for (var i = 0; i < 30; i++) match.update(const Duration(seconds: 1));
     final hero = match.localHero;
     final camp = match.camps.firstWhere(

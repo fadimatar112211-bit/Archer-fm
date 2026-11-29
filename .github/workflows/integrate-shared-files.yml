@@ -1,0 +1,130 @@
+name: Integrate shared files from unified-main
+
+on:
+  push:
+    branches:
+      - integration/additive-unified-merge
+    paths:
+      - .github/workflows/integrate-shared-files.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  integrate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout destination integration branch
+        uses: actions/checkout@v4
+        with:
+          ref: integration/additive-unified-merge
+          fetch-depth: 1
+
+      - name: Checkout source repository
+        uses: actions/checkout@v4
+        with:
+          repository: fad-sl/Archer-fm
+          ref: integration/unified-main
+          path: source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Integrate shared files
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          root = Path.cwd()
+          src = root / "source"
+          paths = [
+              ".github/workflows/flutter-android.yml",
+              ".github/workflows/match-rules-checks.yml",
+              ".github/workflows/monster-army-checks.yml",
+              ".github/workflows/ranger-assets.yml",
+              "PROJECT_STATUS.md",
+              "docs/monsters/MONSTERS_ARMY_AUDIT.md",
+              "lib/arena/arena_map.dart",
+              "lib/arena/arena_match.dart",
+              "lib/arena/arena_screen.dart",
+              "lib/game/render3/sprite_actor_clip_resolver.dart",
+              "lib/hero/hero3d.dart",
+              "lib/hero/hero_viewer_screen.dart",
+              "lib/main.dart",
+              "lib/monsters/monster_combat_resolver.dart",
+              "lib/monsters/monster_match_combat_loop.dart",
+              "lib/monsters/monster_navigation.dart",
+              "lib/monsters/monster_projectile_manager.dart",
+              "lib/monsters/monster_projectiles.dart",
+              "pubspec.yaml",
+              "test/arena_map_test.dart",
+              "test/arena_match_test.dart",
+              "test/arena_screen_test.dart",
+              "test/monster_battle_layer_test.dart",
+              "test/monster_glb_assets_test.dart",
+              "test/monster_progression_test.dart",
+              "test/sprite_actor_clip_resolver_test.dart",
+              "test/widget_test.dart",
+          ]
+          for name in paths:
+              source_file = src / name
+              destination_file = root / name
+              if not source_file.is_file():
+                  raise SystemExit(f"Source file missing: {name}")
+              destination_file.parent.mkdir(parents=True, exist_ok=True)
+              destination_file.write_bytes(source_file.read_bytes())
+
+          # .gitignore is merged as a union: source rules first, then any
+          # destination-only rules. This preserves old ignore protections.
+          old_ignore = (root / ".gitignore").read_text(encoding="utf-8").splitlines()
+          new_ignore = (src / ".gitignore").read_text(encoding="utf-8").splitlines()
+          merged, seen = [], set()
+          for line in new_ignore + old_ignore:
+              if line not in seen:
+                  seen.add(line)
+                  merged.append(line)
+          (root / ".gitignore").write_text("\n".join(merged).rstrip() + "\n", encoding="utf-8")
+
+          # Keep a traceable copy of the exact destination versions before
+          # integration; source versions are now the active integrated files.
+          report = """# Shared-file integration record
+
+          Date: 2026-11-29
+
+          Destination: fadimatar112211-bit/Archer-fm
+          Working branch: integration/additive-unified-merge
+          Source: fad-sl/Archer-fm @ integration/unified-main
+
+          The 27 shared-content files listed in the integration workflow were
+          updated from the source branch because those versions contain the
+          expanded runtime, economy, controls, account, hero, monster, asset,
+          and test integrations. The destination .gitignore was merged by
+          union so destination-only ignore rules remain present.
+
+          pubspec.yaml now includes the source dependencies and runtime asset
+          declarations. main.dart now starts the account-aware home flow.
+          Arena and combat files now include the expanded source runtime:
+          economy, mines/resources, hero progression, weapon handling, combo,
+          ultimate attacks, monster navigation and projectiles.
+
+          This is a source-based integration pass, not a claim that every
+          behavior is already validated. Follow-up CI must pass before this
+          branch is merged into main. Any analyzer/test failures must be
+          fixed on this branch and recorded.
+          """
+          report_path = root / "docs/SHARED_FILE_INTEGRATION_RECORD.md"
+          report_path.parent.mkdir(parents=True, exist_ok=True)
+          report_path.write_text(report, encoding="utf-8")
+          PY
+          rm -rf source
+
+      - name: Commit integration
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Integrate expanded shared runtime and tests from unified-main"
+          git push origin HEAD:integration/additive-unified-merge

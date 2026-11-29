@@ -34,6 +34,21 @@ void main() {
     expect(map.bridges.length, 8);
   });
 
+
+  test('preserves all four biome regions and distinct ground palettes', () {
+    expect(map.biomeAt(-20, 20), ArenaBiome.forest);
+    expect(map.biomeAt(-20, -20), ArenaBiome.desert);
+    expect(map.biomeAt(20, 20), ArenaBiome.snow);
+    expect(map.biomeAt(20, -20), ArenaBiome.volcanic);
+
+    final palettes = ArenaBiome.values.map((biome) => biome.ground).toSet();
+    expect(palettes, hasLength(4));
+    expect(
+      ArenaBiome.values.map((biome) => biome.nameAr).toSet(),
+      containsAll(['الغابة', 'الصحراء', 'الثلج', 'البركان']),
+    );
+  });
+
   test('each player has seven crystals and two towers', () {
     for (final player in map.players) {
       expect(map.crystals.where((c) => c.ownerId == player.id).length, 7);
@@ -48,11 +63,15 @@ void main() {
     }
   });
 
-  test('water and authored obstacles are not walkable', () {
+  test('water slows movement; authored obstacles are not walkable', () {
     final waterRow = map.grid.indexWhere((row) => row.contains('~'));
     final waterCol = map.grid[waterRow].indexOf('~');
     final waterCell = ArenaCell(waterCol, waterRow);
-    expect(map.walkableCell(waterCell), isFalse);
+    expect(map.walkableCell(waterCell), isTrue);
+    final c = map.cellCenter(waterCell);
+    expect(map.speedFactorAt(c.$1, c.$2), ArenaMap.waterSpeedFactor);
+    expect(map.movementCost(waterCell),
+        greaterThan(ArenaMap.movementCosts['.']!));
     for (final wall in map.walls) {
       final cell = map.worldToCell(wall.rect.centerX, wall.rect.centerY);
       expect(map.walkableCell(cell), isFalse,
