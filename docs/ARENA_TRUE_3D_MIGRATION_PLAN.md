@@ -2,11 +2,12 @@
 
 ## Verified current renderer state
 
-- `ArenaBattlefield` is a Flutter `CustomPainter` projection. Ground height is sampled from the packaged 96×96 `assets/maps/arena/height_map.csv`, bilinearly interpolated, and painted as camera-culled triangles.
-- Rivers, bridges, walls, crystals, biome landforms and other map features are currently drawn with Canvas paths/vertices and screen-space offsets. Their visual extrusion is not a scene-space mesh.
-- Heroes and monsters are not currently rendered by a scene graph or depth buffer. `Hero3D` and `Monster3D` decode packed `.bin` vertex/triangle/animation data, CPU-skin/project it, then draw it through Flutter's canvas.
-- Runtime hero assets currently include `assets/heroes3d/{ranger,flame,shadow,storm}.bin`; monster models are also packed `.bin` assets. The arena source package contains `archer_fm_map.json`, `height_map.csv`, and `nav_grid.txt`.
-- `pubspec.yaml` currently has no dedicated 3D scene/rendering dependency. Adding a renderer is therefore an architectural migration, not a small terrain-painter change.
+- `ArenaScreen` now mounts `Arena3DRenderer` as the live match scene. It uses `FilamentViewport` from `stage_3d 0.1.0-beta.2` for world-space meshes, a 3D orbit camera, GPU materials/lights and depth-tested rendering.
+- The production dependency graph includes `stage_3d`. The renderer is not just the isolated spike: `lib/arena/arena_3d_renderer.dart` is imported and mounted by `lib/arena/arena_screen.dart`.
+- `Arena3DTerrainData` converts the authoritative 96×96 height map into four indexed terrain chunks (forest, desert, snow and volcanic). `Arena3DFeatureMeshes` supplies water, banks, bridges, castles, walls, towers, rocks, crystals and biome props.
+- The 3D actor adapter mirrors the live `ArenaMatch` snapshot into hero and monster GLB instances, transforms and animation clips. Match rules, navigation, health, ownership and world coordinates remain owned by the existing game systems.
+- The Canvas painter remains layered for HUD, fog, minimap, controls and interaction overlays; it is not the sole terrain renderer once Filament reports ready. It remains a fallback/overlay path while the 3D scene initializes.
+- `tools/arena_3d_spike/` remains a separate diagnostic sample; it is not the production match entry point.
 
 ## Required target
 
@@ -43,12 +44,54 @@ Each chunk contains a 49x49 vertex grid and 48x48 indexed quads, with its own gr
 Implementation: `lib/arena/arena_3d_terrain_data.dart`.
 Regression coverage: `test/arena_3d_terrain_data_test.dart` checks all four chunks, index bounds, palette separation, source-grid preservation and seam continuity.
 
-**Status boundary:** this is the data/geometry preparation layer only. It is not yet attached to the live production renderer and does not make the map true 3D. The production app remains on its current Canvas/CPU-projected renderer until the isolated Filament spike is validated and a safe scene adapter is implemented. No APK build or emulator run is authorized yet.
+**Status boundary:** the renderer-neutral geometry is now consumed by the live `Arena3DRenderer` in `ArenaScreen`. Source integration is complete on the feature branch, but visual/runtime acceptance is still pending: an Android emulator build installed and launched the app process, yet the captured first-run screen was black after a System UI ANR. The startup path has since been changed to render the home screen before optional preferences/account initialization. The next Android smoke run now captures the home screen, navigates into a practice match, and captures the live arena. Do not mark the stage complete until that screenshot proves the four biomes and 3D scene are visible and usable.
 
+## Renderer candidate review (26 November 2026)
+
+The repository currently declares Dart SDK `>=3.4.0 <4.0.0` and only `flutter_svg` as a runtime package. The Android workflow uses the current stable Flutter channel, so the exact SDK version must be read from CI before choosing a renderer.
+
+| Candidate | Relevant capabilities | Risks / decision |
+|---|---|---|
+| `flutter_scene` | Flutter GPU renderer; glTF, PBR, shadows, skinned animation and physics | Current package documentation says Flutter 3.47.1+; do not adopt until CI's Flutter version is confirmed and Android GPU support is proven. |
+| `stage_3d` | Android Filament backend; GLB, animation, lighting, procedural terrain and spatial queries | Early beta and Android-first; promising prototype candidate, but validate plugin build, device/emulator support, lifecycle and license before adoption. |
+| `three_js` | Three.js-style scene graph, Android OpenGL/Vulkan and model viewing | Its package notes say GPU support is under development; not the preferred production candidate for a GPU-heavy arena yet. |
+| `flutter_fiber` | Native OpenGL ES scene graph and GLB loading | Documented limitations include no shadows, no directional/spot lights and glTF animation still on the roadmap; unsuitable for the required final visual target without substantial missing features. |
+
+### Current decision
+
+Do not add any of these packages to the production dependency graph yet. The next experiment should be an isolated Android-only prototype using Stage 3D/Filament, because its documented feature set most closely matches the immediate needs (GLB animation, terrain mesh, lights and shadows). In parallel, confirm the CI Flutter SDK before reconsidering Flutter GPU-based `flutter_scene`.
+
+A candidate is accepted only after a standalone CI test proves: Android compilation, emulator/device launch, a depth-tested terrain mesh, one animated skinned GLB, a shadow-casting light, resize/lifecycle recovery, and acceptable frame time. If the beta plugin fails any of these gates, discard the spike without changing the live battlefield renderer.
+
+
+## Isolated Android Filament spike — 26 November 2026
+
+A standalone experiment now lives under `tools/arena_3d_spike/`; it is not imported by the production app and does not modify the production `pubspec.yaml` or renderer.
+
+- Candidate pinned for the experiment: `stage_3d 0.1.0-beta.2`, MIT licensed. Its documented Android backend is Google Filament and advertises GLB model instances, skinned animation playback, directional/point lights, procedural meshes and shadows. The package is explicitly experimental beta, with an unverified publisher and API stability risk; this is why it is isolated rather than a production dependency.
+- The spike scene loads the existing Ranger animated GLB and Stone Golem GLB directly from the repository. CI copies them into the spike app's temporary asset folder at runtime, so no duplicate binary assets are committed.
+- The scene now loads the original 96x96 map JSON, navigation grid and height map, then feeds the four 48x48 biome chunks from `Arena3DTerrainData` into four separate Filament procedural meshes/materials. Shared biome borders use identical sampled heights and per-vertex normals are generated for slope lighting. A 96x96 static floor collider, two separated GLB actors, directional light, orbit camera and visible renderer/animation status label remain in the isolated spike. The Ranger animation clip is queried and the first available clip is started.
+- If source-map loading fails, the spike retains a simple full-size ground plane as a visible fallback. The production renderer and production dependency graph are still untouched.
+- Added workflow `.github/workflows/arena-3d-spike.yml`: creates an Android runner only inside the isolated spike folder, resolves its own dependency graph, analyzes it, builds a debug APK, boots the API 30 emulator, installs/launches the app, checks its process, captures a screenshot, and uploads APK + screenshot as artifacts.
+- The spike dependency does not enter the production app dependency graph, and no production rendering path is switched.
+
+### Acceptance gates still pending
+
+The four-biome terrain prototype and static arena feature meshes are now wired into the isolated spike but not yet validated. The spike converts the original height map into four indexed terrain chunks, cuts the water cells out of the land mesh, and adds a lowered water surface, raised river-bank faces, eight oriented bridges, four castle structures, walls, towers, rocks, all 28 crystals, and deterministic biome-specific environmental props. It waits for the map-derived mesh set before creating the Filament viewport so the initial fallback plane cannot be the only mesh submitted. Do not accept Stage 3D until its dedicated workflow proves Android compilation and launch, all four biome meshes and feature groups visible with the correct quadrant layout, a non-empty Ranger animation list with successful playback, visible Filament output/screenshot, depth-tested actor/terrain occlusion, and acceptable frame time. The first screenshot must be reviewed; a process ID alone is not visual proof. If dependency resolution or native compilation fails, record the exact error and discard/replace the spike without changing the production app.
+
+### External package evidence reviewed
+
+- pub.dev package page and feature/platform/status disclosure: https://pub.dev/packages/stage_3d
+- Example scene and viewport lifecycle: https://pub.dev/packages/stage_3d/example
+- Package license: https://pub.dev/packages/stage_3d/license
 ## Current status
 
-The production project is still in the Canvas/CPU-projected 2.5D stage. A renderer-neutral geometry layer now produces the four terrain chunks and the water, river-bank, bridge, castle, wall, tower, rock, crystal and biome-prop meshes from the authoritative ArenaMap. The isolated Stage 3D spike now consumes those meshes, but it has not been built or launched because APK/emulator work remains explicitly paused. No Stage 3D dependency has been added to the production app and no production engine migration is claimed.
+The production match screen is now wired to the Filament-based true-3D renderer. The four biome chunks and all generated feature meshes are prepared from the production `ArenaMap`; hero/monster GLB instances are synchronized from the live match state. The geometry unit tests and isolated spike analysis have passed, and the previous Android run passed dependency resolution, static analysis, all Flutter tests, APK build, install and app-process launch.
 
+**Runtime blocker found:** the first Android capture showed a System UI ANR prompt, followed by a black app surface. The process remained alive, but this is not acceptable visual proof. Startup was refactored so the first Flutter frame is rendered before optional settings and Supabase initialization. The Android workflow now captures an accessibility hierarchy, verifies the home hub, attempts to enter a bot match, and captures the arena plus logcat. The updated smoke run is pending; its screenshots and logs decide whether the renderer is accepted or needs another fix.
+
+The current working branch is `integration/additive-unified-merge` and the changes remain in PR #23; `main` has not been changed. APK and emulator validation are now being run because the user explicitly asked to download and test the app. No release build or store publication is claimed.
+ 
 ## Renderer candidate review (26 November 2026)
 
 The repository currently declares Dart SDK `>=3.4.0 <4.0.0` and only `flutter_svg` as a runtime package. The Android workflow uses the current stable Flutter channel, so the exact SDK version must be read from CI before choosing a renderer.
