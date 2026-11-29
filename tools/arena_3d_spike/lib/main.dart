@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart' hide BoxShape;
 import 'package:flutter/services.dart';
-import '../../../lib/arena/arena_3d_terrain_data.dart';
-import '../../../lib/arena/arena_map.dart';
+import 'arena/arena_3d_terrain_data.dart';
+import 'arena/arena_map.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:stage_3d/stage_3d.dart';
 
