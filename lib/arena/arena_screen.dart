@@ -20,6 +20,7 @@ import 'arena_bots.dart';
 import 'arena_economy.dart';
 import 'arena_minimap.dart';
 import 'arena_camera.dart';
+import 'arena_3d_renderer.dart';
 import 'arena_map.dart';
 import 'arena_match.dart';
 
@@ -76,7 +77,9 @@ class _ArenaScreenState extends State<ArenaScreen>
     with SingleTickerProviderStateMixin {
   ArenaMap? _map;
   ArenaMatch? _match;
-  ArenaCamera _camera = ArenaCamera();
+  // Start close enough to read hero attacks and monster reactions on a phone.
+  ArenaCamera _camera = ArenaCamera(zoom: 25.0);
+  bool _rendererReady = false;
   ui.Picture? _terrain;
   ui.Picture? _fogPicture;
   ui.Picture? _minimapTerrain;
@@ -459,9 +462,31 @@ class _ArenaScreenState extends State<ArenaScreen>
                 return Stack(
                   fit: StackFit.expand,
                   children: [
-                    // Keep the proven Canvas battlefield active until the
-                    // Filament terrain passes an actual Android visual test.
-                    // The unvalidated GPU mesh path previously obscured the map.
+                    // Mount the real Filament scene first. The Canvas layer below
+                    // remains responsible for touch input, fog, health bars and HUD
+                    // overlays; it switches to overlay-only mode after Filament is ready.
+                    Arena3DRenderer(
+                      map: map,
+                      match: match,
+                      camera: _camera,
+                      heroes: _heroes,
+                      monsters: _monsters,
+                      onReady: () {
+                        if (mounted && !_rendererReady) {
+                          setState(() => _rendererReady = true);
+                        }
+                      },
+                      onError: (message) {
+                        if (mounted) {
+                          setState(() {
+                            _rendererReady = false;
+                            _toast = 'تعذر تشغيل العرض الثلاثي الأبعاد';
+                            _toastTimer = 4;
+                          });
+                        }
+                        debugPrint('Arena 3D renderer error: $message');
+                      },
+                    ),
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTapUp: (details) =>
@@ -477,7 +502,7 @@ class _ArenaScreenState extends State<ArenaScreen>
                           heroes: _heroes,
                           monsters: _monsters,
                           viewport: viewport,
-                          use3DWorld: false,
+                          use3DWorld: _rendererReady,
                         ),
                         size: viewport,
                       ),
