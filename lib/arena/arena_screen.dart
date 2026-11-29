@@ -16,6 +16,7 @@ import '../hero/hero_assets.dart';
 import '../monsters/monster3d.dart';
 import '../monsters/monster_assets.dart';
 import '../monsters/monster_models.dart';
+import 'arena_3d_renderer.dart';
 import 'arena_bots.dart';
 import 'arena_economy.dart';
 import 'arena_minimap.dart';
@@ -112,6 +113,7 @@ class _ArenaScreenState extends State<ArenaScreen>
   final AdaptiveQuality _quality = AdaptiveQuality();
   MatchReward? _reward;
   bool _rewardGranted = false;
+  bool _threeDReady = false;
 
   /// Credits permanent currency once per match (kept even on a loss).
   Future<void> _grantReward({required bool won}) async {
@@ -437,24 +439,46 @@ class _ArenaScreenState extends State<ArenaScreen>
               child: LayoutBuilder(builder: (context, constraints) {
                 final viewport =
                     Size(constraints.maxWidth, constraints.maxHeight);
-                return GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTapUp: (details) =>
-                      _handleMapTap(details.localPosition, viewport),
-                  child: CustomPaint(
-                    painter: _ArenaPainter(
+                return Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Arena3DRenderer(
                       map: map,
                       match: match,
                       camera: _camera,
-                      terrain: _terrain,
-                      fog: _fogPicture,
-                      lowQuality: _quality.isLow,
                       heroes: _heroes,
                       monsters: _monsters,
-                      viewport: viewport,
+                      onReady: () {
+                        if (mounted && !_threeDReady) {
+                          setState(() => _threeDReady = true);
+                        }
+                      },
+                      onError: (error) {
+                        debugPrint('Arena 3D renderer unavailable: $error');
+                        if (mounted) setState(() => _threeDReady = false);
+                      },
                     ),
-                    size: viewport,
-                  ),
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTapUp: (details) =>
+                          _handleMapTap(details.localPosition, viewport),
+                      child: CustomPaint(
+                        painter: _ArenaPainter(
+                          map: map,
+                          match: match,
+                          camera: _camera,
+                          terrain: _terrain,
+                          fog: _fogPicture,
+                          lowQuality: _quality.isLow,
+                          heroes: _heroes,
+                          monsters: _monsters,
+                          viewport: viewport,
+                          use3DWorld: _threeDReady,
+                        ),
+                        size: viewport,
+                      ),
+                    ),
+                  ],
                 );
               }),
             ),
@@ -1055,6 +1079,7 @@ class _ArenaPainter extends CustomPainter {
     required this.heroes,
     required this.monsters,
     required this.viewport,
+    this.use3DWorld = false,
   });
 
   final ArenaMap map;
@@ -1068,6 +1093,7 @@ class _ArenaPainter extends CustomPainter {
   final Map<String, Hero3D> heroes;
   final Map<String, Monster3D> monsters;
   final Size viewport;
+  final bool use3DWorld;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1077,12 +1103,13 @@ class _ArenaPainter extends CustomPainter {
         size.width / 2 - target.dx * (camera.zoom / ArenaCamera.baseScale),
         size.height / 2 - target.dy * (camera.zoom / ArenaCamera.baseScale));
     canvas.scale(camera.zoom / ArenaCamera.baseScale);
-    if (terrain != null) canvas.drawPicture(terrain!);
+    if (!use3DWorld && terrain != null) canvas.drawPicture(terrain!);
     canvas.restore();
 
     // Depth-sorted dynamic objects.
     final drawables = <_Drawable>[];
 
+    if (!use3DWorld) {
     // Obstacles.
     for (final wall in map.walls) {
       drawables.add(_Drawable(
@@ -1139,6 +1166,7 @@ class _ArenaPainter extends CustomPainter {
         },
       ));
     }
+    }
     for (final crystal in map.crystals) {
       if (!crystal.isAlive) continue;
       final color = Color(
@@ -1148,14 +1176,16 @@ class _ArenaPainter extends CustomPainter {
         (canvas) {
           final center = camera.worldToScreen(crystal.x, crystal.y, 3.0, size);
           final ground = camera.worldToScreen(crystal.x, crystal.y, 0, size);
-          final paint = Paint()..color = color;
-          final path = ui.Path()
-            ..moveTo(center.dx, center.dy - 18)
-            ..lineTo(center.dx + 12, center.dy)
-            ..lineTo(center.dx, center.dy + 12)
-            ..lineTo(center.dx - 12, center.dy)
-            ..close();
-          canvas.drawPath(path, paint);
+          if (!use3DWorld) {
+            final paint = Paint()..color = color;
+            final path = ui.Path()
+              ..moveTo(center.dx, center.dy - 18)
+              ..lineTo(center.dx + 12, center.dy)
+              ..lineTo(center.dx, center.dy + 12)
+              ..lineTo(center.dx - 12, center.dy)
+              ..close();
+            canvas.drawPath(path, paint);
+          }
           // health bar
           final barWidth = 26.0;
           final left = ground.dx - barWidth / 2;
@@ -1265,13 +1295,15 @@ class _ArenaPainter extends CustomPainter {
       drawables.add(_Drawable(
         screen.dy,
         (canvas) {
-          final heroSize = 46.0;
-          hero.position = Offset(heroSize / 2, heroSize * 0.88);
-          hero.height = heroSize * 0.85;
-          canvas.save();
-          canvas.translate(screen.dx - heroSize / 2, screen.dy - heroSize);
-          hero.paint(canvas);
-          canvas.restore();
+          if (!use3DWorld) {
+            final heroSize = 46.0;
+            hero.position = Offset(heroSize / 2, heroSize * 0.88);
+            hero.height = heroSize * 0.85;
+            canvas.save();
+            canvas.translate(screen.dx - heroSize / 2, screen.dy - heroSize);
+            hero.paint(canvas);
+            canvas.restore();
+          }
           // Plan: names above heroes in each player's colour.
           final name = TextPainter(
             text: TextSpan(
@@ -1317,6 +1349,19 @@ class _ArenaPainter extends CustomPainter {
         continue;
       }
       final teamColor = ownerColors[unit.ownerId] ?? Colors.redAccent;
+      if (use3DWorld) {
+        if (unit.isAlive) {
+          drawables.add(_Drawable(screen.dy, (canvas) {
+            _paintMonsterHealthBar(
+              canvas,
+              screen,
+              unit.health / unit.stats.maxHealth,
+              teamColor,
+            );
+          }));
+        }
+        continue;
+      }
       if (!unit.isAlive && (lowQuality || view == null || !view.isReady)) {
         continue;
       }
