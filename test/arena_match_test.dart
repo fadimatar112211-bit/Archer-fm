@@ -181,6 +181,7 @@ void main() {
     final unit = camp.army.units.first;
     hero.x = unit.positionX;
     hero.y = unit.positionY + 1;
+    match.damagePopups.clear();
     final before = unit.health;
     final result = match.attackWithHero(hero);
     expect(result, isTrue);
@@ -204,6 +205,7 @@ void main() {
     hero
       ..x = unit.positionX
       ..y = unit.positionY;
+    match.damagePopups.clear();
     expect(match.attackWithHero(hero, step: 4), isTrue);
     expect(match.damagePopups, isNotEmpty);
     expect(match.damagePopups.every((popup) => popup.finisher), isTrue);
