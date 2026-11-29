@@ -207,7 +207,8 @@ class Hero3D {
     switch ('$id:$n') {
       // RANGER — precision, arrows, and living forest energy.
       case 'ranger:1': // وابل النجوم
-        _add('reticle', target, .58, .72);\n        _add('starArrow', target + ui.Offset(0, -height), .16, .62, pi / 2, ui.Offset(0, height * 2.8));
+        _add('reticle', target, .58, .72);
+        _add('starArrow', target + ui.Offset(0, -height), .16, .62, pi / 2, ui.Offset(0, height * 2.8));
         for (var i = 0; i < 9; i++) {
           final x = (i - 4) * height * .17;
           _after(i * .055, () => _add(
@@ -229,7 +230,8 @@ class Hero3D {
         }
         break;
       case 'ranger:3': // حارس الغابة
-        _add('ring', origin, 1.15, .95);\n        _add('leaf', origin, .19, .9, 0);
+        _add('ring', origin, 1.15, .95);
+        _add('leaf', origin, .19, .9, 0);
         for (var i = 0; i < 12; i++) {
           final a = i / 12 * pi * 2;
           _after(i * .035, () => _add(
