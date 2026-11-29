@@ -16,6 +16,41 @@ void main() {
     }
   });
 
+  test('Hero3D chains five distinct combo steps with a forgiving tap window', () async {
+    final hero = Hero3D('ranger', height: 90);
+    await hero.load();
+    final strikes = <int>[];
+    hero.onStrike = strikes.add;
+
+    const hitDurations = [.20, .20, .24, .30, .55];
+    for (var step = 0; step < 5; step++) {
+      hero.attack();
+      expect(hero.anim, 'attack${step + 1}');
+      expect(hero.comboCount, step + 1);
+      expect(hero.attackSerial, step + 1);
+      hero.update(.11);
+      expect(strikes, contains(step));
+      hero.update(hitDurations[step]);
+    }
+
+    expect(strikes, [0, 1, 2, 3, 4]);
+    expect(hero.comboCount, 0, reason: 'the fifth hit closes the combo');
+    hero.dispose();
+  });
+
+  test('Hero3D resets the combo after its link window expires', () async {
+    final hero = Hero3D('shadow', height: 90);
+    await hero.load();
+    hero.attack();
+    hero.update(.31);
+    expect(hero.comboCount, 1);
+    hero.update(.73);
+    expect(hero.comboCount, 0);
+    hero.attack();
+    expect(hero.anim, 'attack1');
+    hero.dispose();
+  });
+
   test('Hero3D supports core movement commands', () async {
     final hero = Hero3D('flame', height: 90);
     await hero.load();
