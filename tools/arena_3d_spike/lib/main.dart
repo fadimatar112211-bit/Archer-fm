@@ -72,7 +72,7 @@ class _Arena3DSpikeSceneState extends State<Arena3DSpikeScene>
         ),
       );
     _models = RenderModelController();
-    _meshes = [];
+    _meshes = [_fallbackGroundMesh()];
     _loadArenaTerrain();
 
     final ground = PhysicsBodyComponent(
@@ -234,5 +234,20 @@ TexturedMeshPrototype _groundMesh() {
     collider: const MeshColliderPrototype.staticBox(
       BoxShape(halfWidth: 5, halfHeight: 0.15, halfDepth: 5),
     ),
+  );
+}
+
+TexturedMeshPrototype _fallbackGroundMesh() {
+  const texture = MeshTexturePrototype(
+    primaryColor: Color(0xff315b36),
+    secondaryColor: Color(0xff6d8c45),
+    repeatU: 12,
+    repeatV: 12,
+  );
+  return TexturedMeshPrototype.plane(
+    width: 96,
+    depth: 96,
+    texture: texture,
+    material: MeshMaterialPrototype.checker(texture, roughnessFactor: 0.96),
   );
 }
