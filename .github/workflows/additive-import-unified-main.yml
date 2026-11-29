@@ -1,11 +1,10 @@
 name: Additive import from unified-main
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - integration/additive-unified-merge
-    paths:
-      - .github/workflows/additive-import-unified-main.yml
 
 permissions:
   contents: write
