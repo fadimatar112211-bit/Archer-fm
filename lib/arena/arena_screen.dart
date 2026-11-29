@@ -1295,14 +1295,55 @@ class _ArenaPainter extends CustomPainter {
       drawables.add(_Drawable(
         screen.dy,
         (canvas) {
-          if (!use3DWorld) {
-            final heroSize = 46.0;
-            hero.position = Offset(heroSize / 2, heroSize * 0.88);
-            hero.height = heroSize * 0.85;
-            canvas.save();
-            canvas.translate(screen.dx - heroSize / 2, screen.dy - heroSize);
+          final heroSize = 46.0;
+          hero.position = Offset(heroSize / 2, heroSize * 0.88);
+          hero.height = heroSize * 0.85;
+          canvas.save();
+          canvas.translate(screen.dx - heroSize / 2, screen.dy - heroSize);
+          if (use3DWorld) {
+            // Keep slash trails, projectiles and impact bursts visible above
+            // the Filament scene without drawing a second 2D hero model.
+            hero.paintCombatEffects(canvas);
+          } else {
             hero.paint(canvas);
-            canvas.restore();
+          }
+          canvas.restore();
+
+          // Five-step combo pips stay visible in both 2D fallback and 3D mode.
+          final comboCount = hero.comboCount;
+          if (comboCount > 0) {
+            final comboColor = switch (state.heroId) {
+              'flame' => const Color(0xFFFF7A24),
+              'shadow' => const Color(0xFFBD75FF),
+              'storm' => const Color(0xFF57C7FF),
+              _ => const Color(0xFF9BEA54),
+            };
+            for (var hit = 0; hit < 5; hit++) {
+              canvas.drawCircle(
+                Offset(screen.dx + (hit - 2) * 7.0, screen.dy - 42),
+                2.6,
+                Paint()
+                  ..color = hit < comboCount
+                      ? comboColor
+                      : Colors.black54,
+              );
+            }
+            final label = TextPainter(
+              text: TextSpan(
+                text: '$comboCount/5',
+                style: TextStyle(
+                  color: comboColor,
+                  fontSize: 8,
+                  fontWeight: FontWeight.w900,
+                  shadows: const [Shadow(blurRadius: 3, color: Colors.black)],
+                ),
+              ),
+              textDirection: TextDirection.ltr,
+            )..layout();
+            label.paint(
+              canvas,
+              Offset(screen.dx - label.width / 2, screen.dy - 35),
+            );
           }
           // Plan: names above heroes in each player's colour.
           final name = TextPainter(
