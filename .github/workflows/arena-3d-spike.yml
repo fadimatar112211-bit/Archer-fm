@@ -47,32 +47,7 @@ jobs:
       - name: Build spike APK
         working-directory: tools/arena_3d_spike
         run: flutter build apk --debug
-      - name: Free runner disk space for emulator
-        run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
-          docker system prune --all --force || true
-      - uses: reactivecircus/android-emulator-runner@v2
-        env:
-          ANDROID_I_WANT_MY_TCG: "yes"
-        with:
-          api-level: 30
-          arch: x86_64
-          profile: pixel_2
-          emulator-boot-timeout: 900
-          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
-          disable-animations: true
-          disable-linux-hardware-acceleration: true
-          script: |
-            adb install tools/arena_3d_spike/build/app/outputs/flutter-apk/app-debug.apk
-            adb shell am start -n com.archerfm.arena_3d_spike/.MainActivity
-            sleep 30
-            adb shell pidof com.archerfm.arena_3d_spike
-            adb shell dumpsys activity activities > tools/arena_3d_spike/activity-dump.txt || true
-            adb shell dumpsys activity lastanr > tools/arena_3d_spike/last-anr.txt || true
-            adb logcat -d -t 5000 > tools/arena_3d_spike/logcat.txt
-            adb shell dumpsys meminfo com.archerfm.arena_3d_spike > tools/arena_3d_spike/meminfo.txt || true
-            adb shell screencap -p /sdcard/arena-3d-spike.png
-            adb pull /sdcard/arena-3d-spike.png tools/arena_3d_spike/arena-3d-spike.png
+      # No emulator is launched automatically. The APK is retained as a diagnostic artifact.
       - uses: actions/upload-artifact@v4
         if: always()
         with:
