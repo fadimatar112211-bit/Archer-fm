@@ -5,6 +5,8 @@ on:
   push:
     branches:
       - integration/additive-unified-merge
+    paths:
+      - .github/workflows/additive-import-unified-main.yml
 
 permissions:
   contents: write
@@ -97,8 +99,11 @@ jobs:
               "Important: manifests/configuration files with conflicts (including pubspec.yaml, lockfiles, Android files, app entry points, and runtime files) were not overwritten. They require a deliberate integration pass and tests.",
               ""
           ]
-          (root / "docs" / "ADDITIVE_REPOSITORY_IMPORT_REPORT.md").parent.mkdir(parents=True, exist_ok=True)
-          (root / "docs" / "ADDITIVE_REPOSITORY_IMPORT_REPORT.md").write_text("\n".join(report), encoding="utf-8")
+          report_path = root / "docs" / "ADDITIVE_REPOSITORY_IMPORT_REPORT.md"
+          report_path.parent.mkdir(parents=True, exist_ok=True)
+          existing_report = report_path.read_text(encoding="utf-8") if report_path.exists() else ""
+          if "Final verified result" not in existing_report:
+              report_path.write_text("\n".join(report), encoding="utf-8")
           print(f"Added={len(added)} Identical={len(identical)} Conflicts={len(conflicts)}")
           PY
           rm -rf source
