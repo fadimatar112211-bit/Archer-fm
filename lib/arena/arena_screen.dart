@@ -218,7 +218,8 @@ class _ArenaScreenState extends State<ArenaScreen>
     if (match == null) return;
 
     if (_stickActive) {
-      match.moveHeroBy(match.localHero, _stick.dx, _stick.dy,
+      final worldDirection = ArenaCamera.screenVectorToWorld(_stick);
+      match.moveHeroBy(match.localHero, worldDirection.dx, worldDirection.dy,
           Duration(microseconds: (dt * 1e6).round()));
     }
     _attackCooldown = math.max(0, _attackCooldown - dt);
