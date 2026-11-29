@@ -47,7 +47,7 @@ Regression coverage: `test/arena_3d_terrain_data_test.dart` checks all four chun
 
 ## Current status
 
-The project is still in the Canvas/CPU-projected 2.5D stage. The height-map terrain refinement and visual capture tests are in place. The true 3D renderer spike and migration steps above remain outstanding; no 3D dependency has been added and no engine migration is claimed.
+The production project is still in the Canvas/CPU-projected 2.5D stage. A renderer-neutral geometry layer now produces the four terrain chunks and the water, river-bank, bridge, castle, wall, tower, rock, crystal and biome-prop meshes from the authoritative ArenaMap. The isolated Stage 3D spike now consumes those meshes, but it has not been built or launched because APK/emulator work remains explicitly paused. No Stage 3D dependency has been added to the production app and no production engine migration is claimed.
 
 ## Renderer candidate review (26 November 2026)
 
@@ -80,7 +80,7 @@ A standalone experiment now lives under `tools/arena_3d_spike/`; it is not impor
 
 ### Acceptance gates still pending
 
-The four-biome terrain prototype is **wired into the isolated spike but not yet validated**. Do not accept Stage 3D until its dedicated workflow proves Android compilation and launch, all four biome meshes visible with the correct quadrant layout, a non-empty Ranger animation list with successful playback, visible Filament output/screenshot, depth-tested actor/terrain occlusion, and acceptable frame time. The first screenshot must be reviewed; a process ID alone is not visual proof. If dependency resolution or native compilation fails, record the exact error and discard/replace the spike without changing the production app.
+The four-biome terrain prototype and static arena feature meshes are now wired into the isolated spike but not yet validated. The spike converts the original height map into four indexed terrain chunks, cuts the water cells out of the land mesh, and adds a lowered water surface, raised river-bank faces, eight oriented bridges, four castle structures, walls, towers, rocks, all 28 crystals, and deterministic biome-specific environmental props. It waits for the map-derived mesh set before creating the Filament viewport so the initial fallback plane cannot be the only mesh submitted. Do not accept Stage 3D until its dedicated workflow proves Android compilation and launch, all four biome meshes and feature groups visible with the correct quadrant layout, a non-empty Ranger animation list with successful playback, visible Filament output/screenshot, depth-tested actor/terrain occlusion, and acceptable frame time. The first screenshot must be reviewed; a process ID alone is not visual proof. If dependency resolution or native compilation fails, record the exact error and discard/replace the spike without changing the production app.
 
 ### External package evidence reviewed
 
