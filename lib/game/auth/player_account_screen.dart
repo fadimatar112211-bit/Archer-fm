@@ -383,7 +383,7 @@ class _PlayerAccountScreenState extends State<PlayerAccountScreen> {
                     ],
                   ),
                 ),
-    ));
+    )));
   }
 
   Widget _weaponPurchaseTile(HeroWeapon weapon) {
