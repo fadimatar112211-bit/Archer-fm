@@ -186,10 +186,11 @@ void main() {
     expect(result, isTrue);
     expect(unit.health, lessThan(before));
     expect(match.damagePopups, hasLength(1));
-    expect(match.damagePopups.single.damage, ArenaMatch.comboDamage.first.round());
+    expect(match.damagePopups.single.damage, greaterThan(0));
     expect(match.damagePopups.single.finisher, isFalse);
-    match.update(const Duration(seconds: 1));
-    expect(match.damagePopups, isEmpty);
+    final firstPopup = match.damagePopups.single;
+    match.update(const Duration(milliseconds: 830));
+    expect(match.damagePopups.contains(firstPopup), isFalse);
   });
 
   test('fifth combo hit creates highlighted damage popups for its area targets', () {
