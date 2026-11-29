@@ -88,6 +88,8 @@ class _ArenaScreenState extends State<ArenaScreen>
   final Map<String, (double, double)> _lastMonsterPositions = {};
   ArenaBots? _bots;
   final Map<String, (double, double)> _lastHeroPositions = {};
+  final Map<String, int> _lastHeroHealth = {};
+  final Map<String, int> _lastMonsterHealth = {};
   final Map<String, double> _monsterDeathTimers = {};
 
   Ticker? _ticker;
@@ -238,13 +240,19 @@ class _ArenaScreenState extends State<ArenaScreen>
     for (final state in match.heroes) {
       final hero = _heroes[state.id];
       if (hero == null || !hero.isReady) continue;
+      final previousHealth = _lastHeroHealth[state.id];
       if (!state.isAlive) {
         if (!hero.isDead) hero.hurt(hero.hp > 0 ? hero.hp : 100);
       } else if (hero.isDead) {
         hero.revive(state.health);
+      } else if (previousHealth != null && state.health < previousHealth) {
+        // A real health change now triggers the hero's hit-reaction animation.
+        hero.hp = previousHealth;
+        hero.hurt(previousHealth - state.health);
       } else {
         hero.hp = state.health;
       }
+      _lastHeroHealth[state.id] = state.health;
       final prev = _lastHeroPositions[state.id];
       final moving = state.isAlive &&
           prev != null &&
@@ -263,7 +271,17 @@ class _ArenaScreenState extends State<ArenaScreen>
       final view = _ensureMonster(unit);
       if (view == null) continue;
       if (view.isReady) {
-        view.hp = unit.health;
+        final previousHealth = _lastMonsterHealth[unit.id];
+        if (previousHealth != null &&
+            unit.health < previousHealth &&
+            !view.isDead) {
+          // Keep the monster HP bar authoritative while playing its hit clip.
+          view.hp = previousHealth.toDouble();
+          view.takeHit((previousHealth - unit.health).toDouble());
+        } else {
+          view.hp = unit.health.toDouble();
+        }
+        _lastMonsterHealth[unit.id] = unit.health;
         final previous = _lastMonsterPositions[unit.id];
         var moving = false;
         Offset direction = Offset.zero;
@@ -304,6 +322,7 @@ class _ArenaScreenState extends State<ArenaScreen>
         _monsterDeathTimers.remove(unit.id);
         _monsters.remove(unit.id)?.dispose();
         _lastMonsterPositions.remove(unit.id);
+        _lastMonsterHealth.remove(unit.id);
       }
     }
 
