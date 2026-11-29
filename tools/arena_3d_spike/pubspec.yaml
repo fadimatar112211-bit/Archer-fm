@@ -21,3 +21,4 @@ flutter:
   assets:
     - assets/ranger_animated.glb
     - assets/stone-golem.glb
+    - assets/maps/arena/
