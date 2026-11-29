@@ -224,7 +224,7 @@ class Arena3DFeatureMeshes {
           (x + 1, waterLevel, z),
           (x + 1, waterLevel, z - 1),
           (x, waterLevel, z - 1),
-          const (0, 1, 0),
+          const (0.0, 1.0, 0.0),
         );
 
         final neighborEdges = <(int, int, (double, double, double), (double, double, double), (double, double, double), (double, double, double))>[
@@ -348,12 +348,16 @@ class Arena3DFeatureMeshes {
         switch (biome) {
           case ArenaBiome.forest:
             forest.addTree(x, y, z, 1.7 + ((col + row) % 3) * 0.25);
+            break;
           case ArenaBiome.desert:
             desert.addDuneRock(x, y, z, 0.65 + ((col + row) % 2) * 0.2);
+            break;
           case ArenaBiome.snow:
             snow.addTree(x, y, z, 1.5 + ((col + row) % 3) * 0.2);
+            break;
           case ArenaBiome.volcanic:
             volcanic.addVolcanicSpire(x, y, z, 0.8 + ((col + row) % 3) * 0.2);
+            break;
         }
       }
     }
@@ -577,8 +581,8 @@ double _groundHeight(ArenaMap map, double x, double y) {
 }
 
 (double, double, double) _edgeNormal(int dc, int dr) {
-  if (dc < 0) return const (-1, 0, 0);
-  if (dc > 0) return const (1, 0, 0);
-  if (dr < 0) return const (0, 0, 1);
-  return const (0, 0, -1);
+  if (dc < 0) return const (-1.0, 0.0, 0.0);
+  if (dc > 0) return const (1.0, 0.0, 0.0);
+  if (dr < 0) return const (0.0, 0.0, 1.0);
+  return const (0.0, 0.0, -1.0);
 }
