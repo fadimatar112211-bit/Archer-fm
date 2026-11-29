@@ -80,11 +80,13 @@ class _BotsMatchSetupScreenState extends State<BotsMatchSetupScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        appBar: AppBar(title: const Text('تدريب ضد البوتات')),
-        body: SafeArea(
+        appBar: AppBar(backgroundColor: const Color(0xFF172720), foregroundColor: Colors.white, centerTitle: true, title: const Text('اختيار ساحة المعركة')),
+        body: DecoratedBox(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF203A30), Color(0xFF101A18)])), child: SafeArea(
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), gradient: const LinearGradient(colors: [Color(0xFF344A35), Color(0xFF192923)]), border: Border.all(color: const Color(0xFFFFD477).withValues(alpha: .35))), child: const Row(children: [Icon(Icons.castle, color: Color(0xFFFFD477), size: 38), SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('جهّز فريقك', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900)), Text('اختر بطلك والمدة وتوزيع جيشك قبل دخول الساحة.', style: TextStyle(color: Colors.white70, fontSize: 12))]))])),
+              const SizedBox(height: 15),
               const Text('اختر بطلك',
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
@@ -176,6 +178,7 @@ class _BotsMatchSetupScreenState extends State<BotsMatchSetupScreen> {
               const SizedBox(height: 20),
               FilledButton.icon(
                 key: const ValueKey('bots-start'),
+                style: FilledButton.styleFrom(backgroundColor: const Color(0xFFFFD477), foregroundColor: const Color(0xFF241A08), padding: const EdgeInsets.symmetric(vertical: 15), textStyle: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
                 onPressed:
                     _armyTotal == ArenaBalance.startingArmySize ? _start : null,
                 icon: const Icon(Icons.play_arrow),
