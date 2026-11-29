@@ -187,58 +187,178 @@ class Hero3D {
     return true;
   }
 
+  /// Stable visual effect identifiers, useful for automated coverage and
+  /// debugging the 16 hero-specific ultimate presentations.
+  List<String> get activeEffectTypes =>
+      _fx.map((effect) => effect.type).toList(growable: false);
+
   bool ultimate(int n) {
     if (!_free || n < 1 || n > 4) return false;
+    _queued = false;
     _set('ult$n');
     onSound?.call('charge');
-    _add('ring', position, .5, .5);
     final origin = position;
     final dir = aim;
-    if (n == 1) {
-      for (var i = 0; i < 9; i++) {
-        _after(.2 + i * .19, () {
-          onSound?.call('swish');
-          _add('ring', position, .75, .3);
-          _hit(position, .81, 14);
-        });
-      }
-    } else if (n == 2) {
-      for (var i = 0; i < 12; i++) {
-        _after(.3 + i * .13, () {
-          final foes = targets?.call() ?? const <ui.Offset>[];
-          final base = foes.isEmpty ? origin + dir * height : foes[i % foes.length];
-          final spot = base +
-              ui.Offset((_rng.nextDouble() - .5) * height * .4,
-                  (_rng.nextDouble() - .5) * height * .25);
-          _add('meteor', spot, .12, .4);
-          _after(.4, () {
-            _blast(spot, .43);
-            _hit(spot, .43, 25);
-          });
-        });
-      }
-    } else if (n == 3) {
-      for (var i = 0; i < 10; i++) {
-        _after(.45 + i * .06, () {
-          final p = origin + dir * (height * (.29 + i * .26));
-          if (i == 0) _blast(p, .5);
-          _add('pillar', p, .2 + i * .015, .35);
-          _hit(p, .57, 18);
-        });
-      }
-    } else {
-      for (var k = 0; k < 3; k++) {
-        _after(.4 + k * .38, () {
-          _blast(position, .52 + k * .4);
-          final count = 6 + k * 3;
-          for (var i = 0; i < count; i++) {
-            final a = i / count * pi * 2;
-            final off = ui.Offset(cos(a) * (.38 + k * .36), sin(a) * (.21 + k * .19));
-            _add('pillar', position + off * height, .12, .55);
-          }
-          _hit(position, .52 + k * .4, 30);
-        });
-      }
+    final target = origin + dir * (height * (id == 'ranger' ? 3.8 : 2.8));
+    final angle = atan2(dir.dy, dir.dx);
+
+    // Ultimate presentation is hero-and-slot specific. Match damage/status
+    // resolution remains authoritative in ArenaMatch; this layer is visual.
+    switch ('$id:$n') {
+      // RANGER — precision, arrows, and living forest energy.
+      case 'ranger:1': // وابل النجوم
+        _add('reticle', target, .58, .72);
+        _add('starArrow', target + ui.Offset(0, -height), .16, .62, pi / 2, ui.Offset(0, height * 2.8));
+        for (var i = 0; i < 9; i++) {
+          final x = (i - 4) * height * .17;
+          _after(i * .055, () => _add(
+            'starArrow',
+            target + ui.Offset(x, -height * (1.1 + (i % 3) * .22)),
+            .16, .62, pi / 2, ui.Offset(0, height * 2.8),
+          ));
+        }
+        break;
+      case 'ranger:2': // السهم الثاقب
+        _add('reticle', target, .36, .55);
+        _add('piercingArrow', origin + dir * (height * .35), .22, .78,
+            angle, dir * (height * 8.5));
+        for (var i = 0; i < 5; i++) {
+          _after(.08 * i, () => _add(
+            'leaf', origin + dir * (height * (.7 + i * .55)),
+            .12, .48, angle + i * .8,
+          ));
+        }
+        break;
+      case 'ranger:3': // حارس الغابة
+        _add('ring', origin, 1.15, .95);
+        _add('leaf', origin, .19, .9, 0);
+        for (var i = 0; i < 12; i++) {
+          final a = i / 12 * pi * 2;
+          _after(i * .035, () => _add(
+            'leaf',
+            origin + ui.Offset(cos(a), sin(a) * .58) * (height * .8),
+            .19, .9, a,
+          ));
+        }
+        _add('reticle', origin, .92, .85);
+        break;
+      case 'ranger:4': // القنص الأسطوري
+        _add('snipeMark', target, .82, 1.05);
+        _add('piercingArrow', origin + dir * (height * .25), .34, .95,
+            angle, dir * (height * 11));
+        _after(.22, () => _add('starArrow', target, .42, .65, angle, dir * height));
+        break;
+
+      // FLAME — eruptions, falling fire, burning runes, and phoenix wings.
+      case 'flame:1': // ثوران الجحيم
+        _add('burnRune', origin, 1.15, 1.05);
+        for (var i = 0; i < 12; i++) {
+          final a = i / 12 * pi * 2;
+          _after(i * .035, () => _add(
+            'flame', origin + ui.Offset(cos(a), sin(a) * .58) * (height * .55),
+            .24, .72, a,
+          ));
+        }
+        break;
+      case 'flame:2': // مذنب اللهب
+        _add('reticle', target, .55, .7);
+        _add('fireMeteor', target + ui.Offset(0, -height * 2.4), .34, .95,
+            0, ui.Offset(0, height * 3.8));
+        _after(.58, () => _add('fireNova', target, .9, .7));
+        break;
+      case 'flame:3': // وسم الاحتراق
+        _add('brandMark', target, .5, .95, angle);
+        for (var i = 1; i <= 5; i++) {
+          final p = origin + dir * (height * (.55 + i * .48));
+          _after(i * .07, () => _add('burnRune', p, .34, .9, angle));
+          _after(i * .07 + .12, () => _add('flame', p, .2, .62, angle));
+        }
+        break;
+      case 'flame:4': // صحوة العنقاء
+        _add('phoenixWing', origin.translate(0, -height * .25), 1.15, 1.45);
+        _add('fireNova', origin, .65, 1.0);
+        for (var i = 0; i < 3; i++) {
+          _after(.28 + i * .28, () => _add(
+            'fireNova', origin, .55 + i * .24, .72,
+          ));
+        }
+        break;
+
+      // SHADOW — vanishing, cross-cuts, poison, and a finishing vortex.
+      case 'shadow:1': // اختفاء قاتل
+        _add('shadowAfterimage', origin, .72, .9, angle);
+        _add('shadowCross', target, .7, .62, angle);
+        _after(.18, () => _add('shadowAfterimage', target, .62, .8, angle));
+        break;
+      case 'shadow:2': // تقاطع الظلال
+        _add('shadowCross', origin, 1.0, .8, angle);
+        _after(.12, () => _add('shadowCross', target, .88, .8, angle + pi / 2));
+        for (var i = 0; i < 4; i++) {
+          _after(i * .09, () => _add(
+            'shadowAfterimage',
+            origin + dir * (height * (.5 + i * .62)),
+            .48, .65, angle,
+          ));
+        }
+        break;
+      case 'shadow:3': // سم العتمة
+        _add('poisonCloud', target, .92, 1.25);
+        for (var i = 0; i < 8; i++) {
+          final a = i / 8 * pi * 2;
+          _after(i * .055, () => _add(
+            'poisonCloud',
+            target + ui.Offset(cos(a), sin(a) * .55) * (height * .42),
+            .34, .82,
+          ));
+        }
+        break;
+      case 'shadow:4': // حكم الظلام
+        _add('darkVortex', target, 1.12, 1.35);
+        _add('shadowCross', target, 1.0, .95, angle);
+        _after(.3, () => _add('darkVortex', target, .62, .85, -angle));
+        break;
+
+      // STORM — targeted lightning, chained strikes, a control field, and a
+      // full-area thunderstorm.
+      case 'storm:1': // صاعقة السماء
+        _add('lightningBolt', target, .42, .72, angle);
+        _add('stormField', target, .48, .62);
+        break;
+      case 'storm:2': // سلسلة الرعد
+        final foes = targets?.call() ?? const <ui.Offset>[];
+        final points = foes.isEmpty
+            ? List<ui.Offset>.generate(5, (i) =>
+                origin + dir * (height * (1.2 + i * .62)))
+            : foes.take(5).toList(growable: false);
+        var previous = origin;
+        for (var i = 0; i < points.length; i++) {
+          final next = points[i];
+          final from = previous;
+          _after(i * .12, () => _add(
+            'chainArc', from, .18, .42, 0, next - from,
+          ));
+          previous = next;
+        }
+        break;
+      case 'storm:3': // حقل العاصفة
+        _add('stormField', target, 1.12, 1.25);
+        for (var i = 0; i < 6; i++) {
+          final a = i / 6 * pi * 2;
+          _after(i * .09, () => _add(
+            'lightningBolt',
+            target + ui.Offset(cos(a), sin(a) * .55) * (height * .68),
+            .22, .62, a,
+          ));
+        }
+        break;
+      case 'storm:4': // طوفان البرق
+        _add('stormField', origin, 1.3, 1.35);
+        for (var i = 0; i < 14; i++) {
+          final a = i / 14 * pi * 2;
+          final p = origin + ui.Offset(cos(a), sin(a) * .58) * (height * .9);
+          _after(i * .045, () => _add('thunderPillar', p, .28, .82, a));
+        }
+        break;
     }
     return true;
   }
@@ -400,9 +520,269 @@ class Hero3D {
     }
   }
 
+  bool _paintUltimateFx(ui.Canvas canvas, _Fx f, double u, double r) {
+    final fade = (1 - u).clamp(0.0, 1.0).toDouble();
+    final center = f.at + f.vel * f.age;
+    final p = ui.Paint()
+      ..blendMode = ui.BlendMode.plus
+      ..color = _tint(fade)
+      ..strokeCap = ui.StrokeCap.round
+      ..strokeJoin = ui.StrokeJoin.round;
+    final light = ui.Paint()
+      ..blendMode = ui.BlendMode.plus
+      ..color = _tint(fade, true)
+      ..strokeCap = ui.StrokeCap.round
+      ..strokeJoin = ui.StrokeJoin.round;
+
+    switch (f.type) {
+      case 'starArrow':
+      case 'piercingArrow':
+        final d = ui.Offset(cos(f.angle), sin(f.angle));
+        final length = f.type == 'piercingArrow' ? r * 2.8 : r * 1.8;
+        final tail = center - d * length;
+        p.strokeWidth = f.type == 'piercingArrow' ? height * .105 : height * .065;
+        canvas.drawLine(tail, center, p);
+        final wing = ui.Offset(-d.dy, d.dx) * (f.type == 'piercingArrow' ? height * .16 : height * .11);
+        final head = ui.Path()
+          ..moveTo(center.dx, center.dy)
+          ..lineTo(center.dx - d.dx * height * .22 + wing.dx,
+              center.dy - d.dy * height * .22 + wing.dy)
+          ..lineTo(center.dx - d.dx * height * .12,
+              center.dy - d.dy * height * .12)
+          ..lineTo(center.dx - d.dx * height * .22 - wing.dx,
+              center.dy - d.dy * height * .22 - wing.dy);
+        canvas.drawPath(head, light..style = ui.PaintingStyle.stroke..strokeWidth = height * .045);
+        canvas.drawCircle(center, height * .055, light);
+        return true;
+      case 'leaf':
+        canvas.save();
+        canvas.translate(center.dx, center.dy);
+        canvas.rotate(f.angle + u * 2.4);
+        final leaf = ui.Path()
+          ..moveTo(0, -r)
+          ..quadraticBezierTo(r * 1.05, -r * .35, 0, r)
+          ..quadraticBezierTo(-r * 1.05, -r * .35, 0, -r)
+          ..close();
+        canvas.drawPath(leaf, p);
+        canvas.drawLine(ui.Offset.zero, ui.Offset(0, r * .78), light..strokeWidth = 1.6);
+        canvas.restore();
+        return true;
+      case 'brandMark':
+        p
+          ..style = ui.PaintingStyle.stroke
+          ..strokeWidth = height * .055;
+        canvas.drawCircle(f.at, r * (.72 + .12 * sin(u * pi)), p);
+        final brand = ui.Path()
+          ..moveTo(f.at.dx, f.at.dy - r * .62)
+          ..lineTo(f.at.dx + r * .34, f.at.dy + r * .32)
+          ..lineTo(f.at.dx, f.at.dy + r * .12)
+          ..lineTo(f.at.dx - r * .34, f.at.dy + r * .32)
+          ..close();
+        canvas.drawPath(brand, light);
+        return true;
+      case 'snipeMark':
+        p
+          ..style = ui.PaintingStyle.stroke
+          ..strokeWidth = height * .045;
+        canvas.drawCircle(center, r * (.45 + u * .55), p);
+        canvas.drawCircle(center, r * .12, light);
+        for (var i = 0; i < 4; i++) {
+          final a = i * pi / 2 + pi / 4;
+          final d = ui.Offset(cos(a), sin(a) * .58);
+          canvas.drawLine(center + d * (r * .62), center + d * r, light);
+        }
+        return true;
+      case 'reticle':
+        p
+          ..style = ui.PaintingStyle.stroke
+          ..strokeWidth = height * .035;
+        canvas.drawCircle(center, r * (.45 + u * .55), p);
+        canvas.drawCircle(center, r * (.2 + u * .2), light);
+        final gap = r * .22;
+        canvas.drawLine(center.translate(-r * .85, 0), center.translate(-gap, 0), p);
+        canvas.drawLine(center.translate(gap, 0), center.translate(r * .85, 0), p);
+        canvas.drawLine(center.translate(0, -r * .85), center.translate(0, -gap), p);
+        canvas.drawLine(center.translate(0, gap), center.translate(0, r * .85), p);
+        return true;
+      case 'flame':
+      case 'fireMeteor':
+        final meteor = f.type == 'fireMeteor';
+        final base = meteor ? center : f.at;
+        if (meteor) {
+          p.strokeWidth = height * .16;
+          canvas.drawLine(base.translate(-r * .2, -r * .5),
+              base.translate(0, r * 1.2), p);
+        }
+        final flamePath = ui.Path()
+          ..moveTo(base.dx - r * .65, base.dy + r * .45)
+          ..quadraticBezierTo(base.dx - r * .3, base.dy - r * .15,
+              base.dx - r * .18, base.dy - r * 1.05)
+          ..quadraticBezierTo(base.dx + r * .05, base.dy - r * .62,
+              base.dx + r * .18, base.dy - r * 1.35)
+          ..quadraticBezierTo(base.dx + r * .9, base.dy - r * .3,
+              base.dx + r * .65, base.dy + r * .45)
+          ..close();
+        canvas.drawPath(flamePath, p);
+        canvas.drawOval(ui.Rect.fromCenter(
+          center: base.translate(0, r * .15), width: r * .65, height: r * .45,
+        ), light);
+        return true;
+      case 'burnRune':
+        p
+          ..style = ui.PaintingStyle.stroke
+          ..strokeWidth = height * .045;
+        canvas.drawCircle(f.at, r * (.7 + .2 * sin(u * pi)), p);
+        final path = ui.Path();
+        for (var i = 0; i < 8; i++) {
+          final a = i / 8 * pi * 2 + f.angle;
+          final point = f.at + ui.Offset(cos(a), sin(a) * .6) * r;
+          if (i == 0) {
+            path.moveTo(point.dx, point.dy);
+          } else {
+            path.lineTo(point.dx, point.dy);
+          }
+        }
+        path.close();
+        canvas.drawPath(path, light);
+        canvas.drawCircle(f.at, r * .18, p);
+        return true;
+      case 'phoenixWing':
+        p
+          ..style = ui.PaintingStyle.stroke
+          ..strokeWidth = height * .09 * fade + 1;
+        final spread = r * (.45 + u * .65);
+        final left = ui.Path()
+          ..moveTo(f.at.dx, f.at.dy)
+          ..cubicTo(f.at.dx - spread * .3, f.at.dy - r,
+              f.at.dx - spread, f.at.dy - r * .8,
+              f.at.dx - spread * 1.15, f.at.dy - r * .15);
+        final right = ui.Path()
+          ..moveTo(f.at.dx, f.at.dy)
+          ..cubicTo(f.at.dx + spread * .3, f.at.dy - r,
+              f.at.dx + spread, f.at.dy - r * .8,
+              f.at.dx + spread * 1.15, f.at.dy - r * .15);
+        canvas.drawPath(left, p);
+        canvas.drawPath(right, light);
+        canvas.drawCircle(f.at.translate(0, -r * .2), r * .16, light);
+        return true;
+      case 'fireNova':
+        p
+          ..style = ui.PaintingStyle.stroke
+          ..strokeWidth = height * .08 * fade + 1;
+        canvas.drawCircle(f.at, r * (.2 + u), p);
+        for (var i = 0; i < 12; i++) {
+          final a = i / 12 * pi * 2;
+          final d = ui.Offset(cos(a), sin(a) * .58);
+          canvas.drawLine(f.at + d * (r * .3), f.at + d * (r * (1 + u * .3)), light);
+        }
+        return true;
+      case 'shadowAfterimage':
+        p
+          ..style = ui.PaintingStyle.stroke
+          ..strokeWidth = height * .075;
+        final body = ui.Rect.fromCenter(
+          center: f.at.translate(0, -height * .48),
+          width: height * (.36 + u * .1),
+          height: height * 1.05,
+        );
+        canvas.drawOval(body, p);
+        canvas.drawOval(body.deflate(height * .11), light);
+        canvas.drawLine(body.topCenter, body.bottomCenter, p);
+        return true;
+      case 'shadowCross':
+        canvas.save();
+        canvas.translate(f.at.dx, f.at.dy - height * .45);
+        canvas.rotate(f.angle);
+        p
+          ..style = ui.PaintingStyle.stroke
+          ..strokeWidth = height * .12 * fade + 1;
+        canvas.drawLine(ui.Offset(-r, -r * .55), ui.Offset(r, r * .55), p);
+        canvas.drawLine(ui.Offset(-r, r * .55), ui.Offset(r, -r * .55), light);
+        canvas.restore();
+        return true;
+      case 'poisonCloud':
+        p
+          ..style = ui.PaintingStyle.fill
+          ..color = _tint(fade * .55);
+        for (var i = 0; i < 5; i++) {
+          final a = i / 5 * pi * 2 + u;
+          final c = f.at + ui.Offset(cos(a), sin(a) * .45) * r * .42;
+          canvas.drawCircle(c, r * (.24 + .06 * sin(u * pi + i)), p);
+        }
+        p
+          ..style = ui.PaintingStyle.stroke
+          ..strokeWidth = height * .025;
+        canvas.drawCircle(f.at, r * (.55 + u * .25), light);
+        return true;
+      case 'darkVortex':
+        p
+          ..style = ui.PaintingStyle.stroke
+          ..strokeWidth = height * .085 * fade + 1;
+        for (var i = 0; i < 4; i++) {
+          final box = ui.Rect.fromCenter(
+            center: f.at,
+            width: r * (1.9 - i * .34),
+            height: r * (1.1 - i * .2),
+          );
+          canvas.drawArc(box, u * 5 + i * pi / 2, pi * 1.35, false, i.isEven ? p : light);
+        }
+        canvas.drawCircle(f.at, r * .12, light);
+        return true;
+      case 'lightningBolt':
+      case 'chainArc':
+      case 'thunderPillar':
+        final start = f.type == 'thunderPillar'
+            ? f.at.translate(0, -height * 1.2)
+            : f.at;
+        final end = f.type == 'chainArc'
+            ? f.at + f.vel
+            : f.type == 'thunderPillar'
+                ? f.at.translate(0, height * .25)
+                : f.at.translate(f.vel.dx == 0 ? 0 : f.vel.dx * .08,
+                    height * .9);
+        final path = ui.Path()..moveTo(start.dx, start.dy);
+        final segments = f.type == 'chainArc' ? 6 : 5;
+        for (var i = 1; i <= segments; i++) {
+          final t = i / segments;
+          final point = ui.Offset(
+            start.dx + (end.dx - start.dx) * t +
+                (i == segments ? 0 : sin(i * 7.1 + f.angle) * height * .12),
+            start.dy + (end.dy - start.dy) * t,
+          );
+          path.lineTo(point.dx, point.dy);
+        }
+        p
+          ..style = ui.PaintingStyle.stroke
+          ..strokeWidth = height * (f.type == 'chainArc' ? .055 : .09) * fade + 1;
+        canvas.drawPath(path, p);
+        canvas.drawPath(path, light..strokeWidth = height * .025);
+        if (f.type == 'thunderPillar') {
+          canvas.drawCircle(f.at, r * (.45 + u * .2), light..style = ui.PaintingStyle.stroke);
+        }
+        return true;
+      case 'stormField':
+        p
+          ..style = ui.PaintingStyle.stroke
+          ..strokeWidth = height * .055 * fade + 1;
+        canvas.drawOval(ui.Rect.fromCenter(
+          center: f.at,
+          width: r * (1.2 + u * .9),
+          height: r * (.65 + u * .5),
+        ), p);
+        for (var i = 0; i < 4; i++) {
+          final a = i / 4 * pi * 2 + u * 2;
+          final d = ui.Offset(cos(a), sin(a) * .55);
+          canvas.drawLine(f.at + d * r * .25, f.at + d * r, light);
+        }
+        return true;
+    }
+    return false;
+  }
+
   void _paintFx(ui.Canvas canvas, _Fx f) {
     final u = (f.age / f.life).clamp(0.0, 1.0).toDouble();
     final r = f.r * height;
+    if (_paintUltimateFx(canvas, f, u, r)) return;
     final p = ui.Paint()
       ..blendMode = ui.BlendMode.plus
       ..color = _tint(1 - u * u);
