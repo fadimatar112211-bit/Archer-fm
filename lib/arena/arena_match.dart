@@ -17,6 +17,23 @@ import 'arena_fog.dart';
 import 'arena_map.dart';
 import 'arena_navigation.dart';
 
+/// Short-lived world-space damage number used by the arena combat overlay.
+class ArenaDamagePopup {
+  ArenaDamagePopup({
+    required this.x,
+    required this.y,
+    required this.damage,
+    this.finisher = false,
+  });
+
+  final double x;
+  final double y;
+  final int damage;
+  final bool finisher;
+  double remainingSeconds = 0.82;
+  double get progress => (1 - remainingSeconds / 0.82).clamp(0.0, 1.0);
+}
+
 /// One authoritative hero in the arena match.
 ///
 /// Rendering (Hero3D) reads this state; combat, movement, health and respawn
@@ -835,6 +852,7 @@ class ArenaMatch {
   final Map<String, ArenaCampState> _campByUnit = {};
   final Map<String, double> _towerCooldowns = {};
   final List<String> _events = [];
+  final List<ArenaDamagePopup> damagePopups = [];
 
   late final MonsterMatchCombatLoop _combatLoop;
   late MonsterMatchRuntime _runtime;
@@ -1068,6 +1086,17 @@ class ArenaMatch {
     addEvent('فاز $winner ($reason)');
   }
 
+  void _showDamagePopup(double x, double y, double damage,
+      {bool finisher = false}) {
+    damagePopups.add(ArenaDamagePopup(
+      x: x,
+      y: y,
+      damage: damage.round(),
+      finisher: finisher,
+    ));
+    if (damagePopups.length > 36) damagePopups.removeAt(0);
+  }
+
   void addEvent(String message) {
     _events.insert(0, message);
     if (_events.length > 12) _events.removeRange(12, _events.length);
@@ -1079,6 +1108,10 @@ class ArenaMatch {
     if (elapsed.isNegative) throw ArgumentError.value(elapsed, 'elapsed');
     if (elapsed == Duration.zero || isOver) return;
     final seconds = elapsed.inMicroseconds / 1e6;
+    for (final popup in damagePopups) {
+      popup.remainingSeconds -= seconds;
+    }
+    damagePopups.removeWhere((popup) => popup.remainingSeconds <= 0);
     _now = _now.add(elapsed);
     elapsedMatch += elapsed;
     for (final h in heroes) {
@@ -1458,7 +1491,7 @@ class ArenaMatch {
     s = s.clamp(0, combo - 1).toInt();
     final dmg = comboDamage[s] * damageScale(hero) * hero.weaponMultiplier;
     if (s == combo - 1) {
-      return _damageArea(hero, hero.x, hero.y, 3.2, dmg) > 0;
+      return _damageArea(hero, hero.x, hero.y, 3.2, dmg, showPopups: true, finisher: true) > 0;
     }
     if (!_attackNearest(hero, dmg)) return false;
     // Multi-target weapons also strike the next nearest enemies in reach.
@@ -1469,7 +1502,7 @@ class ArenaMatch {
           .take(hero.weaponTargets - 1)
           .where((t) => map.lineOfSight(hero.x, hero.y, _posX(t), _posY(t)));
       for (final t in extra.toList()) {
-        _hit(hero, t, dmg * 0.7);
+        _hit(hero, t, dmg * 0.7, showPopup: true);
       }
     }
     return true;
@@ -1682,7 +1715,17 @@ class ArenaMatch {
 
   /// One ability hit with kill rewards and an optional lingering effect.
   void _hit(ArenaHeroState hero, Object target, double dmg,
-      {StatusEffect Function()? effect}) {
+      {StatusEffect Function()? effect, bool showPopup = false}) {
+    if (showPopup) {
+      switch (target) {
+        case MonsterUnit unit:
+          _showDamagePopup(unit.positionX, unit.positionY, dmg);
+        case ArenaHeroState other:
+          _showDamagePopup(other.x, other.y, dmg);
+        case ArenaCrystal crystal:
+          _showDamagePopup(crystal.x, crystal.y, dmg);
+      }
+    }
     switch (target) {
       case MonsterUnit unit:
         if (unit.applyDamage(dmg)) {
@@ -1712,7 +1755,8 @@ class ArenaMatch {
   }
 
   int _damageArea(
-      ArenaHeroState hero, double cx, double cy, double radius, double dmg) {
+      ArenaHeroState hero, double cx, double cy, double radius, double dmg,
+      {bool showPopups = false, bool finisher = false}) {
     final r2 = radius * radius;
     var hits = 0;
     for (final unit in _runtime.liveUnits.toList()) {
@@ -1720,6 +1764,9 @@ class ArenaMatch {
       final dx = unit.positionX - cx, dy = unit.positionY - cy;
       if (dx * dx + dy * dy > r2) continue;
       hits++;
+      if (showPopups) {
+        _showDamagePopup(unit.positionX, unit.positionY, dmg, finisher: finisher);
+      }
       if (unit.applyDamage(dmg)) {
         grantXp(hero, _xpForMonster(unit));
         _addScore(hero.ownerId, scoreMonsterKill);
@@ -1732,6 +1779,9 @@ class ArenaMatch {
       final dx = other.x - cx, dy = other.y - cy;
       if (dx * dx + dy * dy > r2) continue;
       hits++;
+      if (showPopups) {
+        _showDamagePopup(other.x, other.y, dmg, finisher: finisher);
+      }
       if (other.applyDamage(dmg)) {
         _onHeroDeath(other, killerOwnerId: hero.ownerId);
         grantXp(hero, 50);
@@ -1744,6 +1794,9 @@ class ArenaMatch {
       final dx = c.x - cx, dy = c.y - cy;
       if (dx * dx + dy * dy > r2) continue;
       hits++;
+      if (showPopups) {
+        _showDamagePopup(c.x, c.y, dmg, finisher: finisher);
+      }
       if (c.applyDamage(dmg)) {
         _onCrystalDestroyed(c);
         grantXp(hero, 40);
@@ -1822,6 +1875,7 @@ class ArenaMatch {
     }
 
     if (monster != null) {
+      _showDamagePopup(monster.positionX, monster.positionY, dmg);
       if (monster.applyDamage(dmg)) {
         grantXp(hero, _xpForMonster(monster));
         _addScore(hero.ownerId, scoreMonsterKill);
@@ -1832,6 +1886,7 @@ class ArenaMatch {
       return true;
     }
     if (enemy != null) {
+      _showDamagePopup(enemy.x, enemy.y, dmg);
       if (enemy.applyDamage(dmg)) {
         _onHeroDeath(enemy, killerOwnerId: hero.ownerId);
         grantXp(hero, 50);
@@ -1841,6 +1896,7 @@ class ArenaMatch {
       return true;
     }
     if (crystal != null) {
+      _showDamagePopup(crystal.x, crystal.y, dmg);
       if (crystal.applyDamage(dmg)) {
         _onCrystalDestroyed(crystal);
         grantXp(hero, 40);
