@@ -281,9 +281,12 @@ class _Arena3DRendererState extends State<Arena3DRenderer>
   void _playAnimation(String id, _Arena3DActor actor, String desired) {
     final clips = _clips[actor.assetKey];
     if (clips == null || clips.isEmpty) return;
+    // GLBs currently expose one attack and one skill clip each. Keep
+    // the logical combo/ultimate slot in actor.animation so every hit/slot
+    // restarts the corresponding GLB clip, while resolving its shared clip name.
     final wanted = desired.startsWith('attack:')
         ? 'attack'
-        : desired.toLowerCase();
+        : (desired.startsWith('skill:') ? 'skill' : desired.toLowerCase());
     ModelAnimation? selected;
     for (final item in clips) {
       if (item.name.toLowerCase() == wanted) {
@@ -314,7 +317,8 @@ class _Arena3DRendererState extends State<Arena3DRenderer>
 
   String _heroClip(String animation, int attackSerial) {
     if (animation.startsWith('attack')) return 'attack:$attackSerial';
-    if (animation.startsWith('ult') || animation == 'skill') return 'skill';
+    if (animation.startsWith('ult')) return 'skill:${animation.substring(3)}';
+    if (animation == 'skill') return 'skill:1';
     if (animation == 'dash') return 'dodge';
     if (animation == 'hurt') return 'hit';
     if (animation == 'death') return 'death';
