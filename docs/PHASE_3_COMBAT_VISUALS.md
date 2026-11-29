@@ -21,17 +21,17 @@ abilities remain separate and are not part of the five-hit combo.
   the Filament 3D world is active, without drawing a duplicate 2D hero model.
 - Added five colored combo pips and a compact progress label above heroes while
   a combo is active. The tint follows the hero identity.
-- Added automated tests for all five steps, attack serial progression, and
-  combo timeout/reset behavior.
+- Added floating world-space damage numbers, with a stronger fifth-hit marker.
+- Added hero and monster hit reactions when health decreases.
+- Added automated tests for all five steps, attack serial progression, combo
+  timeout/reset behavior, and fifth-hit damage feedback.
 
 ## Validation still required
 
 - Run `flutter analyze` and the full `flutter test` suite on this branch.
 - Verify that every hero's GLB attack clip restarts for each of the five hits.
-- Visually inspect the five-hit combo in the actual 3D arena on an Android
-  device/emulator, including the final-hit burst and the combo pips.
+- Visually inspect the five-hit combo in the actual 3D arena during the single
+  combined Android emulator run after the remaining feature phases.
 - Confirm that the attack and joystick controls remain unchanged.
 
-This phase is not considered visually accepted until the in-game check is
-completed. Damage-number placement and broader hit-reaction polish remain
-follow-up work if the visual check shows they are still needed.
+This phase is code-complete pending the combined in-game visual acceptance.
