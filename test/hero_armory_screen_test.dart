@@ -25,7 +25,7 @@ void main() {
     await tester.drag(find.byType(ListView), const Offset(0, -700));
     await tester.pumpAndSettle();
     expect(find.text('القنص الأسطوري'), findsOneWidget);
-    expect(find.textContaining('خمس ضربات متتابعة مستقلة'), findsOneWidget);
+    expect(find.textContaining('خمس ضربات متتابعة بنظام الكومبو'), findsOneWidget);
 
     await tester.drag(find.byType(ListView), const Offset(0, 700));
     await tester.pumpAndSettle();
