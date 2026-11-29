@@ -243,4 +243,44 @@ void main() {
     );
     expect(path, isNull);
   });
+
+  test('four ultimates unlock at levels 1, 10, 20 and 30 independently of combo', () {
+    final hero = match.localHero;
+    hero.comboStep = 3;
+
+    for (var slot = 1; slot <= 4; slot++) {
+      final unlockLevel = ArenaMatch.ultUnlockLevels[slot - 1];
+      if (unlockLevel > 1) {
+        hero.level = unlockLevel - 1;
+        expect(
+          match.canUseUltimate(hero, slot),
+          isFalse,
+          reason: 'ultimate $slot must remain locked before level $unlockLevel',
+        );
+      }
+      hero
+        ..level = unlockLevel
+        ..energy = 1000;
+      expect(
+        match.canUseUltimate(hero, slot),
+        isTrue,
+        reason: 'ultimate $slot should unlock at level $unlockLevel',
+      );
+      expect(match.ultimateWithHero(hero, slot), isTrue);
+      expect(hero.ultCooldowns[slot - 1], greaterThan(0));
+      expect(hero.comboStep, 3,
+          reason: 'ultimate abilities must not advance or reset the 5-hit combo');
+    }
+  });
+
+  test('every hero has four named ultimates and the same unlock milestones', () {
+    expect(ArenaMatch.abilityNamesAr.keys,
+        containsAll(['ranger', 'flame', 'shadow', 'storm']));
+    for (final names in ArenaMatch.abilityNamesAr.values) {
+      expect(names, hasLength(4));
+      expect(names.every((name) => name.isNotEmpty), isTrue);
+    }
+    expect(ArenaMatch.ultUnlockLevels, [1, 10, 20, 30]);
+    expect(ArenaMatch.maxLevel, 40);
+  });
 }
