@@ -199,8 +199,10 @@ jobs:
           name: archer-fm-android-validation
           path: |
             build/app/outputs/flutter-apk/app-debug.apk
-            build/archer-fm-launch.png
-            build/archer-fm-launch-recovered.png
-            build/android-logcat-before-recovery.txt
-            build/android-logcat-after-recovery.txt
+            build/archer-fm-home.png
+            build/archer-fm-home.xml
+            build/archer-fm-setup.xml
+            build/archer-fm-arena.png
+            build/arena-activity.txt
+            build/android-logcat-smoke.txt
           retention-days: 14
