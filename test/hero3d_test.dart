@@ -50,12 +50,19 @@ void main() {
       for (var step = 0; step < 5; step++) {
         hero.attack();
         hero.update(delays[step]);
+        // Ranged hit callbacks are staggered after the projectile launches.
+        hero.update(.01);
 
         final effects = hero.activeEffectTypes;
         expect(
           effects,
           contains((id == 'ranger' || id == 'storm') ? 'shot' : 'arc'),
           reason: '$id combo hit ${step + 1} must render its strike effect',
+        );
+        expect(
+          effects,
+          contains('impact'),
+          reason: '$id combo hit ${step + 1} must render an impact burst',
         );
 
         if (step == 4 && id != 'ranger' && id != 'storm') {
