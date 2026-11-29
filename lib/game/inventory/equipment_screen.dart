@@ -75,7 +75,9 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('الأبطال والمعدات'),
+          backgroundColor: const Color(0xFF172720),
+          foregroundColor: Colors.white,
+          title: const Text('تطوير الأبطال والمعدات'),
           actions: [
             if (inv != null)
               Padding(
@@ -89,7 +91,16 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
         ),
         body: inv == null
             ? const Center(child: CircularProgressIndicator())
-            : _body(inv),
+            : DecoratedBox(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFF203A30), Color(0xFF101A18)],
+                  ),
+                ),
+                child: _body(inv),
+              ),
       ),
     );
   }
@@ -120,6 +131,8 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
           final level = inv.heroLevel(_heroId);
           final maxed = level >= Inventory.maxHeroLevel;
           return Card(
+            color: const Color(0xDD1B2A25),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: heroCatalog.firstWhere((h) => h.id == _heroId).theme.accent.withValues(alpha: .28))),
             key: const ValueKey('hero-upgrade-card'),
             child: ListTile(
               leading: const Icon(Icons.military_tech),
@@ -187,6 +200,8 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
         : 'تطوير: 🪙${EquipmentBalance.upgradeCoinCost(item.rarity, item.level)}'
             ' + ${EquipmentBalance.upgradeMaterialCost(item.rarity, item.level)} ${item.slot.material.nameAr}';
     return Card(
+      color: const Color(0xDD1B2A25),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: item.rarity.color.withValues(alpha: .3))),
       key: ValueKey('item-${item.uid}'),
       child: Padding(
         padding: const EdgeInsets.all(10),
