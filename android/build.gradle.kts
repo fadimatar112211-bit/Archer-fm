@@ -25,7 +25,9 @@ subprojects {
 subprojects {
     if (name == "stage_3d") {
         tasks.matching {
-            it.name == "generateReleaseLintModel" || it.name == "lintVitalAnalyzeRelease"
+            it.name == "generateReleaseLintModel" ||
+                it.name == "generateReleaseLintVitalModel" ||
+                it.name == "lintVitalAnalyzeRelease"
         }.configureEach {
             dependsOn("compileFilamentMaterials")
         }
