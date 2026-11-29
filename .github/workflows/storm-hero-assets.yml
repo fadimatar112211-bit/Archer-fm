@@ -121,7 +121,9 @@ jobs:
           flutter analyze --no-fatal-infos
           flutter test
 
+      # APK generation is paused until the user explicitly authorizes it.
       - name: Build Android debug APK
+        if: false
         run: flutter build apk --debug
 
       - name: Upload generated Storm assets
