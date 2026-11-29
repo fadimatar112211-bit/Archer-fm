@@ -580,6 +580,18 @@ class Hero3D {
           ..close();
         canvas.drawPath(brand, light);
         return true;
+      case 'snipeMark':
+        p
+          ..style = ui.PaintingStyle.stroke
+          ..strokeWidth = height * .045;
+        canvas.drawCircle(center, r * (.45 + u * .55), p);
+        canvas.drawCircle(center, r * .12, light);
+        for (var i = 0; i < 4; i++) {
+          final a = i * pi / 2 + pi / 4;
+          final d = ui.Offset(cos(a), sin(a) * .58);
+          canvas.drawLine(center + d * (r * .62), center + d * r, light);
+        }
+        return true;
       case 'reticle':
         p
           ..style = ui.PaintingStyle.stroke
