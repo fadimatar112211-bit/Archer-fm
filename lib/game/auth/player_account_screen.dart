@@ -224,8 +224,11 @@ class _PlayerAccountScreenState extends State<PlayerAccountScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Directionality(textDirection: TextDirection.rtl, child: Scaffold(
+      backgroundColor: const Color(0xFF101A18),
       appBar: AppBar(
+        backgroundColor: const Color(0xFF172720),
+        foregroundColor: Colors.white,
         title: const Text('حساب اللاعب'),
         centerTitle: true,
         actions: [
@@ -236,7 +239,7 @@ class _PlayerAccountScreenState extends State<PlayerAccountScreen> {
           ),
         ],
       ),
-      body: _loading
+      body: DecoratedBox(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF203A30), Color(0xFF101A18)])), child: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
               ? Center(
@@ -380,7 +383,7 @@ class _PlayerAccountScreenState extends State<PlayerAccountScreen> {
                     ],
                   ),
                 ),
-    );
+    ));
   }
 
   Widget _weaponPurchaseTile(HeroWeapon weapon) {
