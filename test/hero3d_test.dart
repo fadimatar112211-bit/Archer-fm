@@ -90,9 +90,9 @@ void main() {
     };
 
     for (final entry in signatures.entries) {
-      final hero = Hero3D(entry.key, height: 90);
-      await hero.load();
       for (var slot = 1; slot <= 4; slot++) {
+        final hero = Hero3D(entry.key, height: 90);
+        await hero.load();
         expect(hero.ultimate(slot), isTrue,
             reason: '${entry.key} ultimate $slot should activate');
         hero.update(.08);
@@ -101,9 +101,8 @@ void main() {
           contains(entry.value[slot - 1]),
           reason: '${entry.key} ultimate $slot needs its signature effect',
         );
-        hero.update(2.5);
+        hero.dispose();
       }
-      hero.dispose();
     }
-  });
+  });;
 }
