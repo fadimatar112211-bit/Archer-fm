@@ -53,13 +53,13 @@ jobs:
         run: cp build/app/outputs/flutter-apk/app-release.apk archer-fm.apk
 
       - name: Publish on the Releases page
-        if: false
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: apk-${{ github.ref_name == 'main' && 'main' || 'test' }}-${{ github.run_number }}
-          name: Archer FM — نسخة تجريبية ${{ github.run_number }} (${{ github.ref_name }})
+          tag_name: apk-main-${{ github.run_number }}
+          name: Archer FM — نسخة تجريبية ${{ github.run_number }}
           target_commitish: ${{ github.sha }}
-          prerelease: ${{ github.ref_name != 'main' }}
+          prerelease: false
           make_latest: true
           files: archer-fm.apk
           body: |
