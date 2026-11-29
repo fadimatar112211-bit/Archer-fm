@@ -24,6 +24,9 @@ jobs:
       - name: Stage existing GLB assets without committing duplicate binaries
         run: |
           mkdir -p tools/arena_3d_spike/assets/maps/arena
+          mkdir -p tools/arena_3d_spike/lib/arena
+          cp lib/arena/arena_map.dart tools/arena_3d_spike/lib/arena/arena_map.dart
+          cp lib/arena/arena_3d_terrain_data.dart tools/arena_3d_spike/lib/arena/arena_3d_terrain_data.dart
           cp assets/heroes/ranger/model/ranger_animated.glb tools/arena_3d_spike/assets/ranger_animated.glb
           cp assets/monsters/stone-golem/stone-golem.glb tools/arena_3d_spike/assets/stone-golem.glb
           cp assets/maps/arena/archer_fm_map.json tools/arena_3d_spike/assets/maps/arena/archer_fm_map.json
