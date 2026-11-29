@@ -72,6 +72,27 @@ void main() {
     }
   });
 
+  test('heroes capture control points after holding them uncontested', () {
+    final pointState = match.controlPoints.firstWhere(
+      (state) => state.point.id != 'CentralAltar',
+    );
+    final hero = match.heroes.first;
+    for (final other in match.heroes.skip(1)) {
+      other.x = 40;
+      other.y = 40;
+    }
+    hero.x = pointState.point.x;
+    hero.y = pointState.point.y;
+
+    for (var i = 0; i < 9; i++) {
+      match.update(const Duration(seconds: 1));
+    }
+
+    expect(pointState.ownerId, hero.ownerId);
+    expect(pointState.capturingOwnerId, isNull);
+    expect(pointState.captureProgress, 0);
+  });
+
   test('goblin camps spawn after 30 seconds', () {
     final goblinCamps = match.camps
         .where((camp) => camp.camp.type == ArenaCampType.goblin)
