@@ -28,7 +28,7 @@ void main() {
       expect(hero.anim, 'attack${step + 1}');
       expect(hero.comboCount, step + 1);
       expect(hero.attackSerial, step + 1);
-      hero.update(.11);
+      hero.update(const [.12, .12, .14, .17, .32][step]);
       expect(strikes, contains(step));
       hero.update(hitDurations[step]);
     }
