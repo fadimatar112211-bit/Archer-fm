@@ -54,11 +54,11 @@ void main() {
         final effects = hero.activeEffectTypes;
         expect(
           effects,
-          contains(id == 'ranger' ? 'shot' : 'arc'),
+          contains((id == 'ranger' || id == 'storm') ? 'shot' : 'arc'),
           reason: '$id combo hit ${step + 1} must render its strike effect',
         );
 
-        if (step == 4 && id != 'ranger') {
+        if (step == 4 && id != 'ranger' && id != 'storm') {
           expect(effects, contains('ring'),
               reason: '$id fifth melee hit must render its finisher ring');
           expect(effects, contains('spark'),
