@@ -11,6 +11,8 @@ void main() {
       Offset(0, 1),
       Offset(0, -1),
       Offset(1, 1),
+      Offset(-1, 1),
+      Offset(1, -1),
       Offset(-1, -1),
     ];
 
@@ -26,6 +28,23 @@ void main() {
       expect(projected.dx, closeTo(screenDirection.dx * 10, 1e-8));
       expect(projected.dy, closeTo(screenDirection.dy * 10, 1e-8));
     }
+  });
+
+  test('world facing vectors project back to the intended screen direction', () {
+    const directions = <Offset>[
+      Offset(1, 0), Offset(-1, 0), Offset(0, 1), Offset(0, -1),
+      Offset(1, 1), Offset(-1, 1), Offset(1, -1), Offset(-1, -1),
+    ];
+    for (final screenDirection in directions) {
+      final worldDirection = ArenaCamera.screenVectorToWorld(screenDirection);
+      final projected = ArenaCamera.worldVectorToScreen(worldDirection);
+      expect(projected.dx, closeTo(screenDirection.dx * 10, 1e-8));
+      expect(projected.dy, closeTo(screenDirection.dy * 10, 1e-8));
+    }
+  });
+
+  test('default camera starts slightly closer to the arena', () {
+    expect(ArenaCamera().zoom, 18.5);
   });
 
   test('moving down on screen maps to down, not up', () {
