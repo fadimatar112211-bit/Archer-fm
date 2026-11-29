@@ -49,7 +49,7 @@ jobs:
               "lib/arena/arena_map.dart",
               "lib/arena/arena_match.dart",
               "lib/arena/arena_screen.dart",
-              "lib/game/render3d/sprite_actor_clip_resolver.dart",
+              "lib/game/render3/sprite_actor_clip_resolver.dart",
               "lib/hero/hero3d.dart",
               "lib/hero/hero_viewer_screen.dart",
               "lib/main.dart",
