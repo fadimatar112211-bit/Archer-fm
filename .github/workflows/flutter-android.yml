@@ -10,7 +10,7 @@ concurrency:
 on:
   workflow_dispatch:
   push:
-    branches: [main, integration/additive-unified-merge, feature/phase-3-combat-visuals, feature/phase-4-ultimate-visuals, feature/match-rules-foundation, feature/phase-5-account-cloud-persistence]
+    branches: [main, integration/additive-unified-merge, feature/phase-3-combat-visuals, feature/phase-4-ultimate-visuals, feature/combined-phase-3-4-main, feature/match-rules-foundation, feature/phase-5-account-cloud-persistence]
     paths:
       - 'lib/**'
       - 'test/**'
