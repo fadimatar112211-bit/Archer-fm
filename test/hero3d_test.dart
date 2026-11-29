@@ -38,6 +38,40 @@ void main() {
     hero.dispose();
   });
 
+  test('every hero combo step emits a visible strike effect, with a fifth-hit finisher', () async {
+    const heroes = ['ranger', 'flame', 'shadow', 'storm'];
+    const delays = [.10, .10, .12, .15, .30];
+    const clipDurations = [.20, .20, .24, .30, .55];
+
+    for (final id in heroes) {
+      final hero = Hero3D(id, height: 90);
+      await hero.load();
+
+      for (var step = 0; step < 5; step++) {
+        hero.attack();
+        hero.update(delays[step]);
+
+        final effects = hero.activeEffectTypes;
+        expect(
+          effects,
+          contains(id == 'ranger' ? 'shot' : 'arc'),
+          reason: '$id combo hit ${step + 1} must render its strike effect',
+        );
+
+        if (step == 4 && id != 'ranger') {
+          expect(effects, contains('ring'),
+              reason: '$id fifth melee hit must render its finisher ring');
+          expect(effects, contains('spark'),
+              reason: '$id fifth melee hit must render impact sparks');
+        }
+
+        hero.update(clipDurations[step]);
+      }
+
+      hero.dispose();
+    }
+  });
+
   test('Hero3D resets the combo after its link window expires', () async {
     final hero = Hero3D('shadow', height: 90);
     await hero.load();
