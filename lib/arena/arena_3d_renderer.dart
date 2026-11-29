@@ -174,7 +174,9 @@ class _Arena3DRendererState extends State<Arena3DRenderer> {
         x: hero.x,
         z: hero.y,
         yaw: yaw,
-        animation: _heroClip(animation),
+        // Include the strike serial so every buffered combo hit restarts the
+        // GLB attack clip, even when two adjacent hits use the same clip.
+        animation: _heroClip(animation, view?.attackSerial ?? 0),
       );
     }
 
@@ -263,7 +265,9 @@ class _Arena3DRendererState extends State<Arena3DRenderer> {
   void _playAnimation(String id, _Arena3DActor actor, String desired) {
     final clips = _clips[actor.assetKey];
     if (clips == null || clips.isEmpty) return;
-    final wanted = desired.toLowerCase();
+    final wanted = desired.startsWith('attack:')
+        ? 'attack'
+        : desired.toLowerCase();
     ModelAnimation? selected;
     for (final item in clips) {
       if (item.name.toLowerCase() == wanted) {
@@ -283,7 +287,7 @@ class _Arena3DRendererState extends State<Arena3DRenderer> {
     _models.playAnimation(
       actor.instance,
       animationIndex: clip.index,
-      loop: desired == 'idle' || desired == 'run' || desired == 'walk',
+      loop: wanted == 'idle' || wanted == 'run' || wanted == 'walk',
     );
     _actors[id] = _Arena3DActor(
       instance: actor.instance,
@@ -292,8 +296,8 @@ class _Arena3DRendererState extends State<Arena3DRenderer> {
     );
   }
 
-  String _heroClip(String animation) {
-    if (animation.startsWith('attack')) return 'attack';
+  String _heroClip(String animation, int attackSerial) {
+    if (animation.startsWith('attack')) return 'attack:$attackSerial';
     if (animation.startsWith('ult') || animation == 'skill') return 'skill';
     if (animation == 'dash') return 'dodge';
     if (animation == 'hurt') return 'hit';
