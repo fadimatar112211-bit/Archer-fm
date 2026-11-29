@@ -1,12 +1,17 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart' hide BoxShape;
+import 'package:flutter/services.dart';
+import '../../../lib/arena/arena_3d_terrain_data.dart';
+import '../../../lib/arena/arena_map.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:stage_3d/stage_3d.dart';
 
 const _camera = StageCamera.orbit(
   target: Vector3(0, 0.8, 0),
   yaw: -0.55,
-  pitch: 0.42,
-  distance: 8,
+  pitch: 0.68,
+  distance: 76,
 );
 
 void main() => runApp(const Arena3DSpikeApp());
@@ -41,7 +46,7 @@ class _Arena3DSpikeSceneState extends State<Arena3DSpikeScene>
   late final RenderModelController _models;
   late final PhysicsBodyComponent _rangerBody;
   late final RenderModelComponent _rangerModel;
-  late final List<TexturedMeshPrototype> _meshes;
+  late List<TexturedMeshPrototype> _meshes;
   Duration? _lastTick;
   String _status = 'Waiting for Filament renderer';
 
@@ -67,12 +72,13 @@ class _Arena3DSpikeSceneState extends State<Arena3DSpikeScene>
         ),
       );
     _models = RenderModelController();
-    _meshes = [_groundMesh()];
+    _meshes = [];
+    _loadArenaTerrain();
 
     final ground = PhysicsBodyComponent(
       _world,
       settings: const RigidBodySettings(
-        shape: BoxShape(halfWidth: 5, halfHeight: 0.15, halfDepth: 5),
+        shape: BoxShape(halfWidth: 48, halfHeight: 0.15, halfDepth: 48),
         motionType: MotionType.static,
         transform: PhysicsTransform(position: Vector3(0, -0.15, 0)),
       ),
