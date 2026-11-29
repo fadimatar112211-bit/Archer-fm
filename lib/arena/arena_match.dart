@@ -1103,6 +1103,7 @@ class ArenaMatch {
     _updateCampSpawns(seconds);
     _updateHeroPaths(seconds);
     _updateTowers(seconds);
+    _updateControlPoints(seconds);
     _updateMines(seconds);
     _updateWildSpawns(seconds);
     _updatePiles(seconds);
@@ -1294,6 +1295,52 @@ class ArenaMatch {
     final camp = _campByUnit[unit.id];
     if (camp == null) return 'وحش';
     return campLabel(camp.camp.type);
+  }
+
+  /// Captures neutral control points when exactly one player's hero is nearby.
+  /// The central altar remains locked while the crystal-drake camp is active.
+  void _updateControlPoints(double seconds) {
+    final drakeAlive = camps.any((state) =>
+        state.camp.type == ArenaCampType.crystalDrake && state.aliveCount > 0);
+    for (final state in controlPoints) {
+      final point = state.point;
+      if (point.id == 'CentralAltar' && drakeAlive) {
+        state.capturingOwnerId = null;
+        state.captureProgress = 0;
+        continue;
+      }
+      final owners = <String>{};
+      for (final hero in heroes) {
+        if (!hero.isAlive) continue;
+        final dx = hero.x - point.x;
+        final dy = hero.y - point.y;
+        if (dx * dx + dy * dy <= point.captureRadius * point.captureRadius) {
+          owners.add(hero.ownerId);
+        }
+      }
+      if (owners.length != 1) {
+        state.capturingOwnerId = null;
+        state.captureProgress = math.max(0, state.captureProgress - seconds);
+        continue;
+      }
+      final owner = owners.single;
+      if (state.ownerId == owner) {
+        state.capturingOwnerId = null;
+        state.captureProgress = 0;
+        continue;
+      }
+      if (state.capturingOwnerId != owner) {
+        state.capturingOwnerId = owner;
+        state.captureProgress = 0;
+      }
+      state.captureProgress += seconds;
+      if (state.captureProgress >= ArenaControlPointState.captureSeconds) {
+        state.ownerId = owner;
+        state.capturingOwnerId = null;
+        state.captureProgress = 0;
+        addEvent('سيطر $owner على ${point.id}');
+      }
+    }
   }
 
   void _tickMonsters(Duration elapsed) {
