@@ -244,7 +244,7 @@ void main() {
       await tester.pump();
 
       expect(find.text('الفائز: أنت'), findsOneWidget);
-      expect(find.text('العودة للقائمة الرئيسية'), findsOneWidget);
+      expect(find.text('العودة للقلعة'), findsOneWidget);
       expect(find.byType(VirtualJoystick), findsNothing);
       expect(find.text('هجوم'), findsNothing);
       expect(tester.takeException(), isNull);

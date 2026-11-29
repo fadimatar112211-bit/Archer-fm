@@ -331,12 +331,12 @@ class _HeroViewerScreenState extends State<HeroViewerScreen>
   Widget build(BuildContext context) {
     final manifest = _manifest;
     final theme = _theme;
-    return Scaffold(
+    return Directionality(textDirection: TextDirection.rtl, child: Scaffold(
       backgroundColor: theme.stageBottom,
       appBar: AppBar(
         backgroundColor: theme.stageTop,
         foregroundColor: const Color(0xFFE4F2E7),
-        title: Text('Archer FM · ${_hero.nameEn}'),
+        title: Text('قاعة الأبطال · ${_hero.nameAr}'),
         actions: [
           IconButton(
             tooltip: 'تجهيز المباراة',
@@ -366,6 +366,8 @@ class _HeroViewerScreenState extends State<HeroViewerScreen>
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                Container(padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12), decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), gradient: LinearGradient(colors: [theme.stageTop, theme.stageBottom]), border: Border.all(color: theme.accent.withAlpha(100))), child: Row(children: [Icon(Icons.workspace_premium, color: theme.accent, size: 28), const SizedBox(width: 10), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('قاعة الأبطال', style: TextStyle(color: theme.accent, fontWeight: FontWeight.w900, fontSize: 17)), const Text('اختر بطلك وشاهد تفاصيله وحركاته القتالية', style: TextStyle(color: Color(0xFFAFC8B6), fontSize: 11))]))])),
+                const SizedBox(height: 12),
                 _buildHeroPicker(),
                 const SizedBox(height: 12),
                 _buildStage(manifest),
@@ -394,7 +396,7 @@ class _HeroViewerScreenState extends State<HeroViewerScreen>
           ),
         ),
       ),
-    );
+    ));
   }
 
   Widget _buildHeroPicker() {
