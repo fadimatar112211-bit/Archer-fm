@@ -24,6 +24,8 @@ class Arena3DRenderer extends StatefulWidget {
     required this.camera,
     required this.heroes,
     required this.monsters,
+    this.onReady,
+    this.onError,
   });
 
   final ArenaMap map;
@@ -31,6 +33,8 @@ class Arena3DRenderer extends StatefulWidget {
   final ArenaCamera camera;
   final Map<String, Hero3D> heroes;
   final Map<String, Monster3D> monsters;
+  final VoidCallback? onReady;
+  final ValueChanged<String>? onError;
 
   @override
   State<Arena3DRenderer> createState() => _Arena3DRendererState();
@@ -129,8 +133,10 @@ class _Arena3DRendererState extends State<Arena3DRenderer> {
       }
       _rendererReady = true;
       _syncActors();
+      widget.onReady?.call();
       if (mounted) setState(() {});
     } catch (error) {
+      widget.onError?.call(error.toString());
       if (mounted) setState(() => _error = error.toString());
     }
   }
@@ -265,10 +271,15 @@ class _Arena3DRendererState extends State<Arena3DRenderer> {
         break;
       }
     }
-    selected ??= clips.where(
-      (item) => item.name.toLowerCase().contains(wanted),
-    ).first;
-    final clip = selected;
+    if (selected == null) {
+      for (final item in clips) {
+        if (item.name.toLowerCase().contains(wanted)) {
+          selected = item;
+          break;
+        }
+      }
+    }
+    final clip = selected ?? clips.first;
     _models.playAnimation(
       actor.instance,
       animationIndex: clip.index,
