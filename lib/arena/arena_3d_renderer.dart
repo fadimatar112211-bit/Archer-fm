@@ -105,7 +105,7 @@ class _Arena3DRendererState extends State<Arena3DRenderer> {
     final x = widget.camera.targetX;
     final z = widget.camera.targetY;
     final y = widget.map.heightAtWorld(x, z) + 1.1;
-    final distance = (1400 / widget.camera.zoom).clamp(48.0, 155.0);
+    final distance = (1400 / widget.camera.zoom).clamp(48.0, 155.0).toDouble();
     _viewport.setCamera(StageCamera.orbit(
       target: Vector3(x, y, z),
       yaw: -0.55,
@@ -258,10 +258,17 @@ class _Arena3DRendererState extends State<Arena3DRenderer> {
     final clips = _clips[actor.assetKey];
     if (clips == null || clips.isEmpty) return;
     final wanted = desired.toLowerCase();
-    final clip = clips.where((item) => item.name.toLowerCase() == wanted).firstOrNull ??
-        clips.where((item) => item.name.toLowerCase().contains(wanted)).firstOrNull ??
-        clips.where((item) => item.name.toLowerCase() == 'idle').firstOrNull ??
-        clips.first;
+    ModelAnimation? selected;
+    for (final item in clips) {
+      if (item.name.toLowerCase() == wanted) {
+        selected = item;
+        break;
+      }
+    }
+    selected ??= clips.where(
+      (item) => item.name.toLowerCase().contains(wanted),
+    ).first;
+    final clip = selected;
     _models.playAnimation(
       actor.instance,
       animationIndex: clip.index,
