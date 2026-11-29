@@ -265,6 +265,7 @@ class Hero3D {
         _after(.58, () => _add('fireNova', target, .9, .7));
         break;
       case 'flame:3': // وسم الاحتراق
+        _add('brandMark', target, .5, .95, angle);
         for (var i = 1; i <= 5; i++) {
           final p = origin + dir * (height * (.55 + i * .48));
           _after(i * .07, () => _add('burnRune', p, .34, .9, angle));
@@ -563,6 +564,19 @@ class Hero3D {
         canvas.drawPath(leaf, p);
         canvas.drawLine(ui.Offset.zero, ui.Offset(0, r * .78), light..strokeWidth = 1.6);
         canvas.restore();
+        return true;
+      case 'brandMark':
+        p
+          ..style = ui.PaintingStyle.stroke
+          ..strokeWidth = height * .055;
+        canvas.drawCircle(f.at, r * (.72 + .12 * sin(u * pi)), p);
+        final brand = ui.Path()
+          ..moveTo(f.at.dx, f.at.dy - r * .62)
+          ..lineTo(f.at.dx + r * .34, f.at.dy + r * .32)
+          ..lineTo(f.at.dx, f.at.dy + r * .12)
+          ..lineTo(f.at.dx - r * .34, f.at.dy + r * .32)
+          ..close();
+        canvas.drawPath(brand, light);
         return true;
       case 'reticle':
         p
