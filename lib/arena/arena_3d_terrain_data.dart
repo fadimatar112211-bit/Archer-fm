@@ -158,6 +158,7 @@ class ArenaTerrainVertex {
 class Arena3DFeatureMeshes {
   const Arena3DFeatureMeshes({
     required this.water,
+    required this.waterBanks,
     required this.bridges,
     required this.castles,
     required this.walls,
@@ -171,6 +172,7 @@ class Arena3DFeatureMeshes {
   });
 
   final Arena3DMeshData water;
+  final Arena3DMeshData waterBanks;
   final Arena3DMeshData bridges;
   final Arena3DMeshData castles;
   final Arena3DMeshData walls;
@@ -184,6 +186,7 @@ class Arena3DFeatureMeshes {
 
   List<Arena3DMeshData> get all => [
         water,
+        waterBanks,
         bridges,
         castles,
         walls,
@@ -198,6 +201,7 @@ class Arena3DFeatureMeshes {
 
   factory Arena3DFeatureMeshes.fromMap(ArenaMap map) {
     final water = _Arena3DMeshBuilder();
+    final waterBanks = _Arena3DMeshBuilder();
     final bridges = _Arena3DMeshBuilder();
     final castles = _Arena3DMeshBuilder();
     final walls = _Arena3DMeshBuilder();
@@ -222,6 +226,29 @@ class Arena3DFeatureMeshes {
           (x, waterLevel, z - 1),
           const (0, 1, 0),
         );
+
+        final neighborEdges = <(int, int, (double, double, double), (double, double, double), (double, double, double), (double, double, double))>[
+          (col - 1, row, (x, waterLevel, z), (x, 0, z), (x, 0, z - 1), (x, waterLevel, z - 1)),
+          (col + 1, row, (x + 1, waterLevel, z - 1), (x + 1, 0, z - 1), (x + 1, 0, z), (x + 1, waterLevel, z)),
+          (col, row - 1, (x, waterLevel, z), (x, 0, z), (x + 1, 0, z), (x + 1, waterLevel, z)),
+          (col, row + 1, (x + 1, waterLevel, z - 1), (x + 1, 0, z - 1), (x, 0, z - 1), (x, waterLevel, z - 1)),
+        ];
+        for (final edge in neighborEdges) {
+          final neighborCol = edge.$1;
+          final neighborRow = edge.$2;
+          if (!map.inside(neighborCol, neighborRow) ||
+              map.charAt(neighborCol, neighborRow) == '~') {
+            continue;
+          }
+          final landY = map.heights[neighborRow][neighborCol];
+          waterBanks.addQuad(
+            (edge.$3.$1, edge.$3.$2, edge.$3.$3),
+            (edge.$4.$1, landY, edge.$4.$3),
+            (edge.$5.$1, landY, edge.$5.$3),
+            (edge.$6.$1, edge.$6.$2, edge.$6.$3),
+            _edgeNormal(neighborCol - col, neighborRow - row),
+          );
+        }
       }
     }
 
@@ -333,6 +360,7 @@ class Arena3DFeatureMeshes {
 
     return Arena3DFeatureMeshes(
       water: water.build('water', 0xFF287A9E),
+      waterBanks: waterBanks.build('water-banks', 0xFF75634F),
       bridges: bridges.build('bridges', 0xFF9A6738),
       castles: castles.build('castles', 0xFF9B927E),
       walls: walls.build('walls', 0xFF71695E),
@@ -546,4 +574,11 @@ double _groundHeight(ArenaMap map, double x, double y) {
   final cell = map.worldToCell(x, y);
   if (!map.insideCell(cell)) return 0;
   return map.heightAtCell(cell);
+}
+
+(double, double, double) _edgeNormal(int dc, int dr) {
+  if (dc < 0) return const (-1, 0, 0);
+  if (dc > 0) return const (1, 0, 0);
+  if (dr < 0) return const (0, 0, 1);
+  return const (0, 0, -1);
 }
