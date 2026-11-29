@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 /// recorded once in base-scale projected coordinates; this camera only applies
 /// zoom, pan and screen centering, so changing zoom never rebuilds terrain.
 class ArenaCamera {
-  ArenaCamera({this.zoom = 18.5, this.targetX = 0, this.targetY = 0});
+  ArenaCamera({this.zoom = 25.0, this.targetX = 0, this.targetY = 0});
 
   /// Pixels per metre in the final view.
   double zoom;
