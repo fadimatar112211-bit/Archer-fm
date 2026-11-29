@@ -276,7 +276,7 @@ class _ArenaScreenState extends State<ArenaScreen>
             unit.health < previousHealth &&
             !view.isDead) {
           // Keep the monster HP bar authoritative while playing its hit clip.
-          view.hp = previousHealth.toDouble();
+          view.hp = previousHealth;
           view.takeHit((previousHealth - unit.health).toDouble());
         } else {
           view.hp = unit.health.toDouble();
