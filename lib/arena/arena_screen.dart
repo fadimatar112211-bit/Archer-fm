@@ -16,7 +16,6 @@ import '../hero/hero_assets.dart';
 import '../monsters/monster3d.dart';
 import '../monsters/monster_assets.dart';
 import '../monsters/monster_models.dart';
-import 'arena_3d_renderer.dart';
 import 'arena_bots.dart';
 import 'arena_economy.dart';
 import 'arena_minimap.dart';
@@ -115,7 +114,6 @@ class _ArenaScreenState extends State<ArenaScreen>
   final AdaptiveQuality _quality = AdaptiveQuality();
   MatchReward? _reward;
   bool _rewardGranted = false;
-  bool _threeDReady = false;
 
   /// Credits permanent currency once per match (kept even on a loss).
   Future<void> _grantReward({required bool won}) async {
@@ -461,22 +459,9 @@ class _ArenaScreenState extends State<ArenaScreen>
                 return Stack(
                   fit: StackFit.expand,
                   children: [
-                    Arena3DRenderer(
-                      map: map,
-                      match: match,
-                      camera: _camera,
-                      heroes: _heroes,
-                      monsters: _monsters,
-                      onReady: () {
-                        if (mounted && !_threeDReady) {
-                          setState(() => _threeDReady = true);
-                        }
-                      },
-                      onError: (error) {
-                        debugPrint('Arena 3D renderer unavailable: $error');
-                        if (mounted) setState(() => _threeDReady = false);
-                      },
-                    ),
+                    // Keep the proven Canvas battlefield active until the
+                    // Filament terrain passes an actual Android visual test.
+                    // The unvalidated GPU mesh path previously obscured the map.
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTapUp: (details) =>
@@ -492,7 +477,7 @@ class _ArenaScreenState extends State<ArenaScreen>
                           heroes: _heroes,
                           monsters: _monsters,
                           viewport: viewport,
-                          use3DWorld: _threeDReady,
+                          use3DWorld: false,
                         ),
                         size: viewport,
                       ),
