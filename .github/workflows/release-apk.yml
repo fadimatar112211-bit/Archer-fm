@@ -45,13 +45,11 @@ jobs:
       - name: Run tests
         run: flutter test
 
-      # Release builds and publishing are paused until the user explicitly authorizes them.
+      # Build an installable APK for the user's requested device playtest.
       - name: Build release APK
-        if: false
         run: flutter build apk --release --build-number ${{ github.run_number }}
 
       - name: Name the APK
-        if: false
         run: cp build/app/outputs/flutter-apk/app-release.apk archer-fm.apk
 
       - name: Publish on the Releases page
@@ -76,7 +74,6 @@ jobs:
             Commit: ${{ github.sha }}
 
       - name: Keep the APK as a workflow artifact too
-        if: false
         uses: actions/upload-artifact@v4
         with:
           name: archer-fm-apk
