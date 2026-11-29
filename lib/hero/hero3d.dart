@@ -170,11 +170,17 @@ class Hero3D {
         final dir = aim, start = position;
         _add('shot', start + dir * (height * .35), i == 4 ? .16 : .09, .4, 0, dir * (height * 6));
         for (var k = 0; k < 4; k++) {
-          _after(k * .09, () => _hit(start + dir * (height * (.6 + k * .65)), .32, const [10, 12, 15, 20, 40][i]));
+          final hitAt = start + dir * (height * (.6 + k * .65));
+          _after(k * .09, () {
+            _add('impact', hitAt, .14 + i * .025, .24, atan2(dir.dy, dir.dx));
+            _hit(hitAt, .32, const [10, 12, 15, 20, 40][i]);
+          });
         }
         return;
       }
-      _add('arc', c, .45 + i * .08, .28, atan2(aim.dy, aim.dx));
+      final strikeAngle = atan2(aim.dy, aim.dx);
+      _add('arc', c, .45 + i * .08, .28, strikeAngle);
+      _add('impact', c, .16 + i * .035, .25, strikeAngle);
       if (i == 4) _blast(c, .81);
       _hit(c, i == 4 ? .81 : .52, const [10, 12, 15, 20, 40][i]);
     });
@@ -802,6 +808,27 @@ class Hero3D {
         ..color = _tint(1 - u, true)
         ..strokeWidth = height * .03;
       canvas.drawArc(box, f.angle - 1.5 + u, 2 + u * .6, false, p);
+    } else if (f.type == 'impact') {
+      final center = f.at.translate(0, -height * .38);
+      final light = ui.Paint()
+        ..blendMode = ui.BlendMode.plus
+        ..color = _tint((1 - u) * .95, true)
+        ..style = ui.PaintingStyle.stroke
+        ..strokeCap = ui.StrokeCap.round
+        ..strokeWidth = height * .025 * (1 - u) + 1;
+      p
+        ..style = ui.PaintingStyle.stroke
+        ..strokeWidth = height * .045 * (1 - u) + 1;
+      canvas.drawCircle(center, r * (.22 + u * .38), p);
+      for (var ray = 0; ray < 8; ray++) {
+        final a = f.angle + ray * pi / 4;
+        final direction = ui.Offset(cos(a), sin(a) * .62);
+        canvas.drawLine(
+          center + direction * (r * .16),
+          center + direction * (r * (.48 + u * .32)),
+          ray.isEven ? light : p,
+        );
+      }
     } else if (f.type == 'spark') {
       canvas.drawCircle(f.at + f.vel * f.age, r * (1 - u), p);
     } else if (f.type == 'shot') {
