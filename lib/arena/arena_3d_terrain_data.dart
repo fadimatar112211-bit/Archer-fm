@@ -416,8 +416,8 @@ class _Arena3DMeshBuilder {
       final dx = b.$1 - a.$1;
       final dz = b.$2 - a.$2;
       final length = math.sqrt(dx * dx + dz * dz);
-      final nx = length == 0 ? 0.0 : dz / length;
-      final nz = length == 0 ? 0.0 : -dx / length;
+      final nx = length == 0 ? 0.0 : -dz / length;
+      final nz = length == 0 ? 0.0 : dx / length;
       addQuad(
         (a.$1, baseY, a.$2),
         (b.$1, baseY, b.$2),
@@ -439,15 +439,15 @@ class _Arena3DMeshBuilder {
         rect.top - insetZ,
       )),
       baseY,
-      math.max(0.55, math.min(rect.width, rect.height) * 0.7),
+      math.max(0.55, math.min(rect.width, rect.height) * 0.7).toDouble(),
     );
   }
 
   void addCrystal(ArenaRect rect, double baseY, double height) {
     final cx = rect.centerX;
     final cz = rect.centerY;
-    final rx = math.max(0.25, rect.width * 0.48);
-    final rz = math.max(0.25, rect.height * 0.48);
+    final rx = math.max(0.25, rect.width * 0.48).toDouble();
+    final rz = math.max(0.25, rect.height * 0.48).toDouble();
     final ring = <(double, double)>[
       (cx - rx, cz),
       (cx, cz - rz),
