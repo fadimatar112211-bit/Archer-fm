@@ -40,7 +40,9 @@ jobs:
       - name: Analyze spike
         working-directory: tools/arena_3d_spike
         run: flutter analyze --no-fatal-infos
+      # APK generation is paused until the user explicitly authorizes it.
       - name: Build spike APK
+        if: false
         working-directory: tools/arena_3d_spike
         run: flutter build apk --debug
       - name: Free runner disk space for emulator
@@ -48,6 +50,7 @@ jobs:
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
           docker system prune --all --force || true
       - uses: reactivecircus/android-emulator-runner@v2
+        if: false
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
         with:
