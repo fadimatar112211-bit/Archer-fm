@@ -415,18 +415,28 @@ class Hero3D {
     if (anim.startsWith('attack') && _t < .12) position += aim * (height * .85 * dt);
     final pending = _timers;
     _timers = [];
+
+    // Existing effects span the full frame. Effects spawned by a timer only
+    // exist after that timer fires, so age them by the remaining frame time,
+    // not by the entire delta. This keeps short hit flashes visible during
+    // slow frames instead of deleting them immediately.
+    for (final effect in _fx) {
+      effect.age += dt;
+    }
     for (final timer in pending) {
       timer.wait -= dt;
       if (timer.wait <= 0) {
+        final firstNewEffect = _fx.length;
         timer.run();
+        final remainingFrame = max(0.0, -timer.wait);
+        for (var i = firstNewEffect; i < _fx.length; i++) {
+          _fx[i].age += remainingFrame;
+        }
       } else {
         _timers.add(timer);
       }
     }
-    for (final f in _fx) {
-      f.age += dt;
-    }
-    _fx.removeWhere((f) => f.age >= f.life);
+    _fx.removeWhere((effect) => effect.age >= effect.life);
     final clip = _clips[anim]!;
     final end = anim == 'ult1' ? 2.0 : (clip.loop || isDead ? double.infinity : clip.secs);
     if (_t >= end) {
