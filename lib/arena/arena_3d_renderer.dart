@@ -393,11 +393,20 @@ class _Arena3DRendererState extends State<Arena3DRenderer>
 TexturedMeshPrototype _terrainMesh(Arena3DTerrainChunk chunk) {
   const side = Arena3DTerrainData.verticesPerSide;
   const cells = Arena3DTerrainData.cellsPerSide;
+  // The checker preview texture was repeating twelve times per chunk,
+  // making the battlefield read as a tiled grid instead of natural terrain.
+  // Keep the biome's authored palette but use one blended ground tone; the
+  // height mesh, lighting and biome props provide the terrain variation.
+  final groundColor = Color.lerp(
+    Color(chunk.groundLowColor),
+    Color(chunk.groundHighColor),
+    0.52,
+  )!;
   final texture = MeshTexturePrototype(
-    primaryColor: Color(chunk.groundLowColor),
-    secondaryColor: Color(chunk.groundHighColor),
-    repeatU: 12,
-    repeatV: 12,
+    primaryColor: groundColor,
+    secondaryColor: groundColor,
+    repeatU: 1,
+    repeatV: 1,
   );
   final vertices = <MeshVertex>[];
   for (var row = 0; row < side; row++) {
