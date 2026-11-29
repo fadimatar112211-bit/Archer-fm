@@ -80,6 +80,8 @@ class _ArcherFmHomeScreenState extends State<ArcherFmHomeScreen> {
       _pill(Icons.shield, 'القوة ' + (power?.toString() ?? '—')),
       const SizedBox(width: 8),
       _pill(Icons.monetization_on, coins?.toString() ?? '—'),
+      const SizedBox(width: 7),
+      const Text('اللعب بلا إعلانات', style: TextStyle(color: Color(0xFF9CCFB0), fontSize: 10, fontWeight: FontWeight.w800)),
       IconButton(tooltip: 'الإعدادات', onPressed: () => _open(const GameSettingsScreen()), icon: const Icon(Icons.settings_outlined, color: Colors.white)),
     ]),
   );
@@ -149,7 +151,7 @@ class _ArcherFmHomeScreenState extends State<ArcherFmHomeScreen> {
   Widget _menu(bool compact) {
     final items = <_HomeEntry>[
       _HomeEntry(Icons.groups_rounded, 'الأبطال', 'اختيار واستعراض الأبطال', () => _open(HeroViewerScreen(loaderFactory: widget.loaderFactory))),
-      _HomeEntry(Icons.auto_awesome, 'الترسانة', 'الأسلحة والضربات الخاصة', () => _open(const HeroArmoryScreen())),
+      _HomeEntry(Icons.auto_awesome, 'ترسانة الأبطال', 'الأسلحة والضربات الخاصة', () => _open(const HeroArmoryScreen())),
       _HomeEntry(Icons.shield_outlined, 'المعدات', 'ترقية وتجهيز العتاد', () => _open(EquipmentScreen(initialHeroId: _selectedHeroId))),
       _HomeEntry(Icons.inventory_2_outlined, 'الحقيبة', 'العناصر والمكافآت', () => _open(const ChestsScreen())),
       _HomeEntry(Icons.pets, 'الوحوش', 'تطوير الوحوش وسعة الحمل', () => _open(const MonsterRosterScreen())),
@@ -158,6 +160,7 @@ class _ArcherFmHomeScreenState extends State<ArcherFmHomeScreen> {
       if (widget.accountService != null) _HomeEntry(Icons.people_outline, 'الأصدقاء', 'الطلبات والدعوات', () => _open(FriendsScreen(social: widget.accountService!.social))),
       if (widget.accountService != null) _HomeEntry(Icons.account_circle_outlined, 'حسابي', 'الملف الشخصي', () => _open(PlayerAccountScreen(accountService: widget.accountService!))),
       _HomeEntry(Icons.map_outlined, 'الساحات', 'اختيار ساحة المباراة', () => _open(BotsMatchSetupScreen(loaderFactory: widget.loaderFactory))),
+      _HomeEntry(Icons.settings_outlined, 'الإعدادات', 'الصوت والتحكم والرسوم', () => _open(const GameSettingsScreen())),
     ];
 
     final tileWidth = compact ? 78.0 : 104.0;
