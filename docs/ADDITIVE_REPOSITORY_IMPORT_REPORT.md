@@ -294,14 +294,27 @@ The Android Gradle wrapper files were force-added because destination ignore rul
 
 ## Follow-up shared-file integration (2026-11-29)
 
-The subsequent shared-file integration workflow completed successfully. It integrated the 27 shared files with source versions and merged `.gitignore` as a union, retaining destination-only ignore rules. The 27 files include app startup, dependencies/assets, arena map/match/screen, hero rendering, monster combat/navigation/projectiles, CI workflows, project/monster status docs, and corresponding tests.
+The 28 shared paths were processed on `integration/additive-unified-merge`. The current state is:
 
-A fresh recursive tree comparison after integration confirms:
-- 2,307 source files are all present in the integration branch with matching Git blob SHA for source-only paths.
-- All 27 shared-content files now match the source branch.
-- `.gitignore` is a union merge rather than a byte-identical copy.
-- The integration branch contains 2,317 files.
-- The original `main` branch remains unchanged.
-- A safety snapshot branch was created: `backup/pre-integration-main-2026-11-29`.
+- The source implementations are now integrated for the arena map, match and screen; app entry point; hero 3D renderer and viewer; monster combat, navigation and projectile runtime; package manifest; and their listed tests.
+- `.gitignore` was merged additively: source ignore entries were added without removing the destination's existing entries.
+- `.github/workflows/flutter-android.yml` retains integration-branch validation triggers.
+- `.github/workflows/monster-army-checks.yml` uses `flutter analyze --no-fatal-infos` because the first run failed only on a deprecation info diagnostic, not a Dart error.
+- `.github/workflows/ranger-assets.yml` was deliberately not modified; its publishing behavior needs separate safety review.
+- The other shared documentation and CI files were reviewed/integrated on the working branch.
 
-The Flutter validation workflow is running separately. This report does not claim that analyze, tests, or Android APK build have passed until that run completes.
+## Validation status
+
+- A full Flutter analyze workflow completed successfully on an earlier integration commit.
+- The monster CI run initially failed because its analyzer treated a single informational deprecation diagnostic as fatal. The workflow was adjusted and rerun; the rerun is still in progress.
+- The general Flutter analyze rerun is still in progress.
+- The Android test/APK workflow is queued. No successful APK build or device/emulator run has been verified yet.
+- The source repository's reported 458 passing tests are not evidence that the combined destination branch passes.
+
+## Review and merge safety
+
+- Working branch: `integration/additive-unified-merge`
+- Review PR: https://github.com/fadimatar112211-bit/Archer-fm/pull/23
+- The PR remains a draft and has not been merged.
+- Destination `main` remains unchanged.
+- Do not merge the PR until all required checks pass and the remaining runtime/visual behavior is reviewed on an Android device.
