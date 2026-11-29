@@ -29,6 +29,22 @@ A true 3D arena means world-space meshes and camera transforms, GPU depth testin
 - Keep a functional fallback until the new renderer has passed the same visual and gameplay test suite.
 - Never mark the map "true 3D complete" based only on Canvas triangle captures. Require depth-buffer occlusion and a successful Android runtime test.
 
+## Four-biome terrain data bridge — 29 November 2026
+
+A renderer-neutral terrain data layer now converts the authoritative 96x96 arena height map into four indexed world-space mesh chunks:
+
+- Forest: columns 0–47, rows 0–47.
+- Snow: columns 48–95, rows 0–47.
+- Desert: columns 0–47, rows 48–95.
+- Volcanic: columns 48–95, rows 48–95.
+
+Each chunk contains a 49x49 vertex grid and 48x48 indexed quads, with its own ground-low, ground-high and accent palette. Vertex heights are averaged from adjacent authored cells at grid corners. All chunks sample the same global height map, so their shared borders have identical coordinates and heights. X/Z positions map directly to the existing arena world; no navigation, collision, castle, crystal, river or server coordinate is changed.
+
+Implementation: `lib/arena/arena_3d_terrain_data.dart`.
+Regression coverage: `test/arena_3d_terrain_data_test.dart` checks all four chunks, index bounds, palette separation, source-grid preservation and seam continuity.
+
+**Status boundary:** this is the data/geometry preparation layer only. It is not yet attached to the live production renderer and does not make the map true 3D. The production app remains on its current Canvas/CPU-projected renderer until the isolated Filament spike is validated and a safe scene adapter is implemented. No APK build or emulator run is authorized yet.
+
 ## Current status
 
 The project is still in the Canvas/CPU-projected 2.5D stage. The height-map terrain refinement and visual capture tests are in place. The true 3D renderer spike and migration steps above remain outstanding; no 3D dependency has been added and no engine migration is claimed.
