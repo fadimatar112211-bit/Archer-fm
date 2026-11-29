@@ -216,10 +216,10 @@ class Arena3DFeatureMeshes {
         final x = col - ArenaMap.halfExtent;
         final z = ArenaMap.halfExtent - row;
         water.addQuad(
-          (x, waterLevel, z - 1),
-          (x + 1, waterLevel, z - 1),
-          (x + 1, waterLevel, z),
           (x, waterLevel, z),
+          (x + 1, waterLevel, z),
+          (x + 1, waterLevel, z - 1),
+          (x, waterLevel, z - 1),
           const (0, 1, 0),
         );
       }
@@ -242,16 +242,16 @@ class Arena3DFeatureMeshes {
           bridge.centerY - nz * halfLength - tz * halfDeckWidth,
         ),
         (
-          bridge.centerX + nx * halfLength - tx * halfDeckWidth,
-          bridge.centerY + nz * halfLength - tz * halfDeckWidth,
+          bridge.centerX - nx * halfLength + tx * halfDeckWidth,
+          bridge.centerY - nz * halfLength + tz * halfDeckWidth,
         ),
         (
           bridge.centerX + nx * halfLength + tx * halfDeckWidth,
           bridge.centerY + nz * halfLength + tz * halfDeckWidth,
         ),
         (
-          bridge.centerX - nx * halfLength + tx * halfDeckWidth,
-          bridge.centerY - nz * halfLength + tz * halfDeckWidth,
+          bridge.centerX + nx * halfLength - tx * halfDeckWidth,
+          bridge.centerY + nz * halfLength - tz * halfDeckWidth,
         ),
       ];
       bridges.addPrism(
@@ -537,9 +537,9 @@ class _Arena3DMeshBuilder {
 
 List<(double, double)> _rectCorners(ArenaRect rect) => [
       (rect.left, rect.bottom),
-      (rect.right, rect.bottom),
-      (rect.right, rect.top),
       (rect.left, rect.top),
+      (rect.right, rect.top),
+      (rect.right, rect.bottom),
     ];
 
 double _groundHeight(ArenaMap map, double x, double y) {
