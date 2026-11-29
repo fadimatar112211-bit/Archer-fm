@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 /// recorded once in base-scale projected coordinates; this camera only applies
 /// zoom, pan and screen centering, so changing zoom never rebuilds terrain.
 class ArenaCamera {
-  ArenaCamera({this.zoom = 16, this.targetX = 0, this.targetY = 0});
+  ArenaCamera({this.zoom = 18.5, this.targetX = 0, this.targetY = 0});
 
   /// Pixels per metre in the final view.
   double zoom;
@@ -57,6 +57,11 @@ class ArenaCamera {
     final y = -u * sinY + v * cosY;
     return (x, y);
   }
+
+  /// Converts a world-space direction into the screen-space direction used
+  /// by the projected hero and monster model renderers.
+  static Offset worldVectorToScreen(Offset worldDirection) =>
+      project(worldDirection.dx, worldDirection.dy, 0);
 
   /// Converts a screen-space joystick direction into the corresponding
   /// world-space direction under the isometric camera projection.
