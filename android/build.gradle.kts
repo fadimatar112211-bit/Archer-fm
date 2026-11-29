@@ -20,11 +20,13 @@ subprojects {
 }
 
 // stage_3d generates Filament material assets consumed by Android release lint.
-// Gradle 9 validates task output dependencies, so wire the actual release lint
-// analysis task to the material compiler before it reads the generated assets.
+// Gradle 9 validates task output dependencies for both lint model generation
+// and the final lint analysis task.
 subprojects {
     if (name == "stage_3d") {
-        tasks.matching { it.name == "lintVitalAnalyzeRelease" }.configureEach {
+        tasks.matching {
+            it.name == "generateReleaseLintModel" || it.name == "lintVitalAnalyzeRelease"
+        }.configureEach {
             dependsOn("compileFilamentMaterials")
         }
     }
