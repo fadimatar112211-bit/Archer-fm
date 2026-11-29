@@ -290,3 +290,18 @@ The Android Gradle wrapper files were force-added because destination ignore rul
 1. Review and integrate the 28 shared-file conflicts, starting with `pubspec.yaml`, `lib/main.dart`, arena runtime files, hero renderer, monster runtime, tests, and CI workflows.
 2. Run Flutter dependency resolution, static analysis, tests, and Android build on the integrated branch.
 3. Only after successful review and validation, prepare a pull request into destination `main`.
+
+
+## Follow-up shared-file integration (2026-11-29)
+
+The subsequent shared-file integration workflow completed successfully. It integrated the 27 shared files with source versions and merged `.gitignore` as a union, retaining destination-only ignore rules. The 27 files include app startup, dependencies/assets, arena map/match/screen, hero rendering, monster combat/navigation/projectiles, CI workflows, project/monster status docs, and corresponding tests.
+
+A fresh recursive tree comparison after integration confirms:
+- 2,307 source files are all present in the integration branch with matching Git blob SHA for source-only paths.
+- All 27 shared-content files now match the source branch.
+- `.gitignore` is a union merge rather than a byte-identical copy.
+- The integration branch contains 2,317 files.
+- The original `main` branch remains unchanged.
+- A safety snapshot branch was created: `backup/pre-integration-main-2026-11-29`.
+
+The Flutter validation workflow is running separately. This report does not claim that analyze, tests, or Android APK build have passed until that run completes.
