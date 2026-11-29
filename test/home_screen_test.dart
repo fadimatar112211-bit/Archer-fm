@@ -14,18 +14,18 @@ void main() {
 
     await tester.pumpWidget(const ArcherFmApp());
 
-    expect(find.text('آرتشر إف إم'), findsOneWidget);
+    expect(find.text('ARCHER FM'), findsOneWidget);
     expect(find.text('اللعب بلا إعلانات'), findsOneWidget);
-    expect(find.text('المباراة'), findsOneWidget);
     expect(find.text('الأبطال'), findsOneWidget);
     expect(find.text('الإعدادات'), findsOneWidget);
     expect(find.text('ترسانة الأبطال'), findsOneWidget);
 
-    await tester.tap(find.text('المباراة'));
+    await tester.tap(find.text('ابدأ اللعب'));
     await tester.pumpAndSettle();
 
     expect(find.text('تجهيز المباراة'), findsOneWidget);
-    expect(find.text('الاتصال بالغرفة'), findsOneWidget);
+    expect(find.text('جهّز فريقك'), findsOneWidget);
+    expect(find.textContaining('أربع بيئات'), findsOneWidget);
   });
 
   testWidgets('home hub opens the canonical armory', (tester) async {
