@@ -281,11 +281,51 @@ class Arena3DFeatureMeshes {
           bridge.centerY + nz * halfLength - tz * halfDeckWidth,
         ),
       ];
-      bridges.addPrism(
-        corners,
-        _groundHeight(map, bridge.centerX, bridge.centerY) + 0.18,
-        0.32,
-      );
+      final deckBase =
+          _groundHeight(map, bridge.centerX, bridge.centerY) + 0.18;
+      bridges.addPrism(corners, deckBase, 0.32);
+
+      // Raised timber rails on both sides of each bridge.
+      for (final side in [-1.0, 1.0]) {
+        bridges.addPrism(
+          _orientedRectCorners(
+            bridge.centerX,
+            bridge.centerY,
+            nx,
+            nz,
+            tx,
+            tz,
+            alongCenter: 0,
+            acrossCenter: side * 1.42,
+            halfLength: halfLength,
+            halfWidth: 0.12,
+          ),
+          deckBase + 0.32,
+          0.48,
+        );
+      }
+
+      // Short transverse plank seams across the deck.
+      for (var along = -halfLength + 0.45;
+          along < halfLength;
+          along += 0.85) {
+        bridges.addPrism(
+          _orientedRectCorners(
+            bridge.centerX,
+            bridge.centerY,
+            nx,
+            nz,
+            tx,
+            tz,
+            alongCenter: along,
+            acrossCenter: 0,
+            halfLength: 0.055,
+            halfWidth: 1.36,
+          ),
+          deckBase + 0.33,
+          0.035,
+        );
+      }
     }
 
     for (final player in map.players) {
@@ -314,10 +354,14 @@ class Arena3DFeatureMeshes {
       );
     }
     for (final tower in map.towers) {
-      towers.addPrism(
-        _rectCorners(tower.rect),
-        _groundHeight(map, tower.rect.centerX, tower.rect.centerY),
-        4.0,
+      final baseY = _groundHeight(map, tower.rect.centerX, tower.rect.centerY);
+      towers.addPrism(_rectCorners(tower.rect), baseY, 4.0);
+      towers.addCone(
+        tower.rect.centerX,
+        baseY + 4.0,
+        tower.rect.centerY,
+        math.min(tower.rect.width, tower.rect.height) * 0.72,
+        0.9,
       );
     }
     for (final rock in map.rocks) {
@@ -585,4 +629,28 @@ double _groundHeight(ArenaMap map, double x, double y) {
   if (dc > 0) return const (1.0, 0.0, 0.0);
   if (dr < 0) return const (0.0, 0.0, 1.0);
   return const (0.0, 0.0, -1.0);
+}
+
+List<(double, double)> _orientedRectCorners(
+  double centerX,
+  double centerZ,
+  double radialX,
+  double radialZ,
+  double tangentX,
+  double tangentZ, {
+  required double alongCenter,
+  required double acrossCenter,
+  required double halfLength,
+  required double halfWidth,
+}) {
+  (double, double) point(double along, double across) => (
+        centerX + radialX * along + tangentX * across,
+        centerZ + radialZ * along + tangentZ * across,
+      );
+  return [
+    point(alongCenter - halfLength, acrossCenter - halfWidth),
+    point(alongCenter - halfLength, acrossCenter + halfWidth),
+    point(alongCenter + halfLength, acrossCenter + halfWidth),
+    point(alongCenter + halfLength, acrossCenter - halfWidth),
+  ];
 }
