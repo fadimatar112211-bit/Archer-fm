@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'arena_map.dart';
 
 /// Renderer-neutral world-space terrain data built from the authored arena.
