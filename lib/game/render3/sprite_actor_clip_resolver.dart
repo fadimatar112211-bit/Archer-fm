@@ -9,8 +9,14 @@ import '../world/game_world.dart';
 class SpriteActorClipResolver {
   const SpriteActorClipResolver._();
 
+  /// Backward-compatible access to the established eight-way convention.
+  static const List<String> octantNames = GameWorld.octantNames;
+
+  static int octantIndexOf(Offset facing) =>
+      GameWorld.octantIndexOf(facing);
+
   static String directionFor(Offset facing) =>
-      GameWorld.octantNames[GameWorld.octantIndexOf(facing)];
+      octantNames[octantIndexOf(facing)];
 
   static String clipName(String state, Offset facing) =>
       '${state}_${directionFor(facing)}';
