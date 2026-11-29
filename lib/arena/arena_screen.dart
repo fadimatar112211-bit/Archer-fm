@@ -1443,6 +1443,43 @@ class _ArenaPainter extends CustomPainter {
       drawable.paint(canvas);
     }
 
+    // Floating damage values are drawn in world space above the actual target,
+    // including while the terrain and actors are rendered by Filament.
+    for (final popup in match.damagePopups) {
+      final progress = popup.progress;
+      final center = camera.worldToScreen(
+        popup.x,
+        popup.y,
+        1.8 + progress * 1.4,
+        size,
+      );
+      final alpha = (1 - progress).clamp(0.0, 1.0).toDouble();
+      final label = TextPainter(
+        text: TextSpan(
+          text: '-${popup.damage}',
+          style: TextStyle(
+            color: (popup.finisher
+                    ? const Color(0xFFFFD65A)
+                    : const Color(0xFFFFFFFF))
+                .withValues(alpha: alpha),
+            fontSize: popup.finisher ? 17 : 13,
+            fontWeight: FontWeight.w900,
+            shadows: const [
+              Shadow(color: Colors.black, blurRadius: 4, offset: Offset(1, 1)),
+            ],
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      label.paint(
+        canvas,
+        Offset(
+          center.dx - label.width / 2,
+          center.dy - label.height - progress * 22,
+        ),
+      );
+    }
+
     // Fog of war over everything not yet explored.
     if (fog != null) {
       canvas.save();
