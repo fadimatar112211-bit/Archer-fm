@@ -48,16 +48,14 @@ class MatchResultPanel extends StatelessWidget {
       explicitChildNodes: true,
       label: 'نتيجة المباراة',
       child: Card(
-      color: const Color(0xFF263B32),
+      color: const Color(0xFF1B2A25),
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              winnerLabel,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
+            Container(padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 12), decoration: BoxDecoration(borderRadius: BorderRadius.circular(15), gradient: const LinearGradient(colors: [Color(0xFF40563A), Color(0xFF263B32)]), border: Border.all(color: const Color(0xFFFFD477).withValues(alpha: .4))), child: Column(children: [const Icon(Icons.emoji_events, color: Color(0xFFFFD477), size: 36), const SizedBox(height: 6), Text(winnerLabel, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900))])),
+            const SizedBox(height: 10),
             const SizedBox(height: 4),
             Text(reasonLabel, style: const TextStyle(color: Colors.white70)),
             const Divider(),
@@ -101,7 +99,7 @@ class MatchResultPanel extends StatelessWidget {
             FilledButton.icon(
               onPressed: onReturnHome,
               icon: const Icon(Icons.home_outlined),
-              label: const Text('العودة للقائمة الرئيسية'),
+              label: const Text('العودة للقلعة'),
             ),
           ],
         ),
