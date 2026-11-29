@@ -185,6 +185,27 @@ void main() {
     final result = match.attackWithHero(hero);
     expect(result, isTrue);
     expect(unit.health, lessThan(before));
+    expect(match.damagePopups, hasLength(1));
+    expect(match.damagePopups.single.damage, ArenaMatch.comboDamage.first.round());
+    expect(match.damagePopups.single.finisher, isFalse);
+    match.update(const Duration(seconds: 1));
+    expect(match.damagePopups, isEmpty);
+  });
+
+  test('fifth combo hit creates highlighted damage popups for its area targets', () {
+    for (var i = 0; i < 30; i++) {
+      match.update(const Duration(seconds: 1));
+    }
+    final hero = match.localHero;
+    final camp = match.camps.firstWhere(
+        (c) => c.camp.type == ArenaCampType.goblin);
+    final unit = camp.army.units.first;
+    hero
+      ..x = unit.positionX
+      ..y = unit.positionY;
+    expect(match.attackWithHero(hero, step: 4), isTrue);
+    expect(match.damagePopups, isNotEmpty);
+    expect(match.damagePopups.every((popup) => popup.finisher), isTrue);
   });
 
   test('camp monsters damage a nearby hero', () {
