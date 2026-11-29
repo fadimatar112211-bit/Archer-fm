@@ -249,8 +249,10 @@ class _ArenaScreenState extends State<ArenaScreen>
           ((state.x - prev.$1).abs() + (state.y - prev.$2).abs()) > 0.002;
       _lastHeroPositions[state.id] = (state.x, state.y);
       hero.maxCombo = 5;
-      hero.update(
-          dt, moving ? Offset(state.facingX, state.facingY) : Offset.zero);
+      final facingOnScreen = ArenaCamera.worldVectorToScreen(
+        Offset(state.facingX, state.facingY),
+      );
+      hero.update(dt, moving ? facingOnScreen : Offset.zero);
     }
 
     // Monster views.
@@ -269,7 +271,9 @@ class _ArenaScreenState extends State<ArenaScreen>
           if (dx * dx + dy * dy > 0.0001) {
             moving = true;
             final length = math.sqrt(dx * dx + dy * dy);
-            direction = Offset(dx / length, dy / length);
+            direction = ArenaCamera.worldVectorToScreen(
+              Offset(dx / length, dy / length),
+            );
           }
         }
         _lastMonsterPositions[unit.id] = (unit.positionX, unit.positionY);
@@ -348,7 +352,12 @@ class _ArenaScreenState extends State<ArenaScreen>
     };
     view.load().then((_) {
       if (mounted) setState(() {});
-    }).catchError((_) {});
+    }).catchError((Object error, StackTrace stackTrace) {
+      // Keep the unit visible through the painter's silhouette fallback.
+      // Report failures so broken bundles are diagnosable from Android logs.
+      debugPrint('Monster 3D asset load failed: $error');
+      if (mounted) setState(() {});
+    });
     _monsters[unit.id] = view;
     return view;
   }
@@ -359,7 +368,9 @@ class _ArenaScreenState extends State<ArenaScreen>
     final state = match.localHero;
     final view = _heroes[state.id];
     if (view == null || !view.isReady || !state.isAlive) return;
-    view.face(Offset(state.facingX, state.facingY));
+    view.face(ArenaCamera.worldVectorToScreen(
+      Offset(state.facingX, state.facingY),
+    ));
     view.attack();
   }
 
@@ -1290,67 +1301,46 @@ class _ArenaPainter extends CustomPainter {
       ));
     }
 
-    // Monsters.
+    // Monsters remain recognisable at every quality level. Low quality and
+    // failed asset loads use type-specific silhouettes instead of tiny dots.
     for (final unit in [...match.liveMonsters, ...match.dyingMonsters]) {
-      final view = monsters[unit.id];
       if (unit.ownerId != localOwner &&
           !match.visibleToLocal(unit.positionX, unit.positionY)) {
         continue;
       }
-      if (lowQuality) {
-        if (!unit.isAlive) continue;
-        final p = camera.worldToScreen(unit.positionX, unit.positionY, 0, size);
-        drawables.add(_Drawable(p.dy, (canvas) {
-          canvas.drawCircle(p.translate(0, -6), 5,
-              Paint()..color = ownerColors[unit.ownerId] ?? Colors.redAccent);
-          canvas.drawCircle(
-              p.translate(0, -6),
-              5,
-              Paint()
-                ..color = Colors.black54
-                ..style = PaintingStyle.stroke);
+      final view = monsters[unit.id];
+      final screen = camera.worldToScreen(unit.positionX, unit.positionY, 0, size);
+      if (screen.dx < -80 || screen.dx > size.width + 80 ||
+          screen.dy < -80 || screen.dy > size.height + 80) {
+        continue;
+      }
+      final teamColor = ownerColors[unit.ownerId] ?? Colors.redAccent;
+      if (!unit.isAlive && (lowQuality || view == null || !view.isReady)) {
+        continue;
+      }
+      if (lowQuality || view == null || !view.isReady) {
+        drawables.add(_Drawable(screen.dy, (canvas) {
+          _paintMonsterFallback(canvas, screen, unit.type, teamColor);
+          if (unit.isAlive) {
+            _paintMonsterHealthBar(canvas, screen,
+                unit.health / unit.stats.maxHealth, teamColor);
+          }
         }));
         continue;
       }
-      if (view == null || !view.isReady) continue;
-      if (unit.ownerId != localOwner &&
-          !match.visibleToLocal(unit.positionX, unit.positionY)) {
-        continue;
-      }
-      final screen =
-          camera.worldToScreen(unit.positionX, unit.positionY, 0, size);
-      if (screen.dx < -80 ||
-          screen.dx > size.width + 80 ||
-          screen.dy < -80 ||
-          screen.dy > size.height + 80) {
-        continue;
-      }
-      drawables.add(_Drawable(
-        screen.dy,
-        (canvas) {
-          final monsterSize = 42.0;
-          view.position = Offset(monsterSize / 2, monsterSize * 0.88);
-          view.height = monsterSize * 0.85;
-          canvas.save();
-          canvas.translate(
-              screen.dx - monsterSize / 2, screen.dy - monsterSize);
-          view.paint(canvas);
-          canvas.restore();
-          if (unit.isAlive) {
-            final barWidth = 24.0;
-            final fraction =
-                (unit.health / unit.stats.maxHealth).clamp(0.0, 1.0);
-            canvas.drawRect(
-                Rect.fromLTWH(
-                    screen.dx - barWidth / 2, screen.dy - 46, barWidth, 3),
-                Paint()..color = Colors.black54);
-            canvas.drawRect(
-                Rect.fromLTWH(screen.dx - barWidth / 2, screen.dy - 46,
-                    barWidth * fraction, 3),
-                Paint()..color = ownerColors[unit.ownerId] ?? Colors.redAccent);
-          }
-        },
-      ));
+      drawables.add(_Drawable(screen.dy, (canvas) {
+        const monsterSize = 50.0;
+        view.position = const Offset(monsterSize / 2, monsterSize * 0.9);
+        view.height = monsterSize * 0.9;
+        canvas.save();
+        canvas.translate(screen.dx - monsterSize / 2, screen.dy - monsterSize);
+        view.paint(canvas);
+        canvas.restore();
+        if (unit.isAlive) {
+          _paintMonsterHealthBar(canvas, screen,
+              unit.health / unit.stats.maxHealth, teamColor);
+        }
+      }));
     }
 
     // Projectiles.
@@ -1379,6 +1369,103 @@ class _ArenaPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ArenaPainter oldDelegate) => true;
+}
+
+void _paintMonsterHealthBar(
+  Canvas canvas, Offset ground, double healthFraction, Color teamColor,
+) {
+  const width = 30.0;
+  final fraction = healthFraction.clamp(0.0, 1.0).toDouble();
+  final rect = Rect.fromLTWH(ground.dx - width / 2, ground.dy - 53, width, 4);
+  canvas.drawRRect(RRect.fromRectAndRadius(rect, const Radius.circular(2)),
+      Paint()..color = Colors.black87);
+  canvas.drawRRect(
+    RRect.fromRectAndRadius(
+      Rect.fromLTWH(rect.left, rect.top, width * fraction, rect.height),
+      const Radius.circular(2),
+    ),
+    Paint()..color = teamColor,
+  );
+}
+
+/// Compact, distinct screen-space silhouettes for low-end devices and missing
+/// model assets. Each monster family keeps a recognisable outline and colour.
+void _paintMonsterFallback(
+  Canvas canvas, Offset ground, MonsterType type, Color teamColor,
+) {
+  final body = switch (type) {
+    MonsterType.werewolf => const Color(0xFF8A5638),
+    MonsterType.stoneGolem => const Color(0xFF89939B),
+    MonsterType.blindStalker => const Color(0xFF6250A2),
+    MonsterType.bogMonster => const Color(0xFF4F8B50),
+  };
+  final dark = Paint()..color = Color.lerp(body, Colors.black, .35)!;
+  final light = Paint()..color = Color.lerp(body, Colors.white, .22)!;
+  final outline = Paint()
+    ..color = Colors.black87
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 1.8;
+  canvas.drawOval(Rect.fromCenter(
+    center: ground.translate(0, -1), width: 30, height: 9,
+  ), Paint()..color = Colors.black45);
+  canvas.drawOval(Rect.fromCenter(
+    center: ground.translate(0, -17), width: 20, height: 25,
+  ), Paint()..color = body);
+  canvas.drawCircle(ground.translate(0, -34), 8, light);
+  canvas.drawOval(Rect.fromCenter(
+    center: ground.translate(-8, -15), width: 7, height: 17,
+  ), dark);
+  canvas.drawOval(Rect.fromCenter(
+    center: ground.translate(8, -15), width: 7, height: 17,
+  ), dark);
+  canvas.drawLine(ground.translate(-6, -8), ground.translate(-9, -1), outline);
+  canvas.drawLine(ground.translate(6, -8), ground.translate(9, -1), outline);
+  switch (type) {
+    case MonsterType.werewolf:
+      final ears = Path()
+        ..moveTo(ground.dx - 7, ground.dy - 39)
+        ..lineTo(ground.dx - 10, ground.dy - 49)
+        ..lineTo(ground.dx - 1, ground.dy - 41)
+        ..moveTo(ground.dx + 7, ground.dy - 39)
+        ..lineTo(ground.dx + 10, ground.dy - 49)
+        ..lineTo(ground.dx + 1, ground.dy - 41);
+      canvas.drawPath(ears, dark);
+      break;
+    case MonsterType.stoneGolem:
+      canvas.drawRRect(RRect.fromRectAndRadius(
+        Rect.fromCenter(center: ground.translate(0, -18), width: 24, height: 25),
+        const Radius.circular(5),
+      ), dark);
+      canvas.drawCircle(ground.translate(-4, -37), 1.8,
+          Paint()..color = Colors.orangeAccent);
+      canvas.drawCircle(ground.translate(4, -37), 1.8,
+          Paint()..color = Colors.orangeAccent);
+      break;
+    case MonsterType.blindStalker:
+      canvas.drawCircle(ground.translate(-3, -35), 1.6,
+          Paint()..color = Colors.cyanAccent);
+      canvas.drawCircle(ground.translate(3, -35), 1.6,
+          Paint()..color = Colors.cyanAccent);
+      canvas.drawLine(ground.translate(-8, -24), ground.translate(-13, -31), outline);
+      canvas.drawLine(ground.translate(8, -24), ground.translate(13, -31), outline);
+      break;
+    case MonsterType.bogMonster:
+      canvas.drawCircle(ground.translate(-7, -41), 4, dark);
+      canvas.drawCircle(ground.translate(7, -41), 4, dark);
+      canvas.drawCircle(ground.translate(-3, -35), 1.5,
+          Paint()..color = Colors.limeAccent);
+      canvas.drawCircle(ground.translate(3, -35), 1.5,
+          Paint()..color = Colors.limeAccent);
+      break;
+  }
+  canvas.drawRRect(RRect.fromRectAndRadius(
+    Rect.fromCenter(center: ground.translate(0, -17), width: 21, height: 25),
+    const Radius.circular(6),
+  ), outline);
+  canvas.drawCircle(ground.translate(0, -34), 8, outline);
+  canvas.drawOval(Rect.fromCenter(
+    center: ground.translate(0, -2), width: 23, height: 4,
+  ), Paint()..color = teamColor..style = PaintingStyle.stroke..strokeWidth = 2);
 }
 
 class _Drawable {
