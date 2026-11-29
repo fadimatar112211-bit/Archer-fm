@@ -58,6 +58,20 @@ class ArenaCamera {
     return (x, y);
   }
 
+  /// Converts a screen-space joystick direction into the corresponding
+  /// world-space direction under the isometric camera projection.
+  static Offset screenVectorToWorld(Offset screenDirection) {
+    final sinT = math.sin(_tilt);
+    final cosY = math.cos(yaw);
+    final sinY = math.sin(yaw);
+    final projectedX = screenDirection.dx;
+    final projectedY = -screenDirection.dy / sinT;
+    return Offset(
+      projectedX * cosY + projectedY * sinY,
+      -projectedX * sinY + projectedY * cosY,
+    );
+  }
+
   void clampZoom() {
     zoom = zoom.clamp(8.0, 28.0).toDouble();
   }
