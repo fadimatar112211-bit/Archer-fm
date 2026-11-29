@@ -43,8 +43,8 @@ void main() {
     }
   });
 
-  test('default camera starts slightly closer to the arena', () {
-    expect(ArenaCamera().zoom, 18.5);
+  test('default camera starts at the intended zoom for mobile combat', () {
+    expect(ArenaCamera().zoom, 25.0);
   });
 
   test('moving down on screen maps to down, not up', () {
