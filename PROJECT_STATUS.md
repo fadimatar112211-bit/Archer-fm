@@ -1,3 +1,7 @@
+> **تحديث تدقيق شامل — 2026-11-29:** أحدث مراجعة لفرع `integration/additive-unified-merge` موثقة في [تدقيق اكتمال اللعبة](docs/FINAL_GAME_COMPLETION_AUDIT_2026-11-29.md). أضيفت خمس مشكلات قبول مرئي أبلغ عنها صاحب المشروع: اتجاه البطل مع الجويستيك، عدم ظهور أشكال الوحوش، تكدس أزرار القتال والقدرات، بُعد الكاميرا، والحاجة إلى تحسين بصري كبير للخريطة. أصول الوحوش الأربعة موجودة، لكن مسار الجودة المنخفضة يرسمها كنقاط، وفشل تحميلها يُخفى حالياً. لا تعتبر هذه البنود محلولة بعد. فحوصات Analyze/Tests/Android Debug APK وMonster Army نجحت على commit `8c5e72d`؛ لم يُشغّل Emulator. PR #23 ما زال Draft ومفتوحاً وغير مدمج في main.
+
+---
+
 # Archer FM — Project Status
 
 > **Living project tracker.** Update this file after every meaningful work session and commit.
