@@ -54,6 +54,8 @@ class Hero3D {
   double _t = 0, _step = 0;
   double _heading = 0, _yaw = 0;
   int _combo = 0;
+  int _attackSerial = 0;
+  double _comboWindowRemaining = 0;
   int maxCombo = 5;
   bool _queued = false;
   int _n = 0;
@@ -76,6 +78,10 @@ class Hero3D {
 
   bool get isDead => anim == 'death';
   bool get isReady => _n > 0;
+  int get comboStep => _combo;
+  int get attackSerial => _attackSerial;
+  int get comboCount =>
+      anim.startsWith('attack') || _comboWindowRemaining > 0 ? _combo + 1 : 0;
   bool get _free => anim == 'idle' || anim == 'run';
   ui.Offset get aim => ui.Offset(sin(_heading), cos(_heading));
 
@@ -141,13 +147,19 @@ class Hero3D {
     if (anim.startsWith('attack')) {
       _queued = true;
     } else if (_free) {
-      _combo = 0;
+      if (_comboWindowRemaining > 0) {
+        _combo = min(_combo + 1, maxCombo - 1);
+      } else {
+        _combo = 0;
+      }
+      _comboWindowRemaining = 0;
       _strike();
     }
   }
 
   void _strike() {
     final i = _combo;
+    _attackSerial++;
     _queued = false;
     _set('attack${i + 1}');
     _after(const [.1, .1, .12, .15, .3][i], () {
@@ -251,6 +263,10 @@ class Hero3D {
 
   void update(double dt, [ui.Offset move = ui.Offset.zero]) {
     _t += dt;
+    if (_comboWindowRemaining > 0 && !anim.startsWith('attack')) {
+      _comboWindowRemaining = max(0, _comboWindowRemaining - dt);
+      if (_comboWindowRemaining == 0) _combo = 0;
+    }
     _yaw += atan2(sin(_heading - _yaw), cos(_heading - _yaw)) * (1 - exp(-dt * 14));
     final moving = move.distance > .15;
     final m = move.distance > 1 ? move / move.distance : move;
@@ -293,6 +309,13 @@ class Hero3D {
         _strike();
       } else {
         _queued = false;
+        if (_combo >= maxCombo - 1) {
+          _combo = 0;
+          _comboWindowRemaining = 0;
+        } else {
+          // A short, forgiving link window lets deliberate taps chain hits.
+          _comboWindowRemaining = .72;
+        }
         _set('idle');
       }
     }
@@ -366,6 +389,12 @@ class Hero3D {
         colors: _col, indices: Uint16List.sublistView(_out, 0, sum * 3));
     canvas.drawVertices(mesh, ui.BlendMode.modulate, ui.Paint()..color = const ui.Color(0xffffffff));
     mesh.dispose();
+    paintCombatEffects(canvas);
+  }
+
+  /// Paints only combat effects, allowing them to remain visible over the
+  /// production 3D renderer without drawing a duplicate 2D hero mesh.
+  void paintCombatEffects(ui.Canvas canvas) {
     for (final fx in _fx) {
       _paintFx(canvas, fx);
     }
