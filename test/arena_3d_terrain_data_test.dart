@@ -100,6 +100,8 @@ void main() {
     expect(waterCells, greaterThan(0));
     expect(features.water.vertices, hasLength(waterCells * 4));
     expect(features.water.indices, hasLength(waterCells * 6));
+    expect(features.waterBanks.vertices, isNotEmpty);
+    expect(features.waterBanks.indices, isNotEmpty);
     expect(features.water.vertices.every(
         (vertex) => vertex.position.y == map.river!.waterZ), isTrue);
     expect(terrain.chunks.fold<int>(
@@ -117,6 +119,7 @@ void main() {
     expect(map.crystals, hasLength(28));
 
     for (final mesh in [
+      features.waterBanks,
       features.bridges,
       features.castles,
       features.walls,
