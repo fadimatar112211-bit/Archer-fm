@@ -170,6 +170,40 @@ class _Arena3DSpikeSceneState extends State<Arena3DSpikeScene>
     _scene.update(delta);
   }
 
+  Future<void> _loadArenaTerrain() async {
+    try {
+      final source = await Future.wait([
+        rootBundle.loadString('assets/maps/arena/archer_fm_map.json'),
+        rootBundle.loadString('assets/maps/arena/nav_grid.txt'),
+        rootBundle.loadString('assets/maps/arena/height_map.csv'),
+      ]);
+      final map = ArenaMap.parse(
+        jsonText: source[0],
+        navGridText: source[1],
+        heightMapCsv: source[2],
+      );
+      final terrain = Arena3DTerrainData.fromMap(map);
+      final features = Arena3DFeatureMeshes.fromMap(map);
+      final meshes = <TexturedMeshPrototype>[
+        ...terrain.chunks.map(_terrainMesh),
+        ...features.all.map(_featureMesh),
+      ];
+      if (!mounted) return;
+      setState(() {
+        _meshes = meshes;
+        _status = '96×96 arena • 4 biomes • ${features.all.length} structure/water groups';
+        _terrainReady = true;
+      });
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _status = 'Terrain loading failed • fallback active: $error';
+          _terrainReady = true;
+        });
+      }
+    }
+  }
+
   @override
   void dispose() {
     _ticker.dispose();
@@ -222,39 +256,6 @@ class _Arena3DSpikeSceneState extends State<Arena3DSpikeScene>
       );
 }
 
-Future<void> _loadArenaTerrain() async {
-  try {
-    final source = await Future.wait([
-      rootBundle.loadString('assets/maps/arena/archer_fm_map.json'),
-      rootBundle.loadString('assets/maps/arena/nav_grid.txt'),
-      rootBundle.loadString('assets/maps/arena/height_map.csv'),
-    ]);
-    final map = ArenaMap.parse(
-      jsonText: source[0],
-      navGridText: source[1],
-      heightMapCsv: source[2],
-    );
-    final terrain = Arena3DTerrainData.fromMap(map);
-    final features = Arena3DFeatureMeshes.fromMap(map);
-    final meshes = <TexturedMeshPrototype>[
-      ...terrain.chunks.map(_terrainMesh),
-      ...features.all.map(_featureMesh),
-    ];
-    if (!mounted) return;
-    setState(() {
-      _meshes = meshes;
-      _status = '96×96 arena • 4 biomes • ${features.all.length} structure/water groups';
-      _terrainReady = true;
-    });
-  } catch (error) {
-    if (mounted) {
-      setState(() {
-        _status = 'Terrain loading failed • fallback active: $error';
-        _terrainReady = true;
-      });
-    }
-  }
-}
 
 TexturedMeshPrototype _terrainMesh(Arena3DTerrainChunk chunk) {
   const side = Arena3DTerrainData.verticesPerSide;
