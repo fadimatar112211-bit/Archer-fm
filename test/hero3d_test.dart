@@ -38,6 +38,49 @@ void main() {
     hero.dispose();
   });
 
+  test('every hero combo step emits a visible strike effect, with a fifth-hit finisher', () async {
+    const heroes = ['ranger', 'flame', 'shadow', 'storm'];
+    const delays = [.10, .10, .12, .15, .30];
+    const clipDurations = [.20, .20, .24, .30, .55];
+
+    for (final id in heroes) {
+      final hero = Hero3D(id, height: 90);
+      await hero.load();
+
+      for (var step = 0; step < 5; step++) {
+        hero.attack();
+        // Advance to the scheduled strike; newly spawned effects retain the
+        // portion of the frame after the strike, even on a long frame.
+        hero.update(delays[step]);
+        // Ranged hit callbacks are staggered after the projectile launches.
+        hero.update(.01);
+
+        final effects = hero.activeEffectTypes;
+        expect(
+          effects,
+          contains((id == 'ranger' || id == 'storm') ? 'shot' : 'arc'),
+          reason: '$id combo hit ${step + 1} must render its strike effect',
+        );
+        expect(
+          effects,
+          contains('impact'),
+          reason: '$id combo hit ${step + 1} must render an impact burst',
+        );
+
+        if (step == 4 && id != 'ranger' && id != 'storm') {
+          expect(effects, contains('ring'),
+              reason: '$id fifth melee hit must render its finisher ring');
+          expect(effects, contains('spark'),
+              reason: '$id fifth melee hit must render impact sparks');
+        }
+
+        hero.update(clipDurations[step]);
+      }
+
+      hero.dispose();
+    }
+  });
+
   test('Hero3D resets the combo after its link window expires', () async {
     final hero = Hero3D('shadow', height: 90);
     await hero.load();
