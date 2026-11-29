@@ -381,7 +381,9 @@ class _ArenaScreenState extends State<ArenaScreen>
     final view = _heroes[state.id];
     if (view == null || !view.isReady || !view.canAct) return;
     if (match.ultimateWithHero(state, slot)) {
-      view.face(Offset(state.facingX, state.facingY));
+      view.face(ArenaCamera.worldVectorToScreen(
+        Offset(state.facingX, state.facingY),
+      ));
       view.ultimate(slot);
     }
   }
