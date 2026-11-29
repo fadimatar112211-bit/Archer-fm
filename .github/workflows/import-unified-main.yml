@@ -22,11 +22,16 @@ jobs:
           ref: integration/unified-main
           path: source
           persist-credentials: false
+      - name: Stage source outside the checkout
+        shell: bash
+        run: |
+          mkdir -p /tmp/archer-fm-source
+          rsync -a --exclude='.git/' source/ /tmp/archer-fm-source/
       - name: Mirror source files onto destination branch
         shell: bash
         run: |
-          rsync -a --delete --exclude='.git/' source/ ./
-          rm -rf source
+          rsync -a --delete --exclude='.git/' /tmp/archer-fm-source/ ./
+          rm -rf source /tmp/archer-fm-source
           git status --short
       - name: Commit and push imported project
         shell: bash
