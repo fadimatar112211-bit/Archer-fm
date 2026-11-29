@@ -360,7 +360,7 @@ class Arena3DFeatureMeshes {
         tower.rect.centerX,
         baseY + 4.0,
         tower.rect.centerY,
-        math.min(tower.rect.width, tower.rect.height) * 0.72,
+        (math.min(tower.rect.width, tower.rect.height) * 0.72).toDouble(),
         0.9,
       );
     }
