@@ -32,3 +32,6 @@ assets/heroes/ranger/renders/_bundle/
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
+
+# Additional Flutter tooling exclusions from the unified project
+
