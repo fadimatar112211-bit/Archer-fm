@@ -23,7 +23,7 @@ on:
       - 'docs/PHASE_5_ACCOUNT_CLOUD_PERSISTENCE_REPORT.md'
       - '.github/workflows/flutter-android.yml'
   pull_request:
-    branches: [heroes-complete, feature/match-rules-foundation, feature/phase-5-account-cloud-persistence]
+    branches: [main, heroes-complete, feature/match-rules-foundation, feature/phase-5-account-cloud-persistence]
     paths:
       - 'lib/**'
       - 'test/**'
