@@ -10,7 +10,7 @@ concurrency:
 on:
   workflow_dispatch:
   push:
-    branches: [main, integration/additive-unified-merge, feature/phase-3-combat-visuals, feature/match-rules-foundation, feature/phase-5-account-cloud-persistence]
+    branches: [main, integration/additive-unified-merge, feature/phase-3-combat-visuals, feature/phase-4-ultimate-visuals, feature/match-rules-foundation, feature/phase-5-account-cloud-persistence]
     paths:
       - 'lib/**'
       - 'test/**'
@@ -118,9 +118,11 @@ jobs:
           docker system prune --all --force || true
           echo "Disk space after cleanup:"
           df -h /
-      # Run the final device smoke test on Phase 5 branch pushes and on-demand.
-      # Other branches keep emulator execution opt-in to avoid duplicate long TCG boots.
-      - uses: reactivecircus/android-emulator-runner@v2
+      # Keep emulator execution manual: phases 3 and 4 use code/unit validation only.
+      # Run one complete device smoke test after all requested features are ready.
+      - name: Final Android emulator smoke test
+        if: github.event_name == 'workflow_dispatch'
+        uses: reactivecircus/android-emulator-runner@v2
         # GitHub-hosted Linux runners do not expose KVM to this job. The
         # emulator exits immediately with "-accel off" unless TCG is explicitly
         # opted into; keep the longer boot window for software CPU emulation.
