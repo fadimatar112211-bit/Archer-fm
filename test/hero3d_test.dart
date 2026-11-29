@@ -16,6 +16,41 @@ void main() {
     }
   });
 
+  test('Hero3D chains five distinct combo steps with a forgiving tap window', () async {
+    final hero = Hero3D('ranger', height: 90);
+    await hero.load();
+    final strikes = <int>[];
+    hero.onStrike = strikes.add;
+
+    const hitDurations = [.20, .20, .24, .30, .55];
+    for (var step = 0; step < 5; step++) {
+      hero.attack();
+      expect(hero.anim, 'attack${step + 1}');
+      expect(hero.comboCount, step + 1);
+      expect(hero.attackSerial, step + 1);
+      hero.update(const [.12, .12, .14, .17, .32][step]);
+      expect(strikes, contains(step));
+      hero.update(hitDurations[step]);
+    }
+
+    expect(strikes, [0, 1, 2, 3, 4]);
+    expect(hero.comboCount, 0, reason: 'the fifth hit closes the combo');
+    hero.dispose();
+  });
+
+  test('Hero3D resets the combo after its link window expires', () async {
+    final hero = Hero3D('shadow', height: 90);
+    await hero.load();
+    hero.attack();
+    hero.update(.31);
+    expect(hero.comboCount, 1);
+    hero.update(.73);
+    expect(hero.comboCount, 0);
+    hero.attack();
+    expect(hero.anim, 'attack1');
+    hero.dispose();
+  });
+
   test('Hero3D supports core movement commands', () async {
     final hero = Hero3D('flame', height: 90);
     await hero.load();
@@ -44,5 +79,30 @@ void main() {
       expect(ok, isTrue, reason: 'ult$n should trigger from idle');
     }
     hero.dispose();
+  });
+
+  test('all 16 hero ultimates emit their own signature visual effect', () async {
+    const signatures = {
+      'ranger': ['starArrow', 'piercingArrow', 'leaf', 'snipeMark'],
+      'flame': ['burnRune', 'fireMeteor', 'brandMark', 'phoenixWing'],
+      'shadow': ['shadowAfterimage', 'shadowCross', 'poisonCloud', 'darkVortex'],
+      'storm': ['lightningBolt', 'chainArc', 'stormField', 'thunderPillar'],
+    };
+
+    for (final entry in signatures.entries) {
+      for (var slot = 1; slot <= 4; slot++) {
+        final hero = Hero3D(entry.key, height: 90);
+        await hero.load();
+        expect(hero.ultimate(slot), isTrue,
+            reason: '${entry.key} ultimate $slot should activate');
+        hero.update(.08);
+        expect(
+          hero.activeEffectTypes,
+          contains(entry.value[slot - 1]),
+          reason: '${entry.key} ultimate $slot needs its signature effect',
+        );
+        hero.dispose();
+      }
+    }
   });
 }

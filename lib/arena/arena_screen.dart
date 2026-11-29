@@ -88,6 +88,8 @@ class _ArenaScreenState extends State<ArenaScreen>
   final Map<String, (double, double)> _lastMonsterPositions = {};
   ArenaBots? _bots;
   final Map<String, (double, double)> _lastHeroPositions = {};
+  final Map<String, int> _lastHeroHealth = {};
+  final Map<String, double> _lastMonsterHealth = {};
   final Map<String, double> _monsterDeathTimers = {};
 
   Ticker? _ticker;
@@ -238,13 +240,19 @@ class _ArenaScreenState extends State<ArenaScreen>
     for (final state in match.heroes) {
       final hero = _heroes[state.id];
       if (hero == null || !hero.isReady) continue;
+      final previousHealth = _lastHeroHealth[state.id];
       if (!state.isAlive) {
         if (!hero.isDead) hero.hurt(hero.hp > 0 ? hero.hp : 100);
       } else if (hero.isDead) {
         hero.revive(state.health);
+      } else if (previousHealth != null && state.health < previousHealth) {
+        // A real health change now triggers the hero's hit-reaction animation.
+        hero.hp = previousHealth;
+        hero.hurt(previousHealth - state.health);
       } else {
         hero.hp = state.health;
       }
+      _lastHeroHealth[state.id] = state.health;
       final prev = _lastHeroPositions[state.id];
       final moving = state.isAlive &&
           prev != null &&
@@ -263,7 +271,17 @@ class _ArenaScreenState extends State<ArenaScreen>
       final view = _ensureMonster(unit);
       if (view == null) continue;
       if (view.isReady) {
-        view.hp = unit.health;
+        final previousHealth = _lastMonsterHealth[unit.id];
+        if (previousHealth != null &&
+            unit.health < previousHealth &&
+            !view.isDead) {
+          // Keep the monster HP bar authoritative while playing its hit clip.
+          view.hp = previousHealth;
+          view.takeHit((previousHealth - unit.health).toDouble());
+        } else {
+          view.hp = unit.health.toDouble();
+        }
+        _lastMonsterHealth[unit.id] = unit.health;
         final previous = _lastMonsterPositions[unit.id];
         var moving = false;
         Offset direction = Offset.zero;
@@ -304,6 +322,7 @@ class _ArenaScreenState extends State<ArenaScreen>
         _monsterDeathTimers.remove(unit.id);
         _monsters.remove(unit.id)?.dispose();
         _lastMonsterPositions.remove(unit.id);
+        _lastMonsterHealth.remove(unit.id);
       }
     }
 
@@ -1295,14 +1314,55 @@ class _ArenaPainter extends CustomPainter {
       drawables.add(_Drawable(
         screen.dy,
         (canvas) {
-          if (!use3DWorld) {
-            final heroSize = 46.0;
-            hero.position = Offset(heroSize / 2, heroSize * 0.88);
-            hero.height = heroSize * 0.85;
-            canvas.save();
-            canvas.translate(screen.dx - heroSize / 2, screen.dy - heroSize);
+          final heroSize = 46.0;
+          hero.position = Offset(heroSize / 2, heroSize * 0.88);
+          hero.height = heroSize * 0.85;
+          canvas.save();
+          canvas.translate(screen.dx - heroSize / 2, screen.dy - heroSize);
+          if (use3DWorld) {
+            // Keep slash trails, projectiles and impact bursts visible above
+            // the Filament scene without drawing a second 2D hero model.
+            hero.paintCombatEffects(canvas);
+          } else {
             hero.paint(canvas);
-            canvas.restore();
+          }
+          canvas.restore();
+
+          // Five-step combo pips stay visible in both 2D fallback and 3D mode.
+          final comboCount = hero.comboCount;
+          if (comboCount > 0) {
+            final comboColor = switch (state.heroId) {
+              'flame' => const Color(0xFFFF7A24),
+              'shadow' => const Color(0xFFBD75FF),
+              'storm' => const Color(0xFF57C7FF),
+              _ => const Color(0xFF9BEA54),
+            };
+            for (var hit = 0; hit < 5; hit++) {
+              canvas.drawCircle(
+                Offset(screen.dx + (hit - 2) * 7.0, screen.dy - 42),
+                2.6,
+                Paint()
+                  ..color = hit < comboCount
+                      ? comboColor
+                      : Colors.black54,
+              );
+            }
+            final label = TextPainter(
+              text: TextSpan(
+                text: '$comboCount/5',
+                style: TextStyle(
+                  color: comboColor,
+                  fontSize: 8,
+                  fontWeight: FontWeight.w900,
+                  shadows: const [Shadow(blurRadius: 3, color: Colors.black)],
+                ),
+              ),
+              textDirection: TextDirection.ltr,
+            )..layout();
+            label.paint(
+              canvas,
+              Offset(screen.dx - label.width / 2, screen.dy - 35),
+            );
           }
           // Plan: names above heroes in each player's colour.
           final name = TextPainter(
@@ -1400,6 +1460,43 @@ class _ArenaPainter extends CustomPainter {
     drawables.sort((a, b) => a.depth.compareTo(b.depth));
     for (final drawable in drawables) {
       drawable.paint(canvas);
+    }
+
+    // Floating damage values are drawn in world space above the actual target,
+    // including while the terrain and actors are rendered by Filament.
+    for (final popup in match.damagePopups) {
+      final progress = popup.progress;
+      final center = camera.worldToScreen(
+        popup.x,
+        popup.y,
+        1.8 + progress * 1.4,
+        size,
+      );
+      final alpha = (1 - progress).clamp(0.0, 1.0).toDouble();
+      final label = TextPainter(
+        text: TextSpan(
+          text: '-${popup.damage}',
+          style: TextStyle(
+            color: (popup.finisher
+                    ? const Color(0xFFFFD65A)
+                    : const Color(0xFFFFFFFF))
+                .withValues(alpha: alpha),
+            fontSize: popup.finisher ? 17 : 13,
+            fontWeight: FontWeight.w900,
+            shadows: const [
+              Shadow(color: Colors.black, blurRadius: 4, offset: Offset(1, 1)),
+            ],
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      label.paint(
+        canvas,
+        Offset(
+          center.dx - label.width / 2,
+          center.dy - label.height - progress * 22,
+        ),
+      );
     }
 
     // Fog of war over everything not yet explored.
