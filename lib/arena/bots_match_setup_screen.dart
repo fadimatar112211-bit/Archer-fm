@@ -208,6 +208,6 @@ class _BotsMatchSetupScreenState extends State<BotsMatchSetupScreen> {
           ),
         ),
       ),
-    );
+    ));
   }
 }
