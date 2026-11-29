@@ -4,7 +4,7 @@ publish_to: "none"
 version: 0.1.0+1
 
 environment:
-  sdk: ">=3.4.0 <4.0.0"
+  sdk: ">=3.8.0 <4.0.0"
 
 dependencies:
   flutter:
@@ -13,6 +13,7 @@ dependencies:
   supabase_flutter: ^2.15.4
   shared_preferences: ^2.5.3
   audioplayers: ^6.8.1
+  stage_3d: 0.1.0-beta.2
 
 dev_dependencies:
   flutter_test:
