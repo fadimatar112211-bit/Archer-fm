@@ -104,5 +104,5 @@ void main() {
         hero.dispose();
       }
     }
-  });;
+  });
 }
