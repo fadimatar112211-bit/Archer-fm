@@ -102,14 +102,6 @@ class _Arena3DRendererState extends State<Arena3DRenderer>
     _updateCamera();
   }
 
-  @override
-  void didUpdateWidget(covariant Arena3DRenderer oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // ArenaScreen rebuilds on every simulation tick. Do not forward every
-    // rebuild to Filament: the dedicated sync ticker below caps native
-    // transform/camera traffic at 30 Hz.
-  }
-
   void _onSyncTick(Duration elapsed) {
     if (!_rendererReady || elapsed - _lastSync < const Duration(milliseconds: 33)) {
       return;
