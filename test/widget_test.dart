@@ -98,7 +98,7 @@ void main() {
     tester,
   ) async {
     await _pumpLoaded(tester);
-    expect(find.text('Archer FM · Ranger'), findsOneWidget);
+    expect(find.text('قاعة الأبطال · الرامي المتوازن'), findsOneWidget);
     expect(find.text('64 حركة'), findsOneWidget);
     for (final label in ['وقوف', 'هجوم', 'مهارة', 'تفادي', 'موت']) {
       expect(find.text(label), findsOneWidget);
@@ -130,7 +130,7 @@ void main() {
     tester,
   ) async {
     await _pumpLoaded(tester);
-    expect(find.text('Archer FM · Ranger'), findsOneWidget);
+    expect(find.text('قاعة الأبطال · الرامي المتوازن'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Flame'));
     await tester.pump();
@@ -139,7 +139,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 20));
     }
 
-    expect(find.text('Archer FM · Flame'), findsOneWidget);
+    expect(find.text('قاعة الأبطال · فارس اللهب'), findsOneWidget);
     expect(find.textContaining('idle_s'), findsOneWidget);
     expect(find.text('فارس اللهب · قريب المدى · إلحاق ضرر'), findsOneWidget);
   });
@@ -174,7 +174,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 25));
     }
 
-    expect(find.text('Archer FM · Ranger'), findsOneWidget);
+    expect(find.text('قاعة الأبطال · الرامي المتوازن'), findsOneWidget);
     expect(find.text('64 حركة'), findsOneWidget);
     final stagePaint = tester
         .widgetList<CustomPaint>(find.byType(CustomPaint))
