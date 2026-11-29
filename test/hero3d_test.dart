@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:archer_fm/hero/hero3d.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -66,6 +68,9 @@ void main() {
           contains('impact'),
           reason: '$id combo hit ${step + 1} must render an impact burst',
         );
+        final recorder = ui.PictureRecorder();
+        hero.paintCombatEffects(ui.Canvas(recorder));
+        recorder.endRecording().dispose();
 
         if (step == 4 && id != 'ranger' && id != 'storm') {
           expect(effects, contains('ring'),
@@ -144,6 +149,12 @@ void main() {
           contains(entry.value[slot - 1]),
           reason: '${entry.key} ultimate $slot needs its signature effect',
         );
+
+        // Exercise the real Canvas painter, not only the effect queue.
+        final recorder = ui.PictureRecorder();
+        final canvas = ui.Canvas(recorder);
+        hero.paintCombatEffects(canvas);
+        recorder.endRecording().dispose();
         hero.dispose();
       }
     }
