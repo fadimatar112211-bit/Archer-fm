@@ -1,0 +1,1 @@
+Trigger the shared-file integration workflow on integration/additive-unified-merge. The workflow copies only the reviewed shared paths from unified-main and preserves destination-only ignore rules.
