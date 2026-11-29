@@ -48,7 +48,8 @@ class _Arena3DSpikeSceneState extends State<Arena3DSpikeScene>
   late final RenderModelComponent _rangerModel;
   late List<TexturedMeshPrototype> _meshes;
   Duration? _lastTick;
-  String _status = 'Waiting for Filament renderer';
+  String _status = 'Preparing original arena map';
+  bool _terrainReady = false;
 
   @override
   void initState() {
@@ -183,16 +184,18 @@ class _Arena3DSpikeSceneState extends State<Arena3DSpikeScene>
         body: Stack(
           children: [
             Positioned.fill(
-              child: FilamentViewport(
-                cube: _rangerBody.transform,
-                fallbackCamera: _fallbackCamera,
-                controller: _viewport,
-                environmentController: _environment,
-                lightController: _lights,
-                modelController: _models,
-                meshPrototypes: _meshes,
-                onRendererReady: _onRendererReady,
-              ),
+              child: _terrainReady
+                  ? FilamentViewport(
+                      cube: _rangerBody.transform,
+                      fallbackCamera: _fallbackCamera,
+                      controller: _viewport,
+                      environmentController: _environment,
+                      lightController: _lights,
+                      modelController: _models,
+                      meshPrototypes: _meshes,
+                      onRendererReady: _onRendererReady,
+                    )
+                  : const Center(child: CircularProgressIndicator()),
             ),
             SafeArea(
               child: Align(
@@ -241,10 +244,14 @@ Future<void> _loadArenaTerrain() async {
     setState(() {
       _meshes = meshes;
       _status = '96×96 arena • 4 biomes • ${features.all.length} structure/water groups';
+      _terrainReady = true;
     });
   } catch (error) {
     if (mounted) {
-      setState(() => _status = 'Terrain loading failed • fallback active: $error');
+      setState(() {
+        _status = 'Terrain loading failed • fallback active: $error';
+        _terrainReady = true;
+      });
     }
   }
 }
