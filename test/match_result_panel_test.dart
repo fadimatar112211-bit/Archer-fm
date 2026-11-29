@@ -42,8 +42,8 @@ void main() {
     expect(find.text('أنت'), findsOneWidget);
     expect(find.text('النقاط 120'), findsOneWidget);
     expect(find.text('البلورات 5/7'), findsOneWidget);
-    expect(find.text('العودة للقائمة الرئيسية'), findsOneWidget);
-    await tester.tap(find.text('العودة للقائمة الرئيسية'));
+    expect(find.text('العودة للقلعة'), findsOneWidget);
+    await tester.tap(find.text('العودة للقلعة'));
     expect(returnedHome, isTrue);
   });
 
