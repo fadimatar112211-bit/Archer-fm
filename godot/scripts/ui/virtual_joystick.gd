@@ -21,7 +21,7 @@ func _gui_input(event: InputEvent) -> void:
 			_touch_index = -1
 			_set_vector(Vector2.ZERO)
 	elif event is InputEventScreenDrag and event.index == _touch_index:
-		_update_from_position(_to_local_position(event.position))
+		_update_from_position(event.position)
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
 			_touch_index = 0
@@ -31,9 +31,6 @@ func _gui_input(event: InputEvent) -> void:
 			_set_vector(Vector2.ZERO)
 	elif event is InputEventMouseMotion and _touch_index == 0 and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_update_from_position(_to_local_position(event.position))
-
-func _to_local_position(viewport_position: Vector2) -> Vector2:
-	return get_global_transform_with_canvas().affine_inverse() * viewport_position
 
 func _update_from_position(point: Vector2) -> void:
 	var center := size * 0.5
