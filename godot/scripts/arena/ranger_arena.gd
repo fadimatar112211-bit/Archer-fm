@@ -112,7 +112,7 @@ func _build_paths() -> void:
 			_box("LowCover", Vector3(cover_x, cover_y + 0.75, z), Vector3(2.4, 1.5, 0.9), Color(0.31, 0.34, 0.31), true)
 
 func _build_river_and_bridge() -> void:
-	_box("RiverWater", Vector3(0, -0.24, -3.0), Vector3(ARENA_SIZE, 0.07, 4.7), Color(0.035, 0.22, 0.38, 0.96), false, true)
+	_build_water_surface()
 	for x in range(-20, 21, 4):
 		_box("RiverBank", Vector3(float(x), _terrain_height(float(x), -6.3) + 0.05, -6.3), Vector3(3.7, 0.2, 0.45), Color(0.45, 0.42, 0.31), false)
 		_box("RiverBank", Vector3(float(x), _terrain_height(float(x), 0.3) + 0.05, 0.3), Vector3(3.7, 0.2, 0.45), Color(0.45, 0.42, 0.31), false)
@@ -152,6 +152,44 @@ func _build_river_and_bridge() -> void:
 		_box("BridgePlank", Vector3(0, 0.405, -5.3 + float(plank) * 0.66), Vector3(10.7, 0.07, 0.12), Color(0.34, 0.29, 0.23), false)
 	for x in [-5.2, 5.2]:
 		_box("BridgeRail", Vector3(x, 0.68, -3.0), Vector3(0.25, 0.7, 5.5), Color(0.3, 0.31, 0.3), true)
+		for z in [-5.35, -3.0, -0.65]:
+			_box("BridgeRailPost", Vector3(x, 0.92, z), Vector3(0.34, 1.15, 0.34), Color(0.35, 0.28, 0.2), true)
+		_box("BridgeHandrail", Vector3(x, 1.42, -3.0), Vector3(0.34, 0.18, 5.8), Color(0.42, 0.32, 0.22), true)
+	for x in [-4.8, 4.8]:
+		for z in [-6.0, 0.0]:
+			_box("BridgeStoneFooting", Vector3(x, -0.05, z), Vector3(1.0, 0.65, 0.9), Color(0.35, 0.37, 0.34), true)
+
+func _build_water_surface() -> void:
+	var water := MeshInstance3D.new()
+	var water_mesh := PlaneMesh.new()
+	water_mesh.size = Vector2(ARENA_SIZE, 5.0)
+	water.mesh = water_mesh
+	water.name = "RiverWaterSurface"
+	water.position = Vector3(0, -0.19, -3.0)
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.035, 0.24, 0.39, 0.94)
+	material.metallic = 0.28
+	material.roughness = 0.19
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	material.emission_enabled = true
+	material.emission = Color(0.015, 0.075, 0.12)
+	material.emission_energy_multiplier = 0.35
+	water.material_override = material
+	add_child(water)
+	for index in range(12):
+		var streak := MeshInstance3D.new()
+		var streak_mesh := BoxMesh.new()
+		streak_mesh.size = Vector3(randf_range(0.8, 2.8), 0.012, 0.035)
+		streak.mesh = streak_mesh
+		streak.position = Vector3(randf_range(-19.0, 19.0), -0.145, randf_range(-5.0, -1.0))
+		streak.rotation.y = randf_range(-0.12, 0.12)
+		var streak_material := StandardMaterial3D.new()
+		streak_material.albedo_color = Color(0.3, 0.66, 0.76, 0.34)
+		streak_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		streak_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		streak.material_override = streak_material
+		add_child(streak)
 
 func _build_boundaries() -> void:
 	for x in [-22.0, 22.0]:
