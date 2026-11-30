@@ -78,6 +78,31 @@ func _run() -> void:
 			return
 	print("MATAR_COMBAT_TEST: arena and enemy visual structure passed")
 
+	# Verify that the procedural limbs actually animate, not just exist.
+	var locomotion_enemy: Node3D = enemies[0] as Node3D
+	locomotion_enemy.global_position = player.global_position + Vector3(5.0, 0.0, 0.0)
+	locomotion_enemy.set_target(player)
+	var test_arm: Node3D = null
+	var test_leg: Node3D = null
+	for limb in get_nodes_in_group("enemy_arms"):
+		if locomotion_enemy.is_ancestor_of(limb):
+			test_arm = limb as Node3D
+			break
+	for limb in get_nodes_in_group("enemy_legs"):
+		if locomotion_enemy.is_ancestor_of(limb):
+			test_leg = limb as Node3D
+			break
+	locomotion_enemy.call("_physics_process", 0.016)
+	var arm_angle_before := test_arm.rotation.z
+	var leg_angle_before := test_leg.rotation.x
+	await create_timer(0.08).timeout
+	locomotion_enemy.call("_physics_process", 0.016)
+	if absf(test_arm.rotation.z - arm_angle_before) < 0.005 or absf(test_leg.rotation.x - leg_angle_before) < 0.005:
+		push_error("MATAR_TEST_FAIL: training enemy locomotion animation did not move its limbs")
+		quit(1)
+		return
+	print("MATAR_COMBAT_TEST: training enemy limb locomotion passed")
+
 	var impact_arrow := (load("res://scenes/combat/ranger_arrow.tscn") as PackedScene).instantiate() as Area3D
 	game.add_child(impact_arrow)
 	impact_arrow.global_position = player.global_position + Vector3.UP
