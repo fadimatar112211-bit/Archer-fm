@@ -92,6 +92,21 @@ func _ready() -> void:
 	report.store_line("model_height=%.4f" % model_bounds.size.y)
 	report.close()
 
+	# In the software-rendered CI preview, save a dedicated front-facing
+	# character portrait as well as the full arena screenshot.
+	if DisplayServer.get_name() != "headless":
+		await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		var preview_texture := get_viewport().get_texture()
+		if preview_texture != null:
+			var preview_image := preview_texture.get_image()
+			var preview_path := ProjectSettings.globalize_path("user://ranger_character_preview.png")
+			var save_error := preview_image.save_png(preview_path)
+			if save_error == OK:
+				print("MATAR_RANGER_STUDIO_PREVIEW: ", preview_path)
+			else:
+				push_warning("MATAR_RANGER_STUDIO_PREVIEW: could not save portrait; error=%s" % save_error)
+
 
 func _collect_mesh_stats(node: Node, stats: Dictionary) -> void:
 	if node is MeshInstance3D:
