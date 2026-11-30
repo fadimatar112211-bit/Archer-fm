@@ -117,6 +117,29 @@ func _run() -> void:
 		return
 	print("MATAR_INPUT_TEST: four joystick directions and neutral state passed")
 
+	# Exercise the real HUD joystick Control path, not only the player's setter.
+	var joystick: Control = game.get_node("RangerHUD").find_child("*", true, false)
+	for candidate in game.get_node("RangerHUD").find_children("*", "Control", true, false):
+		if candidate.get_script() != null and candidate.get_script().resource_path.ends_with("virtual_joystick.gd"):
+			joystick = candidate
+			break
+	if joystick == null or joystick.get_script() == null:
+		push_error("MATAR_TEST_FAIL: virtual joystick Control is not mounted in the HUD")
+		quit(1)
+		return
+	joystick.call("_update_from_position", joystick.size * 0.5 + Vector2(0.0, 40.0))
+	if player.joystick_vector.y < 0.75:
+		push_error("MATAR_TEST_FAIL: downward joystick drag did not produce positive screen-Y movement")
+		quit(1)
+		return
+	joystick.call("_update_from_position", joystick.size * 0.5 + Vector2(0.0, -40.0))
+	if player.joystick_vector.y > -0.75:
+		push_error("MATAR_TEST_FAIL: upward joystick drag did not produce negative screen-Y movement")
+		quit(1)
+		return
+	joystick.call("_set_vector", Vector2.ZERO)
+	print("MATAR_INPUT_TEST: HUD joystick drag-to-player signal passed")
+
 	var expected_monsters := ["bog-monster", "werewolf", "stone-golem", "blind-stalker"]
 	for index in range(enemies.size()):
 		var enemy: Node = enemies[index]
