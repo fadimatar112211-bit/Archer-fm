@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/heroes/ranger/ranger_animated.glb" id="1_ranger"]
 [ext_resource type="Script" path="res://scripts/heroes/ranger_preview.gd" id="2_preview"]
@@ -10,8 +10,22 @@ size = Vector2(12, 12)
 albedo_color = Color(0.16, 0.22, 0.18, 1)
 roughness = 1.0
 
+[sub_resource type="Environment" id="Environment_ranger_studio"]
+background_mode = 1
+background_color = Color(0.018, 0.032, 0.048, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.58, 0.66, 0.72, 1)
+ambient_light_energy = 0.82
+tonemap_mode = 3
+glow_enabled = true
+glow_intensity = 0.28
+glow_strength = 0.82
+
 [node name="RangerPreview" type="Node3D"]
 script = ExtResource("2_preview")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_ranger_studio")
 
 [node name="Ranger" parent="." instance=ExtResource("1_ranger")]
 
@@ -26,7 +40,7 @@ light_energy = 1.4
 shadow_enabled = true
 
 [node name="Camera3D" type="Camera3D" parent="."]
-position = Vector3(0, 2.5, 5.5)
-rotation_degrees = Vector3(-12, 0, 0)
+position = Vector3(0, 2.5, -5.5)
+rotation_degrees = Vector3(-12, 180, 0)
 current = true
-fov = 48.0
+fov = 42.0
