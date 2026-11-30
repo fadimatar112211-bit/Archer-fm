@@ -1,10 +1,11 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/arena/matar_game.gd" id="1_game"]
 [ext_resource type="Script" path="res://scripts/arena/ranger_arena.gd" id="2_arena"]
 [ext_resource type="PackedScene" path="res://scenes/heroes/ranger_player.tscn" id="3_ranger"]
 [ext_resource type="Script" path="res://scripts/arena/follow_camera.gd" id="4_camera"]
 [ext_resource type="Script" path="res://scripts/ui/ranger_hud.gd" id="5_hud"]
+[ext_resource type="Script" path="res://scripts/arena/follow_directional_light.gd" id="6_light_follow"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_arena"]
 sky_top_color = Color(0.055, 0.12, 0.2, 1)
@@ -52,6 +53,9 @@ light_angular_distance = 0.65
 directional_shadow_mode = 2
 directional_shadow_max_distance = 40.0
 directional_shadow_fade_start = 0.86
+use_contact_shadows = true
+script = ExtResource("6_light_follow")
+target_path = NodePath("../RangerPlayer")
 directional_shadow_split_1 = 0.08
 directional_shadow_split_2 = 0.22
 directional_shadow_split_3 = 0.50
