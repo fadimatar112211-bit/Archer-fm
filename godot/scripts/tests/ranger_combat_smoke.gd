@@ -231,10 +231,22 @@ func _run() -> void:
 		quit(1)
 		return
 	player.call("_play_animation", "idle", true)
+	var bow_release_origin: Vector3 = player.call("_get_bow_release_origin")
+	var chest_origin: Vector3 = player.global_position + Vector3.UP * 1.05
+	if bow_release_origin.distance_to(chest_origin) < 0.12:
+		push_error("MATAR_TEST_FAIL: Ranger projectile origin is still the character chest, not the bow rig")
+		quit(1)
+		return
 	player.set_joystick(Vector2.RIGHT)
+	var projectiles_before_attack := get_nodes_in_group("ranger_projectiles").size()
 	player.perform_attack()
 	if not ranger_current_animation(player).contains("attack"):
 		push_error("MATAR_TEST_FAIL: Ranger attack animation did not take control")
+		quit(1)
+		return
+	await create_timer(0.30).timeout
+	if get_nodes_in_group("ranger_projectiles").size() <= projectiles_before_attack:
+		push_error("MATAR_TEST_FAIL: Ranger bow did not release a delayed arrow after the draw animation")
 		quit(1)
 		return
 	for frame in range(120):
