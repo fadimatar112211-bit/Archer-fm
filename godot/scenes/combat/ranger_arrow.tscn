@@ -8,7 +8,7 @@ radius = 0.22
 [sub_resource type="BoxMesh" id="BoxMesh_shaft"]
 size = Vector3(0.055, 0.055, 0.95)
 
-[sub_resource type="ConeMesh" id="ConeMesh_head"]
+[sub_resource type="CylinderMesh" id="CylinderMesh_head"]
 top_radius = 0.0
 bottom_radius = 0.16
 height = 0.34
@@ -38,5 +38,5 @@ material_override = SubResource("Material_arrow")
 [node name="ArrowHead" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0, -0.4)
 rotation_degrees = Vector3(-90, 0, 0)
-mesh = SubResource("ConeMesh_head")
+mesh = SubResource("CylinderMesh_head")
 material_override = SubResource("Material_arrow")
