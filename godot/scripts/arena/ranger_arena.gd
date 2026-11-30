@@ -300,6 +300,9 @@ func _spawn_enemies() -> void:
 			arm.mesh = arm_mesh
 			arm.position = Vector3(shoulder_x * 1.12, 0.83, -0.015)
 			arm.rotation_degrees.z = -18.0 if shoulder_x < 0.0 else 18.0
+			arm.set_meta("base_angle", arm.rotation.z)
+			arm.set_meta("swing_side", signf(shoulder_x))
+			arm.add_to_group("enemy_arms")
 			arm.material_override = head_material
 			enemy.add_child(arm)
 
@@ -323,6 +326,19 @@ func _spawn_enemies() -> void:
 			foot.position = Vector3(foot_x, 0.16, -0.06)
 			foot.material_override = foot_material
 			enemy.add_child(foot)
+
+			var leg := MeshInstance3D.new()
+			var leg_mesh := CapsuleMesh.new()
+			leg_mesh.radius = 0.15
+			leg_mesh.height = 0.55
+			leg.mesh = leg_mesh
+			leg.position = Vector3(foot_x, 0.38, 0.02)
+			leg.rotation_degrees.x = -8.0
+			leg.set_meta("base_angle", leg.rotation.x)
+			leg.set_meta("swing_side", signf(foot_x))
+			leg.add_to_group("enemy_legs")
+			leg.material_override = head_material
+			enemy.add_child(leg)
 
 func _box(label: String, at: Vector3, dimensions: Vector3, tint: Color, collision: bool, transparent: bool = false) -> void:
 	var mesh_instance := MeshInstance3D.new()
