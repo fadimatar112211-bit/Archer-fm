@@ -35,6 +35,10 @@ const COMBO_WINDOW := 1.6
 const COMBO_DAMAGE := [1.0, 1.12, 1.28, 1.5, 2.15]
 const DODGE_DURATION := 0.34
 const DODGE_SPEED := 12.0
+const ATTACK_ANIMATION_SPEED := 4.0
+const DODGE_ANIMATION_SPEED := 3.0
+const HIT_ANIMATION_SPEED := 2.2
+const SKILL_ANIMATION_SPEED := 2.4
 const ULTIMATE_LEVELS := [1, 10, 20, 30]
 const ULTIMATE_NAMES := ["السهم الخارق", "وابل الصواعق", "قنّاص الظلال", "عاصفة السهام"]
 
@@ -44,6 +48,7 @@ func _ready() -> void:
 	health = max_health
 	_apply_ranger_material_palette()
 	_fit_model_to_height()
+	_configure_ranger_animations()
 	_update_locomotion_animation(0.0, true)
 	_log_ranger_model_diagnostics()
 	health_changed.emit(health, max_health)
@@ -208,20 +213,30 @@ func perform_attack() -> void:
 		combo_step = 0
 	combo_step = mini(combo_step + 1, 5)
 	combo_timer = COMBO_WINDOW
-	attack_lock = maxf(0.30, _animation_duration("attack") * 0.56)
+	var attack_playback_duration := _animation_duration("attack") / ATTACK_ANIMATION_SPEED
+	attack_lock = maxf(0.30, attack_playback_duration * 0.88)
 	combo_changed.emit(combo_step)
-	_play_animation("attack", true)
+	_play_animation("attack", true, ATTACK_ANIMATION_SPEED)
 	var multiplier: float = COMBO_DAMAGE[combo_step - 1]
 	var damage := attack_damage * multiplier
+	# The projectile is released part-way through the bow-draw animation,
+	# rather than appearing at the instant the button is tapped.
+	var release_delay := clampf(attack_playback_duration * 0.52, 0.10, 0.28)
+	get_tree().create_timer(release_delay).timeout.connect(_fire_combo_arrow.bind(damage), CONNECT_ONE_SHOT)
+	print("MATAR_COMBAT: ranger_combo_hit=", combo_step, " damage=", damage)
+
+func _fire_combo_arrow(damage: float) -> void:
+	if not is_inside_tree() or _is_dead:
+		return
+	var origin := global_position + Vector3.UP * 1.05
 	var target := _find_nearest_enemy(18.0)
 	var aim_direction := facing
 	if target != null:
-		aim_direction = (target.global_position + Vector3.UP * 0.9 - (global_position + Vector3.UP * 1.05)).normalized()
+		aim_direction = (target.global_position + Vector3.UP * 0.9 - origin).normalized()
 	var arrow := ARROW_SCENE.instantiate() as Area3D
 	get_tree().current_scene.add_child(arrow)
-	arrow.global_position = global_position + Vector3.UP * 1.05 + aim_direction * 0.55
+	arrow.global_position = origin + aim_direction * 0.55
 	arrow.call("launch", aim_direction, damage, self)
-	print("MATAR_COMBAT: ranger_combo_hit=", combo_step, " damage=", damage)
 
 func perform_dodge() -> void:
 	if _is_dead or dodge_timer > 0.0 or attack_lock > 0.18:
@@ -240,8 +255,8 @@ func cast_ultimate(slot: int) -> void:
 		return
 	ultimate_cooldown = 8.0
 	ultimate_cooldown_changed.emit(ultimate_cooldown)
-	attack_lock = maxf(0.72, _animation_duration("skill") * 0.84)
-	_play_animation("skill", true)
+	attack_lock = maxf(0.72, _animation_duration("skill") / SKILL_ANIMATION_SPEED * 0.84)
+	_play_animation("skill", true, SKILL_ANIMATION_SPEED)
 	var origin := global_position + Vector3.UP * 1.05
 	var enemies := get_tree().get_nodes_in_group("enemies")
 	match slot:
@@ -338,8 +353,8 @@ func receive_damage(amount: float) -> void:
 		_play_animation("death")
 		print("MATAR_GAME: ranger_defeated")
 	else:
-		attack_lock = maxf(0.28, _animation_duration("hit") * 0.62)
-		_play_animation("hit", true)
+		attack_lock = maxf(0.28, _animation_duration("hit") / HIT_ANIMATION_SPEED * 0.84)
+		_play_animation("hit", true, HIT_ANIMATION_SPEED)
 
 func get_unlocked_ultimates() -> Array[int]:
 	var result: Array[int] = []
@@ -403,12 +418,25 @@ func _get_move_input() -> Vector2:
 	var selected := keyboard if keyboard.length_squared() > 0.01 else joystick_vector
 	return selected.limit_length(1.0) if selected.length() >= 0.12 else Vector2.ZERO
 
+func _configure_ranger_animations() -> void:
+	if animation_player == null:
+		return
+	for animation_name in animation_player.get_animation_list():
+		var clip := animation_player.get_animation(String(animation_name))
+		var clip_name := String(animation_name).to_lower()
+		if clip_name.contains("idle") or clip_name.contains("walk") or clip_name.contains("run"):
+			clip.loop_mode = Animation.LOOP_LINEAR
+		else:
+			clip.loop_mode = Animation.LOOP_NONE
+
 func _update_locomotion_animation(input_strength: float, force_restart: bool = false) -> void:
 	var next_fragment := "idle"
 	if input_strength > 0.08:
 		# Blend between the dedicated walk and run clips using real stick input.
 		next_fragment = "walk" if input_strength < 0.72 else "run"
-	if next_fragment != _locomotion_fragment or force_restart:
+	var current_matches := animation_player != null and animation_player.current_animation.to_lower().contains(next_fragment)
+	var playback_stopped := animation_player == null or not animation_player.is_playing()
+	if next_fragment != _locomotion_fragment or force_restart or playback_stopped or not current_matches:
 		_locomotion_fragment = next_fragment
 		_play_animation(next_fragment, force_restart)
 
@@ -443,7 +471,7 @@ func _animation_duration(fragment: String) -> float:
 			return animation_player.get_animation(String(animation_name)).length
 	return 0.0
 
-func _play_animation(fragment: String, force_restart: bool = false) -> void:
+func _play_animation(fragment: String, force_restart: bool = false, playback_speed: float = 1.0) -> void:
 	if animation_player == null:
 		return
 	if fragment != "idle" and fragment != "walk" and fragment != "run":
@@ -454,7 +482,7 @@ func _play_animation(fragment: String, force_restart: bool = false) -> void:
 	for animation_name in names:
 		if String(animation_name).to_lower().contains(fragment):
 			if force_restart or animation_player.current_animation != String(animation_name) or not animation_player.is_playing():
-				animation_player.play(String(animation_name), 0.08)
+				animation_player.play(String(animation_name), 0.08, playback_speed)
 			return
 
 func _find_animation_player(node: Node) -> AnimationPlayer:
