@@ -44,9 +44,28 @@ func _physics_process(delta: float) -> void:
 	if health <= 0.0:
 		return
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
+	var moving := velocity.length_squared() > 0.08
+	var attacking := attack_windup >= 0.0
+	var phase := Time.get_ticks_msec() * (0.014 if moving else 0.006)
 	if _visual_root != null:
-		var moving := velocity.length_squared() > 0.08
-		_visual_root.position.y = 0.85 + sin(Time.get_ticks_msec() * 0.009) * (0.035 if moving else 0.012)
+		_visual_root.position.y = 0.85 + sin(phase * 1.7) * (0.045 if moving else 0.012)
+		_visual_root.rotation.z = sin(phase) * (0.055 if moving else 0.012)
+	# Lightweight procedural locomotion while the temporary monster rig is replaced.
+	for limb in get_tree().get_nodes_in_group("enemy_arms"):
+		if not is_ancestor_of(limb):
+			continue
+		var side := float(limb.get_meta("swing_side", 1.0))
+		var base_angle := float(limb.get_meta("base_angle", 0.0))
+		var swing := sin(phase + side * PI) * (0.48 if moving else 0.055)
+		if attacking:
+			swing += -0.72 if side < 0.0 else 0.34
+		limb.rotation.z = base_angle + swing
+	for limb in get_tree().get_nodes_in_group("enemy_legs"):
+		if not is_ancestor_of(limb):
+			continue
+		var side := float(limb.get_meta("swing_side", 1.0))
+		var base_angle := float(limb.get_meta("base_angle", 0.0))
+		limb.rotation.x = base_angle + sin(phase + side * PI) * (0.38 if moving else 0.025)
 	if is_instance_valid(target):
 		var offset := target.global_position - global_position
 		offset.y = 0.0
