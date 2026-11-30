@@ -189,7 +189,7 @@ func perform_attack() -> void:
 		combo_step = 0
 	combo_step = mini(combo_step + 1, 5)
 	combo_timer = COMBO_WINDOW
-	attack_lock = maxf(0.38, _animation_duration("attack") * 0.88)
+	attack_lock = 0.28
 	combo_changed.emit(combo_step)
 	_play_animation("attack", true)
 	var multiplier: float = COMBO_DAMAGE[combo_step - 1]
@@ -220,7 +220,7 @@ func cast_ultimate(slot: int) -> void:
 		return
 	ultimate_cooldown = 8.0
 	ultimate_cooldown_changed.emit(ultimate_cooldown)
-	attack_lock = maxf(0.85, _animation_duration("skill") * 0.9)
+	attack_lock = maxf(0.72, _animation_duration("skill") * 0.78)
 	_play_animation("skill", true)
 	var origin := global_position + Vector3.UP * 1.05
 	var enemies := get_tree().get_nodes_in_group("enemies")
@@ -318,7 +318,7 @@ func receive_damage(amount: float) -> void:
 		_play_animation("death")
 		print("MATAR_GAME: ranger_defeated")
 	else:
-		attack_lock = maxf(0.3, _animation_duration("hit") * 0.72)
+		attack_lock = maxf(0.22, _animation_duration("hit") * 0.42)
 		_play_animation("hit", true)
 
 func get_unlocked_ultimates() -> Array[int]:
