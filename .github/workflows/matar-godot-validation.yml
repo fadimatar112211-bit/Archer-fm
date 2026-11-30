@@ -1,0 +1,45 @@
+name: MATAR Godot 4 validation
+
+on:
+  push:
+    branches:
+      - migration/godot4
+    paths:
+      - "godot/**"
+      - ".github/workflows/matar-godot-validation.yml"
+  pull_request:
+    paths:
+      - "godot/**"
+      - ".github/workflows/matar-godot-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-godot-project:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Godot 4.4.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/godot"
+          curl -L --fail --retry 3 \
+            "https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip" \
+            -o "$RUNNER_TEMP/godot/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v4.4.1-stable_linux.x86_64"
+          echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v4.4.1-stable_linux.x86_64" >> "$GITHUB_ENV"
+
+      - name: Print Godot version
+        run: "$GODOT_BIN --version"
+
+      - name: Import project and validate resources
+        run: "$GODOT_BIN --headless --path godot --editor --quit"
+
+      - name: Run startup scene headlessly
+        run: "$GODOT_BIN --headless --path godot --quit-after 3"
