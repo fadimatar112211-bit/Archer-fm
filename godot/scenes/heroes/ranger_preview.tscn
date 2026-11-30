@@ -1,6 +1,6 @@
 [gd_scene load_steps=6 format=3]
 
-[ext_resource type="PackedScene" path="res://assets/heroes/ranger/ranger_animated.glb" id="1_ranger"]
+[ext_resource type="PackedScene" path="res://scenes/heroes/ranger_player.tscn" id="1_ranger"]
 [ext_resource type="Script" path="res://scripts/heroes/ranger_preview.gd" id="2_preview"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_preview_floor"]
