@@ -48,7 +48,7 @@ func _ready() -> void:
 	combo_changed.emit(combo_step)
 	_emit_progression()
 
-const MODEL_TARGET_HEIGHT := 2.25
+const MODEL_TARGET_HEIGHT := 2.85
 
 func _fit_model_to_height() -> void:
 	var meshes := model.find_children("*", "MeshInstance3D", true, false)
