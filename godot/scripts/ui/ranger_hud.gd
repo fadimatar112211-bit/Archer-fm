@@ -64,8 +64,8 @@ func _build_ui() -> void:
 
 	var joystick := Control.new()
 	joystick.set_script(load("res://scripts/ui/virtual_joystick.gd"))
-	joystick.position = Vector2(28, -198)
 	joystick.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	joystick.position = Vector2(28, -198)
 	joystick.custom_minimum_size = Vector2(172, 172)
 	joystick.size = Vector2(172, 172)
 	joystick.connect("vector_changed", _on_joystick_changed)
