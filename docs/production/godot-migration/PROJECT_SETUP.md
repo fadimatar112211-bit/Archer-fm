@@ -14,6 +14,7 @@
 - Gameplay language: GDScript
 - Target orientation: landscape
 - Initial viewport: 1280×720 (16:9)
+- Handheld orientation: landscape (corrected to Godot's landscape enum value)
 - Initial renderer: Compatibility (mobile-oriented baseline)
 
 ## Files created
@@ -22,6 +23,7 @@
 - `godot/scenes/main/main.tscn`
 - `godot/README.md`
 - `godot/.gitignore`
+- `.gitkeep` placeholders for maps, weapons, effects, UI, audio, resources, combat, arena, and UI scene folders
 - `.github/workflows/matar-godot-validation.yml` (downloads Godot 4.4.1 and runs headless import/startup validation in GitHub Actions)
 
 ## Verification status
@@ -73,5 +75,15 @@ The expected official reference image path `assets/heroes/reference/heroes_refer
 - Four animated GLB source paths found on `main`: PASS
 - Ranger staging script and preview scene committed: PASS
 - Godot import/runtime CI: PENDING
-- Ranger face/material/rig/animation visual review: NOT YET VERIFIED
+- Ranger rig/animation automated structural check: added, pending Godot CI execution
+- Ranger face/material/visual review: NOT YET VERIFIED
 - Android device test: NOT RUN
+
+
+## Latest implementation changes
+
+- Corrected `display/window/handheld/orientation` to the Godot landscape value (`0`); the initial value was portrait.
+- Strengthened `ranger_preview.gd`: it now requires an imported `Skeleton3D` with at least one bone, an `AnimationPlayer`, at least one imported animation, and an animation whose name contains `idle`. It prints bone count and animation names for audit and exits with a non-zero code when required structures are absent.
+- Added tracked placeholder files so the intended Godot folder structure is preserved in Git.
+
+These checks are source-level additions only until a Godot 4 runtime/CI run confirms they execute successfully.
