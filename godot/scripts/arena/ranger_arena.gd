@@ -612,23 +612,57 @@ func _build_snow_drifts() -> void:
 		mound.position = Vector3(x, _terrain_height(x, z) + 0.06, z)
 
 func _build_desert_dune_ridges() -> void:
-	# Low curved-looking sand ridges add dune silhouettes without blocking combat.
-	for index in range(50):
-		var x := randf_range(5.0, 19.0)
-		var z := randf_range(5.0, 19.0)
-		var ridge := MeshInstance3D.new()
-		var ridge_mesh := SphereMesh.new()
-		ridge_mesh.radius = randf_range(1.2, 2.0)
-		ridge_mesh.height = 0.72
-		ridge.mesh = ridge_mesh
-		ridge.add_to_group("biome_desert")
-		ridge.scale = Vector3(randf_range(1.6, 2.5), 0.32, randf_range(0.65, 1.1))
+	# Continuous sculpted dune crests replace the old round mound blobs.
+	for ridge_index in range(6):
+		var center_z := 6.5 + float(ridge_index) * 2.25
+		var center_x := 11.5 + sin(float(ridge_index) * 0.9) * 2.8
+		var ridge_width := 1.35 + float(ridge_index % 3) * 0.32
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var longitudinal_segments := 18
+		var cross_segments := 6
+		for along in range(longitudinal_segments):
+			for across in range(cross_segments):
+				var t0 := float(along) / float(longitudinal_segments)
+				var t1 := float(along + 1) / float(longitudinal_segments)
+				var v0 := -1.0 + 2.0 * float(across) / float(cross_segments)
+				var v1 := -1.0 + 2.0 * float(across + 1) / float(cross_segments)
+				var p00 := _dune_point(center_x, center_z, ridge_width, t0, v0)
+				var p10 := _dune_point(center_x, center_z, ridge_width, t1, v0)
+				var p01 := _dune_point(center_x, center_z, ridge_width, t0, v1)
+				var p11 := _dune_point(center_x, center_z, ridge_width, t1, v1)
+				var shade := 0.92 + sin(t0 * PI) * 0.08
+				var dune_tint := Color(0.72 * shade, 0.53 * shade, 0.30 * shade)
+				surface.set_color(dune_tint)
+				surface.add_vertex(p00)
+				surface.set_color(dune_tint.lightened(0.04))
+				surface.add_vertex(p01)
+				surface.set_color(dune_tint)
+				surface.add_vertex(p10)
+				surface.set_color(dune_tint)
+				surface.add_vertex(p10)
+				surface.set_color(dune_tint.lightened(0.04))
+				surface.add_vertex(p01)
+				surface.set_color(dune_tint.lightened(0.02))
+				surface.add_vertex(p11)
+		surface.generate_normals()
+		var dune := MeshInstance3D.new()
+		dune.name = "SculptedDesertDune"
+		dune.mesh = surface.commit()
+		dune.add_to_group("biome_desert")
 		var sand := StandardMaterial3D.new()
-		sand.albedo_color = Color(0.76, 0.58, 0.34)
+		sand.vertex_color_use_as_albedo = true
 		sand.roughness = 1.0
-		ridge.material_override = sand
-		add_child(ridge)
-		ridge.position = Vector3(x, _terrain_height(x, z) + 0.12, z)
+		sand.cull_mode = BaseMaterial3D.CULL_DISABLED
+		dune.material_override = sand
+		add_child(dune)
+
+func _dune_point(center_x: float, center_z: float, width: float, along: float, across: float) -> Vector3:
+	var x := center_x - 7.5 + along * 15.0
+	var z := center_z + across * width + sin(along * PI * 1.8) * 0.55
+	var crest := sin(along * PI) * cos(across * PI * 0.5)
+	var y := _terrain_height(x, z) + maxf(crest, 0.0) * 0.42
+	return Vector3(x, y + 0.035, z)
 
 func _spawn_enemies() -> void:
 	var enemy_script: Script = load("res://scripts/combat/training_enemy.gd")
