@@ -14,7 +14,7 @@ func _ready() -> void:
 func _build_ground() -> void:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var segments := 36
+	var segments := 56
 	var step := ARENA_SIZE / float(segments)
 	for z in range(segments):
 		for x in range(segments):
@@ -26,9 +26,11 @@ func _build_ground() -> void:
 			var p10 := Vector3(x1, _terrain_height(x1, z0), z0)
 			var p01 := Vector3(x0, _terrain_height(x0, z1), z1)
 			var p11 := Vector3(x1, _terrain_height(x1, z1), z1)
+			surface.set_color(_terrain_color((p00 + p01 + p10) / 3.0))
 			surface.add_vertex(p00)
 			surface.add_vertex(p01)
 			surface.add_vertex(p10)
+			surface.set_color(_terrain_color((p10 + p01 + p11) / 3.0))
 			surface.add_vertex(p10)
 			surface.add_vertex(p01)
 			surface.add_vertex(p11)
@@ -38,8 +40,9 @@ func _build_ground() -> void:
 	terrain.name = "SculptedGrassTerrain"
 	terrain.mesh = terrain_mesh
 	var grass_material := StandardMaterial3D.new()
-	grass_material.albedo_color = Color(0.15, 0.28, 0.16)
-	grass_material.roughness = 1.0
+	grass_material.albedo_color = Color.WHITE
+	grass_material.vertex_color_use_as_albedo = true
+	grass_material.roughness = 0.96
 	# Keep the terrain visible from either side while validating generated mesh winding.
 	grass_material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	terrain.material_override = grass_material
@@ -60,14 +63,35 @@ func _build_ground() -> void:
 			if z >= -7 and z <= 1:
 				continue
 			_box("PathEdge", Vector3(x, 0.23, z), Vector3(0.12, 0.12, 3.6), Color(0.52, 0.49, 0.4), false)
-	for i in range(34):
+	for i in range(76):
 		var x := randf_range(-19.0, 19.0)
 		var z := randf_range(-19.0, 19.0)
 		if absf(x) < 4.0 or absf(z) < 3.0:
 			continue
-		_box("GrassPatch", Vector3(x, _terrain_height(x, z) + 0.035, z), Vector3(randf_range(0.5, 1.8), 0.025, randf_range(0.5, 1.8)), Color(0.23, randf_range(0.36, 0.43), 0.2), false)
+		var patch := MeshInstance3D.new()
+		var patch_mesh := BoxMesh.new()
+		patch_mesh.size = Vector3(randf_range(0.45, 1.65), 0.035, randf_range(0.45, 1.65))
+		patch.mesh = patch_mesh
+		patch.position = Vector3(x, _terrain_height(x, z) + 0.025, z)
+		patch.rotation.y = randf_range(0.0, TAU)
+		var patch_material := StandardMaterial3D.new()
+		patch_material.albedo_color = Color(0.19, randf_range(0.31, 0.39), 0.16)
+		patch_material.roughness = 1.0
+		patch.material_override = patch_material
+		add_child(patch)
 
-func _terrain_height(x: float, z: float) -> float:
+func _terrain_color(point: Vector3) -> Color:
+	var variation := sin(point.x * 0.73 + point.z * 0.31) * 0.035 + cos(point.z * 0.61 - point.x * 0.22) * 0.025
+	var edge_fade := clampf((22.0 - maxf(absf(point.x), absf(point.z))) / 7.0, 0.0, 1.0)
+	var base := Color(0.19, 0.34, 0.17).darkened((1.0 - edge_fade) * 0.12)
+	return Color(
+		clampf(base.r + variation, 0.0, 1.0),
+		clampf(base.g + variation * 1.25, 0.0, 1.0),
+		clampf(base.b + variation * 0.55, 0.0, 1.0),
+		1.0
+	)
+
+func _terrain_height(x: float, z: float):
 	var rolling_ground := sin(x * 0.19) * 0.16 + cos(z * 0.17) * 0.13 + sin((x + z) * 0.11) * 0.08
 	# Carve a shallow, sloped river channel into the terrain instead of laying
 	# the water plane over the unmodified ground.
@@ -92,6 +116,37 @@ func _build_river_and_bridge() -> void:
 	for x in range(-20, 21, 4):
 		_box("RiverBank", Vector3(float(x), _terrain_height(float(x), -6.3) + 0.05, -6.3), Vector3(3.7, 0.2, 0.45), Color(0.45, 0.42, 0.31), false)
 		_box("RiverBank", Vector3(float(x), _terrain_height(float(x), 0.3) + 0.05, 0.3), Vector3(3.7, 0.2, 0.45), Color(0.45, 0.42, 0.31), false)
+	# Uneven shoreline stones and reeds make the river edge read as a carved channel.
+	for index in range(30):
+		var shore_x := randf_range(-20.0, 20.0)
+		var shore_z := -6.1 if index % 2 == 0 else 0.15
+		var stone := MeshInstance3D.new()
+		var stone_mesh := SphereMesh.new()
+		stone_mesh.radius = 0.5
+		stone_mesh.height = 0.7
+		stone.mesh = stone_mesh
+		stone.scale = Vector3(randf_range(0.35, 0.85), randf_range(0.18, 0.38), randf_range(0.3, 0.65))
+		stone.position = Vector3(shore_x, _terrain_height(shore_x, shore_z) + 0.12, shore_z)
+		var stone_material := StandardMaterial3D.new()
+		stone_material.albedo_color = Color(0.31, 0.35, 0.32)
+		stone_material.roughness = 1.0
+		stone.material_override = stone_material
+		add_child(stone)
+	for index in range(18):
+		var reed_x := randf_range(-19.0, 19.0)
+		var reed_z := -5.55 if index % 2 == 0 else -0.35
+		var reed := MeshInstance3D.new()
+		var reed_mesh := CylinderMesh.new()
+		reed_mesh.top_radius = 0.025
+		reed_mesh.bottom_radius = 0.045
+		reed_mesh.height = randf_range(0.55, 1.0)
+		reed.mesh = reed_mesh
+		reed.position = Vector3(reed_x, _terrain_height(reed_x, reed_z) + reed_mesh.height * 0.5, reed_z)
+		reed.rotation_degrees.z = randf_range(-12.0, 12.0)
+		var reed_material := StandardMaterial3D.new()
+		reed_material.albedo_color = Color(0.35, 0.43, 0.2)
+		reed.material_override = reed_material
+		add_child(reed)
 	_box("BridgeDeck", Vector3(0, 0.18, -3.0), Vector3(11.0, 0.42, 5.6), Color(0.48, 0.44, 0.37), true)
 	for plank in range(8):
 		_box("BridgePlank", Vector3(0, 0.405, -5.3 + float(plank) * 0.66), Vector3(10.7, 0.07, 0.12), Color(0.34, 0.29, 0.23), false)
