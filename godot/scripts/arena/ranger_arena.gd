@@ -74,7 +74,7 @@ func _build_paths() -> void:
 			_box("LowCover", Vector3(side * 13.0, 0.75, z), Vector3(2.8, 1.5, 1.1), Color(0.31, 0.34, 0.31), true)
 
 func _build_river_and_bridge() -> void:
-	_box("RiverWater", Vector3(0, -0.12, 8.0), Vector3(ARENA_SIZE, 0.08, 5.0), Color(0.08, 0.34, 0.48, 0.88), false, true)
+	_box("RiverWater", Vector3(0, 0.12, 8.0), Vector3(ARENA_SIZE, 0.08, 5.0), Color(0.08, 0.34, 0.48, 0.88), false, true)
 	for x in range(-20, 21, 4):
 		_box("RiverBank", Vector3(float(x), 0.03, 5.3), Vector3(3.7, 0.2, 0.45), Color(0.45, 0.42, 0.31), false)
 		_box("RiverBank", Vector3(float(x), 0.03, 10.7), Vector3(3.7, 0.2, 0.45), Color(0.45, 0.42, 0.31), false)
@@ -149,7 +149,7 @@ func _spawn_enemies() -> void:
 		enemy.set_script(enemy_script)
 		enemy.name = "TrainingEnemy"
 		add_child(enemy)
-		enemy.position = point
+		enemy.position = Vector3(point.x, maxf(_terrain_height(point.x, point.z), 0.22), point.z)
 		enemy.add_to_group("enemies")
 		enemy.collision_layer = 2
 		enemy.collision_mask = 1
