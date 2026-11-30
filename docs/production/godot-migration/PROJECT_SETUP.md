@@ -48,3 +48,30 @@ This repository-level setup creates a valid-looking Godot 4 project structure an
 4. Validate Ranger as the first real character import before migrating all heroes.
 5. Keep multiplayer, persistence, UI, and combat migration as separately testable workstreams.
 6. Do not merge this branch into `main` until the user reviews and approves the migration.
+
+
+## Ranger-first migration update
+
+A direct GitHub file check on `main` confirmed these four animated GLB paths exist:
+
+- `assets/heroes/ranger/model/ranger_animated.glb`
+- `assets/heroes/flame/model/flame_animated.glb`
+- `assets/heroes/shadow/model/shadow_animated.glb`
+- `assets/heroes/storm/model/storm_animated.glb`
+
+The Ranger GLB is the first asset selected for Godot import. To avoid duplicating a large binary in Git history, `tools/godot/prepare_assets.sh` stages the existing source file into `godot/assets/heroes/ranger/ranger_animated.glb` before Godot import. The new `godot/scenes/heroes/ranger_preview.tscn` instantiates that GLB, and `godot/scripts/heroes/ranger_preview.gd` searches for an imported AnimationPlayer and attempts to play an animation whose name contains `idle`.
+
+The GitHub Actions workflow now stages Ranger, imports the Godot project, runs the starter scene, and attempts to run the Ranger preview scene headlessly.
+
+### Visual reference blocker
+
+The expected official reference image path `assets/heroes/reference/heroes_reference_sheet.jpg` returned 404 on both `main` and `production/phase-1-renderer-acceptance` during this audit. Therefore, face/identity matching cannot yet be accepted from repository evidence. Restore the authoritative reference image before visual sign-off; do not substitute a newly generated design.
+
+### Current status
+
+- Ranger source GLB found on `main`: PASS
+- Four animated GLB source paths found on `main`: PASS
+- Ranger staging script and preview scene committed: PASS
+- Godot import/runtime CI: PENDING
+- Ranger face/material/rig/animation visual review: NOT YET VERIFIED
+- Android device test: NOT RUN
