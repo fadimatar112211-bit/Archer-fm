@@ -80,7 +80,7 @@ func _build_ground() -> void:
 				var tile_z: float = float(lane_z) - 4.2 + float(row) * 2.75
 				var tile_y := _terrain_height(tile_x, tile_z)
 				var tile_color := Color(0.34, 0.36, 0.34) if (row + column) % 2 == 0 else Color(0.40, 0.41, 0.37)
-				_box("CentralStonePaver", Vector3(tile_x, tile_y + 0.09, tile_z), Vector3(1.58, 0.16, 2.48), tile_color, true)
+				_box("CentralStonePaver", Vector3(tile_x, tile_y + 0.09, tile_z), Vector3(1.18, 0.11, 1.82), tile_color, true)
 	for x in [-2.0, 2.0]:
 		for z in range(-14, 15, 4):
 			if z >= -7 and z <= 1:
@@ -191,8 +191,8 @@ func _build_water_surface() -> void:
 	water.position = Vector3(0, -0.19, -3.0)
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(0.035, 0.24, 0.39, 0.94)
-	material.metallic = 0.28
-	material.roughness = 0.19
+	material.metallic = 0.12
+	material.roughness = 0.34
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.emission_enabled = true
@@ -200,16 +200,16 @@ func _build_water_surface() -> void:
 	material.emission_energy_multiplier = 0.35
 	water.material_override = material
 	add_child(water)
-	for index in range(12):
+	for index in range(24):
 		var streak := MeshInstance3D.new()
 		var streak_mesh := BoxMesh.new()
-		streak_mesh.size = Vector3(randf_range(0.8, 2.8), 0.012, 0.035)
+		streak_mesh.size = Vector3(randf_range(0.65, 2.2), 0.016, randf_range(0.025, 0.055))
 		streak.mesh = streak_mesh
 		streak.add_to_group("river_current_glints")
 		streak.position = Vector3(randf_range(-19.0, 19.0), -0.145, randf_range(-5.0, -1.0))
 		streak.rotation.y = randf_range(-0.12, 0.12)
 		var streak_material := StandardMaterial3D.new()
-		streak_material.albedo_color = Color(0.3, 0.66, 0.76, 0.34)
+		streak_material.albedo_color = Color(0.42, 0.76, 0.82, 0.46)
 		streak_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		streak_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		streak.material_override = streak_material
@@ -539,9 +539,9 @@ func _build_snow_drifts() -> void:
 		mound_mesh.radius = randf_range(0.55, 1.05)
 		mound_mesh.height = randf_range(0.28, 0.55)
 		mound.mesh = mound_mesh
-		mound.scale = Vector3(randf_range(1.0, 1.8), 0.42, randf_range(0.8, 1.5))
+		mound.scale = Vector3(randf_range(1.0, 1.8), 0.30, randf_range(0.8, 1.5))
 		var snow := StandardMaterial3D.new()
-		snow.albedo_color = Color(0.61, 0.73, 0.81)
+		snow.albedo_color = Color(0.48, 0.61, 0.69)
 		snow.roughness = 0.94
 		mound.material_override = snow
 		add_child(mound)
@@ -555,12 +555,12 @@ func _build_desert_dune_ridges() -> void:
 		var ridge := MeshInstance3D.new()
 		var ridge_mesh := SphereMesh.new()
 		ridge_mesh.radius = randf_range(1.0, 1.8)
-		ridge_mesh.height = 0.9
+		ridge_mesh.height = 0.72
 		ridge.mesh = ridge_mesh
 		ridge.add_to_group("biome_desert")
 		ridge.scale = Vector3(randf_range(1.6, 2.5), 0.32, randf_range(0.65, 1.1))
 		var sand := StandardMaterial3D.new()
-		sand.albedo_color = Color(0.72, 0.53, 0.29)
+		sand.albedo_color = Color(0.61, 0.42, 0.22)
 		sand.roughness = 1.0
 		ridge.material_override = sand
 		add_child(ridge)
