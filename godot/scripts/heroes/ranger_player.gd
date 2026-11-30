@@ -102,6 +102,10 @@ func _apply_ranger_material_palette() -> void:
 				material.emission_enabled = true
 				material.emission = tint
 				material.emission_energy_multiplier = 1.15
+			else:
+				# Imported face/cloth materials may carry baked emission flags;
+				# keep their PBR maps but reserve emission for named VFX parts.
+				material.emission_enabled = false
 			mesh_instance.set_surface_override_material(surface_index, material)
 
 func _ranger_part_color(part_name: String) -> Color:
