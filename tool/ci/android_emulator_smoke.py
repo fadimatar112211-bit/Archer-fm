@@ -97,9 +97,37 @@ def main():
 
     activity = adb("shell", "dumpsys", "activity", "activities", capture=True).stdout
     (OUT / "arena-activity.txt").write_text(activity, encoding="utf-8")
+
+    # Three untouched runtime frames: full arena, live combat, terrain depth.
     screenshot("archer-fm-arena.png", "archer-fm-arena.png")
+    time.sleep(20)
+    screenshot("archer-fm-arena-combat.png", "archer-fm-arena-combat.png")
+    time.sleep(20)
+    screenshot("archer-fm-arena-terrain.png", "archer-fm-arena-terrain.png")
+
     logcat = adb("logcat", "-d", "-t", "24000", capture=True).stdout
     (OUT / "android-logcat-smoke.txt").write_text(logcat, encoding="utf-8")
+
+    # Renderer diagnostics: did Filament/stage_3d initialise, or did the Canvas
+    # fallback report an error? This is evidence for the acceptance report.
+    needles = (
+        "stage_3d",
+        "stage3d",
+        "Filament",
+        "filament",
+        "Arena 3D renderer",
+        "GLES",
+        "OpenGL",
+        "libflutter",
+    )
+    diagnostics = [
+        line
+        for line in logcat.splitlines()
+        if any(needle in line for needle in needles)
+    ]
+    (OUT / "renderer-diagnostics.txt").write_text(
+        "\n".join(diagnostics) + "\n", encoding="utf-8"
+    )
     print("Android emulator smoke test reached the match and captured its screen.")
 
 
