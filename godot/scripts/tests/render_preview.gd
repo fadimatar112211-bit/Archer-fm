@@ -63,6 +63,20 @@ func _capture_preview() -> void:
 		push_error("MATAR_RENDER_FAIL: viewport image is empty")
 		quit(1)
 		return
+	# Measure the actual 3D playfield independently of the HUD. A blank sky
+	# capture must fail validation instead of being mistaken for a rendered arena.
+	var background_sample := viewport_image.get_pixel(640, 200)
+	var world_pixels := 0
+	for y in range(150, viewport_image.get_height()):
+		for x in range(180, 960):
+			var pixel := viewport_image.get_pixel(x, y)
+			if pixel.distance_to(background_sample) > 0.075:
+				world_pixels += 1
+	print("MATAR_RENDER_WORLD_PIXELS: ", world_pixels, " background=", background_sample)
+	if world_pixels < 12000:
+		push_error("MATAR_RENDER_FAIL: arena playfield is mostly empty; world pixels=%d" % world_pixels)
+		quit(1)
+		return
 	var output_path := OS.get_user_data_dir().path_join("ranger_preview.png")
 	var save_error := viewport_image.save_png(output_path)
 	if save_error != OK:
