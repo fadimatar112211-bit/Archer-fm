@@ -378,6 +378,8 @@ func _box(label: String, at: Vector3, dimensions: Vector3, tint: Color, collisio
 		material.metallic = 0.15
 	mesh_instance.material_override = material
 	mesh_instance.name = label
+	if label == "CentralStonePaver":
+		mesh_instance.add_to_group("arena_central_pavers")
 	add_child(mesh_instance)
 	mesh_instance.position = at
 	if collision:
