@@ -36,7 +36,7 @@ func _run() -> void:
 	var expected_unlocks := [1, 2, 3, 4]
 	for level in [1, 10, 20, 30]:
 		player.hero_level = level
-		var unlocked := player.get_unlocked_ultimates()
+		var unlocked: Array = player.get_unlocked_ultimates()
 		var level_index: int = [1, 10, 20, 30].find(level)
 		var expected: int = expected_unlocks[level_index]
 		if unlocked.size() != expected:
