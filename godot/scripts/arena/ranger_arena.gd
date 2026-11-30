@@ -328,6 +328,66 @@ func _build_biome_landmarks() -> void:
 		ice.material_override = ice_mat
 		add_child(ice)
 		ice.position = Vector3(x, y + 1.5, z)
+	# Frosted pine forest edge: layered conifers make the snow biome read as a cold forest, not only ice pillars.
+	for point in [Vector2(7, -7), Vector2(12, -10), Vector2(18, -4), Vector2(19, -19), Vector2(5, -18)]:
+		var px: float = point.x
+		var pz: float = point.y
+		var py := _terrain_height(px, pz)
+		var trunk := MeshInstance3D.new()
+		var trunk_mesh := CylinderMesh.new()
+		trunk_mesh.top_radius = 0.08
+		trunk_mesh.bottom_radius = 0.16
+		trunk_mesh.height = 1.7
+		trunk.mesh = trunk_mesh
+		var bark := StandardMaterial3D.new()
+		bark.albedo_color = Color(0.24, 0.19, 0.15)
+		trunk.material_override = bark
+		add_child(trunk)
+		trunk.position = Vector3(px, py + 0.85, pz)
+		for tier in range(3):
+			var foliage := MeshInstance3D.new()
+			var foliage_mesh := CylinderMesh.new()
+			foliage_mesh.top_radius = 0.02
+			foliage_mesh.bottom_radius = 0.82 - float(tier) * 0.16
+			foliage_mesh.height = 1.45
+			foliage.mesh = foliage_mesh
+			var needles := StandardMaterial3D.new()
+			needles.albedo_color = Color(0.12, 0.29, 0.31) if tier == 0 else Color(0.72, 0.84, 0.88)
+			needles.roughness = 0.9
+			foliage.material_override = needles
+			add_child(foliage)
+			foliage.position = Vector3(px, py + 1.25 + float(tier) * 0.62, pz)
+	# Volcano vents and a molten crater pool reinforce the volcanic quadrant silhouette.
+	for point in [Vector2(-19, -19), Vector2(-7, -14), Vector2(-18, -4)]:
+		var vx: float = point.x
+		var vz: float = point.y
+		var vy := _terrain_height(vx, vz)
+		var cone := MeshInstance3D.new()
+		var cone_mesh := CylinderMesh.new()
+		cone_mesh.top_radius = 0.12
+		cone_mesh.bottom_radius = 1.75
+		cone_mesh.height = 2.8
+		cone.mesh = cone_mesh
+		var basalt := StandardMaterial3D.new()
+		basalt.albedo_color = Color(0.095, 0.085, 0.08)
+		basalt.roughness = 1.0
+		cone.material_override = basalt
+		add_child(cone)
+		cone.position = Vector3(vx, vy + 1.35, vz)
+		var crater := MeshInstance3D.new()
+		var crater_mesh := CylinderMesh.new()
+		crater_mesh.top_radius = 0.72
+		crater_mesh.bottom_radius = 0.9
+		crater_mesh.height = 0.09
+		crater.mesh = crater_mesh
+		var molten := StandardMaterial3D.new()
+		molten.albedo_color = Color(1.0, 0.12, 0.015)
+		molten.emission_enabled = true
+		molten.emission = Color(1.0, 0.055, 0.005)
+		molten.emission_energy_multiplier = 2.8
+		crater.material_override = molten
+		add_child(crater)
+		crater.position = Vector3(vx, vy + 2.73, vz)
 	# DESERT — dunes, sandstone ruins and sparse cactus silhouettes in the south-east.
 	for point in [Vector2(8, 7), Vector2(15, 13), Vector2(18, 5), Vector2(10, 18)]:
 		var x: float = point.x
