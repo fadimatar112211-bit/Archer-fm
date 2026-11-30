@@ -61,6 +61,17 @@ func _run() -> void:
 			return
 	print("MATAR_COMBAT_TEST: arena and enemy visual structure passed")
 
+	var impact_arrow := (load("res://scenes/combat/ranger_arrow.tscn") as PackedScene).instantiate() as Area3D
+	game.add_child(impact_arrow)
+	impact_arrow.global_position = player.global_position + Vector3.UP
+	impact_arrow.call("launch", Vector3.FORWARD, 1.0, player, false)
+	impact_arrow.call("_on_body_entered", enemies[0])
+	if get_nodes_in_group("combat_vfx").is_empty():
+		push_error("MATAR_TEST_FAIL: arrow impact VFX was not created")
+		quit(1)
+		return
+	print("MATAR_COMBAT_TEST: green arrow impact VFX passed")
+
 	for i in range(5):
 		if i > 0:
 			while player.attack_lock > 0.0:
