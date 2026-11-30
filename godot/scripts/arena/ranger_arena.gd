@@ -38,13 +38,18 @@ func _build_ground() -> void:
 			var p10 := Vector3(x1, _terrain_height(x1, z0), z0)
 			var p01 := Vector3(x0, _terrain_height(x0, z1), z1)
 			var p11 := Vector3(x1, _terrain_height(x1, z1), z1)
-			surface.set_color(_terrain_color((p00 + p01 + p10) / 3.0))
+			# Per-vertex tinting avoids the hard triangular color patches of flat per-face tinting.
+			surface.set_color(_terrain_color(p00))
 			surface.add_vertex(p00)
+			surface.set_color(_terrain_color(p01))
 			surface.add_vertex(p01)
+			surface.set_color(_terrain_color(p10))
 			surface.add_vertex(p10)
-			surface.set_color(_terrain_color((p10 + p01 + p11) / 3.0))
+			surface.set_color(_terrain_color(p10))
 			surface.add_vertex(p10)
+			surface.set_color(_terrain_color(p01))
 			surface.add_vertex(p01)
+			surface.set_color(_terrain_color(p11))
 			surface.add_vertex(p11)
 	surface.generate_normals()
 	var terrain_mesh := surface.commit()
@@ -99,9 +104,9 @@ func _build_ground() -> void:
 		add_child(patch)
 
 func _terrain_color(point: Vector3) -> Color:
-	var variation := sin(point.x * 0.73 + point.z * 0.31) * 0.035 + cos(point.z * 0.61 - point.x * 0.22) * 0.025
+	var variation := sin(point.x * 0.73 + point.z * 0.31) * 0.025 + cos(point.z * 0.61 - point.x * 0.22) * 0.018 + sin(point.x * 3.1 + point.z * 1.7) * 0.009 + cos(point.z * 3.7 - point.x * 1.3) * 0.008
 	var edge_fade := clampf((22.0 - maxf(absf(point.x), absf(point.z))) / 7.0, 0.0, 1.0)
-	var base := Color(0.19, 0.34, 0.17).darkened((1.0 - edge_fade) * 0.12)
+	var base := Color(0.15, 0.27, 0.13).darkened((1.0 - edge_fade) * 0.16)
 	return Color(
 		clampf(base.r + variation, 0.0, 1.0),
 		clampf(base.g + variation * 1.25, 0.0, 1.0),
