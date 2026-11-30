@@ -138,10 +138,29 @@ func _run() -> void:
 		push_error("MATAR_TEST_FAIL: Ranger did not physically move from joystick input; distance=%f velocity=%s" % [moved_distance, str(player.velocity)])
 		quit(1)
 		return
+	var full_run_distance := moved_distance
+	player.set_joystick(Vector2(0.35, 0.0))
+	for frame in range(20):
+		await physics_frame
+	var walk_distance := player.global_position.distance_to(start_position)
+	if walk_distance <= 0.02 or walk_distance >= full_run_distance * 0.78:
+		push_error("MATAR_TEST_FAIL: analogue joystick magnitude did not produce a slower walk; walk=%f run=%f" % [walk_distance, full_run_distance])
+		quit(1)
+		return
+	if not ranger_current_animation(player).contains("walk"):
+		push_error("MATAR_TEST_FAIL: partial joystick input did not select the dedicated Ranger walk clip")
+		quit(1)
+		return
 	player.set_joystick(Vector2.ZERO)
+	for frame in range(20):
+		await physics_frame
+	if not ranger_current_animation(player).contains("idle"):
+		push_error("MATAR_TEST_FAIL: Ranger did not return to idle after releasing movement")
+		quit(1)
+		return
 	player.velocity = Vector3.ZERO
 	player.global_position = start_position
-	print("MATAR_MOVEMENT_TEST: Ranger CharacterBody3D moved from joystick input")
+	print("MATAR_MOVEMENT_TEST: full-speed run, analogue walk, and idle recovery passed")
 
 
 	# Confirm the playable Ranger is using its own imported skeletal clips.
@@ -168,7 +187,37 @@ func _run() -> void:
 		quit(1)
 		return
 	player.call("_play_animation", "idle", true)
-	print("MATAR_ANIMATION_TEST: Ranger idle, walk, run, attack, dodge, skill, hit, and death clips passed")
+	player.set_joystick(Vector2.RIGHT)
+	player.perform_attack()
+	if not ranger_current_animation(player).contains("attack"):
+		push_error("MATAR_TEST_FAIL: Ranger attack animation did not take control")
+		quit(1)
+		return
+	for frame in range(120):
+		if player.attack_lock <= 0.0:
+			break
+		await physics_frame
+	if not ranger_current_animation(player).contains("run"):
+		push_error("MATAR_TEST_FAIL: Ranger did not blend back to run after the attack recovery window")
+		quit(1)
+		return
+	player.set_joystick(Vector2.ZERO)
+	player.velocity = Vector3.ZERO
+	player.attack_lock = 0.0
+	player.perform_dodge()
+	if not ranger_current_animation(player).contains("dodge"):
+		push_error("MATAR_TEST_FAIL: Ranger dodge animation did not start")
+		quit(1)
+		return
+	for frame in range(120):
+		if player.attack_lock <= 0.0:
+			break
+		await physics_frame
+	if not ranger_current_animation(player).contains("idle"):
+		push_error("MATAR_TEST_FAIL: Ranger did not return to idle after dodge")
+		quit(1)
+		return
+	print("MATAR_ANIMATION_TEST: Ranger action clips and locomotion recovery passed")
 
 	# Exercise the real HUD joystick Control path, not only the player's setter.
 	var joystick: Control = null
@@ -392,6 +441,10 @@ func _run() -> void:
 	game.queue_free()
 	await process_frame
 	quit(0)
+
+func ranger_current_animation(player: Node) -> String:
+	var animation_player: AnimationPlayer = player.get("animation_player")
+	return animation_player.current_animation.to_lower() if animation_player != null else ""
 
 func _sum_enemy_health(enemies: Array) -> float:
 	var total := 0.0
