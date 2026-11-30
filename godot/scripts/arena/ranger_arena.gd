@@ -96,7 +96,7 @@ func _terrain_color(point: Vector3) -> Color:
 	if point.z < -3.0 and point.x < 0.0:
 		base = Color(0.19, 0.105, 0.085) # volcanic ash
 	elif point.z < -3.0 and point.x >= 0.0:
-		base = Color(0.49, 0.64, 0.72) # packed blue-grey snow
+		base = Color(0.37, 0.51, 0.60) # packed blue-grey snow
 	elif point.z >= -3.0 and point.x < 0.0:
 		base = Color(0.15, 0.27, 0.13) # forest floor
 	else:
@@ -496,14 +496,14 @@ func _build_grass_tufts() -> void:
 	# Dense green blades are restricted to the forest quadrant only.
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for index in range(260):
+	for index in range(900):
 		var x := randf_range(-20.0, -4.2)
 		var z := randf_range(1.0, 20.0)
 		if absf(x) < 5.0 and absf(z) < 13.0:
 			continue
 		var base := Vector3(x, _terrain_height(x, z) + 0.025, z)
-		var height := randf_range(0.16, 0.36)
-		var width := randf_range(0.055, 0.12)
+		var height := randf_range(0.22, 0.46)
+		var width := randf_range(0.07, 0.15)
 		var tint := Color(randf_range(0.13, 0.23), randf_range(0.32, 0.47), randf_range(0.10, 0.18))
 		var angle := randf_range(0.0, TAU)
 		for blade in range(3):
@@ -541,7 +541,7 @@ func _build_snow_drifts() -> void:
 		mound.mesh = mound_mesh
 		mound.scale = Vector3(randf_range(1.0, 1.8), 0.42, randf_range(0.8, 1.5))
 		var snow := StandardMaterial3D.new()
-		snow.albedo_color = Color(0.78, 0.88, 0.93)
+		snow.albedo_color = Color(0.61, 0.73, 0.81)
 		snow.roughness = 0.94
 		mound.material_override = snow
 		add_child(mound)
@@ -564,7 +564,7 @@ func _build_desert_dune_ridges() -> void:
 		sand.roughness = 1.0
 		ridge.material_override = sand
 		add_child(ridge)
-		ridge.position = Vector3(x, _terrain_height(x, z) - 0.02, z)
+		ridge.position = Vector3(x, _terrain_height(x, z) + 0.12, z)
 
 func _spawn_enemies() -> void:
 	var enemy_script: Script = load("res://scripts/combat/training_enemy.gd")
