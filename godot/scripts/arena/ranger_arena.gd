@@ -783,7 +783,7 @@ func _build_desert_dune_ridges() -> void:
 		shoulder_mesh.radius = 1.0
 		shoulder_mesh.height = 1.45
 		shoulder.mesh = shoulder_mesh
-		shoulder.scale = Vector3(7.0, 1.8, ridge_width * 0.72)
+		shoulder.scale = Vector3(7.0, 0.5, ridge_width * 0.72)
 		shoulder.name = "DesertDuneShoulder"
 		shoulder.add_to_group("biome_desert")
 		var shoulder_material := StandardMaterial3D.new()
@@ -793,7 +793,7 @@ func _build_desert_dune_ridges() -> void:
 		add_child(shoulder)
 		var shoulder_x := center_x
 		var shoulder_z := center_z
-		shoulder.position = Vector3(shoulder_x, _terrain_height(shoulder_x, shoulder_z) + 1.35, shoulder_z)
+		shoulder.position = Vector3(shoulder_x, _terrain_height(shoulder_x, shoulder_z) + 0.52, shoulder_z)
 
 func _dune_point(center_x: float, center_z: float, width: float, along: float, across: float) -> Vector3:
 	var x := center_x - 7.5 + along * 15.0
