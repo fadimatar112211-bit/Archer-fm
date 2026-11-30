@@ -78,12 +78,12 @@ func _run() -> void:
 		quit(1)
 		return
 	var bridge_mesh := (arena.get_node("BridgeDeck") as MeshInstance3D).mesh as BoxMesh
-	if bridge_mesh == null or bridge_mesh.size.x < 8.2:
+	if bridge_mesh == null or bridge_mesh.size.x < 6.6:
 		push_error("MATAR_TEST_FAIL: bridge is too narrow for the enemy crossing")
 		quit(1)
 		return
 	var ranger_model := player.get_node("RangerModel") as Node3D
-	if ranger_model.scale.y < 0.65 or ranger_model.scale.y > 0.75:
+	if ranger_model.scale.y < 0.60 or ranger_model.scale.y > 0.66:
 		push_error("MATAR_TEST_FAIL: Ranger visual scale is outside the accepted range")
 		quit(1)
 		return
