@@ -308,7 +308,7 @@ func _build_boundaries() -> void:
 
 func _build_trees() -> void:
 	# Dense trees belong only to the forest quadrant, not the entire arena.
-	for point in [Vector3(-12, 0, 5), Vector3(-17, 0, 15), Vector3(-10, 0, 18), Vector3(-19, 0, 8), Vector3(-7, 0, 13), Vector3(-15, 0, -1), Vector3(-5.5, 0, 17), Vector3(-19, 0, 18), Vector3(-9, 0, 9), Vector3(-16, 0, 3), Vector3(-6.5, 0, 6), Vector3(-18, 0, 12), Vector3(-11, 0, 20), Vector3(-4.8, 0, 19)]:
+	for point in [Vector3(-12, 0, 5), Vector3(-17, 0, 15), Vector3(-10, 0, 18), Vector3(-15, 0, 8), Vector3(-7, 0, 13), Vector3(-15, 0, -1), Vector3(-5.5, 0, 17), Vector3(-19, 0, 18), Vector3(-9, 0, 9), Vector3(-16, 0, 3), Vector3(-6.5, 0, 6), Vector3(-16, 0, 12), Vector3(-11, 0, 20), Vector3(-4.8, 0, 19)]:
 		var ground_y := _terrain_height(point.x, point.z)
 		var trunk := MeshInstance3D.new()
 		var trunk_mesh := CylinderMesh.new()
@@ -543,7 +543,7 @@ func _build_biome_landmarks() -> void:
 	add_child(oasis_rim)
 	oasis_rim.position = Vector3(oasis_x, _terrain_height(oasis_x, oasis_z) + 0.07, oasis_z)
 	# DESERT — dunes, sandstone ruins and sparse cactus silhouettes in the south-east.
-	for point in [Vector2(8, 7), Vector2(15, 13), Vector2(18, 5), Vector2(10, 18)]:
+	for point in [Vector2(8, 7), Vector2(15, 13), Vector2(18, 5), Vector2(10, 18), Vector2(13, 8), Vector2(18, 14)]:
 		var x: float = point.x
 		var z: float = point.y
 		var y := _terrain_height(x, z)
@@ -560,6 +560,26 @@ func _build_biome_landmarks() -> void:
 		cactus.material_override = cactus_mat
 		add_child(cactus)
 		cactus.position = Vector3(x + 1.1, y + 0.85, z + 0.6)
+		# Two raised arms make each cactus read clearly at gameplay camera distance.
+		for arm_side in [-1.0, 1.0]:
+			var arm := MeshInstance3D.new()
+			var arm_mesh := CylinderMesh.new()
+			arm_mesh.top_radius = 0.10
+			arm_mesh.bottom_radius = 0.13
+			arm_mesh.height = 0.72
+			arm.mesh = arm_mesh
+			arm.add_to_group("biome_desert")
+			arm.material_override = cactus_mat
+			add_child(arm)
+			arm.position = Vector3(x + 1.1 + arm_side * 0.36, y + 0.88, z + 0.6)
+			var branch := MeshInstance3D.new()
+			var branch_mesh := BoxMesh.new()
+			branch_mesh.size = Vector3(0.52, 0.17, 0.18)
+			branch.mesh = branch_mesh
+			branch.add_to_group("biome_desert")
+			branch.material_override = cactus_mat
+			add_child(branch)
+			branch.position = Vector3(x + 1.1 + arm_side * 0.20, y + 0.48, z + 0.6)
 
 	_build_lava_fissures()
 
