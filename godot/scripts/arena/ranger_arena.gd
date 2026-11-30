@@ -181,10 +181,18 @@ func _assign_enemy_targets() -> void:
 
 func _spawn_enemies() -> void:
 	var enemy_script: Script = load("res://scripts/combat/training_enemy.gd")
-	for point in [Vector3(-5, 0, -7), Vector3(5, 0, -8), Vector3(0, 0, -12)]:
+	var monster_spawns := [
+		{"id": "bog-monster", "position": Vector3(-5, 0, -7)},
+		{"id": "werewolf", "position": Vector3(5, 0, -8)},
+		{"id": "stone-golem", "position": Vector3(-5, 0, -12)},
+		{"id": "blind-stalker", "position": Vector3(5, 0, -13)}
+	]
+	for spawn in monster_spawns:
+		var point: Vector3 = spawn["position"]
 		var enemy := CharacterBody3D.new()
 		enemy.set_script(enemy_script)
-		enemy.name = "TrainingEnemy"
+		enemy.name = String(spawn["id"]).to_pascal_case()
+		enemy.set("monster_id", String(spawn["id"]))
 		enemy.position = Vector3(point.x, maxf(_terrain_height(point.x, point.z), 0.22), point.z)
 		enemy.add_to_group("enemies")
 		enemy.collision_layer = 2
@@ -192,154 +200,11 @@ func _spawn_enemies() -> void:
 		var shape := CollisionShape3D.new()
 		var capsule := CapsuleShape3D.new()
 		capsule.radius = 0.48
-		capsule.height = 1.7
+		capsule.height = 2.05 if String(spawn["id"]) == "stone-golem" else 1.65
 		shape.shape = capsule
-		shape.position.y = 0.85
+		shape.position.y = capsule.height * 0.5
 		enemy.add_child(shape)
-		var visual := MeshInstance3D.new()
-		var mesh := CapsuleMesh.new()
-		mesh.radius = 0.48
-		mesh.height = 1.7
-		visual.mesh = mesh
-		visual.name = "Visual"
-		visual.position.y = 0.85
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(0.58, 0.19, 0.17)
-		visual.material_override = mat
-		enemy.add_child(visual)
-
-		# Temporary monster prototype: a readable horned brute, not a plain capsule.
-		visual.position.y = 0.78
-		var body_mesh := CapsuleMesh.new()
-		body_mesh.radius = 0.39
-		body_mesh.height = 1.42
-		visual.mesh = body_mesh
-
-		var head := MeshInstance3D.new()
-		var head_mesh := SphereMesh.new()
-		head_mesh.radius = 0.34
-		head_mesh.height = 0.68
-		head.mesh = head_mesh
-		head.name = "Head"
-		head.position = Vector3(0, 1.62, 0)
-		var head_material := StandardMaterial3D.new()
-		head_material.albedo_color = Color(0.72, 0.31, 0.23)
-		head_material.roughness = 0.88
-		head.material_override = head_material
-		enemy.add_child(head)
-
-		var eye_material := StandardMaterial3D.new()
-		eye_material.albedo_color = Color(1.0, 0.82, 0.36)
-		eye_material.emission_enabled = true
-		eye_material.emission = Color(0.9, 0.32, 0.06)
-		eye_material.emission_energy_multiplier = 1.8
-		for eye_x in [-0.13, 0.13]:
-			var eye := MeshInstance3D.new()
-			var eye_mesh := SphereMesh.new()
-			eye_mesh.radius = 0.075
-			eye_mesh.height = 0.15
-			eye.mesh = eye_mesh
-			eye.position = Vector3(eye_x, 1.66, -0.29)
-			eye.material_override = eye_material
-			enemy.add_child(eye)
-
-		var mouth := MeshInstance3D.new()
-		var mouth_mesh := BoxMesh.new()
-		mouth_mesh.size = Vector3(0.2, 0.045, 0.045)
-		mouth.mesh = mouth_mesh
-		mouth.position = Vector3(0, 1.43, -0.315)
-		var mouth_material := StandardMaterial3D.new()
-		mouth_material.albedo_color = Color(0.16, 0.055, 0.045)
-		mouth.material_override = mouth_material
-		enemy.add_child(mouth)
-
-		var horn_material := StandardMaterial3D.new()
-		horn_material.albedo_color = Color(0.23, 0.19, 0.16)
-		for horn_x in [-0.23, 0.23]:
-			var horn := MeshInstance3D.new()
-			var horn_mesh := CylinderMesh.new()
-			horn_mesh.top_radius = 0.012
-			horn_mesh.bottom_radius = 0.115
-			horn_mesh.height = 0.4
-			horn.mesh = horn_mesh
-			horn.position = Vector3(horn_x, 1.98, 0.02)
-			horn.rotation_degrees.z = -22.0 if horn_x < 0.0 else 22.0
-			horn.material_override = horn_material
-			enemy.add_child(horn)
-
-		var armor_material := StandardMaterial3D.new()
-		armor_material.albedo_color = Color(0.29, 0.24, 0.2)
-		armor_material.roughness = 0.72
-		var belly := MeshInstance3D.new()
-		var belly_mesh := SphereMesh.new()
-		belly_mesh.radius = 0.27
-		belly_mesh.height = 0.54
-		belly.mesh = belly_mesh
-		belly.scale = Vector3(1.0, 1.0, 0.35)
-		belly.position = Vector3(0, 0.88, -0.34)
-		belly.material_override = armor_material
-		enemy.add_child(belly)
-
-		var shoulder_material := StandardMaterial3D.new()
-		shoulder_material.albedo_color = Color(0.27, 0.22, 0.2)
-		for shoulder_x in [-0.43, 0.43]:
-			var shoulder := MeshInstance3D.new()
-			var shoulder_mesh := SphereMesh.new()
-			shoulder_mesh.radius = 0.23
-			shoulder_mesh.height = 0.46
-			shoulder.mesh = shoulder_mesh
-			shoulder.position = Vector3(shoulder_x, 1.22, 0.0)
-			shoulder.material_override = shoulder_material
-			enemy.add_child(shoulder)
-
-			var arm := MeshInstance3D.new()
-			var arm_mesh := CapsuleMesh.new()
-			arm_mesh.radius = 0.13
-			arm_mesh.height = 0.62
-			arm.mesh = arm_mesh
-			arm.position = Vector3(shoulder_x * 1.12, 0.83, -0.015)
-			arm.rotation_degrees.z = -18.0 if shoulder_x < 0.0 else 18.0
-			arm.set_meta("base_angle", arm.rotation.z)
-			arm.set_meta("swing_side", signf(shoulder_x))
-			arm.add_to_group("enemy_arms")
-			arm.material_override = head_material
-			enemy.add_child(arm)
-
-			var claw := MeshInstance3D.new()
-			var claw_mesh := SphereMesh.new()
-			claw_mesh.radius = 0.14
-			claw_mesh.height = 0.28
-			claw.mesh = claw_mesh
-			claw.position = Vector3(shoulder_x * 1.18, 0.52, -0.04)
-			claw.material_override = horn_material
-			enemy.add_child(claw)
-
-		var foot_material := StandardMaterial3D.new()
-		foot_material.albedo_color = Color(0.22, 0.16, 0.14)
-		for foot_x in [-0.22, 0.22]:
-			var foot := MeshInstance3D.new()
-			var foot_mesh := SphereMesh.new()
-			foot_mesh.radius = 0.19
-			foot_mesh.height = 0.25
-			foot.mesh = foot_mesh
-			foot.position = Vector3(foot_x, 0.16, -0.06)
-			foot.material_override = foot_material
-			enemy.add_child(foot)
-
-			var leg := MeshInstance3D.new()
-			var leg_mesh := CapsuleMesh.new()
-			leg_mesh.radius = 0.15
-			leg_mesh.height = 0.55
-			leg.mesh = leg_mesh
-			leg.position = Vector3(foot_x, 0.38, 0.02)
-			leg.rotation_degrees.x = -8.0
-			leg.set_meta("base_angle", leg.rotation.x)
-			leg.set_meta("swing_side", signf(foot_x))
-			leg.add_to_group("enemy_legs")
-			leg.material_override = head_material
-			enemy.add_child(leg)
-
-		# Enter the tree only after all visual limbs exist so _ready() can cache them.
+		# Add only after the ID and collision are configured; _ready() imports the matching GLB.
 		add_child(enemy)
 
 func _box(label: String, at: Vector3, dimensions: Vector3, tint: Color, collision: bool, transparent: bool = false) -> void:

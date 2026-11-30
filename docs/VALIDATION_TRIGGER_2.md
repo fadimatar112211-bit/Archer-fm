@@ -1,1 +1,0 @@
-Re-run Flutter validation after setting analyzer to tolerate informational deprecation notices while still failing on warnings and errors.

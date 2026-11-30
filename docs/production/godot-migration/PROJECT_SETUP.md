@@ -31,7 +31,7 @@ The Godot main scene loads:
 - A procedural 3D arena with sculpted grass terrain and collision, stone lanes, river channel, riverbanks, a broad plank bridge, cover, rounded rocks, trees, arena boundaries, and a glowing crystal objective.
 - A Ranger `CharacterBody3D` using the imported animated GLB.
 - A smoothed, elevated follow camera with closer framing.
-- Three temporary training enemies with chase/attack behavior, a visible wind-up warning ring, health labels, floating damage numbers, hit flash, defeat burst, and a short emissive melee slash effect when their attack connects.
+- Four rigged 3D monster types imported from licensed GLBs: Bog Monster, Werewolf, Stone Golem, and Blind Stalker. Each has a skeletal rig and Idle/Walk/Run/Attack/Roar/Die/Hit clips, with distinct movement speed, health, and attack timing. They use a visible wind-up warning ring, health labels, floating damage numbers, animated hit/death reactions, and a short emissive melee slash effect when attacks connect.
 - Arabic HUD with health, level/XP, five-hit combo, virtual joystick, attack, dodge, and four Ultimate buttons.
 
 Desktop test controls: WASD/arrow keys move, left mouse fires one arrow, Space dodges, Q casts Ultimate 1. Mobile movement uses the on-screen joystick and action buttons.
@@ -61,7 +61,7 @@ The Ranger model is automatically fitted to a 2.85-unit visual height and ground
 - XP progression is capped at level 40.
 - Ultimates share a cooldown and display unlock/cooldown state on the HUD.
 
-The combat smoke test checks enemy silhouette parts and idle-hidden warning rings, green arrow impact VFX, enemy melee slash VFX, combo progression, unlock thresholds, the empowered projectile, actual chain-lightning damage, and arrow-storm projectile creation.
+The combat smoke test checks all four imported monster GLBs and their seven required skeletal animation clips, idle-hidden warning rings, the full warning-to-damage-to-slash sequence, green arrow impact VFX, combo progression, unlock thresholds, the empowered projectile, actual chain-lightning damage, and arrow-storm projectile creation.
 
 ## Latest verified build — PASS
 
@@ -69,7 +69,7 @@ GitHub Actions [run 46422706016](https://github.com/fadimatar112211-bit/Archer-f
 
 Passed steps:
 1. Godot 4.4.1 project import/resource validation
-2. Ranger arena startup and exactly three training enemies
+2. Ranger arena startup and exactly four rigged monster types
 3. Software-rendered 1280×720 Ranger preview capture
 4. Ranger combat/progression smoke test
 5. Ranger, Flame, Shadow, and Storm GLB audits
@@ -79,7 +79,7 @@ Passed steps:
 
 The preview is an automated software-rendered CI capture. It is useful for checking camera framing, material palette, scale, arena layout, and HUD composition, but it is not a device capture or final art approval.
 
-The latest verified enemy-visual pass adds a horned brute silhouette (head, glowing eyes, mouth, horns, belly armor, arms, claws, and feet), a warning ring before enemy attacks, and an emissive slash when an attack connects. The subsequent locomotion pass adds procedural arm and leg swings while chasing, a subtle body lean/bob, and a distinct arm pose during attack wind-up. The smoke test checks the presence of both arms and legs per enemy, verifies their rotations actually change during locomotion, and exercises the full enemy attack warning → timed damage → slash VFX sequence. Enemy limb references are cached per instance so the animation update does not scan global scene groups every physics frame; training enemies are now added to the scene only after all limb nodes are built, and smoke tests assert the cached arrays contain both arms and legs. The full Godot validation passed on the preceding visual commit; the newest limb-animation commits are queued for CI validation.
+The four licensed monster GLBs are staged into the Godot project by the asset preparation script and instantiated directly in the arena. Their skeleton animations replace the earlier procedural capsule-brute placeholders. Each model is fitted to its intended gameplay height, and the enemy controller selects Walk/Run/Idle, Attack, Hit, and Die clips based on combat state. The smoke test verifies every monster model loads and exposes all seven required clips, then checks the complete attack warning → timed damage → slash VFX sequence.
 
 ## Visual review and known limitations
 

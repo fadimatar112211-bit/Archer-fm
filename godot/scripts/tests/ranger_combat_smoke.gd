@@ -20,8 +20,8 @@ func _run() -> void:
 		quit(1)
 		return
 	var enemies := get_nodes_in_group("enemies")
-	if enemies.size() != 3:
-		push_error("MATAR_TEST_FAIL: expected 3 training enemies, got %d" % enemies.size())
+	if enemies.size() != 4:
+		push_error("MATAR_TEST_FAIL: expected 4 rigged monster types, got %d" % enemies.size())
 		quit(1)
 		return
 
@@ -50,29 +50,19 @@ func _run() -> void:
 		push_error("MATAR_TEST_FAIL: Ranger face palette was not restored correctly")
 		quit(1)
 		return
-	for enemy in enemies:
-		if enemy.get_node_or_null("Head") == null:
-			push_error("MATAR_TEST_FAIL: training enemy head mesh missing")
+	var expected_monsters := ["bog-monster", "werewolf", "stone-golem", "blind-stalker"]
+	for index in range(enemies.size()):
+		var enemy: Node = enemies[index]
+		if String(enemy.get("monster_id")) != expected_monsters[index]:
+			push_error("MATAR_TEST_FAIL: wrong monster type at spawn index %d" % index)
 			quit(1)
 			return
-		if enemy.get_child_count() < 8:
-			push_error("MATAR_TEST_FAIL: training enemy detail meshes missing")
+		if enemy.get_node_or_null("MonsterModel") == null:
+			push_error("MATAR_TEST_FAIL: rigged GLB model missing for " + expected_monsters[index])
 			quit(1)
 			return
-		var arm_count := 0
-		var leg_count := 0
-		for limb in get_nodes_in_group("enemy_arms"):
-			if enemy.is_ancestor_of(limb):
-				arm_count += 1
-		for limb in get_nodes_in_group("enemy_legs"):
-			if enemy.is_ancestor_of(limb):
-				leg_count += 1
-		if arm_count != 2 or leg_count != 2:
-			push_error("MATAR_TEST_FAIL: procedural monster limbs missing")
-			quit(1)
-			return
-		if enemy.get("_arm_limbs").size() != 2 or enemy.get("_leg_limbs").size() != 2:
-			push_error("MATAR_TEST_FAIL: enemy did not cache its limbs during _ready")
+		if not enemy.has_required_animations():
+			push_error("MATAR_TEST_FAIL: required skeletal animations missing for " + expected_monsters[index])
 			quit(1)
 			return
 		var telegraph := enemy.get_node_or_null("AttackTelegraph") as MeshInstance3D
@@ -80,36 +70,13 @@ func _run() -> void:
 			push_error("MATAR_TEST_FAIL: enemy attack warning telegraph missing or active while idle")
 			quit(1)
 			return
-	print("MATAR_COMBAT_TEST: arena and enemy visual structure passed")
+	print("MATAR_MONSTER_TEST: all four rigged GLBs and seven animation clips passed")
 
-	# Verify that the procedural limbs actually animate, not just exist.
+	# Exercise the complete enemy attack telegraph -> hit -> slash sequence.
 	var locomotion_enemy: Node3D = enemies[0] as Node3D
-	locomotion_enemy.global_position = player.global_position + Vector3(5.0, 0.0, 0.0)
-	locomotion_enemy.set_target(player)
-	var test_arm: Node3D = null
-	var test_leg: Node3D = null
-	for limb in get_nodes_in_group("enemy_arms"):
-		if locomotion_enemy.is_ancestor_of(limb):
-			test_arm = limb as Node3D
-			break
-	for limb in get_nodes_in_group("enemy_legs"):
-		if locomotion_enemy.is_ancestor_of(limb):
-			test_leg = limb as Node3D
-			break
-	locomotion_enemy.call("_physics_process", 0.016)
-	var arm_angle_before := test_arm.rotation.z
-	var leg_angle_before := test_leg.rotation.x
-	await create_timer(0.08).timeout
-	locomotion_enemy.call("_physics_process", 0.016)
-	if absf(test_arm.rotation.z - arm_angle_before) < 0.005 or absf(test_leg.rotation.x - leg_angle_before) < 0.005:
-		push_error("MATAR_TEST_FAIL: training enemy locomotion animation did not move its limbs")
-		quit(1)
-		return
-	print("MATAR_COMBAT_TEST: training enemy limb locomotion passed")
-
-	# Exercise the complete enemy attack telegraph -> hit -> slash sequence deterministically.
 	locomotion_enemy.set_physics_process(false)
 	locomotion_enemy.global_position = player.global_position + Vector3(1.0, 0.0, 0.0)
+	locomotion_enemy.set_target(player)
 	locomotion_enemy.set("attack_cooldown", 0.0)
 	locomotion_enemy.set("attack_windup", -1.0)
 	player.invulnerable_timer = 0.0
@@ -120,7 +87,7 @@ func _run() -> void:
 		push_error("MATAR_TEST_FAIL: enemy attack did not telegraph before damage")
 		quit(1)
 		return
-	locomotion_enemy.call("_physics_process", 0.3)
+	locomotion_enemy.call("_physics_process", 0.6)
 	if player.health > player_health_before - 4.9 or attack_warning.visible:
 		push_error("MATAR_TEST_FAIL: enemy attack wind-up did not resolve into damage")
 		quit(1)
@@ -128,8 +95,9 @@ func _run() -> void:
 	if get_nodes_in_group("enemy_attack_vfx").is_empty():
 		push_error("MATAR_TEST_FAIL: resolved enemy attack slash VFX missing")
 		quit(1)
+		return
 	locomotion_enemy.set_physics_process(true)
-	print("MATAR_COMBAT_TEST: enemy telegraph, damage timing, and slash sequence passed")
+	print("MATAR_COMBAT_TEST: enemy telegraph, animated attack timing, and slash sequence passed")
 
 	var impact_arrow := (load("res://scenes/combat/ranger_arrow.tscn") as PackedScene).instantiate() as Area3D
 	game.add_child(impact_arrow)

@@ -1,36 +1,152 @@
 extends CharacterBody3D
 
+const MONSTER_CONFIG := {
+	"bog-monster": {
+		"path": "res://assets/monsters/bog-monster.glb",
+		"height": 1.51,
+		"speed": 2.0,
+		"health": 120.0,
+		"attack_impact": 0.62
+	},
+	"werewolf": {
+		"path": "res://assets/monsters/werewolf.glb",
+		"height": 1.4,
+		"speed": 3.6,
+		"health": 90.0,
+		"attack_impact": 0.62
+	},
+	"stone-golem": {
+		"path": "res://assets/monsters/stone-golem.glb",
+		"height": 1.9,
+		"speed": 1.35,
+		"health": 220.0,
+		"attack_impact": 0.78
+	},
+	"blind-stalker": {
+		"path": "res://assets/monsters/blind-stalker.glb",
+		"height": 1.3,
+		"speed": 4.0,
+		"health": 85.0,
+		"attack_impact": 0.64
+	}
+}
+
+@export var monster_id: String = "bog-monster"
 @export var max_health: float = 120.0
 @export var move_speed: float = 2.0
+
 var health: float
 var target: Node3D
 var attack_cooldown := 0.0
 var attack_windup := -1.0
+var _attack_impact_time := 0.62
+var _model_height := 1.5
 var _attack_telegraph: MeshInstance3D
-var _visual_root: Node3D
-var _base_tint := Color(0.58, 0.19, 0.17, 1.0)
-var _arm_limbs: Array[Node3D] = []
-var _leg_limbs: Array[Node3D] = []
+var monster_model: Node3D
+var monster_animation_player: AnimationPlayer
+var _last_model_animation := ""
 
 func _ready() -> void:
+	var config: Dictionary = MONSTER_CONFIG.get(monster_id, MONSTER_CONFIG["bog-monster"])
+	max_health = float(config["health"])
+	move_speed = float(config["speed"])
+	_model_height = float(config["height"])
+	_attack_impact_time = float(config["attack_impact"])
 	health = max_health
 	add_to_group("enemies")
+	_load_monster_model(String(config["path"]))
+	_create_health_label()
+	_create_attack_telegraph()
+
+func _load_monster_model(resource_path: String) -> void:
+	var packed := load(resource_path) as PackedScene
+	if packed == null:
+		push_error("MATAR_MONSTER: failed to load " + resource_path)
+		return
+	monster_model = packed.instantiate() as Node3D
+	if monster_model == null:
+		push_error("MATAR_MONSTER: imported GLB root is not Node3D: " + resource_path)
+		return
+	monster_model.name = "MonsterModel"
+	# The source models face +Z; the gameplay character faces -Z by default.
+	monster_model.rotation.y = PI
+	add_child(monster_model)
+	_fit_monster_model()
+	monster_animation_player = _find_animation_player(monster_model)
+	if monster_animation_player == null:
+		push_error("MATAR_MONSTER: AnimationPlayer missing in " + monster_id)
+	else:
+		_play_model_animation("Idle")
+
+func _fit_monster_model() -> void:
+	var meshes := monster_model.find_children("*", "MeshInstance3D", true, false)
+	var combined_bounds := AABB()
+	var has_bounds := false
+	var model_inverse := monster_model.global_transform.affine_inverse()
+	for node in meshes:
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+		var relative_transform := model_inverse * mesh_instance.global_transform
+		var mesh_bounds := mesh_instance.get_aabb() * relative_transform
+		if not has_bounds:
+			combined_bounds = mesh_bounds
+			has_bounds = true
+		else:
+			combined_bounds = combined_bounds.merge(mesh_bounds)
+	if not has_bounds or combined_bounds.size.y <= 0.001:
+		push_warning("MATAR_MONSTER: bounds unavailable for " + monster_id)
+		return
+	var scale_factor := _model_height / combined_bounds.size.y
+	monster_model.scale = Vector3.ONE * scale_factor
+	monster_model.position.y = -combined_bounds.position.y * scale_factor
+	print("MATAR_MONSTER_MODEL: id=", monster_id, " source_height=", combined_bounds.size.y, " scale=", scale_factor)
+
+func _find_animation_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node as AnimationPlayer
+	for child in node.get_children():
+		var found := _find_animation_player(child)
+		if found != null:
+			return found
+	return null
+
+func _play_model_animation(fragment: String, force_restart: bool = false) -> void:
+	if monster_animation_player == null:
+		return
+	for animation_name in monster_animation_player.get_animation_list():
+		if String(animation_name).to_lower().contains(fragment.to_lower()):
+			var selected := String(animation_name)
+			if force_restart or _last_model_animation != selected or not monster_animation_player.is_playing():
+				monster_animation_player.play(selected, 0.12)
+				_last_model_animation = selected
+			return
+
+func has_required_animations() -> bool:
+	if monster_animation_player == null:
+		return false
+	var required := ["Idle", "Walk", "Run", "Attack", "Roar", "Die", "Hit"]
+	for fragment in required:
+		var found := false
+		for animation_name in monster_animation_player.get_animation_list():
+			if String(animation_name).to_lower().contains(fragment.to_lower()):
+				found = true
+				break
+		if not found:
+			return false
+	return true
+
+func _create_health_label() -> void:
 	var hp_text := Label3D.new()
 	hp_text.name = "HealthLabel"
-	hp_text.position = Vector3(0, 2.0, 0)
+	hp_text.position.y = _model_height + 0.28
 	hp_text.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	hp_text.font_size = 32
 	hp_text.outline_size = 8
 	hp_text.text = str(roundi(health))
 	add_child(hp_text)
-	_visual_root = get_node_or_null("Visual") as Node3D
-	# Cache this enemy's limbs once; avoid scanning global scene groups every physics tick.
-	for limb in get_tree().get_nodes_in_group("enemy_arms"):
-		if limb is Node3D and is_ancestor_of(limb):
-			_arm_limbs.append(limb as Node3D)
-	for limb in get_tree().get_nodes_in_group("enemy_legs"):
-		if limb is Node3D and is_ancestor_of(limb):
-			_leg_limbs.append(limb as Node3D)
+
+func _create_attack_telegraph() -> void:
 	_attack_telegraph = MeshInstance3D.new()
 	_attack_telegraph.name = "AttackTelegraph"
 	var telegraph_mesh := TorusMesh.new()
@@ -53,28 +169,6 @@ func _physics_process(delta: float) -> void:
 	if health <= 0.0:
 		return
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
-	var moving := velocity.length_squared() > 0.08
-	var attacking := attack_windup >= 0.0
-	var phase := Time.get_ticks_msec() * (0.014 if moving else 0.006)
-	if _visual_root != null:
-		_visual_root.position.y = 0.85 + sin(phase * 1.7) * (0.045 if moving else 0.012)
-		_visual_root.rotation.z = sin(phase) * (0.055 if moving else 0.012)
-	# Lightweight procedural locomotion while the temporary monster rig is replaced.
-	for limb in _arm_limbs:
-		if not is_instance_valid(limb):
-			continue
-		var side := float(limb.get_meta("swing_side", 1.0))
-		var base_angle := float(limb.get_meta("base_angle", 0.0))
-		var swing := sin(phase + side * PI) * (0.48 if moving else 0.055)
-		if attacking:
-			swing += -0.72 if side < 0.0 else 0.34
-		limb.rotation.z = base_angle + swing
-	for limb in _leg_limbs:
-		if not is_instance_valid(limb):
-			continue
-		var side := float(limb.get_meta("swing_side", 1.0))
-		var base_angle := float(limb.get_meta("base_angle", 0.0))
-		limb.rotation.x = base_angle + sin(phase + side * PI) * (0.38 if moving else 0.025)
 	if is_instance_valid(target):
 		var offset := target.global_position - global_position
 		offset.y = 0.0
@@ -83,12 +177,15 @@ func _physics_process(delta: float) -> void:
 			attack_windup = -1.0
 			_attack_telegraph.visible = false
 			look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
+			var locomotion := "Run" if move_speed >= 3.0 else "Walk"
+			_play_model_animation(locomotion)
 		else:
 			velocity = Vector3.ZERO
 			if attack_cooldown <= 0.0 and target.has_method("receive_damage"):
 				if attack_windup < 0.0:
-					attack_windup = 0.38
+					attack_windup = _attack_impact_time
 					_attack_telegraph.visible = true
+					_play_model_animation("Attack", true)
 				attack_windup -= delta
 				var pulse := 1.0 + sin(Time.get_ticks_msec() * 0.025) * 0.12
 				_attack_telegraph.scale = Vector3.ONE * pulse
@@ -102,6 +199,8 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 		attack_windup = -1.0
 		_attack_telegraph.visible = false
+		if _last_model_animation != "Idle":
+			_play_model_animation("Idle")
 	move_and_slide()
 
 func take_damage(amount: float) -> void:
@@ -113,15 +212,9 @@ func take_damage(amount: float) -> void:
 		hp_text.text = str(roundi(health))
 	print("MATAR_COMBAT: enemy_hp=", health)
 	_spawn_damage_number(amount)
-	var visual := get_node_or_null("Visual") as MeshInstance3D
-	if visual != null and visual.material_override is StandardMaterial3D:
-		var material := visual.material_override as StandardMaterial3D
-		material.albedo_color = Color(1.0, 0.55, 0.42, 1.0)
-		var flash := create_tween()
-		flash.tween_property(material, "albedo_color", _base_tint, 0.18)
+	_play_model_animation("Hit", true)
 	if health <= 0.0:
 		_die()
-
 
 func _spawn_attack_slash() -> void:
 	if not is_instance_valid(target):
@@ -140,7 +233,7 @@ func _spawn_attack_slash() -> void:
 	slash.material_override = slash_material
 	slash.add_to_group("enemy_attack_vfx")
 	get_tree().current_scene.add_child(slash)
-	slash.global_position = global_position + Vector3.UP * 1.05
+	slash.global_position = global_position + Vector3.UP * (_model_height * 0.72)
 	slash.look_at(Vector3(target.global_position.x, slash.global_position.y, target.global_position.z), Vector3.UP)
 	slash.rotate_object_local(Vector3.FORWARD, deg_to_rad(-28.0))
 	slash.scale = Vector3(0.25, 1.0, 1.0)
@@ -156,14 +249,16 @@ func _spawn_damage_number(amount: float) -> void:
 	number.outline_size = 10
 	number.modulate = Color(1.0, 0.72, 0.32, 1.0)
 	number.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	number.position = Vector3(randf_range(-0.25, 0.25), 2.35, 0)
+	number.position = Vector3(randf_range(-0.25, 0.25), _model_height + 0.55, 0)
 	add_child(number)
 	var tween := create_tween()
-	tween.tween_property(number, "position:y", 3.25, 0.55)
+	tween.tween_property(number, "position:y", _model_height + 1.45, 0.55)
 	tween.parallel().tween_property(number, "modulate:a", 0.0, 0.55)
 	tween.tween_callback(number.queue_free)
 
 func _die() -> void:
+	_play_model_animation("Die", true)
+	set_physics_process(false)
 	var burst := MeshInstance3D.new()
 	var sphere := SphereMesh.new()
 	sphere.radius = 0.35
@@ -176,11 +271,12 @@ func _die() -> void:
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	burst.material_override = material
 	get_tree().current_scene.add_child(burst)
-	burst.global_position = global_position + Vector3.UP * 0.85
+	burst.global_position = global_position + Vector3.UP * (_model_height * 0.55)
 	var tween := create_tween()
 	tween.tween_property(burst, "scale", Vector3.ONE * 2.2, 0.28)
 	tween.parallel().tween_property(material, "albedo_color:a", 0.0, 0.28)
 	tween.tween_callback(burst.queue_free)
+	await get_tree().create_timer(1.15).timeout
 	queue_free()
 
 func set_target(value: Node3D) -> void:

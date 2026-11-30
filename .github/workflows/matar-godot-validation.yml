@@ -64,7 +64,7 @@ jobs:
             exit 1
           fi
           grep -q "MATAR_VERTICAL_SLICE: Ranger arena ready" "$RUNNER_TEMP/ranger_arena.log"
-          grep -q "MATAR_VERTICAL_SLICE: enemies=3" "$RUNNER_TEMP/ranger_arena.log"
+          grep -q "MATAR_VERTICAL_SLICE: enemies=4" "$RUNNER_TEMP/ranger_arena.log"
 
       - name: Install software rendering display
         run: |
