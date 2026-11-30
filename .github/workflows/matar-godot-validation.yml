@@ -38,8 +38,14 @@ jobs:
       - name: Print Godot version
         run: "$GODOT_BIN --version"
 
+      - name: Stage audited Ranger source GLB
+        run: bash tools/godot/prepare_assets.sh
+
       - name: Import project and validate resources
         run: "$GODOT_BIN --headless --path godot --editor --quit"
 
       - name: Run startup scene headlessly
         run: "$GODOT_BIN --headless --path godot --quit-after 3"
+
+      - name: Run Ranger GLB preview headlessly
+        run: "$GODOT_BIN --headless --path godot res://scenes/heroes/ranger_preview.tscn --quit-after 3"
