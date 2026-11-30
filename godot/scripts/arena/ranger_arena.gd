@@ -80,7 +80,7 @@ func _build_ground() -> void:
 				var tile_z: float = float(lane_z) - 4.2 + float(row) * 2.75
 				var tile_y := _terrain_height(tile_x, tile_z)
 				var tile_color := Color(0.27, 0.30, 0.29) if (row + column) % 2 == 0 else Color(0.32, 0.34, 0.31)
-				_box("CentralStonePaver", Vector3(tile_x, tile_y + 0.035, tile_z), Vector3(0.98, 0.055, 1.35), tile_color, true)
+				_box("CentralStonePaver", Vector3(tile_x, tile_y + 0.035, tile_z), Vector3(0.72, 0.045, 1.05), tile_color, true)
 	for x in [-2.0, 2.0]:
 		for z in range(-14, 15, 4):
 			if z >= -7 and z <= 1:
@@ -90,7 +90,7 @@ func _build_ground() -> void:
 
 func _terrain_color(point: Vector3) -> Color:
 	# Four distinct quadrants: volcano (NW), snow (NE), forest (SW), desert (SE).
-	var variation := sin(point.x * 0.73 + point.z * 0.31) * 0.025 + cos(point.z * 0.61 - point.x * 0.22) * 0.018
+	var variation := sin(point.x * 0.73 + point.z * 0.31) * 0.035 + cos(point.z * 0.61 - point.x * 0.22) * 0.026
 	var edge_fade := clampf((22.0 - maxf(absf(point.x), absf(point.z))) / 7.0, 0.0, 1.0)
 	var base: Color
 	if point.z < -3.0 and point.x < 0.0:
@@ -502,8 +502,8 @@ func _build_grass_tufts() -> void:
 		if absf(x) < 5.0 and absf(z) < 13.0:
 			continue
 		var base := Vector3(x, _terrain_height(x, z) + 0.025, z)
-		var height := randf_range(0.32, 0.62)
-		var width := randf_range(0.08, 0.17)
+		var height := randf_range(0.20, 0.38)
+		var width := randf_range(0.05, 0.095)
 		var tint := Color(randf_range(0.13, 0.23), randf_range(0.32, 0.47), randf_range(0.10, 0.18))
 		var angle := randf_range(0.0, TAU)
 		for blade in range(3):
@@ -561,7 +561,7 @@ func _build_desert_dune_ridges() -> void:
 		ridge.add_to_group("biome_desert")
 		ridge.scale = Vector3(randf_range(1.6, 2.5), 0.32, randf_range(0.65, 1.1))
 		var sand := StandardMaterial3D.new()
-		sand.albedo_color = Color(0.61, 0.42, 0.22)
+		sand.albedo_color = Color(0.76, 0.58, 0.34)
 		sand.roughness = 1.0
 		ridge.material_override = sand
 		add_child(ridge)
