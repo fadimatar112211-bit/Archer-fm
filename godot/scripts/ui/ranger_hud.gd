@@ -113,15 +113,20 @@ func _build_ui() -> void:
 	joystick.connect("vector_changed", _on_joystick_changed)
 	root.add_child(joystick)
 
-	var attack := _make_button(root, "هجوم", Vector2(-148, -116), Vector2(118, 76), Control.PRESET_BOTTOM_RIGHT)
+	var attack := _make_button(root, "هجوم", Vector2(-148, -112), Vector2(118, 72), Control.PRESET_BOTTOM_RIGHT)
 	attack.add_theme_font_size_override("font_size", 24)
 	attack.pressed.connect(_on_attack_pressed)
-	var dodge := _make_button(root, "مراوغة", Vector2(-280, -76), Vector2(112, 62), Control.PRESET_BOTTOM_RIGHT)
+	var dodge := _make_button(root, "مراوغة", Vector2(-278, -76), Vector2(112, 62), Control.PRESET_BOTTOM_RIGHT)
 	dodge.pressed.connect(_on_dodge_pressed)
 
+	# Compact 2x2 Ultimate cluster keeps the combat controls readable on landscape phones.
+	var ultimate_positions := [
+		Vector2(-286, -292), Vector2(-148, -292),
+		Vector2(-286, -242), Vector2(-148, -242)
+	]
 	for slot in range(4):
-		var button := _make_button(root, "قدرة %d" % (slot + 1), Vector2(-226, -390 + slot * 58), Vector2(204, 50), Control.PRESET_BOTTOM_RIGHT)
-		button.add_theme_font_size_override("font_size", 15)
+		var button := _make_button(root, "قدرة %d" % (slot + 1), ultimate_positions[slot], Vector2(132, 42), Control.PRESET_BOTTOM_RIGHT)
+		button.add_theme_font_size_override("font_size", 13)
 		button.pressed.connect(_on_ultimate_pressed.bind(slot))
 		ultimate_buttons.append(button)
 
