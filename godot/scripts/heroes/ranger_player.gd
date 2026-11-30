@@ -5,6 +5,8 @@ signal combo_changed(hit_count: int)
 signal level_changed(level: int, experience: int)
 signal ultimate_changed(unlocked: Array[int], active_slot: int)
 
+const ARROW_SCENE: PackedScene = preload("res://scenes/combat/ranger_arrow.tscn")
+
 @export var move_speed: float = 5.2
 @export var acceleration: float = 18.0
 @export var max_health: float = 150.0
@@ -12,7 +14,6 @@ signal ultimate_changed(unlocked: Array[int], active_slot: int)
 @export var hero_level: int = 1
 
 @onready var model: Node3D = $RangerModel
-@onready var hit_area: Area3D = $HitArea
 @onready var animation_player: AnimationPlayer = _find_animation_player(model)
 
 var health: float
@@ -39,8 +40,6 @@ func _ready() -> void:
 	_setup_input_actions()
 	add_to_group("ranger_player")
 	health = max_health
-	hit_area.monitoring = true
-	hit_area.monitorable = false
 	_play_animation("idle")
 	health_changed.emit(health, max_health)
 	combo_changed.emit(combo_step)
@@ -102,18 +101,18 @@ func perform_attack() -> void:
 	combo_step = mini(combo_step + 1, 5)
 	combo_timer = COMBO_WINDOW
 	attack_lock = 0.28
-	_hit_ids.clear()
 	combo_changed.emit(combo_step)
 	_play_animation("attack")
 	var multiplier: float = COMBO_DAMAGE[combo_step - 1]
 	var damage := attack_damage * multiplier
-	for body in hit_area.get_overlapping_bodies():
-		if body.is_in_group("enemies") and body.has_method("take_damage"):
-			var id := body.get_instance_id()
-			if not _hit_ids.has(id):
-				_hit_ids[id] = true
-				body.take_damage(damage)
-				_gain_experience(8)
+	var target := _find_nearest_enemy(18.0)
+	var aim_direction := facing
+	if target != null:
+		aim_direction = (target.global_position + Vector3.UP * 0.9 - (global_position + Vector3.UP * 1.05)).normalized()
+	var arrow := ARROW_SCENE.instantiate() as Area3D
+	get_tree().current_scene.add_child(arrow)
+	arrow.global_position = global_position + Vector3.UP * 1.05 + aim_direction * 0.55
+	arrow.call("launch", aim_direction, damage, self)
 	print("MATAR_COMBAT: ranger_combo_hit=", combo_step, " damage=", damage)
 
 func perform_dodge() -> void:
@@ -160,6 +159,9 @@ func get_unlocked_ultimates() -> Array[int]:
 			result.append(i)
 	return result
 
+func grant_experience(amount: int) -> void:
+	_gain_experience(amount)
+
 func _gain_experience(amount: int) -> void:
 	experience += amount
 	var needed := hero_level * 100
@@ -194,6 +196,17 @@ func _add_key_action(action_name: String, keys: Array) -> void:
 		var event := InputEventKey.new()
 		event.physical_keycode = key
 		InputMap.action_add_event(action_name, event)
+
+func _find_nearest_enemy(max_distance: float) -> Node3D:
+	var nearest: Node3D
+	var nearest_distance := max_distance
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if enemy is Node3D:
+			var distance := global_position.distance_to(enemy.global_position)
+			if distance < nearest_distance:
+				nearest = enemy
+				nearest_distance = distance
+	return nearest
 
 func _get_move_input() -> Vector2:
 	var keyboard := Input.get_vector("move_left", "move_right", "move_up", "move_down")
