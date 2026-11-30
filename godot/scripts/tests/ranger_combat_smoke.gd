@@ -83,7 +83,7 @@ func _run() -> void:
 		quit(1)
 		return
 	var ranger_model := player.get_node("RangerModel") as Node3D
-	if ranger_model.scale.y < 0.52 or ranger_model.scale.y > 0.58:
+	if ranger_model.scale.y < 0.38 or ranger_model.scale.y > 0.43:
 		push_error("MATAR_TEST_FAIL: Ranger visual scale is outside the accepted range")
 		quit(1)
 		return
