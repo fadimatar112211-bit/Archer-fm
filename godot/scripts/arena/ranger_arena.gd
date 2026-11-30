@@ -457,7 +457,7 @@ func _build_biome_landmarks() -> void:
 			root.position = Vector3(point.x + side * 0.48, root_y + 0.22, point.z + 0.18)
 			root.rotation_degrees.z = side * 62.0
 	# Desert oasis palms and sandstone pillars add a distinct landmark silhouette.
-	for point in [Vector2(13, 10), Vector2(18, 17)]:
+	for point in [Vector2(10, 8), Vector2(18, 17)]:
 		var palm_x: float = point.x
 		var palm_z: float = point.y
 		var palm_y := _terrain_height(palm_x, palm_z)
@@ -476,11 +476,11 @@ func _build_biome_landmarks() -> void:
 		for frond in range(6):
 			var leaf := MeshInstance3D.new()
 			var leaf_mesh := BoxMesh.new()
-			leaf_mesh.size = Vector3(1.65, 0.09, 0.28)
+			leaf_mesh.size = Vector3(2.05, 0.12, 0.34)
 			leaf.mesh = leaf_mesh
 			leaf.add_to_group("biome_desert")
 			var leaf_mat := StandardMaterial3D.new()
-			leaf_mat.albedo_color = Color(0.24, 0.38, 0.15)
+			leaf_mat.albedo_color = Color(0.31, 0.48, 0.18)
 			leaf.material_override = leaf_mat
 			add_child(leaf)
 			leaf.position = Vector3(palm_x, palm_y + 3.2, palm_z) + Vector3(cos(float(frond) * TAU / 6.0), 0.0, sin(float(frond) * TAU / 6.0)) * 0.82
@@ -497,6 +497,40 @@ func _build_biome_landmarks() -> void:
 		pillar.material_override = sandstone
 		add_child(pillar)
 		pillar.position = Vector3(point.x, pillar_y + 1.3, point.y)
+	# Small oasis pool gives the desert quadrant a clear cool-water landmark.
+	var oasis_x := 10.0
+	var oasis_z := 8.0
+	var oasis := MeshInstance3D.new()
+	var oasis_mesh := CylinderMesh.new()
+	oasis_mesh.top_radius = 1.45
+	oasis_mesh.bottom_radius = 1.45
+	oasis_mesh.height = 0.055
+	oasis.mesh = oasis_mesh
+	oasis.name = "DesertOasisPool"
+	oasis.add_to_group("biome_desert")
+	var oasis_material := StandardMaterial3D.new()
+	oasis_material.albedo_color = Color(0.045, 0.34, 0.38)
+	oasis_material.metallic = 0.18
+	oasis_material.roughness = 0.28
+	oasis_material.emission_enabled = true
+	oasis_material.emission = Color(0.015, 0.12, 0.14)
+	oasis.material_override = oasis_material
+	add_child(oasis)
+	oasis.position = Vector3(oasis_x, _terrain_height(oasis_x, oasis_z) + 0.055, oasis_z)
+	var oasis_rim := MeshInstance3D.new()
+	var rim_mesh := TorusMesh.new()
+	rim_mesh.inner_radius = 1.42
+	rim_mesh.outer_radius = 1.58
+	rim_mesh.rings = 24
+	rim_mesh.ring_segments = 12
+	oasis_rim.mesh = rim_mesh
+	oasis_rim.add_to_group("biome_desert")
+	var rim_material := StandardMaterial3D.new()
+	rim_material.albedo_color = Color(0.66, 0.48, 0.27)
+	rim_material.roughness = 0.95
+	oasis_rim.material_override = rim_material
+	add_child(oasis_rim)
+	oasis_rim.position = Vector3(oasis_x, _terrain_height(oasis_x, oasis_z) + 0.07, oasis_z)
 	# DESERT — dunes, sandstone ruins and sparse cactus silhouettes in the south-east.
 	for point in [Vector2(8, 7), Vector2(15, 13), Vector2(18, 5), Vector2(10, 18)]:
 		var x: float = point.x
