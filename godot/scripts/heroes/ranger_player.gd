@@ -131,8 +131,8 @@ func cast_ultimate(slot: int) -> void:
 	ultimate_cooldown = 8.0
 	attack_lock = 0.65
 	_play_animation("skill", true)
-	var damage := attack_damage * [4.0, 5.2, 6.5, 9.0][slot]
-	var radius := [4.0, 5.0, 6.0, 7.0][slot]
+	var damage: float = attack_damage * [4.0, 5.2, 6.5, 9.0][slot]
+	var radius: float = [4.0, 5.0, 6.0, 7.0][slot]
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		if enemy is Node3D and global_position.distance_to(enemy.global_position) <= radius:
 			if enemy.has_method("take_damage"):
