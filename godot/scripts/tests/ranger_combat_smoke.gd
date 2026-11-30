@@ -117,6 +117,32 @@ func _run() -> void:
 		return
 	print("MATAR_INPUT_TEST: four joystick directions and neutral state passed")
 
+	# Confirm the playable Ranger is using its own imported skeletal clips.
+	var ranger_animation: AnimationPlayer = player.get("animation_player")
+	if ranger_animation == null:
+		push_error("MATAR_TEST_FAIL: Ranger GLB AnimationPlayer was not discovered")
+		quit(1)
+		return
+	var ranger_clips := ["idle", "walk", "run", "attack", "dodge", "skill", "hit", "death"]
+	var ranger_animation_names := ranger_animation.get_animation_list()
+	for clip in ranger_clips:
+		var found_clip := false
+		for animation_name in ranger_animation_names:
+			if String(animation_name).to_lower().contains(clip):
+				found_clip = true
+				break
+		if not found_clip:
+			push_error("MATAR_TEST_FAIL: Ranger animation clip missing: " + clip)
+			quit(1)
+			return
+	player.call("_play_animation", "run", true)
+	if not ranger_animation.is_playing() or not ranger_animation.current_animation.to_lower().contains("run"):
+		push_error("MATAR_TEST_FAIL: Ranger run animation did not activate")
+		quit(1)
+		return
+	player.call("_play_animation", "idle", true)
+	print("MATAR_ANIMATION_TEST: Ranger idle, walk, run, attack, dodge, skill, hit, and death clips passed")
+
 	# Exercise the real HUD joystick Control path, not only the player's setter.
 	var joystick: Control = null
 	for candidate in game.get_node("RangerHUD").find_children("*", "Control", true, false):
