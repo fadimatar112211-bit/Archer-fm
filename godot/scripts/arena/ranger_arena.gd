@@ -26,7 +26,7 @@ func _ready() -> void:
 func _build_ground() -> void:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var segments := 56
+	var segments := 72
 	var step := ARENA_SIZE / float(segments)
 	for z in range(segments):
 		for x in range(segments):
@@ -116,18 +116,18 @@ void fragment() {
 	_build_grass_tufts()
 
 func _terrain_color(point: Vector3) -> Color:
-	# Four distinct quadrants: volcano (NW), snow (NE), forest (SW), desert (SE).
+	# Four distinct quadrants with a narrow natural transition at the biome seams.
 	var variation := sin(point.x * 0.73 + point.z * 0.31) * 0.035 + cos(point.z * 0.61 - point.x * 0.22) * 0.026
 	var edge_fade := clampf((22.0 - maxf(absf(point.x), absf(point.z))) / 7.0, 0.0, 1.0)
-	var base: Color
-	if point.z < -3.0 and point.x < 0.0:
-		base = Color(0.19, 0.105, 0.085) # volcanic ash
-	elif point.z < -3.0 and point.x >= 0.0:
-		base = Color(0.37, 0.51, 0.60) # packed blue-grey snow
-	elif point.z >= -3.0 and point.x < 0.0:
-		base = Color(0.15, 0.27, 0.13) # forest floor
-	else:
-		base = Color(0.66, 0.48, 0.25) # desert sand
+	var volcano := Color(0.19, 0.105, 0.085)
+	var snow := Color(0.37, 0.51, 0.60)
+	var forest := Color(0.15, 0.27, 0.13)
+	var desert := Color(0.66, 0.48, 0.25)
+	var east_blend := _smooth_biome_blend(-1.1, 1.1, point.x)
+	var south_blend := _smooth_biome_blend(-4.2, -1.8, point.z)
+	var north_color := volcano.lerp(snow, east_blend)
+	var south_color := forest.lerp(desert, east_blend)
+	var base := north_color.lerp(south_color, south_blend)
 	base = base.darkened((1.0 - edge_fade) * 0.12)
 	return Color(
 		clampf(base.r + variation, 0.0, 1.0),
@@ -135,6 +135,10 @@ func _terrain_color(point: Vector3) -> Color:
 		clampf(base.b + variation * 0.65, 0.0, 1.0),
 		1.0
 	)
+
+func _smooth_biome_blend(edge_start: float, edge_end: float, value: float) -> float:
+	var t := clampf((value - edge_start) / (edge_end - edge_start), 0.0, 1.0)
+	return t * t * (3.0 - 2.0 * t)
 
 func _terrain_height(x: float, z: float) -> float:
 	var rolling_ground := sin(x * 0.19) * 0.16 + cos(z * 0.17) * 0.13 + sin((x + z) * 0.11) * 0.08
