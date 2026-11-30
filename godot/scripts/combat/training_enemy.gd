@@ -5,6 +5,9 @@ extends CharacterBody3D
 var health: float
 var target: Node3D
 var attack_cooldown := 0.0
+var attack_windup := -1.0
+var _attack_telegraph: MeshInstance3D
+var _visual_root: Node3D
 var _base_tint := Color(0.58, 0.19, 0.17, 1.0)
 
 func _ready() -> void:
@@ -18,11 +21,32 @@ func _ready() -> void:
 	hp_text.outline_size = 8
 	hp_text.text = str(roundi(health))
 	add_child(hp_text)
+	_visual_root = get_node_or_null("Visual") as Node3D
+	_attack_telegraph = MeshInstance3D.new()
+	_attack_telegraph.name = "AttackTelegraph"
+	var telegraph_mesh := TorusMesh.new()
+	telegraph_mesh.inner_radius = 0.62
+	telegraph_mesh.outer_radius = 0.78
+	_attack_telegraph.mesh = telegraph_mesh
+	_attack_telegraph.rotation_degrees.x = 90.0
+	_attack_telegraph.position.y = 0.055
+	var telegraph_material := StandardMaterial3D.new()
+	telegraph_material.albedo_color = Color(1.0, 0.28, 0.08, 0.75)
+	telegraph_material.emission_enabled = true
+	telegraph_material.emission = Color(1.0, 0.12, 0.025)
+	telegraph_material.emission_energy_multiplier = 1.4
+	telegraph_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_attack_telegraph.material_override = telegraph_material
+	_attack_telegraph.visible = false
+	add_child(_attack_telegraph)
 
 func _physics_process(delta: float) -> void:
 	if health <= 0.0:
 		return
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
+	if _visual_root != null:
+		var moving := velocity.length_squared() > 0.08
+		_visual_root.position.y = 0.85 + sin(Time.get_ticks_msec() * 0.009) * (0.035 if moving else 0.012)
 	if is_instance_valid(target):
 		var offset := target.global_position - global_position
 		offset.y = 0.0
@@ -32,8 +56,21 @@ func _physics_process(delta: float) -> void:
 		else:
 			velocity = Vector3.ZERO
 			if attack_cooldown <= 0.0 and target.has_method("receive_damage"):
-				target.receive_damage(5.0)
-				attack_cooldown = 1.4
+				if attack_windup < 0.0:
+					attack_windup = 0.38
+					_attack_telegraph.visible = true
+				attack_windup -= delta
+				if _attack_telegraph.visible:
+					var pulse := 1.0 + sin(Time.get_ticks_msec() * 0.025) * 0.12
+					_attack_telegraph.scale = Vector3.ONE * pulse
+				if attack_windup <= 0.0:
+					target.receive_damage(5.0)
+					attack_cooldown = 1.4
+					attack_windup = -1.0
+					_attack_telegraph.visible = false
+		else:
+			attack_windup = -1.0
+			_attack_telegraph.visible = false
 	else:
 		velocity = Vector3.ZERO
 	move_and_slide()
