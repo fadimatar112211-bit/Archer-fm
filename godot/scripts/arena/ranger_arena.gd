@@ -77,7 +77,7 @@ func _build_ground() -> void:
 		for row in range(4):
 			for column in range(3):
 				var tile_x := -1.72 + float(column) * 1.72 + (0.18 if row % 2 == 1 else 0.0)
-				var tile_z := lane_z - 4.2 + float(row) * 2.75
+				var tile_z: float = float(lane_z) - 4.2 + float(row) * 2.75
 				var tile_y := _terrain_height(tile_x, tile_z)
 				var tile_color := Color(0.34, 0.36, 0.34) if (row + column) % 2 == 0 else Color(0.40, 0.41, 0.37)
 				_box("CentralStonePaver", Vector3(tile_x, tile_y + 0.09, tile_z), Vector3(1.58, 0.16, 2.48), tile_color, true)
