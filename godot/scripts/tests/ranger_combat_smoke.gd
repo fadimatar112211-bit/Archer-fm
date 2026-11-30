@@ -26,8 +26,13 @@ func _run() -> void:
 		return
 
 	var arena: Node = game.get_node_or_null("Arena")
-	if arena == null or arena.get_node_or_null("SculptedGrassTerrain") == null or arena.get_node_or_null("RiverWater") == null or arena.get_node_or_null("BridgeDeck") == null:
+	if arena == null or arena.get_node_or_null("SculptedGrassTerrain") == null or arena.get_node_or_null("RiverWaterSurface") == null or arena.get_node_or_null("BridgeDeck") == null:
 		push_error("MATAR_TEST_FAIL: 3D arena terrain, river, or bridge is missing")
+		quit(1)
+		return
+	var paving_stones := arena.find_children("CentralStonePaver", "MeshInstance3D", true, false)
+	if paving_stones.size() < 20:
+		push_error("MATAR_TEST_FAIL: segmented central stone lane is missing")
 		quit(1)
 		return
 	var current_glints := get_nodes_in_group("river_current_glints")
