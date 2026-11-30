@@ -19,7 +19,7 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed and _touch_index == -1:
 			_touch_index = event.index
-			_update_from_position(event.position)
+			_update_from_position(_event_local_position(event))
 		elif not event.pressed and event.index == _touch_index:
 			_touch_index = -1
 			_set_vector(Vector2.ZERO)
@@ -34,6 +34,17 @@ func _gui_input(event: InputEvent) -> void:
 			_set_vector(Vector2.ZERO)
 	elif event is InputEventMouseMotion and _touch_index == 0 and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_update_from_position(event.position)
+
+func _event_local_position(event: InputEvent) -> Vector2:
+	# Convert viewport-space touch/mouse coordinates into this Control's local space.
+	var local_event := make_input_local(event)
+	if local_event is InputEventMouse:
+		return (local_event as InputEventMouse).position
+	if local_event is InputEventScreenTouch:
+		return (local_event as InputEventScreenTouch).position
+	if local_event is InputEventScreenDrag:
+		return (local_event as InputEventScreenDrag).position
+	return Vector2.ZERO
 
 func _update_from_position(point: Vector2) -> void:
 	var center := size * 0.5
