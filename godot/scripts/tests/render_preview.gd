@@ -53,10 +53,10 @@ func _capture_preview() -> void:
 	for camera_node in game.find_children("*", "Camera3D", true, false):
 		var candidate := camera_node as Camera3D
 		candidate.current = candidate == arena_camera
-	var focus: Vector3 = (game.get_node("RangerPlayer") as Node3D).global_position
-	arena_camera.global_position = focus + Vector3(0.0, 15.0, 19.0)
-	arena_camera.look_at(focus + Vector3.UP * 0.9, Vector3.UP)
-	print("MATAR_RENDER_ACTIVE_CAMERA: ", get_root().get_camera_3d(), " visible_arena=", arena.is_visible_in_tree())
+	# Keep the real gameplay follow-camera transform after its 90-frame settle.
+	# Do not teleport it for screenshots: the previous forced angle looked past
+	# the playable terrain and produced a false blank-world capture.
+	print("MATAR_RENDER_ACTIVE_CAMERA: ", get_root().get_camera_3d(), " position=", arena_camera.global_position, " rotation=", arena_camera.global_rotation, " visible_arena=", arena.is_visible_in_tree())
 	await RenderingServer.frame_post_draw
 	var viewport_image := root.get_viewport().get_texture().get_image()
 	if viewport_image.is_empty():
