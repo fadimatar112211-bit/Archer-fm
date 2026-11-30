@@ -60,43 +60,10 @@ func _build_ground() -> void:
 	var terrain := MeshInstance3D.new()
 	terrain.name = "SculptedGrassTerrain"
 	terrain.mesh = terrain_mesh
-	var terrain_shader := Shader.new()
-	terrain_shader.code = """
-shader_type spatial;
-render_mode cull_disabled;
-varying vec3 world_position;
-float hash_noise(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
-float value_noise(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	float a = hash_noise(i);
-	float b = hash_noise(i + vec2(1.0, 0.0));
-	float c = hash_noise(i + vec2(0.0, 1.0));
-	float d = hash_noise(i + vec2(1.0, 1.0));
-	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-}
-void vertex() {
-	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-}
-void fragment() {
-	float broad = value_noise(world_position.xz * 0.22);
-	float grain = value_noise(world_position.xz * 2.6);
-	float fine = value_noise(world_position.xz * 9.5);
-	float micro = value_noise(world_position.xz * 27.0);
-	float detail = broad * 0.46 + grain * 0.30 + fine * 0.18 + micro * 0.06;
-	float patch_contrast = mix(0.72, 1.18, detail);
-	float tiny_grass_flecks = smoothstep(0.77, 0.94, micro) * 0.10;
-	vec3 ground_color = COLOR.rgb * patch_contrast;
-	ground_color = mix(ground_color, ground_color * vec3(1.12, 1.18, 0.94), tiny_grass_flecks);
-	ALBEDO = ground_color;
-	float micro_roughness = value_noise(world_position.xz * 18.0);
-	ROUGHNESS = 0.91 + micro_roughness * 0.08;
-	SPECULAR = 0.035;
-}
-"""
+	var terrain_shader := load("res://shaders/terrain/four_biome_blend.gdshader") as Shader
+	if terrain_shader == null:
+		push_error("MATAR: four-biome terrain shader failed to load.")
+		return
 	var terrain_material := ShaderMaterial.new()
 	terrain_material.shader = terrain_shader
 	terrain.material_override = terrain_material
@@ -140,25 +107,19 @@ void fragment() {
 	_build_grass_tufts()
 
 func _terrain_color(point: Vector3) -> Color:
-	# Four distinct quadrants with a narrow natural transition at the biome seams.
-	var variation := sin(point.x * 0.73 + point.z * 0.31) * 0.035 + cos(point.z * 0.61 - point.x * 0.22) * 0.026
-	var edge_fade := clampf((22.0 - maxf(absf(point.x), absf(point.z))) / 7.0, 0.0, 1.0)
-	var volcano := Color(0.19, 0.105, 0.085)
-	var snow := Color(0.37, 0.51, 0.60)
-	var forest := Color(0.15, 0.27, 0.13)
-	var desert := Color(0.66, 0.48, 0.25)
-	var east_blend := _smooth_biome_blend(-1.1, 1.1, point.x)
-	var south_blend := _smooth_biome_blend(-4.2, -1.8, point.z)
-	var north_color := volcano.lerp(snow, east_blend)
-	var south_color := forest.lerp(desert, east_blend)
-	var base := north_color.lerp(south_color, south_blend)
-	base = base.darkened((1.0 - edge_fade) * 0.12)
-	return Color(
-		clampf(base.r + variation, 0.0, 1.0),
-		clampf(base.g + variation * 0.8, 0.0, 1.0),
-		clampf(base.b + variation * 0.65, 0.0, 1.0),
-		1.0
-	)
+	# Four-channel vertex splat map. A small organic warp prevents ruler-straight biome borders.
+	var seam_warp := sin(point.x * 0.43 + point.z * 0.28) * 0.48 + cos(point.z * 0.67 - point.x * 0.19) * 0.32
+	var warped_x := point.x + seam_warp
+	var warped_z := point.z + sin(point.x * 0.31 - point.z * 0.22) * 0.38
+	var east_blend := _smooth_biome_blend(-2.2, 2.2, warped_x)
+	var south_blend := _smooth_biome_blend(-5.0, -1.0, warped_z)
+
+	# RGBA channels encode volcano, snow, forest and desert respectively.
+	var volcano_weight := (1.0 - east_blend) * (1.0 - south_blend)
+	var snow_weight := east_blend * (1.0 - south_blend)
+	var forest_weight := (1.0 - east_blend) * south_blend
+	var desert_weight := east_blend * south_blend
+	return Color(volcano_weight, snow_weight, forest_weight, desert_weight)
 
 func _smooth_biome_blend(edge_start: float, edge_end: float, value: float) -> float:
 	var t := clampf((value - edge_start) / (edge_end - edge_start), 0.0, 1.0)
