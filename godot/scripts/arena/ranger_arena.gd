@@ -38,7 +38,7 @@ func _build_ground() -> void:
 	terrain.name = "SculptedGrassTerrain"
 	terrain.mesh = terrain_mesh
 	var grass_material := StandardMaterial3D.new()
-	grass_material.albedo_color = Color(0.24, 0.40, 0.25)
+	grass_material.albedo_color = Color(0.15, 0.28, 0.16)
 	grass_material.roughness = 1.0
 	# Keep the terrain visible from either side while validating generated mesh winding.
 	grass_material.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -52,9 +52,13 @@ func _build_ground() -> void:
 	terrain_shape.set_faces(terrain_mesh.get_faces())
 	terrain_collision.shape = terrain_shape
 	terrain_body.add_child(terrain_collision)
-	_box("CentralStoneLane", Vector3(0, 0.16, 0), Vector3(5.2, 0.12, 31), Color(0.37, 0.39, 0.36), false)
+	# Split the stone lane so the river crossing is a real bridge over open water.
+	_box("CentralStoneLaneNear", Vector3(0, 0.16, 7.0), Vector3(5.2, 0.12, 13.0), Color(0.37, 0.39, 0.36), false)
+	_box("CentralStoneLaneFar", Vector3(0, 0.16, -11.0), Vector3(5.2, 0.12, 9.0), Color(0.37, 0.39, 0.36), false)
 	for x in [-2.0, 2.0]:
 		for z in range(-14, 15, 4):
+			if z >= -7 and z <= 1:
+				continue
 			_box("PathEdge", Vector3(x, 0.23, z), Vector3(0.12, 0.12, 3.6), Color(0.52, 0.49, 0.4), false)
 	for i in range(34):
 		var x := randf_range(-19.0, 19.0)
@@ -67,7 +71,7 @@ func _terrain_height(x: float, z: float) -> float:
 	var rolling_ground := sin(x * 0.19) * 0.16 + cos(z * 0.17) * 0.13 + sin((x + z) * 0.11) * 0.08
 	# Carve a shallow, sloped river channel into the terrain instead of laying
 	# the water plane over the unmodified ground.
-	var river_profile := clampf(1.0 - absf(z - 8.0) / 3.5, 0.0, 1.0)
+	var river_profile := clampf(1.0 - absf(z + 3.0) / 3.5, 0.0, 1.0)
 	return rolling_ground - river_profile * 0.78
 
 func _build_paths() -> void:
@@ -80,15 +84,15 @@ func _build_paths() -> void:
 			_box("LowCover", Vector3(side * 13.0, 0.75, z), Vector3(2.8, 1.5, 1.1), Color(0.31, 0.34, 0.31), true)
 
 func _build_river_and_bridge() -> void:
-	_box("RiverWater", Vector3(0, -0.24, 8.0), Vector3(ARENA_SIZE, 0.07, 4.7), Color(0.06, 0.31, 0.48, 0.92), false, true)
+	_box("RiverWater", Vector3(0, -0.24, -3.0), Vector3(ARENA_SIZE, 0.07, 4.7), Color(0.06, 0.31, 0.48, 0.92), false, true)
 	for x in range(-20, 21, 4):
-		_box("RiverBank", Vector3(float(x), _terrain_height(float(x), 5.3) + 0.05, 5.3), Vector3(3.7, 0.2, 0.45), Color(0.45, 0.42, 0.31), false)
-		_box("RiverBank", Vector3(float(x), _terrain_height(float(x), 10.7) + 0.05, 10.7), Vector3(3.7, 0.2, 0.45), Color(0.45, 0.42, 0.31), false)
-	_box("BridgeDeck", Vector3(0, 0.18, 8.0), Vector3(7.0, 0.42, 5.6), Color(0.48, 0.44, 0.37), true)
+		_box("RiverBank", Vector3(float(x), _terrain_height(float(x), -6.3) + 0.05, -6.3), Vector3(3.7, 0.2, 0.45), Color(0.45, 0.42, 0.31), false)
+		_box("RiverBank", Vector3(float(x), _terrain_height(float(x), 0.3) + 0.05, 0.3), Vector3(3.7, 0.2, 0.45), Color(0.45, 0.42, 0.31), false)
+	_box("BridgeDeck", Vector3(0, 0.18, -3.0), Vector3(7.0, 0.42, 5.6), Color(0.48, 0.44, 0.37), true)
 	for plank in range(8):
-		_box("BridgePlank", Vector3(0, 0.405, 5.7 + float(plank) * 0.66), Vector3(6.75, 0.07, 0.12), Color(0.34, 0.29, 0.23), false)
+		_box("BridgePlank", Vector3(0, 0.405, -5.3 + float(plank) * 0.66), Vector3(6.75, 0.07, 0.12), Color(0.34, 0.29, 0.23), false)
 	for x in [-3.1, 3.1]:
-		_box("BridgeRail", Vector3(x, 0.68, 8.0), Vector3(0.25, 0.7, 5.5), Color(0.3, 0.31, 0.3), true)
+		_box("BridgeRail", Vector3(x, 0.68, -3.0), Vector3(0.25, 0.7, 5.5), Color(0.3, 0.31, 0.3), true)
 
 func _build_boundaries() -> void:
 	for x in [-22.0, 22.0]:
