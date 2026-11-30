@@ -9,6 +9,8 @@ var attack_windup := -1.0
 var _attack_telegraph: MeshInstance3D
 var _visual_root: Node3D
 var _base_tint := Color(0.58, 0.19, 0.17, 1.0)
+var _arm_limbs: Array[Node3D] = []
+var _leg_limbs: Array[Node3D] = []
 
 func _ready() -> void:
 	health = max_health
@@ -22,6 +24,13 @@ func _ready() -> void:
 	hp_text.text = str(roundi(health))
 	add_child(hp_text)
 	_visual_root = get_node_or_null("Visual") as Node3D
+	# Cache this enemy's limbs once; avoid scanning global scene groups every physics tick.
+	for limb in get_tree().get_nodes_in_group("enemy_arms"):
+		if limb is Node3D and is_ancestor_of(limb):
+			_arm_limbs.append(limb as Node3D)
+	for limb in get_tree().get_nodes_in_group("enemy_legs"):
+		if limb is Node3D and is_ancestor_of(limb):
+			_leg_limbs.append(limb as Node3D)
 	_attack_telegraph = MeshInstance3D.new()
 	_attack_telegraph.name = "AttackTelegraph"
 	var telegraph_mesh := TorusMesh.new()
@@ -51,8 +60,8 @@ func _physics_process(delta: float) -> void:
 		_visual_root.position.y = 0.85 + sin(phase * 1.7) * (0.045 if moving else 0.012)
 		_visual_root.rotation.z = sin(phase) * (0.055 if moving else 0.012)
 	# Lightweight procedural locomotion while the temporary monster rig is replaced.
-	for limb in get_tree().get_nodes_in_group("enemy_arms"):
-		if not is_ancestor_of(limb):
+	for limb in _arm_limbs:
+		if not is_instance_valid(limb):
 			continue
 		var side := float(limb.get_meta("swing_side", 1.0))
 		var base_angle := float(limb.get_meta("base_angle", 0.0))
@@ -60,8 +69,8 @@ func _physics_process(delta: float) -> void:
 		if attacking:
 			swing += -0.72 if side < 0.0 else 0.34
 		limb.rotation.z = base_angle + swing
-	for limb in get_tree().get_nodes_in_group("enemy_legs"):
-		if not is_ancestor_of(limb):
+	for limb in _leg_limbs:
+		if not is_instance_valid(limb):
 			continue
 		var side := float(limb.get_meta("swing_side", 1.0))
 		var base_angle := float(limb.get_meta("base_angle", 0.0))
