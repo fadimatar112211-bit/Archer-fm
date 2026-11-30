@@ -10,6 +10,9 @@ on:
       - ".github/workflows/matar-godot-validation.yml"
       - "tools/godot/**"
       - "assets/heroes/ranger/model/**"
+      - "assets/heroes/flame/model/**"
+      - "assets/heroes/shadow/model/**"
+      - "assets/heroes/storm/model/**"
   workflow_dispatch:
 
 permissions:
@@ -37,7 +40,7 @@ jobs:
       - name: Print Godot version
         run: '"$GODOT_BIN" --version'
 
-      - name: Stage audited Ranger source GLB
+      - name: Stage all four animated hero GLBs
         run: bash tools/godot/prepare_assets.sh
 
       - name: Import project and validate resources
@@ -46,14 +49,23 @@ jobs:
       - name: Run startup scene headlessly
         run: '"$GODOT_BIN" --headless --path godot --quit-after 3'
 
-      - name: Run Ranger GLB preview and structural audit
+      - name: Audit Ranger GLB
         run: '"$GODOT_BIN" --headless --path godot res://scenes/heroes/ranger_preview.tscn --quit-after 3'
 
-      - name: Upload Ranger audit report
+      - name: Audit Flame GLB
+        run: '"$GODOT_BIN" --headless --path godot res://scenes/heroes/flame_preview.tscn --quit-after 3'
+
+      - name: Audit Shadow GLB
+        run: '"$GODOT_BIN" --headless --path godot res://scenes/heroes/shadow_preview.tscn --quit-after 3'
+
+      - name: Audit Storm GLB
+        run: '"$GODOT_BIN" --headless --path godot res://scenes/heroes/storm_preview.tscn --quit-after 3'
+
+      - name: Upload all hero audit reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: matar-ranger-godot-audit
-          path: godot/reports/ranger_audit.txt
+          name: matar-four-heroes-godot-audits
+          path: godot/reports/*_audit.txt
           if-no-files-found: warn
           retention-days: 14
