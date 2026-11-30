@@ -32,40 +32,71 @@ func _build_ui() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 
+	var info_panel := Panel.new()
+	info_panel.position = Vector2(18, 14)
+	info_panel.size = Vector2(302, 132)
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.025, 0.045, 0.05, 0.76)
+	panel_style.corner_radius_top_left = 14
+	panel_style.corner_radius_top_right = 14
+	panel_style.corner_radius_bottom_left = 14
+	panel_style.corner_radius_bottom_right = 14
+	panel_style.border_width_left = 1
+	panel_style.border_width_top = 1
+	panel_style.border_width_right = 1
+	panel_style.border_width_bottom = 1
+	panel_style.border_color = Color(0.58, 0.72, 0.62, 0.55)
+	info_panel.add_theme_stylebox_override("panel", panel_style)
+	root.add_child(info_panel)
+
 	var title := Label.new()
 	title.text = "ماتار  |  رينجر"
-	title.position = Vector2(28, 20)
+	title.position = Vector2(32, 22)
 	title.size = Vector2(270, 34)
 	title.add_theme_color_override("font_color", Color(1.0, 0.96, 0.82))
 	title.add_theme_font_size_override("font_size", 24)
 	root.add_child(title)
 
 	level_label = Label.new()
-	level_label.position = Vector2(30, 56)
+	level_label.position = Vector2(32, 57)
 	level_label.size = Vector2(300, 28)
 	level_label.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
 	level_label.add_theme_font_size_override("font_size", 18)
 	root.add_child(level_label)
 
 	health_label = Label.new()
-	health_label.position = Vector2(30, 88)
+	health_label.position = Vector2(32, 88)
 	health_label.size = Vector2(300, 26)
 	health_label.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
 	health_label.text = "الصحة"
 	root.add_child(health_label)
 	health_bar = ProgressBar.new()
-	health_bar.position = Vector2(30, 116)
-	health_bar.size = Vector2(250, 18)
+	health_bar.position = Vector2(32, 116)
+	health_bar.size = Vector2(270, 16)
+	var health_fill := StyleBoxFlat.new()
+	health_fill.bg_color = Color(0.18, 0.72, 0.34)
+	health_fill.corner_radius_top_left = 5
+	health_fill.corner_radius_top_right = 5
+	health_fill.corner_radius_bottom_left = 5
+	health_fill.corner_radius_bottom_right = 5
+	health_bar.add_theme_stylebox_override("fill", health_fill)
+	var health_bg := StyleBoxFlat.new()
+	health_bg.bg_color = Color(0.08, 0.12, 0.11)
+	health_bg.corner_radius_top_left = 5
+	health_bg.corner_radius_top_right = 5
+	health_bg.corner_radius_bottom_left = 5
+	health_bg.corner_radius_bottom_right = 5
+	health_bar.add_theme_stylebox_override("background", health_bg)
 	health_bar.show_percentage = false
 	root.add_child(health_bar)
 
 	combo_label = Label.new()
 	combo_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	combo_label.position = Vector2(-110, -112)
+	combo_label.position = Vector2(-110, -126)
 	combo_label.size = Vector2(220, 42)
 	combo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	combo_label.add_theme_font_size_override("font_size", 24)
-	combo_label.text = "كومبو 0 / 5"
+	combo_label.text = "الكومبو ٠ من ٥"
 	root.add_child(combo_label)
 
 	var joystick := Control.new()
@@ -98,16 +129,24 @@ func _make_button(parent: Control, caption: String, offset: Vector2, dimensions:
 	parent.add_child(button)
 	return button
 
+func _arabic_number(value: int) -> String:
+	var result := str(value)
+	var western := "0123456789"
+	var eastern := "٠١٢٣٤٥٦٧٨٩"
+	for index in range(10):
+		result = result.replace(western.substr(index, 1), eastern.substr(index, 1))
+	return result
+
 func _on_health_changed(current: float, maximum: float) -> void:
 	health_bar.max_value = maximum
 	health_bar.value = current
-	health_label.text = "الصحة  %d / %d" % [roundi(current), roundi(maximum)]
+	health_label.text = "الصحة: %s من %s" % [_arabic_number(roundi(current)), _arabic_number(roundi(maximum))]
 
 func _on_combo_changed(count: int) -> void:
-	combo_label.text = "كومبو %d / 5" % count
+	combo_label.text = "الكومبو %s من ٥" % _arabic_number(count)
 
 func _on_level_changed(level: int, experience: int) -> void:
-	level_label.text = "المستوى %d   |   الخبرة %d" % [level, experience]
+	level_label.text = "المستوى %s   |   الخبرة %s" % [_arabic_number(level), _arabic_number(experience)]
 
 func _on_ultimate_changed(unlocked: Array[int], _active_slot: int) -> void:
 	ultimate_unlocked = unlocked.duplicate()
