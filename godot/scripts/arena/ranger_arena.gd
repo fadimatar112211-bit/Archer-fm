@@ -367,47 +367,60 @@ func _build_boundaries() -> void:
 
 
 func _build_trees() -> void:
-	# Dense trees belong only to the forest quadrant, not the entire arena.
+	# Layered canopy clusters, visible branch structure and real cast shadows
+	# replace the old two-sphere placeholder trees in the forest quadrant.
 	for point in [Vector3(-12, 0, 5), Vector3(-17, 0, 15), Vector3(-10, 0, 18), Vector3(-15, 0, 8), Vector3(-7, 0, 13), Vector3(-15, 0, -1), Vector3(-5.5, 0, 17), Vector3(-19, 0, 18), Vector3(-9, 0, 9), Vector3(-16, 0, 3), Vector3(-6.5, 0, 6), Vector3(-16, 0, 12), Vector3(-11, 0, 20), Vector3(-4.8, 0, 19)]:
 		var ground_y := _terrain_height(point.x, point.z)
+		var tree_height := randf_range(2.7, 3.35)
 		var trunk := MeshInstance3D.new()
 		var trunk_mesh := CylinderMesh.new()
-		trunk_mesh.top_radius = 0.18
-		trunk_mesh.bottom_radius = 0.3
-		trunk_mesh.height = 2.8
+		trunk_mesh.top_radius = 0.13
+		trunk_mesh.bottom_radius = 0.29
+		trunk_mesh.height = tree_height
 		trunk.mesh = trunk_mesh
-		trunk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var bark := StandardMaterial3D.new()
-		bark.albedo_color = Color(0.25, 0.16, 0.1)
+		bark.albedo_color = Color(0.22, 0.135, 0.075)
+		bark.roughness = 0.96
 		trunk.material_override = bark
 		add_child(trunk)
-		trunk.position = Vector3(point.x, ground_y + 1.4, point.z)
-		var crown := MeshInstance3D.new()
-		var crown_mesh := SphereMesh.new()
-		crown_mesh.radius = 0.92
-		crown_mesh.height = 1.85
-		crown.mesh = crown_mesh
-		crown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		crown.add_to_group("biome_forest")
-		var leaves := StandardMaterial3D.new()
-		leaves.albedo_color = Color(0.38, 0.62, 0.28)
-		leaves.roughness = 1.0
-		crown.material_override = leaves
-		add_child(crown)
-		crown.position = Vector3(point.x, ground_y + 2.8, point.z)
-		var upper_crown := MeshInstance3D.new()
-		var upper_mesh := SphereMesh.new()
-		upper_mesh.radius = 0.62
-		upper_mesh.height = 1.28
-		upper_crown.mesh = upper_mesh
-		upper_crown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		upper_crown.add_to_group("biome_forest")
-		var upper_leaves := StandardMaterial3D.new()
-		upper_leaves.albedo_color = Color(0.46, 0.70, 0.34)
-		upper_leaves.roughness = 1.0
-		upper_crown.material_override = upper_leaves
-		add_child(upper_crown)
-		upper_crown.position = Vector3(point.x + 0.22, ground_y + 3.45, point.z - 0.12)
+		trunk.position = Vector3(point.x, ground_y + tree_height * 0.5, point.z)
+		trunk.rotation_degrees.z = randf_range(-4.0, 4.0)
+		for branch_side in [-1.0, 1.0]:
+			var branch := MeshInstance3D.new()
+			var branch_mesh := CylinderMesh.new()
+			branch_mesh.top_radius = 0.045
+			branch_mesh.bottom_radius = 0.095
+			branch_mesh.height = 1.12
+			branch.mesh = branch_mesh
+			branch.material_override = bark
+			add_child(branch)
+			branch.position = Vector3(point.x + branch_side * 0.32, ground_y + tree_height * 0.66, point.z)
+			branch.rotation_degrees.z = -branch_side * 48.0
+		var canopy_colors := [
+			Color(0.12, 0.34, 0.16), Color(0.17, 0.43, 0.19),
+			Color(0.23, 0.49, 0.22), Color(0.29, 0.53, 0.25)
+		]
+		for cluster_index in range(6):
+			var angle := float(cluster_index) * TAU / 5.0
+			var canopy := MeshInstance3D.new()
+			var canopy_mesh := SphereMesh.new()
+			canopy_mesh.radius = randf_range(0.58, 0.78)
+			canopy_mesh.height = randf_range(1.05, 1.42)
+			canopy.mesh = canopy_mesh
+			canopy.scale = Vector3(randf_range(0.88, 1.18), randf_range(0.86, 1.12), randf_range(0.88, 1.18))
+			canopy.add_to_group("biome_forest")
+			var leaves := StandardMaterial3D.new()
+			leaves.albedo_color = canopy_colors[randi_range(0, canopy_colors.size() - 1)]
+			leaves.roughness = 0.92
+			canopy.material_override = leaves
+			add_child(canopy)
+			var ring_radius := 0.48 if cluster_index < 5 else 0.12
+			var cluster_y := ground_y + tree_height + (0.18 if cluster_index < 5 else 0.72)
+			canopy.position = Vector3(
+				point.x + cos(angle) * ring_radius,
+				cluster_y + randf_range(-0.12, 0.18),
+				point.z + sin(angle) * ring_radius
+			)
 
 func _build_biome_landmarks() -> void:
 	# VOLCANO — basalt spires and glowing lava fissures in the north-west.
