@@ -76,7 +76,7 @@ func _run() -> void:
 				active_channels += 1
 		if active_channels >= 2:
 			blended_seam_found = true
-	if not biome_channels.all(func(present: bool) -> bool: return present) or not blended_seam_found:
+	if not (biome_channels[0] and biome_channels[1] and biome_channels[2] and biome_channels[3]) or not blended_seam_found:
 		push_error("MATAR_TEST_FAIL: four-biome vertex splat map or smooth transition is missing; channels=%s seam=%s" % [str(biome_channels), str(blended_seam_found)])
 		quit(1)
 		return
