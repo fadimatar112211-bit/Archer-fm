@@ -11,87 +11,54 @@
 ## Project identity
 
 - Display/project name: MATAR
-- Engine target: Godot 4.x
+- Engine target: Godot 4.4.1 (CI validation target)
 - Gameplay language: GDScript
 - Target orientation: landscape
 - Initial viewport: 1280×720 (16:9)
-- Handheld orientation: landscape (corrected to Godot's landscape enum value)
-- Initial renderer: Compatibility (mobile-oriented baseline)
+- Initial renderer: Compatibility renderer
 
-## Files created
+## Ranger-first migration
 
-- `godot/project.godot`
-- `godot/scenes/main/main.tscn`
-- `godot/README.md`
-- `godot/.gitignore`
-- `.gitkeep` placeholders for maps, weapons, effects, UI, audio, resources, combat, arena, and UI scene folders
-- `.github/workflows/matar-godot-validation.yml` (downloads Godot 4.4.1 and runs headless import/startup validation in GitHub Actions)
+- Source GLB: `assets/heroes/ranger/model/ranger_animated.glb`
+- Godot staging destination: `godot/assets/heroes/ranger/ranger_animated.glb` (copied during CI; large binary is not duplicated in Git)
+- Preview scene: `godot/scenes/heroes/ranger_preview.tscn`
+- Structural/runtime audit: `godot/scripts/heroes/ranger_preview.gd`
+- Staging script: `tools/godot/prepare_assets.sh`
 
-## Verification status
+The Ranger audit checks that the imported GLB contains a `Skeleton3D` with bones, an `AnimationPlayer`, at least one imported animation, and an animation with `idle` in its name. It starts that animation, confirms playback is active, prints the discovered bone/animation data, and writes `godot/reports/ranger_audit.txt` for download as a CI artifact.
 
-| Check | Status | Evidence |
-|---|---|---|
-| Migration branch created | PASS | GitHub branch `migration/godot4` |
-| Godot project configuration committed | PASS | `godot/project.godot` |
-| Startup scene committed | PASS | `godot/scenes/main/main.tscn` |
-| Godot editor opens project | PENDING CI | Workflow added; await GitHub Actions result |
-| Startup scene runs in Godot | PENDING CI | Workflow added; await GitHub Actions result |
-| Android export | NOT RUN | Android export templates/SDK not verified |
-| Ranger import and animation playback | NOT STARTED | Next migration phase |
+## Verified CI result
 
-## Important technical note
+GitHub Actions run **46411353798** completed successfully on commit `7c192c6f1cd5f1c7d07193a6ab04cbd753ff23ff`.
 
-This repository-level setup creates a valid-looking Godot 4 project structure and configuration, but it is not a claim that the Godot editor has opened or executed it. Runtime validation must be performed with an installed Godot 4.x editor/headless executable. Do not mark setup complete until that validation passes.
+Successful steps:
+1. Download Godot 4.4.1
+2. Stage the source Ranger GLB
+3. Import the Godot project and validate resources
+4. Run the startup scene headlessly
+5. Run the Ranger GLB preview headlessly, including the structural audit
 
-## Migration rules
+This is a real Godot 4.4.1 headless import/runtime pass. It does not yet prove visual quality, face/reference similarity, Android export, or device performance. A subsequent workflow update adds a downloadable Ranger audit report artifact so the exact imported bone and animation counts can be reviewed.
 
-1. Preserve all existing Flutter files during the migration.
-2. Reuse audited GLB/BLEND, textures, audio, and other source assets where compatible.
-3. Reimplement Dart/Flutter gameplay systems in GDScript; do not attempt to copy Dart source as if it were Godot code.
-4. Validate Ranger as the first real character import before migrating all heroes.
-5. Keep multiplayer, persistence, UI, and combat migration as separately testable workstreams.
-6. Do not merge this branch into `main` until the user reviews and approves the migration.
+## Remaining verification
 
+| Area | Status |
+|---|---|
+| Godot 4.4.1 project import | PASS — Actions run 46411353798 |
+| Startup scene headless run | PASS — Actions run 46411353798 |
+| Ranger GLB preview headless run | PASS — Actions run 46411353798 |
+| Ranger visual/face match | NOT VERIFIED — authoritative reference image is currently missing from the repository |
+| Flame, Shadow, Storm Godot imports | NOT STARTED |
+| Full 3D arena and gameplay | NOT STARTED |
+| Android export and phone testing | NOT RUN |
 
-## Ranger-first migration update
+## Visual reference blocker
 
-A direct GitHub file check on `main` confirmed these four animated GLB paths exist:
+The expected reference path `assets/heroes/reference/heroes_reference_sheet.jpg` returned 404 during the repository audit. Face/identity matching therefore cannot be approved from repository evidence. Restore the authoritative reference before visual sign-off; do not substitute a generated design.
 
-- `assets/heroes/ranger/model/ranger_animated.glb`
-- `assets/heroes/flame/model/flame_animated.glb`
-- `assets/heroes/shadow/model/shadow_animated.glb`
-- `assets/heroes/storm/model/storm_animated.glb`
+## Migration safety
 
-The Ranger GLB is the first asset selected for Godot import. To avoid duplicating a large binary in Git history, `tools/godot/prepare_assets.sh` stages the existing source file into `godot/assets/heroes/ranger/ranger_animated.glb` before Godot import. The new `godot/scenes/heroes/ranger_preview.tscn` instantiates that GLB, and `godot/scripts/heroes/ranger_preview.gd` searches for an imported AnimationPlayer and attempts to play an animation whose name contains `idle`.
-
-The GitHub Actions workflow now stages Ranger, imports the Godot project, runs the starter scene, and attempts to run the Ranger preview scene headlessly.
-
-### Visual reference blocker
-
-The expected official reference image path `assets/heroes/reference/heroes_reference_sheet.jpg` returned 404 on both `main` and `production/phase-1-renderer-acceptance` during this audit. Therefore, face/identity matching cannot yet be accepted from repository evidence. Restore the authoritative reference image before visual sign-off; do not substitute a newly generated design.
-
-### Current status
-
-- Ranger source GLB found on `main`: PASS
-- Four animated GLB source paths found on `main`: PASS
-- Ranger staging script and preview scene committed: PASS
-- Godot import/runtime CI: PENDING
-- Ranger rig/animation automated structural check: added, pending Godot CI execution
-- Ranger face/material/visual review: NOT YET VERIFIED
-- Android device test: NOT RUN
-
-
-## Latest implementation changes
-
-- Corrected `display/window/handheld/orientation` to the Godot landscape value (`0`); the initial value was portrait.
-- Strengthened `ranger_preview.gd`: it now requires an imported `Skeleton3D` with at least one bone, an `AnimationPlayer`, at least one imported animation, and an animation whose name contains `idle`. It prints bone count and animation names for audit and exits with a non-zero code when required structures are absent.
-- Added tracked placeholder files so the intended Godot folder structure is preserved in Git.
-
-These checks are source-level additions only until a Godot 4 runtime/CI run confirms they execute successfully.
-
-
-## Review tracking
-
-- Draft PR #35 is open against `main` to expose the migration diff for review.
-- PR is intentionally draft and has not been merged.
-- No successful Godot Actions run or runtime result has been independently confirmed yet; the latest combined-status query returned no checks.
+- Existing Flutter files remain untouched as the legacy source.
+- Godot work stays on `migration/godot4`.
+- PR #35 remains a draft and is not merged.
+- Do not merge to `main` without the user's explicit approval.
