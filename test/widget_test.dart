@@ -51,10 +51,7 @@ class _PreloadedRangerLoader extends HeroAssetLoader {
   Future<HeroManifest> loadManifest() async => manifest;
 
   @override
-  Future<AtlasSheet> loadSheet(
-    HeroManifest manifest,
-    String animation,
-  ) async {
+  Future<AtlasSheet> loadSheet(HeroManifest manifest, String animation) async {
     if (animation != 'idle_s') {
       throw UnsupportedError('This production asset test loads idle_s only');
     }
@@ -186,5 +183,4 @@ void main() {
     expect(painter.sheet!.width, greaterThan(0));
     expect(painter.sheet!.height, greaterThan(0));
   });
-
 }

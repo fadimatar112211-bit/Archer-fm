@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:archer_fm/game/network/match_combat_configuration.dart';
 import 'package:archer_fm/monsters/monster_models.dart';
@@ -118,10 +119,15 @@ void main() {
     expect(() => decodeMatchCombatConfiguration(json), throwsFormatException);
 
     final missingGrowth = _monsterProgressionPolicy();
-    ((missingGrowth['growth'] as Map)['stoneGolem'] as Map).remove('damagePerLevel');
+    ((missingGrowth['growth'] as Map)['stoneGolem'] as Map).remove(
+      'damagePerLevel',
+    );
     final invalid = _validConfiguration()
       ..['monsterProgressionPolicy'] = missingGrowth;
-    expect(() => decodeMatchCombatConfiguration(invalid), throwsFormatException);
+    expect(
+      () => decodeMatchCombatConfiguration(invalid),
+      throwsFormatException,
+    );
   });
 
   test('rejects a missing monster type instead of silently using defaults', () {
@@ -148,29 +154,40 @@ void main() {
 
     final tooExpensive = _validConfiguration();
     (tooExpensive['ultimateEnergyCosts'] as Map)['ranger_starfall'] = 101;
-    expect(() => decodeMatchCombatConfiguration(tooExpensive), throwsArgumentError);
+    expect(
+      () => decodeMatchCombatConfiguration(tooExpensive),
+      throwsArgumentError,
+    );
   });
 
   test('rejects invalid cooldowns, costs and runtime limits', () {
     final json = _validConfiguration();
-    ((json['monsterCatalog'] as Map)['stoneGolem'] as Map)['attackCooldownMs'] = 0;
+    ((json['monsterCatalog'] as Map)['stoneGolem'] as Map)['attackCooldownMs'] =
+        0;
     expect(() => decodeMatchCombatConfiguration(json), throwsArgumentError);
 
     final invalidLimit = _validConfiguration();
     invalidLimit['maxUnitsPerArmy'] = 19;
-    expect(() => decodeMatchCombatConfiguration(invalidLimit),
-        throwsArgumentError);
+    expect(
+      () => decodeMatchCombatConfiguration(invalidLimit),
+      throwsArgumentError,
+    );
   });
 
   test('rejects missing or non-finite runtime tuning values', () {
     final json = _validConfiguration()..remove('projectileSpeed');
     expect(() => decodeMatchCombatConfiguration(json), throwsFormatException);
-    final missingUpgradeScaling =
-        _validConfiguration()..remove('weaponUpgradeDamagePerLevel');
-    expect(() => decodeMatchCombatConfiguration(missingUpgradeScaling),
-        throwsFormatException);
-    final nonFinite = _validConfiguration()..['projectileSpeed'] = double.infinity;
-    expect(() => decodeMatchCombatConfiguration(nonFinite),
-        throwsFormatException);
+    final missingUpgradeScaling = _validConfiguration()
+      ..remove('weaponUpgradeDamagePerLevel');
+    expect(
+      () => decodeMatchCombatConfiguration(missingUpgradeScaling),
+      throwsFormatException,
+    );
+    final nonFinite = _validConfiguration()
+      ..['projectileSpeed'] = double.infinity;
+    expect(
+      () => decodeMatchCombatConfiguration(nonFinite),
+      throwsFormatException,
+    );
   });
 }

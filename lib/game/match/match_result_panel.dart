@@ -35,8 +35,8 @@ class MatchResultPanel extends StatelessWidget {
     final winnerLabel = winner is String && winner.isNotEmpty
         ? 'الفائز: ${_playerLabel(winner, standings)}'
         : tied.isNotEmpty
-            ? 'تعادل بين: ${tied.map((id) => _playerLabel(id, standings)).join('، ')}'
-            : 'انتهت المباراة دون فائز معلن';
+        ? 'تعادل بين: ${tied.map((id) => _playerLabel(id, standings)).join('، ')}'
+        : 'انتهت المباراة دون فائز معلن';
     final reasonLabel = switch (reason) {
       'lastCrystalHolder' => 'حُسمت المباراة ببقاء بلورات لاعب واحد',
       'timeExpired' => 'انتهى وقت المباراة وحُسم الترتيب بالنقاط والبلورات',
@@ -48,62 +48,97 @@ class MatchResultPanel extends StatelessWidget {
       explicitChildNodes: true,
       label: 'نتيجة المباراة',
       child: Card(
-      color: const Color(0xFF1B2A25),
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 12), decoration: BoxDecoration(borderRadius: BorderRadius.circular(15), gradient: const LinearGradient(colors: [Color(0xFF40563A), Color(0xFF263B32)]), border: Border.all(color: const Color(0xFFFFD477).withValues(alpha: .4))), child: Column(children: [const Icon(Icons.emoji_events, color: Color(0xFFFFD477), size: 36), const SizedBox(height: 6), Text(winnerLabel, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900))])),
-            const SizedBox(height: 10),
-            const SizedBox(height: 4),
-            Text(reasonLabel, style: const TextStyle(color: Colors.white70)),
-            const Divider(),
-            for (var index = 0; index < standings.length; index++)
-              if (standings[index] is Map)
-                Semantics(
-                  container: true,
-                  excludeSemantics: true,
-                  label: 'المركز ${standings[index]['rank'] ?? 'غير محدد'}، '
-                      '${_playerLabel(standings[index]['playerId'], standings)}، '
-                      'النقاط ${standings[index]['score'] ?? 0}، '
-                      'البلورات ${standings[index]['livingCrystals'] ?? 0} من 7'
-                      '${standings[index]['hasForfeited'] == true ? '، انسحب' : ''}',
-                  child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 5),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 34,
-                        child: Text('#${standings[index]['rank'] ?? '—'}'),
-                      ),
-                      Expanded(
-                        child: Text(
-                          '${_playerLabel(standings[index]['playerId'], standings)}'
-                          '${standings[index]['hasForfeited'] == true ? ' · انسحب' : ''}',
-                          style: TextStyle(
-                            fontWeight: standings[index]['playerId'] == localPlayerId
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                          ),
-                        ),
-                      ),
-                      Text('النقاط ${standings[index]['score'] ?? 0}'),
-                      const SizedBox(width: 10),
-                      Text('البلورات ${standings[index]['livingCrystals'] ?? 0}/7'),
-                    ],
+        color: const Color(0xFF1B2A25),
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 13,
+                  horizontal: 12,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(15),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF40563A), Color(0xFF263B32)],
                   ),
+                  border: Border.all(
+                    color: const Color(0xFFFFD477).withValues(alpha: .4),
                   ),
                 ),
-            const SizedBox(height: 10),
-            FilledButton.icon(
-              onPressed: onReturnHome,
-              icon: const Icon(Icons.home_outlined),
-              label: const Text('العودة للقلعة'),
-            ),
-          ],
+                child: Column(
+                  children: [
+                    const Icon(
+                      Icons.emoji_events,
+                      color: Color(0xFFFFD477),
+                      size: 36,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      winnerLabel,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.titleLarge
+                          ?.copyWith(fontWeight: FontWeight.w900),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+              const SizedBox(height: 4),
+              Text(reasonLabel, style: const TextStyle(color: Colors.white70)),
+              const Divider(),
+              for (var index = 0; index < standings.length; index++)
+                if (standings[index] is Map)
+                  Semantics(
+                    container: true,
+                    excludeSemantics: true,
+                    label:
+                        'المركز ${standings[index]['rank'] ?? 'غير محدد'}، '
+                        '${_playerLabel(standings[index]['playerId'], standings)}، '
+                        'النقاط ${standings[index]['score'] ?? 0}، '
+                        'البلورات ${standings[index]['livingCrystals'] ?? 0} من 7'
+                        '${standings[index]['hasForfeited'] == true ? '، انسحب' : ''}',
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 5),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 34,
+                            child: Text('#${standings[index]['rank'] ?? '—'}'),
+                          ),
+                          Expanded(
+                            child: Text(
+                              '${_playerLabel(standings[index]['playerId'], standings)}'
+                              '${standings[index]['hasForfeited'] == true ? ' · انسحب' : ''}',
+                              style: TextStyle(
+                                fontWeight:
+                                    standings[index]['playerId'] ==
+                                        localPlayerId
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                              ),
+                            ),
+                          ),
+                          Text('النقاط ${standings[index]['score'] ?? 0}'),
+                          const SizedBox(width: 10),
+                          Text(
+                            'البلورات ${standings[index]['livingCrystals'] ?? 0}/7',
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              const SizedBox(height: 10),
+              FilledButton.icon(
+                onPressed: onReturnHome,
+                icon: const Icon(Icons.home_outlined),
+                label: const Text('العودة للقلعة'),
+              ),
+            ],
+          ),
         ),
-      ),
       ),
     );
   }

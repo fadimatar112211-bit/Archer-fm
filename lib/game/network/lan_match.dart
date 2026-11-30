@@ -37,7 +37,8 @@ class LanBeacon {
   static const int version = 1;
 
   static List<int> encode({required int port, String? name}) => utf8.encode(
-      jsonEncode({'app': app, 'v': version, 'port': port, 'name': name}));
+    jsonEncode({'app': app, 'v': version, 'port': port, 'name': name}),
+  );
 
   /// Returns the advertised game port, or null for foreign packets.
   static (int, String?)? decode(List<int> data) {
@@ -60,8 +61,10 @@ class LanBeacon {
 /// devices on the same hotspot can join without internet (plan: one device
 /// hosts, the others connect to it).
 class LanMatchHost {
-  LanMatchHost(
-      {this.port = 8787, this.beaconInterval = const Duration(seconds: 1)});
+  LanMatchHost({
+    this.port = 8787,
+    this.beaconInterval = const Duration(seconds: 1),
+  });
 
   static final LanMatchHost instance = LanMatchHost();
 
@@ -88,7 +91,9 @@ class LanMatchHost {
   static Future<List<String>> localAddresses() async {
     final result = <String>[];
     final interfaces = await NetworkInterface.list(
-        type: InternetAddressType.IPv4, includeLoopback: false);
+      type: InternetAddressType.IPv4,
+      includeLoopback: false,
+    );
     for (final interface in interfaces) {
       for (final address in interface.addresses) {
         if (!address.isLoopback) result.add(address.address);
@@ -106,11 +111,14 @@ class LanMatchHost {
     return 3;
   }
 
-  Future<void> start(
-      {String? name, MatchCombatConfiguration? configuration}) async {
+  Future<void> start({
+    String? name,
+    MatchCombatConfiguration? configuration,
+  }) async {
     if (kIsWeb) throw UnsupportedError('Hosting needs a phone, not a browser.');
     if (isRunning) return;
-    final config = configuration ??
+    final config =
+        configuration ??
         decodeMatchCombatConfiguration(
           (jsonDecode(await rootBundle.loadString(configAsset)) as Map)
               .cast<String, dynamic>(),
@@ -136,8 +144,11 @@ class LanMatchHost {
       _beaconSocket = socket;
       final packet = LanBeacon.encode(port: port, name: name);
       void send() {
-        socket.send(packet, InternetAddress('255.255.255.255'),
-            LanBeacon.discoveryPort);
+        socket.send(
+          packet,
+          InternetAddress('255.255.255.255'),
+          LanBeacon.discoveryPort,
+        );
       }
 
       send();
@@ -170,8 +181,11 @@ class LanDiscovery {
     final found = <LanHostInfo>{};
     RawDatagramSocket socket;
     try {
-      socket = await RawDatagramSocket.bind(InternetAddress.anyIPv4, port,
-          reuseAddress: true);
+      socket = await RawDatagramSocket.bind(
+        InternetAddress.anyIPv4,
+        port,
+        reuseAddress: true,
+      );
     } catch (error) {
       debugPrint('LAN discovery unavailable: $error');
       return const [];
@@ -182,10 +196,13 @@ class LanDiscovery {
       if (datagram == null) return;
       final decoded = LanBeacon.decode(datagram.data);
       if (decoded == null) return;
-      found.add(LanHostInfo(
+      found.add(
+        LanHostInfo(
           address: datagram.address.address,
           port: decoded.$1,
-          name: decoded.$2));
+          name: decoded.$2,
+        ),
+      );
     });
     await Future<void>.delayed(timeout);
     await sub.cancel();

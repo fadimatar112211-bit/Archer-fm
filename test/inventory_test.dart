@@ -10,11 +10,14 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('catalog covers six slots and the twelve hero weapons', () {
-    expect(equipmentCatalog.map((t) => t.slot).toSet(),
-        EquipmentSlot.values.toSet());
     expect(
-        equipmentCatalog.where((t) => t.slot == EquipmentSlot.weapon).length,
-        12);
+      equipmentCatalog.map((t) => t.slot).toSet(),
+      EquipmentSlot.values.toSet(),
+    );
+    expect(
+      equipmentCatalog.where((t) => t.slot == EquipmentSlot.weapon).length,
+      12,
+    );
     expect(Rarity.values.length, 5);
   });
 
@@ -32,8 +35,10 @@ void main() {
     final converted = <UpgradeMaterial, int>{};
     expect(inv.addItem('ring_copper', Rarity.rare, converted), isNull);
     expect(inv.items.length, 1);
-    expect(inv.materialOf(UpgradeMaterial.jewelShard),
-        EquipmentBalance.duplicateMaterials(Rarity.rare));
+    expect(
+      inv.materialOf(UpgradeMaterial.jewelShard),
+      EquipmentBalance.duplicateMaterials(Rarity.rare),
+    );
     expect(converted[UpgradeMaterial.jewelShard], isNotNull);
     // Different rarity is a new item.
     expect(inv.addItem('ring_copper', Rarity.epic), isNotNull);
@@ -46,8 +51,11 @@ void main() {
     inv.coins = 1 << 30;
     expect(inv.upgrade(item.uid), InventoryResult.notEnoughMaterials);
     inv.materials[UpgradeMaterial.weaponShard] = 999;
-    expect(inv.upgrade(item.uid), InventoryResult.notEnoughMaterials,
-        reason: 'helmets use armor shards, not weapon shards');
+    expect(
+      inv.upgrade(item.uid),
+      InventoryResult.notEnoughMaterials,
+      reason: 'helmets use armor shards, not weapon shards',
+    );
     inv.materials[UpgradeMaterial.armorShard] = 1 << 20;
     final before = item.health;
     expect(inv.upgrade(item.uid), InventoryResult.ok);
@@ -77,8 +85,11 @@ void main() {
     final ring = inv.addItem('ring_shadow', Rarity.common)!;
     expect(inv.equip('ranger', ring.uid), InventoryResult.ok);
     expect(inv.equip('storm', ring.uid), InventoryResult.ok);
-    expect(inv.equippedItem('ranger', EquipmentSlot.ring), isNull,
-        reason: 'an item is worn by one hero at a time');
+    expect(
+      inv.equippedItem('ranger', EquipmentSlot.ring),
+      isNull,
+      reason: 'an item is worn by one hero at a time',
+    );
   });
 
   test('chests cost coins and contain only equipment', () {
@@ -88,11 +99,14 @@ void main() {
     final (result, reward) = inv.buyChest(ChestType.golden);
     expect(result, InventoryResult.ok);
     expect(inv.coins, 0);
-    final total = reward!.items.length +
-        (reward.convertedDuplicates.isEmpty ? 0 : 1);
+    final total =
+        reward!.items.length + (reward.convertedDuplicates.isEmpty ? 0 : 1);
     expect(total, greaterThan(0));
-    expect(reward.items.every((i) => i.rarity != Rarity.common), isTrue,
-        reason: 'golden chests never drop common items');
+    expect(
+      reward.items.every((i) => i.rarity != Rarity.common),
+      isTrue,
+      reason: 'golden chests never drop common items',
+    );
   });
 
   test('match reward keeps coins on a loss and adds a chest on a win', () {
@@ -118,11 +132,16 @@ void main() {
     final again = await store.load();
     expect(again.coins, inv.coins);
     expect(again.materialOf(UpgradeMaterial.jewelShard), 9);
-    expect(again.equippedItem('shadow', EquipmentSlot.necklace)?.templateId,
-        'neck_moon');
+    expect(
+      again.equippedItem('shadow', EquipmentSlot.necklace)?.templateId,
+      'neck_moon',
+    );
     final next = again.addItem('neck_amber', Rarity.common)!;
-    expect(again.items.where((i) => i.uid == next.uid).length, 1,
-        reason: 'ids keep increasing after reload');
+    expect(
+      again.items.where((i) => i.uid == next.uid).length,
+      1,
+      reason: 'ids keep increasing after reload',
+    );
   });
 
   test('corrupt save falls back to a starter inventory', () async {

@@ -31,51 +31,51 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen>
   String _log = 'المعركة بدأت';
 
   static MonsterCatalog _catalog() => MonsterCatalog({
-        MonsterType.bogMonster: MonsterDefinition(
-          type: MonsterType.bogMonster,
-          baseStats: MonsterStats(
-            maxHealth: 140,
-            damage: 12,
-            moveSpeed: 45,
-            attackRange: 28,
-            attackCooldown: const Duration(milliseconds: 900),
-            purchaseCost: 30,
-          ),
-        ),
-        MonsterType.werewolf: MonsterDefinition(
-          type: MonsterType.werewolf,
-          baseStats: MonsterStats(
-            maxHealth: 100,
-            damage: 14,
-            moveSpeed: 75,
-            attackRange: 24,
-            attackCooldown: const Duration(milliseconds: 650),
-            purchaseCost: 35,
-          ),
-        ),
-        MonsterType.stoneGolem: MonsterDefinition(
-          type: MonsterType.stoneGolem,
-          baseStats: MonsterStats(
-            maxHealth: 220,
-            damage: 18,
-            moveSpeed: 32,
-            attackRange: 34,
-            attackCooldown: const Duration(milliseconds: 1300),
-            purchaseCost: 55,
-          ),
-        ),
-        MonsterType.blindStalker: MonsterDefinition(
-          type: MonsterType.blindStalker,
-          baseStats: MonsterStats(
-            maxHealth: 95,
-            damage: 16,
-            moveSpeed: 70,
-            attackRange: 24,
-            attackCooldown: const Duration(milliseconds: 700),
-            purchaseCost: 40,
-          ),
-        ),
-      });
+    MonsterType.bogMonster: MonsterDefinition(
+      type: MonsterType.bogMonster,
+      baseStats: MonsterStats(
+        maxHealth: 140,
+        damage: 12,
+        moveSpeed: 45,
+        attackRange: 28,
+        attackCooldown: const Duration(milliseconds: 900),
+        purchaseCost: 30,
+      ),
+    ),
+    MonsterType.werewolf: MonsterDefinition(
+      type: MonsterType.werewolf,
+      baseStats: MonsterStats(
+        maxHealth: 100,
+        damage: 14,
+        moveSpeed: 75,
+        attackRange: 24,
+        attackCooldown: const Duration(milliseconds: 650),
+        purchaseCost: 35,
+      ),
+    ),
+    MonsterType.stoneGolem: MonsterDefinition(
+      type: MonsterType.stoneGolem,
+      baseStats: MonsterStats(
+        maxHealth: 220,
+        damage: 18,
+        moveSpeed: 32,
+        attackRange: 34,
+        attackCooldown: const Duration(milliseconds: 1300),
+        purchaseCost: 55,
+      ),
+    ),
+    MonsterType.blindStalker: MonsterDefinition(
+      type: MonsterType.blindStalker,
+      baseStats: MonsterStats(
+        maxHealth: 95,
+        damage: 16,
+        moveSpeed: 70,
+        attackRange: 24,
+        attackCooldown: const Duration(milliseconds: 700),
+        purchaseCost: 40,
+      ),
+    ),
+  });
 
   @override
   void initState() {
@@ -126,6 +126,7 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen>
         }
       }
     }
+
     thin(_left);
     thin(_right);
     // position armies apart
@@ -175,7 +176,10 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen>
         final dx = o.positionX - u.positionX;
         final dy = o.positionY - u.positionY;
         final d2 = dx * dx + dy * dy;
-        if (d2 < best) { best = d2; target = o; }
+        if (d2 < best) {
+          best = d2;
+          target = o;
+        }
       }
       if (target != null) {
         final dx = target.positionX - u.positionX;
@@ -189,7 +193,10 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen>
       }
     }
 
-    _runtime.tick(now: now, elapsed: Duration(microseconds: (dt * 1e6).round()));
+    _runtime.tick(
+      now: now,
+      elapsed: Duration(microseconds: (dt * 1e6).round()),
+    );
     if (_tickCount % 6 == 0 && mounted) setState(() {});
   }
 
@@ -202,7 +209,9 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen>
       refund: (_) {},
     );
     if (res != null) {
-      res.unit.positionX = owner == 'p1' ? 160 + _rng.nextDouble() * 80 : 560 + _rng.nextDouble() * 80;
+      res.unit.positionX = owner == 'p1'
+          ? 160 + _rng.nextDouble() * 80
+          : 560 + _rng.nextDouble() * 80;
       res.unit.positionY = 160 + _rng.nextDouble() * 280;
       setState(() => _log = 'تم استدعاء ${_name(type)}');
     }
@@ -210,10 +219,14 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen>
 
   String _name(MonsterType t) {
     switch (t) {
-      case MonsterType.bogMonster: return 'وحش المستنقع';
-      case MonsterType.werewolf: return 'المستذئب';
-      case MonsterType.stoneGolem: return 'غولم الحجر';
-      case MonsterType.blindStalker: return 'المطارد الأعمى';
+      case MonsterType.bogMonster:
+        return 'وحش المستنقع';
+      case MonsterType.werewolf:
+        return 'المستذئب';
+      case MonsterType.stoneGolem:
+        return 'غولم الحجر';
+      case MonsterType.blindStalker:
+        return 'المطارد الأعمى';
     }
   }
 
@@ -223,9 +236,20 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen>
       backgroundColor: const Color(0xFF1B151D),
       appBar: AppBar(
         backgroundColor: const Color(0xFF2A1E2D),
-        title: const Text('ساحة الوحوش - Archer FM', style: TextStyle(fontSize: 16)),
+        title: const Text(
+          'ساحة الوحوش - Archer FM',
+          style: TextStyle(fontSize: 16),
+        ),
         actions: [
-          TextButton(onPressed: () { setState(_setup); }, child: const Text('إعادة', style: TextStyle(color: Color(0xFFFFB74D)))),
+          TextButton(
+            onPressed: () {
+              setState(_setup);
+            },
+            child: const Text(
+              'إعادة',
+              style: TextStyle(color: Color(0xFFFFB74D)),
+            ),
+          ),
         ],
       ),
       body: Directionality(
@@ -233,46 +257,62 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen>
         child: Column(
           children: [
             Expanded(
-              child: LayoutBuilder(builder: (context, c) {
-                final w = c.maxWidth;
-                final h = c.maxHeight;
-                Offset toScreen(double x, double y) => Offset(x / 800 * w, y / 600 * h);
-                return Container(
-                  margin: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    gradient: const LinearGradient(
-                      begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                      colors: [Color(0xFF2D2433), Color(0xFF1A141A)],
-                    ),
-                    border: Border.all(color: const Color(0xFF5D4A52)),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Stack(children: [
-                      Positioned.fill(child: CustomPaint(painter: _ArenaPainter())),
-                      _runtime.buildBattleLayer(
-                        worldToScreen: toScreen,
-                        unitSize: 64,
-                        projectileSize: 8,
-                        onCombatHit: (attackerId, center, radius, damage) {
-                          final attacker = _runtime.liveUnits.where((u) => u.id == attackerId).cast<MonsterUnit?>().firstWhere((u) => u != null, orElse: () => null);
-                          if (attacker == null) return;
-                          for (final u in _runtime.liveUnits) {
-                            if (u.ownerId == attacker.ownerId || !u.isAlive) continue;
-                            final dx = u.positionX - attacker.positionX;
-                            final dy = u.positionY - attacker.positionY;
-                            if (dx*dx + dy*dy <= (radius*1.2)*(radius*1.2)) {
-                              u.applyDamage(damage);
-                            }
-                          }
-                        },
+              child: LayoutBuilder(
+                builder: (context, c) {
+                  final w = c.maxWidth;
+                  final h = c.maxHeight;
+                  Offset toScreen(double x, double y) =>
+                      Offset(x / 800 * w, y / 600 * h);
+                  return Container(
+                    margin: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFF2D2433), Color(0xFF1A141A)],
                       ),
-                      Positioned(top: 8, right: 8, child: _info()),
-                    ]),
-                  ),
-                );
-              }),
+                      border: Border.all(color: const Color(0xFF5D4A52)),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: CustomPaint(painter: _ArenaPainter()),
+                          ),
+                          _runtime.buildBattleLayer(
+                            worldToScreen: toScreen,
+                            unitSize: 64,
+                            projectileSize: 8,
+                            onCombatHit: (attackerId, center, radius, damage) {
+                              final attacker = _runtime.liveUnits
+                                  .where((u) => u.id == attackerId)
+                                  .cast<MonsterUnit?>()
+                                  .firstWhere(
+                                    (u) => u != null,
+                                    orElse: () => null,
+                                  );
+                              if (attacker == null) return;
+                              for (final u in _runtime.liveUnits) {
+                                if (u.ownerId == attacker.ownerId || !u.isAlive)
+                                  continue;
+                                final dx = u.positionX - attacker.positionX;
+                                final dy = u.positionY - attacker.positionY;
+                                if (dx * dx + dy * dy <=
+                                    (radius * 1.2) * (radius * 1.2)) {
+                                  u.applyDamage(damage);
+                                }
+                              }
+                            },
+                          ),
+                          Positioned(top: 8, right: 8, child: _info()),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
             ),
             _controls(),
           ],
@@ -286,9 +326,14 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen>
     final rightAlive = _right.aliveCount;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(color: Colors.black45, borderRadius: BorderRadius.circular(8)),
-      child: Text('P1: $leftAlive  |  P2: $rightAlive  •  $_log',
-          style: const TextStyle(color: Colors.white, fontSize: 11)),
+      decoration: BoxDecoration(
+        color: Colors.black45,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        'P1: $leftAlive  |  P2: $rightAlive  •  $_log',
+        style: const TextStyle(color: Colors.white, fontSize: 11),
+      ),
     );
   }
 
@@ -297,20 +342,35 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen>
       padding: const EdgeInsets.symmetric(horizontal: 2),
       child: ElevatedButton(
         onPressed: () => _spawn(t, 'p1'),
-        style: ElevatedButton.styleFrom(backgroundColor: c, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6), minimumSize: const Size(0, 32), textStyle: const TextStyle(fontSize: 11)),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: c,
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          minimumSize: const Size(0, 32),
+          textStyle: const TextStyle(fontSize: 11),
+        ),
         child: Text(_name(t)),
       ),
     );
     return Container(
       color: const Color(0xFF241A24),
       padding: const EdgeInsets.all(6),
-      child: Wrap(alignment: WrapAlignment.center, children: [
-        const Padding(padding: EdgeInsets.all(6), child: Text('استدعاء P1:', style: TextStyle(color: Colors.white70, fontSize: 11))),
-        btn(MonsterType.bogMonster, const Color(0xFF5D7A3A)),
-        btn(MonsterType.werewolf, const Color(0xFF7A5D3A)),
-        btn(MonsterType.stoneGolem, const Color(0xFF6A6A6A)),
-        btn(MonsterType.blindStalker, const Color(0xFF5A3A7A)),
-      ]),
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        children: [
+          const Padding(
+            padding: EdgeInsets.all(6),
+            child: Text(
+              'استدعاء P1:',
+              style: TextStyle(color: Colors.white70, fontSize: 11),
+            ),
+          ),
+          btn(MonsterType.bogMonster, const Color(0xFF5D7A3A)),
+          btn(MonsterType.werewolf, const Color(0xFF7A5D3A)),
+          btn(MonsterType.stoneGolem, const Color(0xFF6A6A6A)),
+          btn(MonsterType.blindStalker, const Color(0xFF5A3A7A)),
+        ],
+      ),
     );
   }
 }
@@ -318,7 +378,9 @@ class _MonsterBattleScreenState extends State<MonsterBattleScreen>
 class _ArenaPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final p = Paint()..color = const Color(0x22FFFFFF)..strokeWidth = 1;
+    final p = Paint()
+      ..color = const Color(0x22FFFFFF)
+      ..strokeWidth = 1;
     for (var i = 1; i < 8; i++) {
       final x = size.width * i / 8;
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), p);
@@ -328,6 +390,7 @@ class _ArenaPainter extends CustomPainter {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), p);
     }
   }
+
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

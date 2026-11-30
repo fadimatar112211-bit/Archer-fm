@@ -5,10 +5,7 @@
 /// authoritative score/crystal updates from those existing systems.
 enum MatchPhase { waiting, running, finished }
 
-enum MatchFinishReason {
-  lastCrystalHolder,
-  timeExpired,
-}
+enum MatchFinishReason { lastCrystalHolder, timeExpired }
 
 class MatchDuration {
   const MatchDuration._(this.minutes);
@@ -116,8 +113,8 @@ class MatchRulesEngine {
     required MatchDuration duration,
     required List<MatchParticipantSeed> participants,
     int startingCrystalsPerPlayer = 7,
-  })  : duration = duration,
-        startingCrystalsPerPlayer = startingCrystalsPerPlayer {
+  }) : duration = duration,
+       startingCrystalsPerPlayer = startingCrystalsPerPlayer {
     if (startingCrystalsPerPlayer < 0 || startingCrystalsPerPlayer > 7) {
       throw RangeError.range(
         startingCrystalsPerPlayer,
@@ -160,14 +157,14 @@ class MatchRulesEngine {
   }
 
   List<MatchParticipantSnapshot> get participants => List.unmodifiable([
-        for (final player in _players.values)
-          MatchParticipantSnapshot(
-            playerId: player.playerId,
-            score: player.score,
-            livingCrystals: player.livingCrystals,
-            hasForfeited: player.hasForfeited,
-          ),
-      ]);
+    for (final player in _players.values)
+      MatchParticipantSnapshot(
+        playerId: player.playerId,
+        score: player.score,
+        livingCrystals: player.livingCrystals,
+        hasForfeited: player.hasForfeited,
+      ),
+  ]);
 
   MatchCommandResult start() {
     if (phase != MatchPhase.waiting) {
@@ -262,15 +259,14 @@ class MatchRulesEngine {
   }
 
   void _finishByTime() {
-    final eligible = _players.values
-        .where((player) => !player.hasForfeited)
-        .toList()
-      ..sort((a, b) {
-        final scoreOrder = b.score.compareTo(a.score);
-        return scoreOrder != 0
-            ? scoreOrder
-            : b.livingCrystals.compareTo(a.livingCrystals);
-      });
+    final eligible =
+        _players.values.where((player) => !player.hasForfeited).toList()
+          ..sort((a, b) {
+            final scoreOrder = b.score.compareTo(a.score);
+            return scoreOrder != 0
+                ? scoreOrder
+                : b.livingCrystals.compareTo(a.livingCrystals);
+          });
 
     if (eligible.isEmpty) {
       _finish(MatchFinishReason.timeExpired);
@@ -279,9 +275,11 @@ class MatchRulesEngine {
 
     final top = eligible.first;
     final tied = eligible
-        .where((player) =>
-            player.score == top.score &&
-            player.livingCrystals == top.livingCrystals)
+        .where(
+          (player) =>
+              player.score == top.score &&
+              player.livingCrystals == top.livingCrystals,
+        )
         .map((player) => player.playerId)
         .toList();
 
@@ -313,7 +311,8 @@ class MatchRulesEngine {
     _MutableParticipant? previous;
     for (var i = 0; i < sorted.length; i++) {
       final player = sorted[i];
-      final sameAsPrevious = previous != null &&
+      final sameAsPrevious =
+          previous != null &&
           previous.score == player.score &&
           previous.livingCrystals == player.livingCrystals &&
           previous.hasForfeited == player.hasForfeited;
@@ -341,10 +340,7 @@ class MatchRulesEngine {
 }
 
 class _MutableParticipant {
-  _MutableParticipant({
-    required this.playerId,
-    required this.livingCrystals,
-  });
+  _MutableParticipant({required this.playerId, required this.livingCrystals});
 
   final String playerId;
   int score = 0;

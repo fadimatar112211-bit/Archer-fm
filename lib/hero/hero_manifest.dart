@@ -87,7 +87,9 @@ class HeroManifest {
       final image = entry['image'];
       final meta = entry['meta'];
       if (animation is! String || image is! String || meta is! String) {
-        throw const FormatException('atlas entries need animation, image and meta');
+        throw const FormatException(
+          'atlas entries need animation, image and meta',
+        );
       }
       atlases.add(AtlasEntry(animation: animation, image: image, meta: meta));
     }
@@ -127,7 +129,9 @@ class AnimationClip {
     }
     final duration = json['frame_duration_ms'];
     if (duration is! int || duration < 1) {
-      throw FormatException('$name.frame_duration_ms must be a positive integer');
+      throw FormatException(
+        '$name.frame_duration_ms must be a positive integer',
+      );
     }
     final framesJson = json['frames'];
     if (framesJson is! List || framesJson.length < 2) {
@@ -195,7 +199,8 @@ int _requireInt(Object? value, String path) {
   throw FormatException('$path must be an integer');
 }
 
-int _optionalInt(Object? value, int fallback) => value is int ? value : fallback;
+int _optionalInt(Object? value, int fallback) =>
+    value is int ? value : fallback;
 
 double _requireNumber(Object? value, String path) {
   if (value is num) return value.toDouble();

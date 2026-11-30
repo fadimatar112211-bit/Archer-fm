@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
+
 import 'package:flutter/services.dart' show rootBundle;
 
 class MonsterClip {
@@ -71,19 +72,31 @@ class Monster3D {
     final bytes = raw.offsetInBytes % 4 == 0 ? raw : Uint8List.fromList(raw);
     final buf = bytes.buffer;
     final base = bytes.offsetInBytes;
-    final headLength = ByteData.view(buf, base, bytes.lengthInBytes).getUint32(0, Endian.little);
-    final head = jsonDecode(utf8.decode(bytes.sublist(4, 4 + headLength))) as Map<String, dynamic>;
+    final headLength = ByteData.view(
+      buf,
+      base,
+      bytes.lengthInBytes,
+    ).getUint32(0, Endian.little);
+    final head = jsonDecode(
+      utf8.decode(bytes.sublist(4, 4 + headLength)),
+    ) as Map<String, dynamic>;
     final n = head['n'] as int;
     final t = head['t'] as int;
     _bc = (head['bc'] as int?) ?? 12;
     _stride = _bc * 12;
-    _clipRanges = (head['clips'] as Map<String, dynamic>).map((k, v) => MapEntry(k, (v as List).cast<dynamic>()));
+    _clipRanges = (head['clips'] as Map<String, dynamic>).map(
+      (k, v) => MapEntry(k, (v as List).cast<dynamic>()),
+    );
     final clipMeta = (head['clipMeta'] as Map<String, dynamic>?) ?? {};
     _clips = {};
     for (final e in _clipRanges.entries) {
       final meta = (clipMeta[e.key] as Map<String, dynamic>?) ?? {};
-      final dur = (meta['dur'] as num?)?.toDouble() ?? _defaultClips[e.key]?.secs ?? 1.0;
-      final loop = (meta['loop'] as bool?) ?? _defaultClips[e.key]?.loop ?? false;
+      final dur =
+          (meta['dur'] as num?)?.toDouble() ??
+          _defaultClips[e.key]?.secs ??
+          1.0;
+      final loop =
+          (meta['loop'] as bool?) ?? _defaultClips[e.key]?.loop ?? false;
       final fc = (e.value[1] as int);
       _clips[e.key] = MonsterClip(fc, dur, loop);
     }
@@ -92,7 +105,12 @@ class Monster3D {
       _clips.putIfAbsent(k, () => _defaultClips[k]!);
     }
     var at = (4 + headLength + 3) & ~3;
-    int take(int size) { final start = at; at += (size + 3) & ~3; return base + start; }
+    int take(int size) {
+      final start = at;
+      at += (size + 3) & ~3;
+      return base + start;
+    }
+
     _pos = buf.asFloat32List(take(n * 12), n * 3);
     _col = buf.asInt32List(take(n * 4), n);
     _skin = buf.asUint8List(take(n * 3), n * 3);
@@ -105,9 +123,13 @@ class Monster3D {
     _n = n;
   }
 
-  void dispose() { _n = 0; }
+  void dispose() {
+    _n = 0;
+  }
 
-  void face(ui.Offset v) { if (v.distance > .1) _heading = atan2(v.dx, v.dy); }
+  void face(ui.Offset v) {
+    if (v.distance > .1) _heading = atan2(v.dx, v.dy);
+  }
 
   void _set(String name) {
     if (!_clipRanges.containsKey(name)) return;
@@ -122,11 +144,16 @@ class Monster3D {
 
   void triggerAttack() {
     if (isDead) return;
-    if (anim == 'Attack') { _nQueued = true; return; }
+    if (anim == 'Attack') {
+      _nQueued = true;
+      return;
+    }
     if (isFree) _set('Attack');
   }
 
-  void triggerRoar() { if (isFree) _set('Roar'); }
+  void triggerRoar() {
+    if (isFree) _set('Roar');
+  }
 
   void takeHit(double damage) {
     if (isDead) return;
@@ -146,10 +173,17 @@ class Monster3D {
     _aoeWaveAge = 999;
   }
 
-  void update(double dt, {ui.Offset? moveDir, double moveSpeed = 0, bool attacking = false, bool roaring = false}) {
+  void update(
+    double dt, {
+    ui.Offset? moveDir,
+    double moveSpeed = 0,
+    bool attacking = false,
+    bool roaring = false,
+  }) {
     if (!isReady) return;
     _t += dt;
-    _yaw += atan2(sin(_heading - _yaw), cos(_heading - _yaw)) * (1 - exp(-dt * 14));
+    _yaw +=
+        atan2(sin(_heading - _yaw), cos(_heading - _yaw)) * (1 - exp(-dt * 14));
 
     // stealth pulse for blind-stalker
     if (isStealth && !isDead) {
@@ -165,7 +199,9 @@ class Monster3D {
     _aoeWaveAge += dt;
 
     final moving = moveDir != null && moveDir.distance > .05;
-    final m = (moveDir != null && moveDir.distance > 1) ? moveDir / moveDir.distance : (moveDir ?? ui.Offset.zero);
+    final m = (moveDir != null && moveDir.distance > 1)
+        ? moveDir / moveDir.distance
+        : (moveDir ?? ui.Offset.zero);
     if (isFree) {
       if (roaring) {
         _set('Roar');
@@ -197,11 +233,15 @@ class Monster3D {
       }
     } else if (anim == 'Attack') {
       // normal/fast/stealth single target hit at impact
-      final impact = id == 'werewolf' ? 0.62 : (id == 'blind-stalker' ? 0.64 : 0.62);
+      final impact = id == 'werewolf'
+          ? 0.62
+          : (id == 'blind-stalker' ? 0.64 : 0.62);
       if (_t >= impact && _t - dt < impact) {
         final c = position + aim * (height * 0.35);
         final r = id == 'stone-golem' ? height * 0.7 : height * 0.35;
-        final dmg = id == 'werewolf' ? 14.0 : (id == 'blind-stalker' ? 16.0 : 12.0);
+        final dmg = id == 'werewolf'
+            ? 14.0
+            : (id == 'blind-stalker' ? 16.0 : 12.0);
         onHit?.call(c, r, dmg);
         onSound?.call('hit');
       }
@@ -246,10 +286,19 @@ class Monster3D {
       final b = _skin[v * 3 + 1] * 12;
       final q = _skin[v * 3 + 2] / 255.0;
       double row(int r) {
-        final m = _bones[a + r] * px + _bones[a + 3 + r] * py + _bones[a + 6 + r] * pz + _bones[a + 9 + r];
-        final o = _bones[b + r] * px + _bones[b + 3 + r] * py + _bones[b + 6 + r] * pz + _bones[b + 9 + r];
+        final m =
+            _bones[a + r] * px +
+            _bones[a + 3 + r] * py +
+            _bones[a + 6 + r] * pz +
+            _bones[a + 9 + r];
+        final o =
+            _bones[b + r] * px +
+            _bones[b + 3 + r] * py +
+            _bones[b + 6 + r] * pz +
+            _bones[b + 9 + r];
         return m + (o - m) * q;
       }
+
       final x = row(0), y = row(1), z = row(2);
       final wx = x * cy - z * sy;
       final wz = x * sy + z * cy;
@@ -270,7 +319,8 @@ class Monster3D {
         ..strokeWidth = 4 * (1 - p) + 1
         ..color = const ui.Color(0xFFFFD180).withValues(alpha: 0.7 * (1 - p));
       canvas.drawCircle(_aoeWaveCenter, r, paint);
-      final fill = ui.Paint()..color = const ui.Color(0xFFFF8A65).withValues(alpha: 0.12 * (1 - p));
+      final fill = ui.Paint()
+        ..color = const ui.Color(0xFFFF8A65).withValues(alpha: 0.12 * (1 - p));
       canvas.drawCircle(_aoeWaveCenter, r, fill);
     }
 
@@ -280,7 +330,9 @@ class Monster3D {
     final depths = Float32List(triCount);
     for (var i = 0; i < triCount; i++) {
       final i3 = i * 3;
-      final a = _tri[i3]; final b = _tri[i3 + 1]; final c = _tri[i3 + 2];
+      final a = _tri[i3];
+      final b = _tri[i3 + 1];
+      final c = _tri[i3 + 2];
       depths[i] = (_depth[a] + _depth[b] + _depth[c]) / 3.0;
     }
     // simple insertion sort for small arrays is bad; use indexed sort via List<int>
@@ -294,7 +346,8 @@ class Monster3D {
     for (var startI = 0; startI < idx.length; startI += chunk) {
       final endI = min(idx.length, startI + chunk);
       final countTri = endI - startI;
-      final verts = ui.Vertices(ui.VertexMode.triangles,
+      final verts = ui.Vertices(
+        ui.VertexMode.triangles,
         List<ui.Offset>.generate(countTri * 3, (k) {
           final ti = idx[startI + (k ~/ 3)];
           final vi = _tri[ti * 3 + (k % 3)];

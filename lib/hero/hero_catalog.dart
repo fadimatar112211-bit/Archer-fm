@@ -157,5 +157,7 @@ const List<HeroDefinition> heroCatalog = [
   ),
 ];
 
-HeroDefinition heroById(String id) =>
-    heroCatalog.firstWhere((hero) => hero.id == id, orElse: () => heroCatalog.first);
+HeroDefinition heroById(String id) => heroCatalog.firstWhere(
+  (hero) => hero.id == id,
+  orElse: () => heroCatalog.first,
+);

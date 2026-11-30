@@ -53,7 +53,10 @@ class MonsterCombatController {
     if (!unit.isAlive) return null;
     if (elapsed.isNegative) throw ArgumentError.value(elapsed, 'elapsed');
     if (!movementSpeedMultiplier.isFinite || movementSpeedMultiplier <= 0) {
-      throw ArgumentError.value(movementSpeedMultiplier, 'movementSpeedMultiplier');
+      throw ArgumentError.value(
+        movementSpeedMultiplier,
+        'movementSpeedMultiplier',
+      );
     }
     final candidateSnapshot = candidates.toList(growable: false);
     final target = selectedTargetProvided
@@ -129,7 +132,9 @@ class MonsterCombatController {
     if (navigationGrid != null) {
       final routePlanner = pathfinder;
       if (routePlanner == null) {
-        throw ArgumentError('A pathfinder is required when a navigation grid is supplied.');
+        throw ArgumentError(
+          'A pathfinder is required when a navigation grid is supplied.',
+        );
       }
       final waypoint = routePlanner.nextWaypoint(
         unit: unit,

@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
+
 import 'package:flutter/services.dart' show rootBundle;
 
 class _Clip {
@@ -17,12 +18,20 @@ class _Clip {
 }
 
 const Map<String, _Clip> _clips = {
-  'idle': _Clip(6, 2.513, true), 'run': _Clip(8, .5712, true),
-  'attack1': _Clip(6, .3), 'attack2': _Clip(6, .3), 'attack3': _Clip(6, .34),
-  'attack4': _Clip(6, .4), 'attack5': _Clip(6, .65),
-  'dash': _Clip(3, .25), 'hurt': _Clip(4, .4), 'death': _Clip(8, 1.2),
-  'ult1': _Clip(8, .31416, true), 'ult2': _Clip(10, 2.2),
-  'ult3': _Clip(8, 1.1), 'ult4': _Clip(14, 1.8),
+  'idle': _Clip(6, 2.513, true),
+  'run': _Clip(8, .5712, true),
+  'attack1': _Clip(6, .3),
+  'attack2': _Clip(6, .3),
+  'attack3': _Clip(6, .34),
+  'attack4': _Clip(6, .4),
+  'attack5': _Clip(6, .65),
+  'dash': _Clip(3, .25),
+  'hurt': _Clip(4, .4),
+  'death': _Clip(8, 1.2),
+  'ult1': _Clip(8, .31416, true),
+  'ult2': _Clip(10, 2.2),
+  'ult3': _Clip(8, 1.1),
+  'ult4': _Clip(14, 1.8),
 };
 
 class _Fx {
@@ -44,9 +53,16 @@ class Hero3D {
   final String id;
   bool get _ranged => id == 'ranger' || id == 'storm';
   ui.Color _tint(double a, [bool light = false]) {
-    final c = const {'flame': [0xff7814, 0xffeb82], 'ranger': [0x4be132, 0xebffb0], 'shadow': [0x9b3cff, 0xf0c8ff], 'storm': [0x2896ff, 0xdff6ff]}[id]![light ? 1 : 0];
-    return ui.Color(0xff000000 | c).withValues(alpha: a.clamp(0.0, 1.0).toDouble());
+    final c = const {
+      'flame': [0xff7814, 0xffeb82],
+      'ranger': [0x4be132, 0xebffb0],
+      'shadow': [0x9b3cff, 0xf0c8ff],
+      'storm': [0x2896ff, 0xdff6ff],
+    }[id]![light ? 1 : 0];
+    return ui.Color(0xff000000 | c)
+        .withValues(alpha: a.clamp(0.0, 1.0).toDouble());
   }
+
   double height;
   ui.Offset position = ui.Offset.zero; // موضع القدمين
   int hp = 100;
@@ -91,8 +107,14 @@ class Hero3D {
     final bytes = raw.offsetInBytes % 4 == 0 ? raw : Uint8List.fromList(raw);
     final buf = bytes.buffer;
     final base = bytes.offsetInBytes;
-    final headLength = ByteData.view(buf, base, bytes.lengthInBytes).getUint32(0, Endian.little);
-    final head = jsonDecode(utf8.decode(bytes.sublist(4, 4 + headLength))) as Map<String, dynamic>;
+    final headLength = ByteData.view(
+      buf,
+      base,
+      bytes.lengthInBytes,
+    ).getUint32(0, Endian.little);
+    final head = jsonDecode(
+      utf8.decode(bytes.sublist(4, 4 + headLength)),
+    ) as Map<String, dynamic>;
     final n = head['n'] as int, t = head['t'] as int;
     _anims = head['clips'] as Map<String, dynamic>;
     var at = (4 + headLength + 3) & ~3;
@@ -101,6 +123,7 @@ class Hero3D {
       at += (size + 3) & ~3;
       return base + start;
     }
+
     _pos = buf.asFloat32List(take(n * 12), n * 3);
     _col = buf.asInt32List(take(n * 4), n);
     _skin = buf.asUint8List(take(n * 3), n * 3);
@@ -128,18 +151,31 @@ class Hero3D {
 
   void _after(double s, void Function() f) => _timers.add(_Timed(s, f));
 
-  void _add(String type, ui.Offset at, double r, double life,
-          [double angle = 0, ui.Offset vel = ui.Offset.zero]) =>
-      _fx.add(_Fx(type, at, r, life, angle, vel));
+  void _add(
+    String type,
+    ui.Offset at,
+    double r,
+    double life, [
+    double angle = 0,
+    ui.Offset vel = ui.Offset.zero,
+  ]) => _fx.add(_Fx(type, at, r, life, angle, vel));
 
-  void _hit(ui.Offset c, double r, int damage) => onHit?.call(c, r * height, damage);
+  void _hit(ui.Offset c, double r, int damage) =>
+      onHit?.call(c, r * height, damage);
 
   void _blast(ui.Offset at, double r) {
     onSound?.call('boom');
     _add('ring', at, r, .45);
     for (var i = 0; i < 16; i++) {
       final a = _rng.nextDouble() * pi * 2;
-      _add('spark', at, .06, .5, 0, ui.Offset(cos(a), sin(a) * .6 - .5) * (height * 1.3));
+      _add(
+        'spark',
+        at,
+        .06,
+        .5,
+        0,
+        ui.Offset(cos(a), sin(a) * .6 - .5) * (height * 1.3),
+      );
     }
   }
 
@@ -168,7 +204,14 @@ class Hero3D {
       final c = position + aim * (height * .33);
       if (_ranged) {
         final dir = aim, start = position;
-        _add('shot', start + dir * (height * .35), i == 4 ? .16 : .09, .4, 0, dir * (height * 6));
+        _add(
+          'shot',
+          start + dir * (height * .35),
+          i == 4 ? .16 : .09,
+          .4,
+          0,
+          dir * (height * 6),
+        );
         for (var k = 0; k < 4; k++) {
           final hitAt = start + dir * (height * (.6 + k * .65));
           _after(k * .09, () {
@@ -214,25 +257,50 @@ class Hero3D {
       // RANGER — precision, arrows, and living forest energy.
       case 'ranger:1': // وابل النجوم
         _add('reticle', target, .58, .72);
-        _add('starArrow', target + ui.Offset(0, -height), .16, .62, pi / 2, ui.Offset(0, height * 2.8));
+        _add(
+          'starArrow',
+          target + ui.Offset(0, -height),
+          .16,
+          .62,
+          pi / 2,
+          ui.Offset(0, height * 2.8),
+        );
         for (var i = 0; i < 9; i++) {
           final x = (i - 4) * height * .17;
-          _after(i * .055, () => _add(
-            'starArrow',
-            target + ui.Offset(x, -height * (1.1 + (i % 3) * .22)),
-            .16, .62, pi / 2, ui.Offset(0, height * 2.8),
-          ));
+          _after(
+            i * .055,
+            () => _add(
+              'starArrow',
+              target + ui.Offset(x, -height * (1.1 + (i % 3) * .22)),
+              .16,
+              .62,
+              pi / 2,
+              ui.Offset(0, height * 2.8),
+            ),
+          );
         }
         break;
       case 'ranger:2': // السهم الثاقب
         _add('reticle', target, .36, .55);
-        _add('piercingArrow', origin + dir * (height * .35), .22, .78,
-            angle, dir * (height * 8.5));
+        _add(
+          'piercingArrow',
+          origin + dir * (height * .35),
+          .22,
+          .78,
+          angle,
+          dir * (height * 8.5),
+        );
         for (var i = 0; i < 5; i++) {
-          _after(.08 * i, () => _add(
-            'leaf', origin + dir * (height * (.7 + i * .55)),
-            .12, .48, angle + i * .8,
-          ));
+          _after(
+            .08 * i,
+            () => _add(
+              'leaf',
+              origin + dir * (height * (.7 + i * .55)),
+              .12,
+              .48,
+              angle + i * .8,
+            ),
+          );
         }
         break;
       case 'ranger:3': // حارس الغابة
@@ -240,19 +308,33 @@ class Hero3D {
         _add('leaf', origin, .19, .9, 0);
         for (var i = 0; i < 12; i++) {
           final a = i / 12 * pi * 2;
-          _after(i * .035, () => _add(
-            'leaf',
-            origin + ui.Offset(cos(a), sin(a) * .58) * (height * .8),
-            .19, .9, a,
-          ));
+          _after(
+            i * .035,
+            () => _add(
+              'leaf',
+              origin + ui.Offset(cos(a), sin(a) * .58) * (height * .8),
+              .19,
+              .9,
+              a,
+            ),
+          );
         }
         _add('reticle', origin, .92, .85);
         break;
       case 'ranger:4': // القنص الأسطوري
         _add('snipeMark', target, .82, 1.05);
-        _add('piercingArrow', origin + dir * (height * .25), .34, .95,
-            angle, dir * (height * 11));
-        _after(.22, () => _add('starArrow', target, .42, .65, angle, dir * height));
+        _add(
+          'piercingArrow',
+          origin + dir * (height * .25),
+          .34,
+          .95,
+          angle,
+          dir * (height * 11),
+        );
+        _after(
+          .22,
+          () => _add('starArrow', target, .42, .65, angle, dir * height),
+        );
         break;
 
       // FLAME — eruptions, falling fire, burning runes, and phoenix wings.
@@ -260,16 +342,28 @@ class Hero3D {
         _add('burnRune', origin, 1.15, 1.05);
         for (var i = 0; i < 12; i++) {
           final a = i / 12 * pi * 2;
-          _after(i * .035, () => _add(
-            'flame', origin + ui.Offset(cos(a), sin(a) * .58) * (height * .55),
-            .24, .72, a,
-          ));
+          _after(
+            i * .035,
+            () => _add(
+              'flame',
+              origin + ui.Offset(cos(a), sin(a) * .58) * (height * .55),
+              .24,
+              .72,
+              a,
+            ),
+          );
         }
         break;
       case 'flame:2': // مذنب اللهب
         _add('reticle', target, .55, .7);
-        _add('fireMeteor', target + ui.Offset(0, -height * 2.4), .34, .95,
-            0, ui.Offset(0, height * 3.8));
+        _add(
+          'fireMeteor',
+          target + ui.Offset(0, -height * 2.4),
+          .34,
+          .95,
+          0,
+          ui.Offset(0, height * 3.8),
+        );
         _after(.58, () => _add('fireNova', target, .9, .7));
         break;
       case 'flame:3': // وسم الاحتراق
@@ -284,9 +378,10 @@ class Hero3D {
         _add('phoenixWing', origin.translate(0, -height * .25), 1.15, 1.45);
         _add('fireNova', origin, .65, 1.0);
         for (var i = 0; i < 3; i++) {
-          _after(.28 + i * .28, () => _add(
-            'fireNova', origin, .55 + i * .24, .72,
-          ));
+          _after(
+            .28 + i * .28,
+            () => _add('fireNova', origin, .55 + i * .24, .72),
+          );
         }
         break;
 
@@ -300,22 +395,31 @@ class Hero3D {
         _add('shadowCross', origin, 1.0, .8, angle);
         _after(.12, () => _add('shadowCross', target, .88, .8, angle + pi / 2));
         for (var i = 0; i < 4; i++) {
-          _after(i * .09, () => _add(
-            'shadowAfterimage',
-            origin + dir * (height * (.5 + i * .62)),
-            .48, .65, angle,
-          ));
+          _after(
+            i * .09,
+            () => _add(
+              'shadowAfterimage',
+              origin + dir * (height * (.5 + i * .62)),
+              .48,
+              .65,
+              angle,
+            ),
+          );
         }
         break;
       case 'shadow:3': // سم العتمة
         _add('poisonCloud', target, .92, 1.25);
         for (var i = 0; i < 8; i++) {
           final a = i / 8 * pi * 2;
-          _after(i * .055, () => _add(
-            'poisonCloud',
-            target + ui.Offset(cos(a), sin(a) * .55) * (height * .42),
-            .34, .82,
-          ));
+          _after(
+            i * .055,
+            () => _add(
+              'poisonCloud',
+              target + ui.Offset(cos(a), sin(a) * .55) * (height * .42),
+              .34,
+              .82,
+            ),
+          );
         }
         break;
       case 'shadow:4': // حكم الظلام
@@ -333,16 +437,19 @@ class Hero3D {
       case 'storm:2': // سلسلة الرعد
         final foes = targets?.call() ?? const <ui.Offset>[];
         final points = foes.isEmpty
-            ? List<ui.Offset>.generate(5, (i) =>
-                origin + dir * (height * (1.2 + i * .62)))
+            ? List<ui.Offset>.generate(
+                5,
+                (i) => origin + dir * (height * (1.2 + i * .62)),
+              )
             : foes.take(5).toList(growable: false);
         var previous = origin;
         for (var i = 0; i < points.length; i++) {
           final next = points[i];
           final from = previous;
-          _after(i * .12, () => _add(
-            'chainArc', from, .18, .42, 0, next - from,
-          ));
+          _after(
+            i * .12,
+            () => _add('chainArc', from, .18, .42, 0, next - from),
+          );
           previous = next;
         }
         break;
@@ -350,11 +457,16 @@ class Hero3D {
         _add('stormField', target, 1.12, 1.25);
         for (var i = 0; i < 6; i++) {
           final a = i / 6 * pi * 2;
-          _after(i * .09, () => _add(
-            'lightningBolt',
-            target + ui.Offset(cos(a), sin(a) * .55) * (height * .68),
-            .22, .62, a,
-          ));
+          _after(
+            i * .09,
+            () => _add(
+              'lightningBolt',
+              target + ui.Offset(cos(a), sin(a) * .55) * (height * .68),
+              .22,
+              .62,
+              a,
+            ),
+          );
         }
         break;
       case 'storm:4': // طوفان البرق
@@ -393,7 +505,8 @@ class Hero3D {
       _comboWindowRemaining = max(0, _comboWindowRemaining - dt);
       if (_comboWindowRemaining == 0) _combo = 0;
     }
-    _yaw += atan2(sin(_heading - _yaw), cos(_heading - _yaw)) * (1 - exp(-dt * 14));
+    _yaw +=
+        atan2(sin(_heading - _yaw), cos(_heading - _yaw)) * (1 - exp(-dt * 14));
     final moving = move.distance > .15;
     final m = move.distance > 1 ? move / move.distance : move;
     if (_free || anim == 'ult1') {
@@ -412,7 +525,8 @@ class Hero3D {
       }
     }
     if (anim == 'dash') position += aim * (height * 3.6 * dt);
-    if (anim.startsWith('attack') && _t < .12) position += aim * (height * .85 * dt);
+    if (anim.startsWith('attack') && _t < .12)
+      position += aim * (height * .85 * dt);
     final pending = _timers;
     _timers = [];
 
@@ -438,7 +552,9 @@ class Hero3D {
     }
     _fx.removeWhere((effect) => effect.age >= effect.life);
     final clip = _clips[anim]!;
-    final end = anim == 'ult1' ? 2.0 : (clip.loop || isDead ? double.infinity : clip.secs);
+    final end = anim == 'ult1'
+        ? 2.0
+        : (clip.loop || isDead ? double.infinity : clip.secs);
     if (_t >= end) {
       if (anim.startsWith('attack') && _queued && _combo < maxCombo - 1) {
         _combo++;
@@ -478,10 +594,19 @@ class Hero3D {
       final a = _skin[v * 3] * 12, b = _skin[v * 3 + 1] * 12;
       final q = _skin[v * 3 + 2] / 255;
       double row(int r) {
-        final m = _bones[a + r] * px + _bones[a + 3 + r] * py + _bones[a + 6 + r] * pz + _bones[a + 9 + r];
-        final o = _bones[b + r] * px + _bones[b + 3 + r] * py + _bones[b + 6 + r] * pz + _bones[b + 9 + r];
+        final m =
+            _bones[a + r] * px +
+            _bones[a + 3 + r] * py +
+            _bones[a + 6 + r] * pz +
+            _bones[a + 9 + r];
+        final o =
+            _bones[b + r] * px +
+            _bones[b + 3 + r] * py +
+            _bones[b + 6 + r] * pz +
+            _bones[b + 9 + r];
         return m + (o - m) * q;
       }
+
       final x = row(0), y = row(1), z = row(2);
       final rx = cy * x + sy * z, rz = cy * z - sy * x;
       _xy[v * 2] = position.dx + rx * height;
@@ -494,13 +619,17 @@ class Hero3D {
     final total = _tri.length ~/ 3;
     for (var t = 0; t < total; t++) {
       final a = _tri[t * 3], b = _tri[t * 3 + 1], c = _tri[t * 3 + 2];
-      final area = (_xy[b * 2] - _xy[a * 2]) * (_xy[c * 2 + 1] - _xy[a * 2 + 1]) -
+      final area =
+          (_xy[b * 2] - _xy[a * 2]) * (_xy[c * 2 + 1] - _xy[a * 2 + 1]) -
           (_xy[b * 2 + 1] - _xy[a * 2 + 1]) * (_xy[c * 2] - _xy[a * 2]);
       if (area >= 0) {
         keys[t] = 65535;
         continue;
       }
-      final d = (((_depth[a] + _depth[b] + _depth[c]) / 3 + 1.6) * 80).toInt().clamp(0, 255).toInt();
+      final d = (((_depth[a] + _depth[b] + _depth[c]) / 3 + 1.6) * 80)
+          .toInt()
+          .clamp(0, 255)
+          .toInt();
       keys[t] = d;
       _bucket[d]++;
     }
@@ -519,11 +648,24 @@ class Hero3D {
       _out[o + 2] = _tri[t * 3 + 2];
     }
     canvas.drawOval(
-        ui.Rect.fromCenter(center: position, width: height * .6, height: height * .16),
-        ui.Paint()..color = const ui.Color(0x66000000));
-    final mesh = ui.Vertices.raw(ui.VertexMode.triangles, _xy,
-        colors: _col, indices: Uint16List.sublistView(_out, 0, sum * 3));
-    canvas.drawVertices(mesh, ui.BlendMode.modulate, ui.Paint()..color = const ui.Color(0xffffffff));
+      ui.Rect.fromCenter(
+        center: position,
+        width: height * .6,
+        height: height * .16,
+      ),
+      ui.Paint()..color = const ui.Color(0x66000000),
+    );
+    final mesh = ui.Vertices.raw(
+      ui.VertexMode.triangles,
+      _xy,
+      colors: _col,
+      indices: Uint16List.sublistView(_out, 0, sum * 3),
+    );
+    canvas.drawVertices(
+      mesh,
+      ui.BlendMode.modulate,
+      ui.Paint()..color = const ui.Color(0xffffffff),
+    );
     mesh.dispose();
     paintCombatEffects(canvas);
   }
@@ -556,18 +698,33 @@ class Hero3D {
         final d = ui.Offset(cos(f.angle), sin(f.angle));
         final length = f.type == 'piercingArrow' ? r * 2.8 : r * 1.8;
         final tail = center - d * length;
-        p.strokeWidth = f.type == 'piercingArrow' ? height * .105 : height * .065;
+        p.strokeWidth = f.type == 'piercingArrow'
+            ? height * .105
+            : height * .065;
         canvas.drawLine(tail, center, p);
-        final wing = ui.Offset(-d.dy, d.dx) * (f.type == 'piercingArrow' ? height * .16 : height * .11);
+        final wing =
+            ui.Offset(-d.dy, d.dx) *
+            (f.type == 'piercingArrow' ? height * .16 : height * .11);
         final head = ui.Path()
           ..moveTo(center.dx, center.dy)
-          ..lineTo(center.dx - d.dx * height * .22 + wing.dx,
-              center.dy - d.dy * height * .22 + wing.dy)
-          ..lineTo(center.dx - d.dx * height * .12,
-              center.dy - d.dy * height * .12)
-          ..lineTo(center.dx - d.dx * height * .22 - wing.dx,
-              center.dy - d.dy * height * .22 - wing.dy);
-        canvas.drawPath(head, light..style = ui.PaintingStyle.stroke..strokeWidth = height * .045);
+          ..lineTo(
+            center.dx - d.dx * height * .22 + wing.dx,
+            center.dy - d.dy * height * .22 + wing.dy,
+          )
+          ..lineTo(
+            center.dx - d.dx * height * .12,
+            center.dy - d.dy * height * .12,
+          )
+          ..lineTo(
+            center.dx - d.dx * height * .22 - wing.dx,
+            center.dy - d.dy * height * .22 - wing.dy,
+          );
+        canvas.drawPath(
+          head,
+          light
+            ..style = ui.PaintingStyle.stroke
+            ..strokeWidth = height * .045,
+        );
         canvas.drawCircle(center, height * .055, light);
         return true;
       case 'leaf':
@@ -580,7 +737,11 @@ class Hero3D {
           ..quadraticBezierTo(-r * 1.05, -r * .35, 0, -r)
           ..close();
         canvas.drawPath(leaf, p);
-        canvas.drawLine(ui.Offset.zero, ui.Offset(0, r * .78), light..strokeWidth = 1.6);
+        canvas.drawLine(
+          ui.Offset.zero,
+          ui.Offset(0, r * .78),
+          light..strokeWidth = 1.6,
+        );
         canvas.restore();
         return true;
       case 'brandMark':
@@ -615,10 +776,26 @@ class Hero3D {
         canvas.drawCircle(center, r * (.45 + u * .55), p);
         canvas.drawCircle(center, r * (.2 + u * .2), light);
         final gap = r * .22;
-        canvas.drawLine(center.translate(-r * .85, 0), center.translate(-gap, 0), p);
-        canvas.drawLine(center.translate(gap, 0), center.translate(r * .85, 0), p);
-        canvas.drawLine(center.translate(0, -r * .85), center.translate(0, -gap), p);
-        canvas.drawLine(center.translate(0, gap), center.translate(0, r * .85), p);
+        canvas.drawLine(
+          center.translate(-r * .85, 0),
+          center.translate(-gap, 0),
+          p,
+        );
+        canvas.drawLine(
+          center.translate(gap, 0),
+          center.translate(r * .85, 0),
+          p,
+        );
+        canvas.drawLine(
+          center.translate(0, -r * .85),
+          center.translate(0, -gap),
+          p,
+        );
+        canvas.drawLine(
+          center.translate(0, gap),
+          center.translate(0, r * .85),
+          p,
+        );
         return true;
       case 'flame':
       case 'fireMeteor':
@@ -626,22 +803,42 @@ class Hero3D {
         final base = meteor ? center : f.at;
         if (meteor) {
           p.strokeWidth = height * .16;
-          canvas.drawLine(base.translate(-r * .2, -r * .5),
-              base.translate(0, r * 1.2), p);
+          canvas.drawLine(
+            base.translate(-r * .2, -r * .5),
+            base.translate(0, r * 1.2),
+            p,
+          );
         }
         final flamePath = ui.Path()
           ..moveTo(base.dx - r * .65, base.dy + r * .45)
-          ..quadraticBezierTo(base.dx - r * .3, base.dy - r * .15,
-              base.dx - r * .18, base.dy - r * 1.05)
-          ..quadraticBezierTo(base.dx + r * .05, base.dy - r * .62,
-              base.dx + r * .18, base.dy - r * 1.35)
-          ..quadraticBezierTo(base.dx + r * .9, base.dy - r * .3,
-              base.dx + r * .65, base.dy + r * .45)
+          ..quadraticBezierTo(
+            base.dx - r * .3,
+            base.dy - r * .15,
+            base.dx - r * .18,
+            base.dy - r * 1.05,
+          )
+          ..quadraticBezierTo(
+            base.dx + r * .05,
+            base.dy - r * .62,
+            base.dx + r * .18,
+            base.dy - r * 1.35,
+          )
+          ..quadraticBezierTo(
+            base.dx + r * .9,
+            base.dy - r * .3,
+            base.dx + r * .65,
+            base.dy + r * .45,
+          )
           ..close();
         canvas.drawPath(flamePath, p);
-        canvas.drawOval(ui.Rect.fromCenter(
-          center: base.translate(0, r * .15), width: r * .65, height: r * .45,
-        ), light);
+        canvas.drawOval(
+          ui.Rect.fromCenter(
+            center: base.translate(0, r * .15),
+            width: r * .65,
+            height: r * .45,
+          ),
+          light,
+        );
         return true;
       case 'burnRune':
         p
@@ -669,14 +866,24 @@ class Hero3D {
         final spread = r * (.45 + u * .65);
         final left = ui.Path()
           ..moveTo(f.at.dx, f.at.dy)
-          ..cubicTo(f.at.dx - spread * .3, f.at.dy - r,
-              f.at.dx - spread, f.at.dy - r * .8,
-              f.at.dx - spread * 1.15, f.at.dy - r * .15);
+          ..cubicTo(
+            f.at.dx - spread * .3,
+            f.at.dy - r,
+            f.at.dx - spread,
+            f.at.dy - r * .8,
+            f.at.dx - spread * 1.15,
+            f.at.dy - r * .15,
+          );
         final right = ui.Path()
           ..moveTo(f.at.dx, f.at.dy)
-          ..cubicTo(f.at.dx + spread * .3, f.at.dy - r,
-              f.at.dx + spread, f.at.dy - r * .8,
-              f.at.dx + spread * 1.15, f.at.dy - r * .15);
+          ..cubicTo(
+            f.at.dx + spread * .3,
+            f.at.dy - r,
+            f.at.dx + spread,
+            f.at.dy - r * .8,
+            f.at.dx + spread * 1.15,
+            f.at.dy - r * .15,
+          );
         canvas.drawPath(left, p);
         canvas.drawPath(right, light);
         canvas.drawCircle(f.at.translate(0, -r * .2), r * .16, light);
@@ -689,7 +896,11 @@ class Hero3D {
         for (var i = 0; i < 12; i++) {
           final a = i / 12 * pi * 2;
           final d = ui.Offset(cos(a), sin(a) * .58);
-          canvas.drawLine(f.at + d * (r * .3), f.at + d * (r * (1 + u * .3)), light);
+          canvas.drawLine(
+            f.at + d * (r * .3),
+            f.at + d * (r * (1 + u * .3)),
+            light,
+          );
         }
         return true;
       case 'shadowAfterimage':
@@ -740,7 +951,13 @@ class Hero3D {
             width: r * (1.9 - i * .34),
             height: r * (1.1 - i * .2),
           );
-          canvas.drawArc(box, u * 5 + i * pi / 2, pi * 1.35, false, i.isEven ? p : light);
+          canvas.drawArc(
+            box,
+            u * 5 + i * pi / 2,
+            pi * 1.35,
+            false,
+            i.isEven ? p : light,
+          );
         }
         canvas.drawCircle(f.at, r * .12, light);
         return true;
@@ -753,15 +970,15 @@ class Hero3D {
         final end = f.type == 'chainArc'
             ? f.at + f.vel
             : f.type == 'thunderPillar'
-                ? f.at.translate(0, height * .25)
-                : f.at.translate(f.vel.dx == 0 ? 0 : f.vel.dx * .08,
-                    height * .9);
+            ? f.at.translate(0, height * .25)
+            : f.at.translate(f.vel.dx == 0 ? 0 : f.vel.dx * .08, height * .9);
         final path = ui.Path()..moveTo(start.dx, start.dy);
         final segments = f.type == 'chainArc' ? 6 : 5;
         for (var i = 1; i <= segments; i++) {
           final t = i / segments;
           final point = ui.Offset(
-            start.dx + (end.dx - start.dx) * t +
+            start.dx +
+                (end.dx - start.dx) * t +
                 (i == segments ? 0 : sin(i * 7.1 + f.angle) * height * .12),
             start.dy + (end.dy - start.dy) * t,
           );
@@ -769,22 +986,30 @@ class Hero3D {
         }
         p
           ..style = ui.PaintingStyle.stroke
-          ..strokeWidth = height * (f.type == 'chainArc' ? .055 : .09) * fade + 1;
+          ..strokeWidth =
+              height * (f.type == 'chainArc' ? .055 : .09) * fade + 1;
         canvas.drawPath(path, p);
         canvas.drawPath(path, light..strokeWidth = height * .025);
         if (f.type == 'thunderPillar') {
-          canvas.drawCircle(f.at, r * (.45 + u * .2), light..style = ui.PaintingStyle.stroke);
+          canvas.drawCircle(
+            f.at,
+            r * (.45 + u * .2),
+            light..style = ui.PaintingStyle.stroke,
+          );
         }
         return true;
       case 'stormField':
         p
           ..style = ui.PaintingStyle.stroke
           ..strokeWidth = height * .055 * fade + 1;
-        canvas.drawOval(ui.Rect.fromCenter(
-          center: f.at,
-          width: r * (1.2 + u * .9),
-          height: r * (.65 + u * .5),
-        ), p);
+        canvas.drawOval(
+          ui.Rect.fromCenter(
+            center: f.at,
+            width: r * (1.2 + u * .9),
+            height: r * (.65 + u * .5),
+          ),
+          p,
+        );
         for (var i = 0; i < 4; i++) {
           final a = i / 4 * pi * 2 + u * 2;
           final d = ui.Offset(cos(a), sin(a) * .55);
@@ -807,9 +1032,18 @@ class Hero3D {
         ..style = ui.PaintingStyle.stroke
         ..strokeWidth = height * .07 * (1 - u) + 1;
       canvas.drawOval(
-          ui.Rect.fromCenter(center: f.at, width: r * 2 * (.2 + u), height: r * .8 * (.2 + u)), p);
+        ui.Rect.fromCenter(
+          center: f.at,
+          width: r * 2 * (.2 + u),
+          height: r * .8 * (.2 + u),
+        ),
+        p,
+      );
     } else if (f.type == 'arc') {
-      final box = ui.Rect.fromCircle(center: f.at.translate(0, -height * .38), radius: r);
+      final box = ui.Rect.fromCircle(
+        center: f.at.translate(0, -height * .38),
+        radius: r,
+      );
       p
         ..style = ui.PaintingStyle.stroke
         ..strokeWidth = height * .12 * (1 - u * .6);
@@ -844,17 +1078,32 @@ class Hero3D {
     } else if (f.type == 'shot') {
       final head = f.at + f.vel * f.age;
       if (id == 'ranger') {
-        p..strokeWidth = r * .4..strokeCap = ui.StrokeCap.round;
-        canvas.drawLine((head - f.vel * .07).translate(0, -height * .45), head.translate(0, -height * .45), p);
+        p
+          ..strokeWidth = r * .4
+          ..strokeCap = ui.StrokeCap.round;
+        canvas.drawLine(
+          (head - f.vel * .07).translate(0, -height * .45),
+          head.translate(0, -height * .45),
+          p,
+        );
       }
-      canvas.drawCircle(head.translate(0, -height * .45), r * (id == 'storm' ? 1 : .35), p);
+      canvas.drawCircle(
+        head.translate(0, -height * .45),
+        r * (id == 'storm' ? 1 : .35),
+        p,
+      );
     } else if (f.type == 'meteor' && id != 'flame') {
       final at = f.at.translate(0, -height * 2 * (1 - u));
       final path = ui.Path()..moveTo(at.dx, at.dy);
       for (var k = 1; k <= 5; k++) {
-        path.lineTo(at.dx + (id == 'storm' ? (k.isOdd ? 1 : -1) * height * .09 : 0), at.dy - height * .18 * k);
+        path.lineTo(
+          at.dx + (id == 'storm' ? (k.isOdd ? 1 : -1) * height * .09 : 0),
+          at.dy - height * .18 * k,
+        );
       }
-      p..style = ui.PaintingStyle.stroke..strokeWidth = height * (id == 'shadow' ? .07 : .035);
+      p
+        ..style = ui.PaintingStyle.stroke
+        ..strokeWidth = height * (id == 'shadow' ? .07 : .035);
       canvas.drawPath(path, p);
     } else {
       final meteor = f.type == 'meteor';

@@ -14,12 +14,15 @@ typedef MonsterTargetCandidates = Iterable<MonsterTarget> Function(
 );
 typedef MonsterDamageLookup = MonsterDamageTarget? Function(String targetId);
 typedef MonsterPositionedLookup = MonsterPositionedDamageTarget? Function(
-    String targetId);
+  String targetId,
+);
 typedef MonsterProjectileIdFactory = String Function(MonsterUnit source);
 typedef MonsterAlliesLookup = Iterable<MonsterUnit> Function(
-    MonsterUnit source);
+  MonsterUnit source,
+);
 typedef MonsterObstaclesLookup = Iterable<MonsterMovementObstacle> Function(
-    MonsterUnit source);
+  MonsterUnit source,
+);
 typedef MonsterMovementSpeedMultiplier = double Function(MonsterUnit source);
 
 double _normalMonsterMovementSpeed(MonsterUnit _) => 1;
@@ -43,8 +46,8 @@ class MonsterMatchCombatLoop {
     this.navigationGrid,
     MonsterPathfinder? pathfinder,
     MonsterAttackSlotCoordinator? attackSlots,
-  })  : pathfinder = pathfinder ?? MonsterPathfinder(),
-        attackSlots = attackSlots ?? MonsterAttackSlotCoordinator() {
+  }) : pathfinder = pathfinder ?? MonsterPathfinder(),
+       attackSlots = attackSlots ?? MonsterAttackSlotCoordinator() {
     if (!projectileSpeed.isFinite || projectileSpeed <= 0) {
       throw ArgumentError.value(projectileSpeed, 'projectileSpeed');
     }
@@ -136,10 +139,11 @@ class MonsterMatchCombatLoop {
         continue;
       }
       final filter = targetFilter;
-      final candidates = (filter == null
-              ? candidatesFor(unit)
-              : candidatesFor(unit).where((t) => filter(unit, t)))
-          .toList(growable: false);
+      final candidates =
+          (filter == null
+                  ? candidatesFor(unit)
+                  : candidatesFor(unit).where((t) => filter(unit, t)))
+              .toList(growable: false);
       candidatesByUnit[unit.id] = candidates;
       final target = combat.selectTarget(unit: unit, candidates: candidates);
       targetsByUnit[unit.id] = target;
@@ -164,7 +168,8 @@ class MonsterMatchCombatLoop {
         spatialIndex?.update(unit);
         continue;
       }
-      final nearbyAllies = alliesFor?.call(unit) ??
+      final nearbyAllies =
+          alliesFor?.call(unit) ??
           spatialIndex!.nearbyUnits(
             unit,
             radius: combat.movement.separationRadius,

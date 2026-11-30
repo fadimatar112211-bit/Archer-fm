@@ -32,7 +32,16 @@ const Map<String, String> stateLabels = {
   'death': 'موت',
 };
 
-const List<String> heroDirections = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'];
+const List<String> heroDirections = [
+  'n',
+  'ne',
+  'e',
+  'se',
+  's',
+  'sw',
+  'w',
+  'nw',
+];
 
 const Map<String, String> directionLabels = {
   'n': 'شمال',
@@ -243,7 +252,8 @@ class _HeroViewerScreenState extends State<HeroViewerScreen>
       if (!mounted || token != _loadToken) return;
       setState(() {
         _unavailable.add(hero.id);
-        _error = 'لم تُضمَّن أصول «${hero.nameAr}» في هذه النسخة بعد. '
+        _error =
+            'لم تُضمَّن أصول «${hero.nameAr}» في هذه النسخة بعد. '
             'بقية الأبطال يعملون بشكل كامل.';
         _errorDetail = '$error';
       });
@@ -275,10 +285,18 @@ class _HeroViewerScreenState extends State<HeroViewerScreen>
     await _loadManifest();
   }
 
-  Future<void> _select(String state, String direction, {bool replay = false}) async {
+  Future<void> _select(
+    String state,
+    String direction, {
+    bool replay = false,
+  }) async {
     final manifest = _manifest;
     if (manifest == null) return;
-    if (!replay && state == _state && direction == _direction && _player != null) return;
+    if (!replay &&
+        state == _state &&
+        direction == _direction &&
+        _player != null)
+      return;
     final name = '${state}_$direction';
     final clip = manifest.clipFor(state, direction);
     if (clip == null) {
@@ -331,72 +349,119 @@ class _HeroViewerScreenState extends State<HeroViewerScreen>
   Widget build(BuildContext context) {
     final manifest = _manifest;
     final theme = _theme;
-    return Directionality(textDirection: TextDirection.rtl, child: Scaffold(
-      backgroundColor: theme.stageBottom,
-      appBar: AppBar(
-        backgroundColor: theme.stageTop,
-        foregroundColor: const Color(0xFFE4F2E7),
-        title: Text('قاعة الأبطال · ${_hero.nameAr}'),
-        actions: [
-          IconButton(
-            tooltip: 'تجهيز المباراة',
-            icon: const Icon(Icons.sports_esports),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const MatchLoadoutScreen(),
-              ),
-            ),
-          ),
-          if (manifest != null)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 16),
-              child: Center(
-                child: Text(
-                  '${manifest.clips.length} حركة',
-                  style: const TextStyle(fontSize: 12),
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: theme.stageBottom,
+        appBar: AppBar(
+          backgroundColor: theme.stageTop,
+          foregroundColor: const Color(0xFFE4F2E7),
+          title: Text('قاعة الأبطال · ${_hero.nameAr}'),
+          actions: [
+            IconButton(
+              tooltip: 'تجهيز المباراة',
+              icon: const Icon(Icons.sports_esports),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const MatchLoadoutScreen(),
                 ),
               ),
             ),
-        ],
-      ),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 960),
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                Container(padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12), decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), gradient: LinearGradient(colors: [theme.stageTop, theme.stageBottom]), border: Border.all(color: theme.accent.withAlpha(100))), child: Row(children: [Icon(Icons.workspace_premium, color: theme.accent, size: 28), const SizedBox(width: 10), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('قاعة الأبطال', style: TextStyle(color: theme.accent, fontWeight: FontWeight.w900, fontSize: 17)), const Text('اختر بطلك وشاهد تفاصيله وحركاته القتالية', style: TextStyle(color: Color(0xFFAFC8B6), fontSize: 11))]))])),
-                const SizedBox(height: 12),
-                _buildHeroPicker(),
-                const SizedBox(height: 12),
-                _buildStage(manifest),
-                const SizedBox(height: 14),
-                if (_error != null) _errorCard(_error!, _errorDetail),
-                if (manifest == null && _error == null)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 8),
-                    child: LinearProgressIndicator(minHeight: 3),
+            if (manifest != null)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 16),
+                child: Center(
+                  child: Text(
+                    '${manifest.clips.length} حركة',
+                    style: const TextStyle(fontSize: 12),
                   ),
-                _buildHeroCard(),
-                const SizedBox(height: 12),
-                _buildCombatPanel(),
-                const SizedBox(height: 12),
-                _buildStatePicker(),
-                const SizedBox(height: 12),
-                _buildControls(),
-                const SizedBox(height: 12),
-                _buildDirectionPicker(),
-                const SizedBox(height: 12),
-                _buildDetails(),
-                const SizedBox(height: 12),
-                _buildLog(),
-              ],
+                ),
+              ),
+          ],
+        ),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 960),
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 15,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      gradient: LinearGradient(
+                        colors: [theme.stageTop, theme.stageBottom],
+                      ),
+                      border: Border.all(color: theme.accent.withAlpha(100)),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.workspace_premium,
+                          color: theme.accent,
+                          size: 28,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'قاعة الأبطال',
+                                style: TextStyle(
+                                  color: theme.accent,
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 17,
+                                ),
+                              ),
+                              const Text(
+                                'اختر بطلك وشاهد تفاصيله وحركاته القتالية',
+                                style: TextStyle(
+                                  color: Color(0xFFAFC8B6),
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  _buildHeroPicker(),
+                  const SizedBox(height: 12),
+                  _buildStage(manifest),
+                  const SizedBox(height: 14),
+                  if (_error != null) _errorCard(_error!, _errorDetail),
+                  if (manifest == null && _error == null)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 8),
+                      child: LinearProgressIndicator(minHeight: 3),
+                    ),
+                  _buildHeroCard(),
+                  const SizedBox(height: 12),
+                  _buildCombatPanel(),
+                  const SizedBox(height: 12),
+                  _buildStatePicker(),
+                  const SizedBox(height: 12),
+                  _buildControls(),
+                  const SizedBox(height: 12),
+                  _buildDirectionPicker(),
+                  const SizedBox(height: 12),
+                  _buildDetails(),
+                  const SizedBox(height: 12),
+                  _buildLog(),
+                ],
+              ),
             ),
           ),
         ),
       ),
-    ));
+    );
   }
 
   Widget _buildHeroPicker() {
@@ -455,12 +520,13 @@ class _HeroViewerScreenState extends State<HeroViewerScreen>
               effects: _effects,
               timeMs: _clock.value,
               theme: theme,
-              placeholder: _sheetError ??
+              placeholder:
+                  _sheetError ??
                   (_loadingSheet
                       ? 'جارٍ تحميل الرسوم…'
                       : _error != null
-                          ? 'أصول هذا البطل قيد الإنتاج'
-                          : 'اختر حركة واتجاهاً لعرض البطل'),
+                      ? 'أصول هذا البطل قيد الإنتاج'
+                      : 'اختر حركة واتجاهاً لعرض البطل'),
             );
           },
         ),
@@ -568,9 +634,8 @@ class _HeroViewerScreenState extends State<HeroViewerScreen>
     );
   }
 
-  HeroId _heroId(String id) => HeroId.values.firstWhere(
-        (value) => value.name == id,
-      );
+  HeroId _heroId(String id) =>
+      HeroId.values.firstWhere((value) => value.name == id);
 
   Widget _buildCombatPanel() {
     final theme = _theme;
@@ -598,7 +663,9 @@ class _HeroViewerScreenState extends State<HeroViewerScreen>
                   Text('المستوى ${combat.level}/$heroLevelCap'),
                   Text('الصحة ${combat.health}'),
                   Text('السرعة ${combat.moveSpeed.toStringAsFixed(2)}'),
-                  Text('الهدف ${combat.targetHealth}/${combat.targetMaxHealth}'),
+                  Text(
+                    'الهدف ${combat.targetHealth}/${combat.targetMaxHealth}',
+                  ),
                 ],
               ),
               const SizedBox(height: 7),
@@ -647,15 +714,19 @@ class _HeroViewerScreenState extends State<HeroViewerScreen>
                             });
                           },
                     icon: const Icon(Icons.gps_fixed),
-                    label: Text(combat.attackCooldownRemainingMs > 0
-                        ? 'انتظر ${(combat.attackCooldownRemainingMs / 1000).toStringAsFixed(1)}ث'
-                        : 'هجوم · ضربة ${combat.comboIndex + 1}/5'),
+                    label: Text(
+                      combat.attackCooldownRemainingMs > 0
+                          ? 'انتظر ${(combat.attackCooldownRemainingMs / 1000).toStringAsFixed(1)}ث'
+                          : 'هجوم · ضربة ${combat.comboIndex + 1}/5',
+                    ),
                   ),
                   OutlinedButton(
                     onPressed: () => setState(() {
                       combat.resetTarget();
-                      _log.value = ['تمت إعادة الهدف', ..._log.value]
-                          .take(6).toList(growable: false);
+                      _log.value = [
+                        'تمت إعادة الهدف',
+                        ..._log.value,
+                      ].take(6).toList(growable: false);
                     }),
                     child: const Text('إعادة الهدف'),
                   ),
@@ -663,21 +734,23 @@ class _HeroViewerScreenState extends State<HeroViewerScreen>
                     onPressed: combat.level >= heroLevelCap
                         ? null
                         : () => setState(() {
-                              final gained = combat.gainExperience(100);
-                              _log.value = [
-                                gained > 0
-                                    ? 'ارتفع المستوى إلى ${combat.level}'
-                                    : 'أضيفت خبرة للتقدم',
-                                ..._log.value,
-                              ].take(6).toList(growable: false);
-                            }),
+                            final gained = combat.gainExperience(100);
+                            _log.value = [
+                              gained > 0
+                                  ? 'ارتفع المستوى إلى ${combat.level}'
+                                  : 'أضيفت خبرة للتقدم',
+                              ..._log.value,
+                            ].take(6).toList(growable: false);
+                          }),
                     child: const Text('+100 خبرة تجريبية'),
                   ),
                 ],
               ),
               const SizedBox(height: 10),
-              const Text('الضربات الخاصة · مستقلة عن الكومبو',
-                  style: TextStyle(color: Color(0xFFBFD7C5))),
+              const Text(
+                'الضربات الخاصة · مستقلة عن الكومبو',
+                style: TextStyle(color: Color(0xFFBFD7C5)),
+              ),
               const SizedBox(height: 5),
               Wrap(
                 spacing: 6,
@@ -685,16 +758,21 @@ class _HeroViewerScreenState extends State<HeroViewerScreen>
                 children: [
                   for (var i = 0; i < combat.hero.ultimates.length; i++)
                     OutlinedButton(
-                      onPressed: combat.level < combat.hero.ultimates[i].unlockLevel ||
+                      onPressed:
+                          combat.level < combat.hero.ultimates[i].unlockLevel ||
                               combat.ultimateCooldowns[i] > 0
                           ? null
                           : () {
                               final result = combat.useUltimate(i);
                               if (result.accepted) {
-                                _effects.add(StageEffect(
-                                  kind: _ultimateEffectKind(combat.hero.ultimates[i].id),
-                                  startMs: _clock.value,
-                                ));
+                                _effects.add(
+                                  StageEffect(
+                                    kind: _ultimateEffectKind(
+                                      combat.hero.ultimates[i].id,
+                                    ),
+                                    startMs: _clock.value,
+                                  ),
+                                );
                                 _select('skill', _direction, replay: true);
                               }
                               setState(() {
@@ -706,7 +784,11 @@ class _HeroViewerScreenState extends State<HeroViewerScreen>
                             },
                       child: Text(
                         '${combat.hero.ultimates[i].nameAr} · م${combat.hero.ultimates[i].unlockLevel}'
-                        '${combat.level < combat.hero.ultimates[i].unlockLevel ? ' · مقفلة' : combat.ultimateCooldowns[i] > 0 ? ' · تبريد' : ''}',
+                        '${combat.level < combat.hero.ultimates[i].unlockLevel
+                            ? ' · مقفلة'
+                            : combat.ultimateCooldowns[i] > 0
+                            ? ' · تبريد'
+                            : ''}',
                       ),
                     ),
                 ],
@@ -714,7 +796,10 @@ class _HeroViewerScreenState extends State<HeroViewerScreen>
               const SizedBox(height: 5),
               Text(
                 'نموذج قتال تجريبي ضد هدف تدريبي؛ الخبرة هنا للاختبار فقط.',
-                style: TextStyle(fontSize: 11, color: theme.accent.withAlpha(170)),
+                style: TextStyle(
+                  fontSize: 11,
+                  color: theme.accent.withAlpha(170),
+                ),
               ),
             ],
           ),
@@ -769,10 +854,7 @@ class _HeroViewerScreenState extends State<HeroViewerScreen>
       child: Row(
         children: [
           if (player == null)
-            const IconButton(
-              onPressed: null,
-              icon: Icon(Icons.play_arrow),
-            )
+            const IconButton(onPressed: null, icon: Icon(Icons.play_arrow))
           else
             AnimatedBuilder(
               animation: player,
@@ -783,8 +865,8 @@ class _HeroViewerScreenState extends State<HeroViewerScreen>
                   player.completed
                       ? Icons.replay
                       : player.playing
-                          ? Icons.pause
-                          : Icons.play_arrow,
+                      ? Icons.pause
+                      : Icons.play_arrow,
                 ),
               ),
             ),
@@ -844,9 +926,7 @@ class _HeroViewerScreenState extends State<HeroViewerScreen>
                 child: Icon(
                   directionIcons[direction],
                   size: 20,
-                  color: selected
-                      ? theme.stageBottom
-                      : const Color(0xFFBFD7C5),
+                  color: selected ? theme.stageBottom : const Color(0xFFBFD7C5),
                 ),
               ),
             ),
@@ -858,9 +938,7 @@ class _HeroViewerScreenState extends State<HeroViewerScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SectionTitle(
-          'الاتجاه · ${directionLabels[_direction] ?? _direction}',
-        ),
+        _SectionTitle('الاتجاه · ${directionLabels[_direction] ?? _direction}'),
         const SizedBox(height: 8),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -948,10 +1026,7 @@ class _HeroViewerScreenState extends State<HeroViewerScreen>
                 'مدة الإطار ${clip.frameDurationMs} مللي ثانية · '
                 '${clip.loop ? 'حركة متكررة' : 'حركة لمرة واحدة'} · '
                 '${clip.events.length} حدث',
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: Color(0xFF9FB8A6),
-                ),
+                style: const TextStyle(fontSize: 12, color: Color(0xFF9FB8A6)),
               ),
               if (_sheetError != null) ...[
                 const SizedBox(height: 6),
@@ -1085,10 +1160,7 @@ class _HeroPickerCard extends StatelessWidget {
                 hero.nameAr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: Color(0xFFCFE4D5),
-                ),
+                style: const TextStyle(fontSize: 12, color: Color(0xFFCFE4D5)),
               ),
               const Spacer(),
               Text(

@@ -132,25 +132,31 @@ void main() {
     });
 
     test('rejects invalid sprite-sheet metadata', () {
-      expect(() => MonsterAnimationController(
-        type: MonsterType.werewolf,
-        walkSheet: const MonsterSpriteSheet(
-          asset: '',
-          frameWidth: 96,
-          frameHeight: 96,
-          frameCount: 4,
+      expect(
+        () => MonsterAnimationController(
+          type: MonsterType.werewolf,
+          walkSheet: const MonsterSpriteSheet(
+            asset: '',
+            frameWidth: 96,
+            frameHeight: 96,
+            frameCount: 4,
+          ),
         ),
-      ), throwsArgumentError);
-      expect(() => MonsterAnimationController(
-        type: MonsterType.werewolf,
-        walkSheet: const MonsterSpriteSheet(
-          asset: 'walk.svg',
-          frameWidth: 96,
-          frameHeight: 96,
-          frameCount: 4,
-          frameDuration: Duration(milliseconds: -1),
+        throwsArgumentError,
+      );
+      expect(
+        () => MonsterAnimationController(
+          type: MonsterType.werewolf,
+          walkSheet: const MonsterSpriteSheet(
+            asset: 'walk.svg',
+            frameWidth: 96,
+            frameHeight: 96,
+            frameCount: 4,
+            frameDuration: Duration(milliseconds: -1),
+          ),
         ),
-      ), throwsArgumentError);
+        throwsArgumentError,
+      );
     });
 
     test('negative elapsed time is rejected', () {
@@ -158,8 +164,10 @@ void main() {
         type: MonsterType.werewolf,
         walkSheet: walk,
       );
-      expect(() => animation.advance(-const Duration(milliseconds: 1)),
-          throwsArgumentError);
+      expect(
+        () => animation.advance(-const Duration(milliseconds: 1)),
+        throwsArgumentError,
+      );
     });
   });
 }

@@ -7,7 +7,14 @@ class GameWorld {
   const GameWorld._();
 
   static const List<String> octantNames = <String>[
-    'e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne',
+    'e',
+    'se',
+    's',
+    'sw',
+    'w',
+    'nw',
+    'n',
+    'ne',
   ];
 
   static int octantIndexOf(Offset facing) {

@@ -6,8 +6,9 @@ import 'package:archer_fm/game/render3/arena_battlefield.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('live battlefield loads 3D heroes and the four monster models',
-      (tester) async {
+  testWidgets('live battlefield loads 3D heroes and the four monster models', (
+    tester,
+  ) async {
     final players = [
       {'id': 'p1', 'heroId': 'ranger'},
       {'id': 'p2', 'heroId': 'flame'},
@@ -98,10 +99,7 @@ void main() {
             child: SizedBox(
               width: 960,
               height: 540,
-              child: ArenaBattlefield(
-                snapshot: snapshot,
-                localPlayerId: 'p1',
-              ),
+              child: ArenaBattlefield(snapshot: snapshot, localPlayerId: 'p1'),
             ),
           ),
         ),

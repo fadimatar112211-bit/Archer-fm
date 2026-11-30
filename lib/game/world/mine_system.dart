@@ -31,16 +31,16 @@ const int mapResourcePickupAmount = 30;
 /// Provisional production numbers per mine size.
 extension MineSizeProduction on MineSize {
   int get productionIntervalMs => switch (this) {
-        MineSize.small => 4000,
-        MineSize.medium => 3000,
-        MineSize.large => 2000,
-      };
+    MineSize.small => 4000,
+    MineSize.medium => 3000,
+    MineSize.large => 2000,
+  };
 
   int get pickupAmount => switch (this) {
-        MineSize.small => 12,
-        MineSize.medium => 20,
-        MineSize.large => 32,
-      };
+    MineSize.small => 12,
+    MineSize.medium => 20,
+    MineSize.large => 32,
+  };
 }
 
 /// One collectable pile of match resources on the ground.
@@ -101,7 +101,7 @@ class MineState {
 /// captures, several players pause it) already works for 2–4 players.
 class MineController {
   MineController({required this.map, math.Random? random})
-      : _rng = random ?? math.Random() {
+    : _rng = random ?? math.Random() {
     mines = [for (final site in map.mines) MineState(site: site)];
     var id = 0;
     for (final pickup in map.pickups) {
@@ -134,8 +134,7 @@ class MineController {
 
   int _pickupSeq = 0;
 
-  Iterable<MineState> get ownedMines =>
-      mines.where((mine) => !mine.isNeutral);
+  Iterable<MineState> get ownedMines => mines.where((mine) => !mine.isNeutral);
 
   int ownedMineCount(String playerId) =>
       mines.where((mine) => mine.owns(playerId)).length;
@@ -222,7 +221,8 @@ class MineController {
     for (var attempt = 0; attempt < 12; attempt++) {
       final angle = _rng.nextDouble() * math.pi * 2;
       final distance = mine.radius * (0.35 + _rng.nextDouble() * 0.4);
-      final spot = mine.position +
+      final spot =
+          mine.position +
           Offset(math.cos(angle) * distance, math.sin(angle) * distance);
       if (map.isWater(spot) || map.isBlocked(spot, 10)) continue;
       if (pickups.any((pickup) => (pickup.position - spot).distance < 24)) {

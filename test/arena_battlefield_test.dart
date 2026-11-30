@@ -6,8 +6,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('renders the authoritative arena geometry and live entities',
-      (tester) async {
+  testWidgets('renders the authoritative arena geometry and live entities', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -127,8 +128,9 @@ void main() {
     expect(find.byType(ArenaBattlefield), findsOneWidget);
   });
 
-  testWidgets('fails closed when the local reveal position is missing',
-      (tester) async {
+  testWidgets('fails closed when the local reveal position is missing', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1000, 600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -172,20 +174,19 @@ void main() {
       ),
     );
 
-    final boundary = boundaryKey.currentContext!.findRenderObject()
-        as RenderRepaintBoundary;
+    final boundary =
+        boundaryKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
     // Engine image readback is asynchronous and must run outside the widget
     // test's fake-async zone (otherwise CI can stall until the test timeout).
-    final image = await tester.runAsync(
-      () => boundary.toImage(pixelRatio: 1),
-    );
+    final image = await tester.runAsync(() => boundary.toImage(pixelRatio: 1));
     expect(image, isNotNull);
     final renderedImage = image!;
     final bytes = await tester.runAsync(
       () => renderedImage.toByteData(format: ui.ImageByteFormat.rawRgba),
     );
     expect(bytes, isNotNull);
-    final centerOffset = (renderedImage.width * (renderedImage.height ~/ 2) +
+    final centerOffset =
+        (renderedImage.width * (renderedImage.height ~/ 2) +
             (renderedImage.width ~/ 2)) *
         4;
     expect(bytes!.getUint8(centerOffset), lessThan(40));
@@ -210,15 +211,13 @@ void main() {
     renderedImage.dispose();
   });
 
-  testWidgets('shows a waiting label when no authoritative world exists',
-      (tester) async {
+  testWidgets('shows a waiting label when no authoritative world exists', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
-          body: ArenaBattlefield(
-            localPlayerId: 'p1',
-            snapshot: {},
-          ),
+          body: ArenaBattlefield(localPlayerId: 'p1', snapshot: {}),
         ),
       ),
     );
@@ -226,78 +225,84 @@ void main() {
     expect(find.text('بانتظار بيانات ساحة المعركة'), findsOneWidget);
   });
 
-  testWidgets('selected target renderer stays safe at compact and wide landscape sizes',
-      (tester) async {
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    final snapshot = <String, dynamic>{
-      'players': [
-        {'id': 'p1', 'heroId': 'ranger'},
-        {'id': 'p2', 'heroId': 'flame'},
-      ],
-      'world': {
-        'size': {'width': 1920, 'height': 1080},
-        'playerPositions': {
-          'p1': {'x': 900, 'y': 540},
-          'p2': {'x': 1200, 'y': 540},
-        },
-        'castles': [
-          {
-            'ownerId': 'p2',
-            'anchor': {'x': 1200, 'y': 540},
-            'crystals': [
-              {'id': 'enemy-crystal', 'x': 1240, 'y': 560, 'hp': 300, 'maxHp': 500},
-            ],
-          },
+  testWidgets(
+    'selected target renderer stays safe at compact and wide landscape sizes',
+    (tester) async {
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final snapshot = <String, dynamic>{
+        'players': [
+          {'id': 'p1', 'heroId': 'ranger'},
+          {'id': 'p2', 'heroId': 'flame'},
         ],
-      },
-      'combat': {
-        'heroes': {
-          'p1': {'health': 100, 'maxHealth': 100, 'isAlive': true},
-          'p2': {'health': 100, 'maxHealth': 100, 'isAlive': true},
-        },
-        'monsters': [
-          {
-            'id': 'enemy-monster',
-            'ownerId': 'p2',
-            'type': 'werewolf',
-            'x': 1120,
-            'y': 520,
-            'health': 80,
-            'maxHealth': 100,
+        'world': {
+          'size': {'width': 1920, 'height': 1080},
+          'playerPositions': {
+            'p1': {'x': 900, 'y': 540},
+            'p2': {'x': 1200, 'y': 540},
           },
-        ],
-      },
-    };
+          'castles': [
+            {
+              'ownerId': 'p2',
+              'anchor': {'x': 1200, 'y': 540},
+              'crystals': [
+                {
+                  'id': 'enemy-crystal',
+                  'x': 1240,
+                  'y': 560,
+                  'hp': 300,
+                  'maxHp': 500,
+                },
+              ],
+            },
+          ],
+        },
+        'combat': {
+          'heroes': {
+            'p1': {'health': 100, 'maxHealth': 100, 'isAlive': true},
+            'p2': {'health': 100, 'maxHealth': 100, 'isAlive': true},
+          },
+          'monsters': [
+            {
+              'id': 'enemy-monster',
+              'ownerId': 'p2',
+              'type': 'werewolf',
+              'x': 1120,
+              'y': 520,
+              'health': 80,
+              'maxHealth': 100,
+            },
+          ],
+        },
+      };
 
-    for (final size in [
-      const Size(640, 360),
-      const Size(1280, 720),
-    ]) {
-      tester.view.physicalSize = size;
-      tester.view.devicePixelRatio = 1;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Center(
-              child: SizedBox(
-                width: size.width,
-                child: ArenaBattlefield(
-                  snapshot: snapshot,
-                  localPlayerId: 'p1',
-                  selectedTargetId: 'enemy-crystal',
+      for (final size in [const Size(640, 360), const Size(1280, 720)]) {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Center(
+                child: SizedBox(
+                  width: size.width,
+                  child: ArenaBattlefield(
+                    snapshot: snapshot,
+                    localPlayerId: 'p1',
+                    selectedTargetId: 'enemy-crystal',
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(find.byType(ArenaBattlefield), findsOneWidget);
-      expect(tester.takeException(), isNull,
-          reason: 'Selected-target rendering must remain safe at $size.');
-    }
-  });
-
-
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(find.byType(ArenaBattlefield), findsOneWidget);
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: 'Selected-target rendering must remain safe at $size.',
+        );
+      }
+    },
+  );
 }

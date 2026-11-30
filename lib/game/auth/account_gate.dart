@@ -76,7 +76,8 @@ class _ArcherFmAccountScreenState extends State<ArcherFmAccountScreen> {
     final password = _password.text;
     if (email.isEmpty || !email.contains('@') || password.length < 8) {
       setState(() {
-        _error = 'أدخل بريداً إلكترونياً صحيحاً وكلمة مرور من 8 أحرف على الأقل.';
+        _error =
+            'أدخل بريداً إلكترونياً صحيحاً وكلمة مرور من 8 أحرف على الأقل.';
         _notice = null;
       });
       return;
@@ -94,7 +95,10 @@ class _ArcherFmAccountScreenState extends State<ArcherFmAccountScreen> {
           password: password,
         );
         if (response.session == null && mounted) {
-          setState(() => _notice = 'تم إنشاء الحساب. افحص بريدك لتأكيده ثم سجّل الدخول.');
+          setState(
+            () =>
+                _notice = 'تم إنشاء الحساب. افحص بريدك لتأكيده ثم سجّل الدخول.',
+          );
         }
       } else {
         await widget.accountService.signInWithEmail(
@@ -104,7 +108,9 @@ class _ArcherFmAccountScreenState extends State<ArcherFmAccountScreen> {
       }
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'تعذر إتمام العملية. تحقق من البيانات وحاول مجدداً.');
+        setState(
+          () => _error = 'تعذر إتمام العملية. تحقق من البيانات وحاول مجدداً.',
+        );
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -118,8 +124,7 @@ class _ArcherFmAccountScreenState extends State<ArcherFmAccountScreen> {
       _notice = null;
     });
     try {
-      final launched =
-          await widget.accountService.signInWithProvider(provider);
+      final launched = await widget.accountService.signInWithProvider(provider);
       if (!launched && mounted) {
         setState(() => _error = 'تعذر فتح صفحة تسجيل الدخول.');
       }
@@ -144,7 +149,11 @@ class _ArcherFmAccountScreenState extends State<ArcherFmAccountScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.shield_moon_rounded, size: 64, color: colors.primary),
+                Icon(
+                  Icons.shield_moon_rounded,
+                  size: 64,
+                  color: colors.primary,
+                ),
                 const SizedBox(height: 12),
                 Text(
                   'Archer FM',
@@ -202,14 +211,16 @@ class _ArcherFmAccountScreenState extends State<ArcherFmAccountScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Row(children: [
-                  Expanded(child: Divider()),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 8),
-                    child: Text('أو'),
-                  ),
-                  Expanded(child: Divider()),
-                ]),
+                const Row(
+                  children: [
+                    Expanded(child: Divider()),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 8),
+                      child: Text('أو'),
+                    ),
+                    Expanded(child: Divider()),
+                  ],
+                ),
                 const SizedBox(height: 8),
                 SizedBox(
                   width: double.infinity,
@@ -218,8 +229,10 @@ class _ArcherFmAccountScreenState extends State<ArcherFmAccountScreen> {
                     onPressed: _loading
                         ? null
                         : () => _provider(OAuthProvider.google),
-                    icon: const Text('G',
-                        style: TextStyle(fontWeight: FontWeight.w900)),
+                    icon: const Text(
+                      'G',
+                      style: TextStyle(fontWeight: FontWeight.w900),
+                    ),
                     label: const Text('المتابعة باستخدام Google'),
                   ),
                 ),
@@ -239,10 +252,10 @@ class _ArcherFmAccountScreenState extends State<ArcherFmAccountScreen> {
                   onPressed: _loading
                       ? null
                       : () => setState(() {
-                            _createAccount = !_createAccount;
-                            _error = null;
-                            _notice = null;
-                          }),
+                          _createAccount = !_createAccount;
+                          _error = null;
+                          _notice = null;
+                        }),
                   child: Text(
                     _createAccount
                         ? 'لديك حساب؟ سجّل الدخول'

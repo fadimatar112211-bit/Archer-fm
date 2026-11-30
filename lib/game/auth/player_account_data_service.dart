@@ -69,7 +69,6 @@ class PlayerAccountDataService {
     );
   }
 
-
   Future<PlayerHeroProgress> loadHeroProgress() async {
     final row = await _client
         .from('hero_progress')
@@ -123,9 +122,11 @@ class PlayerAccountDataService {
     final list = (rows as List?) ?? const [];
     return list
         .whereType<Map>()
-        .map((row) => PlayerCurrencyTransaction.fromJson(
-              Map<String, dynamic>.from(row),
-            ))
+        .map(
+          (row) => PlayerCurrencyTransaction.fromJson(
+            Map<String, dynamic>.from(row),
+          ),
+        )
         .toList(growable: false);
   }
 
@@ -144,7 +145,9 @@ class PlayerAccountDataService {
     final list = (rows as List?) ?? const [];
     return list
         .whereType<Map>()
-        .map((row) => PlayerMatchResult.fromJson(Map<String, dynamic>.from(row)))
+        .map(
+          (row) => PlayerMatchResult.fromJson(Map<String, dynamic>.from(row)),
+        )
         .toList(growable: false);
   }
 
@@ -152,8 +155,10 @@ class PlayerAccountDataService {
     if (value.isEmpty ||
         value != value.trim() ||
         value.length > 32 ||
-        value.runes.any((rune) =>
-            rune < 32 || rune == 127 || (rune >= 0x202A && rune <= 0x202E))) {
+        value.runes.any(
+          (rune) =>
+              rune < 32 || rune == 127 || (rune >= 0x202A && rune <= 0x202E),
+        )) {
       throw ArgumentError.value(
         value,
         'displayName',
@@ -190,7 +195,6 @@ class PlayerProfile {
     );
   }
 }
-
 
 class PlayerHeroProgress {
   const PlayerHeroProgress({
@@ -270,17 +274,17 @@ class PlayerMonsterProgress {
     }
     int level(String key) {
       final value = rawLevels[key];
-      if (value is! num ||
-          value != value.toInt() ||
-          value < 1 ||
-          value > 40) {
+      if (value is! num || value != value.toInt() || value < 1 || value > 40) {
         throw FormatException('Invalid saved monster level: $key.');
       }
       return value.toInt();
     }
-    if (rawLevels.keys.any((key) =>
-        key is! String ||
-        !const {'runner', 'tank', 'stalker', 'ranged'}.contains(key))) {
+
+    if (rawLevels.keys.any(
+      (key) =>
+          key is! String ||
+          !const {'runner', 'tank', 'stalker', 'ranged'}.contains(key),
+    )) {
       throw const FormatException('Unknown monster progression type.');
     }
     return PlayerMonsterProgress(

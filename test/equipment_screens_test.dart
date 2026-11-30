@@ -15,8 +15,9 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    controller =
-        InventoryController(store: InventoryStore(random: math.Random(4)));
+    controller = InventoryController(
+      store: InventoryStore(random: math.Random(4)),
+    );
   });
 
   Future<void> pump(WidgetTester tester, Widget screen) async {
@@ -27,15 +28,17 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('equipment screen shows six slots and equips by hero',
-      (tester) async {
+  testWidgets('equipment screen shows six slots and equips by hero', (
+    tester,
+  ) async {
     await pump(tester, EquipmentScreen(controller: controller));
     for (final slot in EquipmentSlot.values) {
       expect(find.byKey(ValueKey('slot-${slot.name}')), findsOneWidget);
     }
     final inv = controller.inventoryOrNull!;
-    final ring = await controller
-        .mutate((i) => i.addItem('ring_copper', Rarity.epic)!);
+    final ring = await controller.mutate(
+      (i) => i.addItem('ring_copper', Rarity.epic)!,
+    );
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(ValueKey('equip-${ring.uid}')));
     await tester.tap(find.byKey(ValueKey('equip-${ring.uid}')));
@@ -58,8 +61,9 @@ void main() {
     expect(item.level, 1);
   });
 
-  testWidgets('buying a chest spends coins and shows the reward',
-      (tester) async {
+  testWidgets('buying a chest spends coins and shows the reward', (
+    tester,
+  ) async {
     await pump(tester, ChestsScreen(controller: controller));
     final inv = controller.inventoryOrNull!;
     final coinsBefore = inv.coins;
@@ -71,11 +75,14 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('chest-reward-ok')));
     await tester.pumpAndSettle();
     expect(inv.coins, coinsBefore - ChestType.wooden.price);
-    final gotMaterial = UpgradeMaterial.values.any((m) => inv.materialOf(m) > 0);
+    final gotMaterial = UpgradeMaterial.values.any(
+      (m) => inv.materialOf(m) > 0,
+    );
     expect(inv.items.length > itemsBefore || gotMaterial, isTrue);
     // Golden chest is too expensive for a starter account.
     final golden = tester.widget<FilledButton>(
-        find.byKey(const ValueKey('buy-golden')));
+      find.byKey(const ValueKey('buy-golden')),
+    );
     expect(golden.onPressed, isNull);
   });
 }

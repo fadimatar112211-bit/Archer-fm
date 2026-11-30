@@ -29,12 +29,11 @@ class MonsterSpatialIndex {
   }
 
   /// Returns living allies within [radius], excluding [source] itself.
-  List<MonsterUnit> nearbyUnits(
-    MonsterUnit source, {
-    required double radius,
-  }) {
-    if (!radius.isFinite || radius < 0 ||
-        !source.positionX.isFinite || !source.positionY.isFinite) {
+  List<MonsterUnit> nearbyUnits(MonsterUnit source, {required double radius}) {
+    if (!radius.isFinite ||
+        radius < 0 ||
+        !source.positionX.isFinite ||
+        !source.positionY.isFinite) {
       throw ArgumentError('Invalid spatial query.');
     }
     final centerCell = _cell(source.positionX, source.positionY);
@@ -104,7 +103,9 @@ class MonsterSpatialIndex {
     final cellX = x / cellSize;
     final cellY = y / cellSize;
     if (!cellX.isFinite || !cellY.isFinite) {
-      throw RangeError('World position exceeds spatial-index coordinate range.');
+      throw RangeError(
+        'World position exceeds spatial-index coordinate range.',
+      );
     }
     return (cellX.floor(), cellY.floor());
   }

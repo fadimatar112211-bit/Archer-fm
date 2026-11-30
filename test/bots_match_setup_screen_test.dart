@@ -4,8 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:archer_fm/arena/bots_match_setup_screen.dart';
 
 void main() {
-  testWidgets('setup screen offers four heroes and the plan durations',
-      (tester) async {
+  testWidgets('setup screen offers four heroes and the plan durations', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1600, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -19,7 +20,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('bots-hero-flame')));
     await tester.pump();
     final chip = tester.widget<ChoiceChip>(
-        find.byKey(const ValueKey('bots-hero-flame')));
+      find.byKey(const ValueKey('bots-hero-flame')),
+    );
     expect(chip.selected, isTrue);
     expect(find.byKey(const ValueKey('bots-start')), findsOneWidget);
   });
@@ -32,20 +34,25 @@ void main() {
     expect(find.text('الجيش المجاني (20 / 20)'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('army-plus-werewolf')));
     await tester.pump();
-    expect(find.text('الجيش المجاني (20 / 20)'), findsOneWidget,
-        reason: 'cannot exceed 20');
+    expect(
+      find.text('الجيش المجاني (20 / 20)'),
+      findsOneWidget,
+      reason: 'cannot exceed 20',
+    );
     await tester.tap(find.byKey(const ValueKey('army-minus-bogMonster')));
     await tester.pump();
     expect(find.text('الجيش المجاني (19 / 20)'), findsOneWidget);
-    final start =
-        tester.widget<FilledButton>(find.byKey(const ValueKey('bots-start')));
+    final start = tester.widget<FilledButton>(
+      find.byKey(const ValueKey('bots-start')),
+    );
     expect(start.onPressed, isNull);
     await tester.tap(find.byKey(const ValueKey('army-plus-werewolf')));
     await tester.pump();
     expect(
-        tester
-            .widget<FilledButton>(find.byKey(const ValueKey('bots-start')))
-            .onPressed,
-        isNotNull);
+      tester
+          .widget<FilledButton>(find.byKey(const ValueKey('bots-start')))
+          .onPressed,
+      isNotNull,
+    );
   });
 }

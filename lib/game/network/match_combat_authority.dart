@@ -40,13 +40,16 @@ class MatchCombatConfiguration {
     this.heroKillResources = 0,
     Map<String, MonsterProgression> monsterProgressionByPlayer = const {},
     this.monsterProgressionPolicy,
-  })  : monsterProgressionByPlayer =
-           Map.unmodifiable(monsterProgressionByPlayer),
-        ultimateEnergyCosts = Map.unmodifiable(ultimateEnergyCosts) {
-    if (!projectileSpeed.isFinite || projectileSpeed <= 0 ||
+  }) : monsterProgressionByPlayer = Map.unmodifiable(
+         monsterProgressionByPlayer,
+       ),
+       ultimateEnergyCosts = Map.unmodifiable(ultimateEnergyCosts) {
+    if (!projectileSpeed.isFinite ||
+        projectileSpeed <= 0 ||
         maxActiveProjectiles <= 0 ||
         maxUnitsPerArmy < 20 ||
-        !worldUnitsPerSecond.isFinite || worldUnitsPerSecond <= 0 ||
+        !worldUnitsPerSecond.isFinite ||
+        worldUnitsPerSecond <= 0 ||
         comboResetWindowMs <= 0 ||
         maxHeroEnergy <= 0 ||
         !energyRegenerationPerSecond.isFinite ||
@@ -54,20 +57,33 @@ class MatchCombatConfiguration {
         !weaponUpgradeDamagePerLevel.isFinite ||
         weaponUpgradeDamagePerLevel < 0 ||
         weaponUpgradeDamagePerLevel > 0.25 ||
-        [monsterKillScore, monsterKillResources, heroKillScore, heroKillResources]
-            .any((value) => value < 0)) {
-      throw ArgumentError('Combat movement/projectile/energy configuration is invalid.');
+        [
+          monsterKillScore,
+          monsterKillResources,
+          heroKillScore,
+          heroKillResources,
+        ].any((value) => value < 0)) {
+      throw ArgumentError(
+        'Combat movement/projectile/energy configuration is invalid.',
+      );
     }
     final expectedUltimateIds = {
       for (final hero in archerFmHeroes)
         for (final ultimate in hero.ultimates) ultimate.id,
     };
-    if (this.ultimateEnergyCosts.keys.toSet().difference(expectedUltimateIds).isNotEmpty ||
-        expectedUltimateIds.difference(this.ultimateEnergyCosts.keys.toSet()).isNotEmpty ||
+    if (this.ultimateEnergyCosts.keys
+            .toSet()
+            .difference(expectedUltimateIds)
+            .isNotEmpty ||
+        expectedUltimateIds
+            .difference(this.ultimateEnergyCosts.keys.toSet())
+            .isNotEmpty ||
         this.ultimateEnergyCosts.values.any(
           (cost) => cost <= 0 || cost > maxHeroEnergy,
         )) {
-      throw ArgumentError('Energy costs must define all 16 Ultimates within maxHeroEnergy.');
+      throw ArgumentError(
+        'Energy costs must define all 16 Ultimates within maxHeroEnergy.',
+      );
     }
   }
 
@@ -76,18 +92,22 @@ class MatchCombatConfiguration {
   final int maxActiveProjectiles;
   final int maxUnitsPerArmy;
   final double worldUnitsPerSecond;
+
   /// Required approved time window for chaining the five manual attack taps.
   final int comboResetWindowMs;
   final int maxHeroEnergy;
   final double energyRegenerationPerSecond;
   final Map<String, int> ultimateEnergyCosts;
+
   /// Approved damage increase per permanent weapon upgrade level (0..25%).
   final double weaponUpgradeDamagePerLevel;
+
   /// Configured first-playtest rewards; values are supplied by the trusted host.
   final int monsterKillScore;
   final int monsterKillResources;
   final int heroKillScore;
   final int heroKillResources;
+
   /// Trusted, already-loaded permanent monster progression for each account.
   /// The host remains responsible for loading and saving each profile.
   final Map<String, MonsterProgression> monsterProgressionByPlayer;
@@ -95,25 +115,24 @@ class MatchCombatConfiguration {
 
   MatchCombatConfiguration withMonsterProgressionByPlayer(
     Map<String, MonsterProgression> values,
-  ) =>
-      MatchCombatConfiguration(
-        monsterCatalog: monsterCatalog,
-        projectileSpeed: projectileSpeed,
-        maxActiveProjectiles: maxActiveProjectiles,
-        maxUnitsPerArmy: maxUnitsPerArmy,
-        worldUnitsPerSecond: worldUnitsPerSecond,
-        comboResetWindowMs: comboResetWindowMs,
-        maxHeroEnergy: maxHeroEnergy,
-        energyRegenerationPerSecond: energyRegenerationPerSecond,
-        ultimateEnergyCosts: ultimateEnergyCosts,
-        weaponUpgradeDamagePerLevel: weaponUpgradeDamagePerLevel,
-        monsterKillScore: monsterKillScore,
-        monsterKillResources: monsterKillResources,
-        heroKillScore: heroKillScore,
-        heroKillResources: heroKillResources,
-        monsterProgressionByPlayer: values,
-        monsterProgressionPolicy: monsterProgressionPolicy,
-      );
+  ) => MatchCombatConfiguration(
+    monsterCatalog: monsterCatalog,
+    projectileSpeed: projectileSpeed,
+    maxActiveProjectiles: maxActiveProjectiles,
+    maxUnitsPerArmy: maxUnitsPerArmy,
+    worldUnitsPerSecond: worldUnitsPerSecond,
+    comboResetWindowMs: comboResetWindowMs,
+    maxHeroEnergy: maxHeroEnergy,
+    energyRegenerationPerSecond: energyRegenerationPerSecond,
+    ultimateEnergyCosts: ultimateEnergyCosts,
+    weaponUpgradeDamagePerLevel: weaponUpgradeDamagePerLevel,
+    monsterKillScore: monsterKillScore,
+    monsterKillResources: monsterKillResources,
+    heroKillScore: heroKillScore,
+    heroKillResources: heroKillResources,
+    monsterProgressionByPlayer: values,
+    monsterProgressionPolicy: monsterProgressionPolicy,
+  );
 }
 
 class MatchHeroState {
@@ -130,16 +149,18 @@ class MatchHeroState {
     required int weaponUpgradeLevel,
     required double weaponUpgradeDamagePerLevel,
   }) : combat = HeroCombatRuntime(
-          hero: definition,
-          level: level,
-          comboResetWindowMs: comboResetWindowMs,
-          maxEnergy: maxEnergy,
-          energyRegenerationPerSecond: energyRegenerationPerSecond,
-          ultimateEnergyCosts: ultimateEnergyCosts,
-          weaponUpgradeLevel: weaponUpgradeLevel,
-          weaponUpgradeDamagePerLevel: weaponUpgradeDamagePerLevel,
-        ) {
-    final index = definition.weapons.indexWhere((weapon) => weapon.id == weaponId);
+         hero: definition,
+         level: level,
+         comboResetWindowMs: comboResetWindowMs,
+         maxEnergy: maxEnergy,
+         energyRegenerationPerSecond: energyRegenerationPerSecond,
+         ultimateEnergyCosts: ultimateEnergyCosts,
+         weaponUpgradeLevel: weaponUpgradeLevel,
+         weaponUpgradeDamagePerLevel: weaponUpgradeDamagePerLevel,
+       ) {
+    final index = definition.weapons.indexWhere(
+      (weapon) => weapon.id == weaponId,
+    );
     if (index < 0) throw ArgumentError.value(weaponId, 'weaponId');
     combat.selectWeapon(index);
     health = maxHealth;
@@ -207,27 +228,32 @@ class MatchCombatAuthority {
     Map<String, int> weaponUpgradeLevels = const {},
     void Function(String playerId, MonsterTargetKind targetKind)? onKill,
     math.Random? random,
-  })  : _onKill = onKill,
-        _random = random ?? math.Random() {
+  }) : _onKill = onKill,
+       _random = random ?? math.Random() {
     if (heroes.length != world.playerIds.length ||
         weaponIds.length != world.playerIds.length ||
         initialArmies.length != world.playerIds.length ||
         heroLevels.length != world.playerIds.length ||
-        world.playerIds.any((id) =>
-            !heroes.containsKey(id) ||
-            !weaponIds.containsKey(id) ||
-            !initialArmies.containsKey(id) ||
-            !heroLevels.containsKey(id) ||
-            heroLevels[id]! < 1 ||
-            heroLevels[id]! > heroLevelCap)) {
-      throw ArgumentError('Combat loadouts and initial armies must cover all four players.');
+        world.playerIds.any(
+          (id) =>
+              !heroes.containsKey(id) ||
+              !weaponIds.containsKey(id) ||
+              !initialArmies.containsKey(id) ||
+              !heroLevels.containsKey(id) ||
+              heroLevels[id]! < 1 ||
+              heroLevels[id]! > heroLevelCap,
+        )) {
+      throw ArgumentError(
+        'Combat loadouts and initial armies must cover all four players.',
+      );
     }
 
     if (configuration.monsterProgressionByPlayer.keys.any(
-      (playerId) => !world.playerIds.contains(playerId),
-    ) ||
+          (playerId) => !world.playerIds.contains(playerId),
+        ) ||
         configuration.monsterProgressionByPlayer.values.any(
-          (progression) => !identical(progression.catalog, configuration.monsterCatalog),
+          (progression) =>
+              !identical(progression.catalog, configuration.monsterCatalog),
         )) {
       throw ArgumentError(
         'Monster progression must belong to a match player and use the approved catalog.',
@@ -240,7 +266,9 @@ class MatchCombatAuthority {
         weaponUpgradeLevels.values.any(
           (level) => level < 0 || level > heroLevelCap,
         )) {
-      throw ArgumentError('Weapon upgrades must be trusted levels for match players.');
+      throw ArgumentError(
+        'Weapon upgrades must be trusted levels for match players.',
+      );
     }
 
     final armies = <MonsterArmy>[];
@@ -259,20 +287,22 @@ class MatchCombatAuthority {
         energyRegenerationPerSecond: configuration.energyRegenerationPerSecond,
         ultimateEnergyCosts: configuration.ultimateEnergyCosts,
         weaponUpgradeLevel: weaponUpgradeLevels[playerId] ?? 0,
-        weaponUpgradeDamagePerLevel:
-            configuration.weaponUpgradeDamagePerLevel,
+        weaponUpgradeDamagePerLevel: configuration.weaponUpgradeDamagePerLevel,
       );
       _heroes[playerId] = heroState;
-      armies.add(MonsterArmy(
-        ownerId: playerId,
-        idPrefix: '$playerId-army',
-        catalog: configuration.monsterCatalog,
-        selection: initialArmies[playerId]!,
-        maxUnits: configuration.maxUnitsPerArmy,
-        castleX: castle.anchor.dx,
-        castleY: castle.anchor.dy,
-        statsForType: configuration.monsterProgressionByPlayer[playerId]?.statsFor,
-      ));
+      armies.add(
+        MonsterArmy(
+          ownerId: playerId,
+          idPrefix: '$playerId-army',
+          catalog: configuration.monsterCatalog,
+          selection: initialArmies[playerId]!,
+          maxUnits: configuration.maxUnitsPerArmy,
+          castleX: castle.anchor.dx,
+          castleY: castle.anchor.dy,
+          statsForType:
+              configuration.monsterProgressionByPlayer[playerId]?.statsFor,
+        ),
+      );
     }
 
     final projectileManager = MonsterProjectileManager(
@@ -310,9 +340,7 @@ class MatchCombatAuthority {
             ),
         ],
         movementSpeedMultiplierFor: (unit) =>
-            world.map.movementFactorAt(
-              Offset(unit.positionX, unit.positionY),
-            ) *
+            world.map.movementFactorAt(Offset(unit.positionX, unit.positionY)) *
             (_statusEffects[unit.id]?.movementMultiplier ?? 1),
       ),
     );
@@ -349,13 +377,16 @@ class MatchCombatAuthority {
     }
     final length = direction.distance;
     if (length > 1.000001) {
-      throw ArgumentError('Movement direction must be normalized to a maximum length of one.');
+      throw ArgumentError(
+        'Movement direction must be normalized to a maximum length of one.',
+      );
     }
     if (length == 0 || elapsed == Duration.zero) {
       return world.playerPositions[playerId]!;
     }
     final seconds = elapsed.inMicroseconds / Duration.microsecondsPerSecond;
-    final distance = hero.definition.moveSpeed *
+    final distance =
+        hero.definition.moveSpeed *
         configuration.worldUnitsPerSecond *
         seconds *
         (length < 1 ? length : 1.0) *
@@ -484,10 +515,9 @@ class MatchCombatAuthority {
     MatchStatusEffectSpec spec,
   ) {
     if (targetId.isEmpty || sourcePlayerId.isEmpty) return;
-    _statusEffects.putIfAbsent(targetId, MatchStatusEffectRuntime.new).apply(
-      sourcePlayerId: sourcePlayerId,
-      spec: spec,
-    );
+    _statusEffects
+        .putIfAbsent(targetId, MatchStatusEffectRuntime.new)
+        .apply(sourcePlayerId: sourcePlayerId, spec: spec);
   }
 
   void _advanceStatusEffects(Duration elapsed) {
@@ -584,10 +614,8 @@ class MatchCombatAuthority {
     return hero;
   }
 
-  CombatActionResult _rejected(String message) => CombatActionResult(
-        accepted: false,
-        messageAr: message,
-      );
+  CombatActionResult _rejected(String message) =>
+      CombatActionResult(accepted: false, messageAr: message);
 
   double _distance(double x1, double y1, double x2, double y2) =>
       math.sqrt(math.pow(x2 - x1, 2) + math.pow(y2 - y1, 2));
@@ -603,41 +631,47 @@ class MatchCombatAuthority {
     final targets = <_MatchCombatTarget>[];
     for (final hero in _heroes.values) {
       final position = world.playerPositions[hero.playerId]!;
-      targets.add(_MatchCombatTarget(
-        id: hero.entityId,
-        ownerId: hero.playerId,
-        kind: MonsterTargetKind.hero,
-        x: position.dx,
-        y: position.dy,
-        alive: () => hero.isAlive,
-        damage: (amount) => _damageHero(hero, amount),
-      ));
+      targets.add(
+        _MatchCombatTarget(
+          id: hero.entityId,
+          ownerId: hero.playerId,
+          kind: MonsterTargetKind.hero,
+          x: position.dx,
+          y: position.dy,
+          alive: () => hero.isAlive,
+          damage: (amount) => _damageHero(hero, amount),
+        ),
+      );
     }
     for (final army in monsters.armies) {
       for (final unit in army.units) {
-        targets.add(_MatchCombatTarget(
-          id: unit.id,
-          ownerId: unit.ownerId,
-          kind: MonsterTargetKind.monster,
-          x: unit.positionX,
-          y: unit.positionY,
-          alive: () => unit.isAlive,
-          damage: unit.applyDamage,
-        ));
+        targets.add(
+          _MatchCombatTarget(
+            id: unit.id,
+            ownerId: unit.ownerId,
+            kind: MonsterTargetKind.monster,
+            x: unit.positionX,
+            y: unit.positionY,
+            alive: () => unit.isAlive,
+            damage: unit.applyDamage,
+          ),
+        );
       }
     }
     for (final castle in world.castles.castles) {
       if (castle.fallen) continue;
       for (final crystal in castle.alive) {
-        targets.add(_MatchCombatTarget(
-          id: crystal.id,
-          ownerId: crystal.ownerId,
-          kind: MonsterTargetKind.crystal,
-          x: crystal.position.dx,
-          y: crystal.position.dy,
-          alive: () => !crystal.destroyed && !castle.fallen,
-          damage: (amount) => world.castles.damageCrystal(crystal, amount),
-        ));
+        targets.add(
+          _MatchCombatTarget(
+            id: crystal.id,
+            ownerId: crystal.ownerId,
+            kind: MonsterTargetKind.crystal,
+            x: crystal.position.dx,
+            y: crystal.position.dy,
+            alive: () => !crystal.destroyed && !castle.fallen,
+            damage: (amount) => world.castles.damageCrystal(crystal, amount),
+          ),
+        );
       }
     }
     return targets;
@@ -710,7 +744,6 @@ class _MatchCombatTarget {
   bool get isAlive => alive();
   bool applyDamage(double amount) => damage(amount);
 }
-
 
 /// Builds the immutable A* walkability snapshot from the actual generated
 /// match map. Trees, rocks and the world boundary are blocked; shallow water

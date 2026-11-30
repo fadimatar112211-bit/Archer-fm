@@ -69,10 +69,8 @@ class HeroProgressionService {
     HeroProgress progress,
     String heroId, {
     required int amount,
-  }) =>
-      progress.awardHeroExperience(heroId, amount);
+  }) => progress.awardHeroExperience(heroId, amount);
 }
-
 
 /// Persistence-aware progression boundary for authenticated server handlers.
 ///
@@ -93,10 +91,7 @@ class PersistentHeroProgressionService {
   Future<HeroProgress> load(String trustedAccountId) =>
       _serialize(trustedAccountId, () => store.load(trustedAccountId));
 
-  Future<bool> ownsWeapon(
-    String trustedAccountId,
-    String weaponId,
-  ) async {
+  Future<bool> ownsWeapon(String trustedAccountId, String weaponId) async {
     final progress = await load(trustedAccountId);
     return progress.ownsWeapon(weaponId);
   }
@@ -104,24 +99,22 @@ class PersistentHeroProgressionService {
   Future<ProgressionTransaction> unlockWeapon(
     String trustedAccountId,
     String weaponId,
-  ) =>
-      _serialize(trustedAccountId, () async {
-        final progress = await store.load(trustedAccountId);
-        final result = HeroProgressionService(economy).unlock(progress, weaponId);
-        if (result.accepted) await store.save(trustedAccountId, progress);
-        return result;
-      });
+  ) => _serialize(trustedAccountId, () async {
+    final progress = await store.load(trustedAccountId);
+    final result = HeroProgressionService(economy).unlock(progress, weaponId);
+    if (result.accepted) await store.save(trustedAccountId, progress);
+    return result;
+  });
 
   Future<ProgressionTransaction> upgradeWeapon(
     String trustedAccountId,
     String weaponId,
-  ) =>
-      _serialize(trustedAccountId, () async {
-        final progress = await store.load(trustedAccountId);
-        final result = HeroProgressionService(economy).upgrade(progress, weaponId);
-        if (result.accepted) await store.save(trustedAccountId, progress);
-        return result;
-      });
+  ) => _serialize(trustedAccountId, () async {
+    final progress = await store.load(trustedAccountId);
+    final result = HeroProgressionService(economy).upgrade(progress, weaponId);
+    if (result.accepted) await store.save(trustedAccountId, progress);
+    return result;
+  });
 
   /// Persists a server-calculated post-match hero XP award atomically with
   /// other updates for this account. The account ID must be authenticated by
@@ -130,13 +123,12 @@ class PersistentHeroProgressionService {
     String trustedAccountId,
     String heroId, {
     required int amount,
-  }) =>
-      _serialize(trustedAccountId, () async {
-        final progress = await store.load(trustedAccountId);
-        final gained = progress.awardHeroExperience(heroId, amount);
-        await store.save(trustedAccountId, progress);
-        return gained;
-      });
+  }) => _serialize(trustedAccountId, () async {
+    final progress = await store.load(trustedAccountId);
+    final gained = progress.awardHeroExperience(heroId, amount);
+    await store.save(trustedAccountId, progress);
+    return gained;
+  });
 
   Future<T> _serialize<T>(
     String trustedAccountId,

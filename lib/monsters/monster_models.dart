@@ -28,13 +28,20 @@ class MonsterStats {
   final int purchaseCost;
 
   void validate() {
-    if (!maxHealth.isFinite || maxHealth <= 0 ||
-        !damage.isFinite || damage <= 0 ||
-        !moveSpeed.isFinite || moveSpeed <= 0 ||
-        !attackRange.isFinite || attackRange < 0 ||
-        attackCooldown.isNegative || attackCooldown == Duration.zero ||
+    if (!maxHealth.isFinite ||
+        maxHealth <= 0 ||
+        !damage.isFinite ||
+        damage <= 0 ||
+        !moveSpeed.isFinite ||
+        moveSpeed <= 0 ||
+        !attackRange.isFinite ||
+        attackRange < 0 ||
+        attackCooldown.isNegative ||
+        attackCooldown == Duration.zero ||
         purchaseCost < 0) {
-      throw ArgumentError('Monster stats must be finite and within valid ranges.');
+      throw ArgumentError(
+        'Monster stats must be finite and within valid ranges.',
+      );
     }
   }
 
@@ -49,7 +56,9 @@ class MonsterStats {
     }
     for (final value in [healthPerLevel, damagePerLevel, speedPerLevel]) {
       if (!value.isFinite || value < 0) {
-        throw ArgumentError('Upgrade growth values must be finite and non-negative.');
+        throw ArgumentError(
+          'Upgrade growth values must be finite and non-negative.',
+        );
       }
     }
     final steps = level - 1;
@@ -74,15 +83,19 @@ class MonsterDefinition {
 
 class MonsterCatalog {
   MonsterCatalog(Map<MonsterType, MonsterDefinition> definitions)
-      : _definitions = Map.unmodifiable(definitions) {
+    : _definitions = Map.unmodifiable(definitions) {
     if (_definitions.length != MonsterType.values.length ||
         MonsterType.values.any((type) => !_definitions.containsKey(type))) {
-      throw ArgumentError('Catalog must define exactly the four launch monsters.');
+      throw ArgumentError(
+        'Catalog must define exactly the four launch monsters.',
+      );
     }
     for (final type in MonsterType.values) {
       _definitions[type]!.baseStats.validate();
       if (_definitions[type]!.type != type) {
-        throw ArgumentError('Catalog key and monster definition type must match.');
+        throw ArgumentError(
+          'Catalog key and monster definition type must match.',
+        );
       }
     }
   }
@@ -107,7 +120,9 @@ class MonsterUnit {
     if (id.isEmpty || ownerId.isEmpty) {
       throw ArgumentError('Monster id and owner id cannot be empty.');
     }
-    if (!this.health.isFinite || this.health <= 0 || this.health > stats.maxHealth) {
+    if (!this.health.isFinite ||
+        this.health <= 0 ||
+        this.health > stats.maxHealth) {
       throw ArgumentError.value(health, 'health');
     }
     if (!positionX.isFinite || !positionY.isFinite) {
@@ -179,15 +194,21 @@ class MonsterTargeting {
     required Iterable<MonsterTarget> candidates,
     double maxDistance = double.infinity,
   }) {
-    if (ownerId.isEmpty || !fromX.isFinite || !fromY.isFinite ||
-        maxDistance < 0 || maxDistance.isNaN) {
+    if (ownerId.isEmpty ||
+        !fromX.isFinite ||
+        !fromY.isFinite ||
+        maxDistance < 0 ||
+        maxDistance.isNaN) {
       throw ArgumentError.value(maxDistance, 'maxDistance');
     }
     MonsterTarget? best;
     var bestDistanceSquared = maxDistance * maxDistance;
     for (final candidate in candidates) {
-      if (!candidate.isAlive || candidate.id.isEmpty ||
-          candidate.ownerId.isEmpty || candidate.ownerId == ownerId) continue;
+      if (!candidate.isAlive ||
+          candidate.id.isEmpty ||
+          candidate.ownerId.isEmpty ||
+          candidate.ownerId == ownerId)
+        continue;
       if (!candidate.x.isFinite || !candidate.y.isFinite) continue;
       // Castles are deliberately not a target kind: crystals gate castle damage.
       final dx = candidate.x - fromX;
@@ -217,25 +238,33 @@ class MonsterTargeting {
     );
     if (unit.order == MonsterOrder.advance) return nearest;
 
-    final crystals = snapshot.where((target) =>
-        target.kind == MonsterTargetKind.crystal &&
-        target.ownerId == unit.ownerId &&
-        target.id.isNotEmpty &&
-        target.isAlive &&
-        target.x.isFinite &&
-        target.y.isFinite).toList(growable: false);
+    final crystals = snapshot
+        .where(
+          (target) =>
+              target.kind == MonsterTargetKind.crystal &&
+              target.ownerId == unit.ownerId &&
+              target.id.isNotEmpty &&
+              target.isAlive &&
+              target.x.isFinite &&
+              target.y.isFinite,
+        )
+        .toList(growable: false);
     if (crystals.isEmpty) {
       return unit.order == MonsterOrder.defend ? null : nearest;
     }
 
-    final enemies = snapshot.where((target) =>
-        target.kind != MonsterTargetKind.crystal &&
-        target.ownerId.isNotEmpty &&
-        target.ownerId != unit.ownerId &&
-        target.id.isNotEmpty &&
-        target.isAlive &&
-        target.x.isFinite &&
-        target.y.isFinite).toList(growable: false);
+    final enemies = snapshot
+        .where(
+          (target) =>
+              target.kind != MonsterTargetKind.crystal &&
+              target.ownerId.isNotEmpty &&
+              target.ownerId != unit.ownerId &&
+              target.id.isNotEmpty &&
+              target.isAlive &&
+              target.x.isFinite &&
+              target.y.isFinite,
+        )
+        .toList(growable: false);
 
     MonsterTarget? threat;
     var bestPressure = double.infinity;
@@ -243,10 +272,16 @@ class MonsterTargeting {
     for (final enemy in enemies) {
       for (final crystal in crystals) {
         final enemyDistance = _distanceSquared(
-          enemy.x, enemy.y, crystal.x, crystal.y,
+          enemy.x,
+          enemy.y,
+          crystal.x,
+          crystal.y,
         );
         final unitDistance = _distanceSquared(
-          unit.positionX, unit.positionY, crystal.x, crystal.y,
+          unit.positionX,
+          unit.positionY,
+          crystal.x,
+          crystal.y,
         );
         // A defender already standing on the crystal still reacts when an
         // enemy enters its own attack radius around that crystal.
@@ -257,7 +292,10 @@ class MonsterTargeting {
         if (enemyDistance >= defenseThreshold) continue;
         final pressure = enemyDistance / mathMax(defenseThreshold, 1);
         final unitToEnemy = _distanceSquared(
-          unit.positionX, unit.positionY, enemy.x, enemy.y,
+          unit.positionX,
+          unit.positionY,
+          enemy.x,
+          enemy.y,
         );
         if (pressure < bestPressure ||
             (pressure == bestPressure && unitToEnemy < bestUnitDistance)) {
@@ -278,14 +316,20 @@ class MonsterTargeting {
     required Iterable<MonsterTarget> candidates,
   }) {
     if (ownerId.isEmpty || !fromX.isFinite || !fromY.isFinite) {
-      throw ArgumentError('Defensive targeting requires a valid owner and position.');
+      throw ArgumentError(
+        'Defensive targeting requires a valid owner and position.',
+      );
     }
     MonsterTarget? nearest;
     var nearestDistance = double.infinity;
     for (final target in candidates) {
       if (target.kind != MonsterTargetKind.crystal ||
-          target.id.isEmpty || target.ownerId != ownerId ||
-          !target.isAlive || !target.x.isFinite || !target.y.isFinite) continue;
+          target.id.isEmpty ||
+          target.ownerId != ownerId ||
+          !target.isAlive ||
+          !target.x.isFinite ||
+          !target.y.isFinite)
+        continue;
       final dx = target.x - fromX;
       final dy = target.y - fromY;
       final distance = dx * dx + dy * dy;

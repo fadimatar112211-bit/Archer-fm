@@ -4,11 +4,11 @@ import 'arena_map.dart';
 /// revealed once discovered). Uses a coarse grid so updates stay cheap.
 class ArenaFog {
   ArenaFog({this.cellSize = 4})
-      : columns = (ArenaMap.size / cellSize).ceil(),
-        _revealed = List<bool>.filled(
-            (ArenaMap.size / cellSize).ceil() *
-                (ArenaMap.size / cellSize).ceil(),
-            false);
+    : columns = (ArenaMap.size / cellSize).ceil(),
+      _revealed = List<bool>.filled(
+        (ArenaMap.size / cellSize).ceil() * (ArenaMap.size / cellSize).ceil(),
+        false,
+      );
 
   final int cellSize;
   final int columns;
@@ -32,9 +32,9 @@ class ArenaFog {
 
   /// World-space centre of a fog cell.
   (double, double) cellCenter(int col, int row) => (
-        -ArenaMap.halfExtent + (col + 0.5) * cellSize,
-        ArenaMap.halfExtent - (row + 0.5) * cellSize,
-      );
+    -ArenaMap.halfExtent + (col + 0.5) * cellSize,
+    ArenaMap.halfExtent - (row + 0.5) * cellSize,
+  );
 
   void reveal(double x, double y, double radius) {
     final reach = (radius / cellSize).ceil() + 1;

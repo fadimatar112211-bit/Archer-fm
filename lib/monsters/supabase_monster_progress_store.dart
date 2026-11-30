@@ -35,7 +35,9 @@ class SupabaseMonsterProgressStore implements MonsterProgressStore {
     final decoded = <String, Object?>{};
     for (final entry in data.entries) {
       if (entry.key is! String) {
-        throw const FormatException('Cloud monster progression keys must be strings.');
+        throw const FormatException(
+          'Cloud monster progression keys must be strings.',
+        );
       }
       decoded[entry.key as String] = entry.value;
     }
@@ -48,8 +50,8 @@ class SupabaseMonsterProgressStore implements MonsterProgressStore {
     String trustedAccountId,
     MonsterProgression progression,
   ) async {
-    final expectedRevision = _revisions[trustedAccountId] ??
-        await _readRevision(trustedAccountId);
+    final expectedRevision =
+        _revisions[trustedAccountId] ?? await _readRevision(trustedAccountId);
     final nextRevision = await client.saveProgression(
       rpc: 'save_monster_progress',
       trustedAccountId: trustedAccountId,
@@ -67,7 +69,9 @@ class SupabaseMonsterProgressStore implements MonsterProgressStore {
     if (row == null) return 0;
     final revision = row['revision'];
     if (revision is! num) {
-      throw const FormatException('Invalid cloud monster progression revision.');
+      throw const FormatException(
+        'Invalid cloud monster progression revision.',
+      );
     }
     return revision.toInt();
   }

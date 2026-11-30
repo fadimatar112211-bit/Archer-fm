@@ -32,14 +32,20 @@ void main() {
   test('local player keeps the chosen hero; bots take the others', () async {
     final match = await newMatch(hero: 'storm');
     expect(match.localHero.heroId, 'storm');
-    expect(match.heroes.map((h) => h.heroId).toSet(),
-        {'ranger', 'flame', 'shadow', 'storm'});
+    expect(match.heroes.map((h) => h.heroId).toSet(), {
+      'ranger',
+      'flame',
+      'shadow',
+      'storm',
+    });
   });
 
   test('unknown hero id is rejected', () async {
     final map = await ArenaMap.load();
-    expect(() => ArenaMatch(map: map, localHeroId: 'nobody'),
-        throwsArgumentError);
+    expect(
+      () => ArenaMatch(map: map, localHeroId: 'nobody'),
+      throwsArgumentError,
+    );
   });
 
   test('castle cannot be attacked directly', () async {
@@ -82,8 +88,7 @@ void main() {
     final match = await newMatch();
     match.scores['P1'] = 200;
     match.scores['P2'] = 200;
-    final p1Crystal =
-        match.map.crystals.firstWhere((c) => c.ownerId == 'P1');
+    final p1Crystal = match.map.crystals.firstWhere((c) => c.ownerId == 'P1');
     p1Crystal.applyDamage(p1Crystal.maxHealth);
     match.update(const Duration(minutes: 10));
     expect(match.winnerId, 'P2');
@@ -121,8 +126,7 @@ void main() {
     }
     match.update(const Duration(milliseconds: 50));
     final hero = match.localHero;
-    final target =
-        match.map.crystals.firstWhere((c) => c.ownerId == 'P2');
+    final target = match.map.crystals.firstWhere((c) => c.ownerId == 'P2');
     target.health = 1;
     hero.x = target.x;
     hero.y = target.y - 1.5;
@@ -135,14 +139,18 @@ void main() {
     expect(ArenaMatch.allowedDurationsMinutes, [10, 20, 30, 45, 60]);
   });
 
-  test('equipped gear raises the local hero health and damage only',
-      () async {
+  test('equipped gear raises the local hero health and damage only', () async {
     final map = await ArenaMap.load();
     final match = ArenaMatch(
-        map: map, localGearHealth: 120, localGearAttack: 20);
+      map: map,
+      localGearHealth: 120,
+      localGearAttack: 20,
+    );
     expect(match.localHero.maxHealth, match.heroes[1].maxHealth + 120);
     expect(match.localHero.health, match.localHero.maxHealth);
-    expect(match.damageScale(match.localHero),
-        closeTo(match.damageScale(match.heroes[1]) + 0.2, 1e-9));
+    expect(
+      match.damageScale(match.localHero),
+      closeTo(match.damageScale(match.heroes[1]) + 0.2, 1e-9),
+    );
   });
 }

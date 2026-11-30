@@ -42,7 +42,9 @@ class _MatchmakingScreenState extends State<MatchmakingScreen> {
   Future<void> _start() async {
     try {
       await _s.joinMatchmaking(
-          durationMinutes: _minutes, serverUrl: widget.serverUrl);
+        durationMinutes: _minutes,
+        serverUrl: widget.serverUrl,
+      );
     } catch (error) {
       setState(() => _status = SocialService.describe(error));
       return;
@@ -74,7 +76,9 @@ class _MatchmakingScreenState extends State<MatchmakingScreen> {
       if (!status.inQueue) {
         // Refresh after the row expired (e.g. app was in background).
         await _s.joinMatchmaking(
-            durationMinutes: _minutes, serverUrl: widget.serverUrl);
+          durationMinutes: _minutes,
+          serverUrl: widget.serverUrl,
+        );
         return;
       }
     } catch (error) {
@@ -83,29 +87,35 @@ class _MatchmakingScreenState extends State<MatchmakingScreen> {
     }
     if (!mounted) return;
     if (!status.grouped) {
-      setState(() => _status =
-          'في الانتظار: ${status.waiting} من 4 لاعبين لمباراة $_minutes دقيقة');
+      setState(
+        () => _status =
+            'في الانتظار: ${status.waiting} من 4 لاعبين لمباراة $_minutes دقيقة',
+      );
       return;
     }
     if (status.isHost) {
-      _open(MatchLoadoutScreen(
-        initialServerUrl: widget.serverUrl,
-        initialDurationMinutes: _minutes,
-        social: _s,
-        onRoomCreated: (code) async {
-          await _s.publishRoom(code).catchError((_) {});
-          await _s.leaveMatchmaking().catchError((_) {});
-        },
-      ));
+      _open(
+        MatchLoadoutScreen(
+          initialServerUrl: widget.serverUrl,
+          initialDurationMinutes: _minutes,
+          social: _s,
+          onRoomCreated: (code) async {
+            await _s.publishRoom(code).catchError((_) {});
+            await _s.leaveMatchmaking().catchError((_) {});
+          },
+        ),
+      );
       setState(() => _status = 'وُجدت مباراة! أنشئ الغرفة الآن');
     } else if (status.roomCode != null) {
       await _s.leaveMatchmaking().catchError((_) {});
-      _open(MatchLoadoutScreen(
-        initialServerUrl: status.serverUrl ?? widget.serverUrl,
-        initialRoomCode: status.roomCode,
-        initialDurationMinutes: _minutes,
-        social: _s,
-      ));
+      _open(
+        MatchLoadoutScreen(
+          initialServerUrl: status.serverUrl ?? widget.serverUrl,
+          initialRoomCode: status.roomCode,
+          initialDurationMinutes: _minutes,
+          social: _s,
+        ),
+      );
       setState(() => _status = 'وُجدت مباراة! اضغط انضمام');
     } else {
       setState(() => _status = 'وُجدت مباراة، بانتظار المضيف لإنشاء الغرفة…');
@@ -144,8 +154,9 @@ class _MatchmakingScreenState extends State<MatchmakingScreen> {
                     key: ValueKey('mm-duration-$m'),
                     selected: _minutes == m,
                     label: Text('$m دقيقة'),
-                    onSelected:
-                        _searching ? null : (_) => setState(() => _minutes = m),
+                    onSelected: _searching
+                        ? null
+                        : (_) => setState(() => _minutes = m),
                   ),
               ],
             ),

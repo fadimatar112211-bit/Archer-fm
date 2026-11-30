@@ -123,5 +123,4 @@ void main() {
       ['monster-near', 'crystal-middle', 'hero_p2', 'monster-far'],
     );
   });
-
 }

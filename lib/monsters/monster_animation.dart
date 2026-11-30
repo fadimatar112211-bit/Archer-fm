@@ -13,9 +13,9 @@ class MonsterSpriteSheet {
     required this.frameCount,
     this.frameDuration = const Duration(milliseconds: 110),
     this.loop = true,
-  })  : assert(frameWidth > 0),
-        assert(frameHeight > 0),
-        assert(frameCount > 0);
+  }) : assert(frameWidth > 0),
+       assert(frameHeight > 0),
+       assert(frameCount > 0);
 
   final String asset;
   final int frameWidth;
@@ -89,7 +89,12 @@ class MonsterAnimationController {
     final death = deathSheet;
     if (death != null) _validateSheet(death, 'deathSheet');
     if (idleFrame < 0 || idleFrame >= walkSheet.frameCount) {
-      throw RangeError.range(idleFrame, 0, walkSheet.frameCount - 1, 'idleFrame');
+      throw RangeError.range(
+        idleFrame,
+        0,
+        walkSheet.frameCount - 1,
+        'idleFrame',
+      );
     }
   }
 

@@ -12,12 +12,12 @@ class FogOfWar {
     required this.worldWidth,
     required this.worldHeight,
     this.cell = fogCellSize,
-  })  : cols = (worldWidth / cell).ceil(),
-        rows = (worldHeight / cell).ceil(),
-        _revealed = List<bool>.filled(
-          (worldWidth / cell).ceil() * (worldHeight / cell).ceil(),
-          false,
-        );
+  }) : cols = (worldWidth / cell).ceil(),
+       rows = (worldHeight / cell).ceil(),
+       _revealed = List<bool>.filled(
+         (worldWidth / cell).ceil() * (worldHeight / cell).ceil(),
+         false,
+       );
 
   final double worldWidth;
   final double worldHeight;
@@ -41,10 +41,7 @@ class FogOfWar {
     final radiusSquared = radius * radius;
     for (var row = minRow; row <= maxRow; row++) {
       for (var col = minCol; col <= maxCol; col++) {
-        final cellCenter = Offset(
-          (col + 0.5) * cell,
-          (row + 0.5) * cell,
-        );
+        final cellCenter = Offset((col + 0.5) * cell, (row + 0.5) * cell);
         if ((cellCenter - center).distanceSquared <= radiusSquared) {
           _revealed[row * cols + col] = true;
         }
@@ -58,8 +55,7 @@ class FogOfWar {
     return cellRevealed(col, row);
   }
 
-  int get revealedCellCount =>
-      _revealed.where((revealed) => revealed).length;
+  int get revealedCellCount => _revealed.where((revealed) => revealed).length;
 
   double get revealedFraction {
     if (_revealed.isEmpty) return 0;
@@ -74,11 +70,9 @@ class FogOfWar {
   /// it only walks the visible slice of a large map.
   Iterable<Rect> hiddenCellsIn(Rect view) sync* {
     final minCol = math.max(0, (view.left / cell).floor());
-    final maxCol =
-        math.min(cols - 1, ((view.right - 0.01) / cell).floor());
+    final maxCol = math.min(cols - 1, ((view.right - 0.01) / cell).floor());
     final minRow = math.max(0, (view.top / cell).floor());
-    final maxRow =
-        math.min(rows - 1, ((view.bottom - 0.01) / cell).floor());
+    final maxRow = math.min(rows - 1, ((view.bottom - 0.01) / cell).floor());
     for (var row = minRow; row <= maxRow; row++) {
       for (var col = minCol; col <= maxCol; col++) {
         if (!cellRevealed(col, row)) yield cellRect(col, row);

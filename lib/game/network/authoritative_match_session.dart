@@ -14,9 +14,12 @@ import '../../monsters/monster_army.dart';
 import '../../monsters/monster_progression.dart';
 import 'websocket_game_host.dart';
 
-typedef AccountHeroProgressLoader = Future<HeroProgress> Function(String accountId);
-typedef AccountMonsterProgressionLoader =
-    Future<MonsterProgression> Function(String accountId);
+typedef AccountHeroProgressLoader = Future<HeroProgress> Function(
+  String accountId,
+);
+typedef AccountMonsterProgressionLoader = Future<MonsterProgression> Function(
+  String accountId,
+);
 
 typedef MatchSettlementHandler = Future<void> Function({
   required String matchId,
@@ -31,7 +34,9 @@ typedef MatchSettlementHandler = Future<void> Function({
 /// forfeit. Scores and crystal counts are updated only through trusted
 /// server-side methods called by the authoritative combat/castle systems.
 class AuthoritativeMatchSession
-    implements PlayerScopedSnapshotSession, AccountBoundGameServerSession,
+    implements
+        PlayerScopedSnapshotSession,
+        AccountBoundGameServerSession,
         AccountProvisioningGameServerSession {
   AuthoritativeMatchSession({
     required this.code,
@@ -46,17 +51,17 @@ class AuthoritativeMatchSession
     void Function(Object error)? onMatchSettlementError,
     AccountHeroProgressLoader? loadAccountHeroProgress,
     AccountMonsterProgressionLoader? loadAccountMonsterProgression,
-  })  : _loadAccountHeroProgress = loadAccountHeroProgress,
-        _loadAccountMonsterProgression = loadAccountMonsterProgression,
-        _onMatchSettlement = onMatchSettlement,
-        _onMatchSettlementError = onMatchSettlementError,
-        _mapFactory = mapFactory,
-        _combatConfiguration = combatConfiguration,
-        duration = MatchDuration.fromMinutes(durationMinutes),
-        _random = random ?? Random.secure(),
-        _canUseWeapon = canUseWeapon,
-        _heroLevelForPlayer = heroLevelForPlayer,
-        _weaponUpgradeLevelForPlayer = weaponUpgradeLevelForPlayer;
+  }) : _loadAccountHeroProgress = loadAccountHeroProgress,
+       _loadAccountMonsterProgression = loadAccountMonsterProgression,
+       _onMatchSettlement = onMatchSettlement,
+       _onMatchSettlementError = onMatchSettlementError,
+       _mapFactory = mapFactory,
+       _combatConfiguration = combatConfiguration,
+       duration = MatchDuration.fromMinutes(durationMinutes),
+       _random = random ?? Random.secure(),
+       _canUseWeapon = canUseWeapon,
+       _heroLevelForPlayer = heroLevelForPlayer,
+       _weaponUpgradeLevelForPlayer = weaponUpgradeLevelForPlayer;
 
   /// Creates the production-style room factory with an explicitly supplied
   /// approved combat catalog and tuning. No provisional balance is selected
@@ -73,18 +78,18 @@ class AuthoritativeMatchSession
     AccountMonsterProgressionLoader? loadAccountMonsterProgression,
   }) {
     return (roomCode, message) => AuthoritativeMatchSession.fromCreateMessage(
-          roomCode,
-          message,
-          canUseWeapon: canUseWeapon,
-          heroLevelForPlayer: heroLevelForPlayer,
-          weaponUpgradeLevelForPlayer: weaponUpgradeLevelForPlayer,
-          mapFactory: mapFactory,
-          combatConfiguration: combatConfiguration,
-          onMatchSettlement: onMatchSettlement,
-          onMatchSettlementError: onMatchSettlementError,
-          loadAccountHeroProgress: loadAccountHeroProgress,
-          loadAccountMonsterProgression: loadAccountMonsterProgression,
-        );
+      roomCode,
+      message,
+      canUseWeapon: canUseWeapon,
+      heroLevelForPlayer: heroLevelForPlayer,
+      weaponUpgradeLevelForPlayer: weaponUpgradeLevelForPlayer,
+      mapFactory: mapFactory,
+      combatConfiguration: combatConfiguration,
+      onMatchSettlement: onMatchSettlement,
+      onMatchSettlementError: onMatchSettlementError,
+      loadAccountHeroProgress: loadAccountHeroProgress,
+      loadAccountMonsterProgression: loadAccountMonsterProgression,
+    );
   }
 
   factory AuthoritativeMatchSession.fromCreateMessage(
@@ -140,12 +145,14 @@ class AuthoritativeMatchSession
   int _worldNowMs = 0;
   final Random _random;
   final bool Function(String playerId, String weaponId)? _canUseWeapon;
+
   /// Server-only lookup. The callback must resolve the authenticated account
   /// from trusted connection context; never accept account IDs from messages.
   final int Function(String playerId, String heroId)? _heroLevelForPlayer;
+
   /// Trusted account lookup; never populated from a client message.
   final int Function(String playerId, String weaponId)?
-      _weaponUpgradeLevelForPlayer;
+  _weaponUpgradeLevelForPlayer;
   final List<_MatchPlayer> _players = [];
   MatchRulesEngine? _rules;
   int _nextPlayerNumber = 1;
@@ -278,7 +285,8 @@ class AuthoritativeMatchSession
         }
         final isStartingWeapon = hero.single.weapons.first.id == weaponId;
         final accountProgress = _accountHeroProgress[current.id];
-        final ownsWeapon = accountProgress?.ownsWeapon(weaponId) ??
+        final ownsWeapon =
+            accountProgress?.ownsWeapon(weaponId) ??
             (_canUseWeapon?.call(current.id, weaponId) ?? false);
         if (!isStartingWeapon && !ownsWeapon) {
           return 'weapon_locked';
@@ -295,7 +303,9 @@ class AuthoritativeMatchSession
           if (entry.key is! String || entry.value is! int) {
             return 'invalid_army_selection';
           }
-          final type = MonsterType.values.where((item) => item.name == entry.key);
+          final type = MonsterType.values.where(
+            (item) => item.name == entry.key,
+          );
           if (type.isEmpty || (entry.value as int) < 0) {
             return 'invalid_army_selection';
           }
@@ -310,7 +320,9 @@ class AuthoritativeMatchSession
       case 'start':
         if (_rules != null) return 'match_already_started';
         if (_players.length != 4) return 'need_four_players';
-        if (_players.any((item) => item.heroId == null || item.weaponId == null)) {
+        if (_players.any(
+          (item) => item.heroId == null || item.weaponId == null,
+        )) {
           return 'all_players_must_select';
         }
         if (_combatConfiguration != null &&
@@ -332,12 +344,11 @@ class AuthoritativeMatchSession
                     (hero) => hero.id.name == item.heroId,
                   ),
               },
-              weaponIds: {
-                for (final item in _players) item.id: item.weaponId!,
-              },
+              weaponIds: {for (final item in _players) item.id: item.weaponId!},
               heroLevels: {
                 for (final item in _players)
-                  item.id: _accountHeroProgress[item.id]?.heroLevel(item.heroId!) ??
+                  item.id:
+                      _accountHeroProgress[item.id]?.heroLevel(item.heroId!) ??
                       _heroLevelForPlayer?.call(item.id, item.heroId!) ??
                       1,
               },
@@ -354,8 +365,14 @@ class AuthoritativeMatchSession
                     }),
               weaponUpgradeLevels: {
                 for (final item in _players)
-                  item.id: _accountHeroProgress[item.id]?.weaponLevel(item.weaponId!) ??
-                      _weaponUpgradeLevelForPlayer?.call(item.id, item.weaponId!) ??
+                  item.id:
+                      _accountHeroProgress[item.id]?.weaponLevel(
+                        item.weaponId!,
+                      ) ??
+                      _weaponUpgradeLevelForPlayer?.call(
+                        item.id,
+                        item.weaponId!,
+                      ) ??
                       0,
               },
               onKill: (playerId, targetKind) {
@@ -386,7 +403,8 @@ class AuthoritativeMatchSession
         return null;
       case 'forfeit':
         final rules = _rules;
-        if (rules == null || rules.phase != MatchPhase.running) return 'match_not_running';
+        if (rules == null || rules.phase != MatchPhase.running)
+          return 'match_not_running';
         final result = rules.forfeit(current.id);
         if (result.accepted) _queueFinishedSettlements();
         return result.accepted ? null : 'forfeit_rejected';
@@ -396,9 +414,12 @@ class AuthoritativeMatchSession
         final dx = message['dx'];
         final dy = message['dy'];
         if (authority == null) return 'combat_not_configured';
-        if (dx is! num || dy is! num ||
-            !dx.toDouble().isFinite || !dy.toDouble().isFinite ||
-            dx.toDouble() * dx.toDouble() + dy.toDouble() * dy.toDouble() > 1.000002) {
+        if (dx is! num ||
+            dy is! num ||
+            !dx.toDouble().isFinite ||
+            !dy.toDouble().isFinite ||
+            dx.toDouble() * dx.toDouble() + dy.toDouble() * dy.toDouble() >
+                1.000002) {
           return 'invalid_movement';
         }
         current.moveX = dx.toDouble();
@@ -441,7 +462,9 @@ class AuthoritativeMatchSession
         final typeName = message['monsterType'];
         if (authority == null) return 'combat_not_configured';
         if (typeName is! String) return 'invalid_monster_type';
-        final matches = MonsterType.values.where((type) => type.name == typeName);
+        final matches = MonsterType.values.where(
+          (type) => type.name == typeName,
+        );
         if (matches.isEmpty) return 'invalid_monster_type';
         final purchase = authority.purchaseMonster(current.id, matches.single);
         if (purchase == null) return 'purchase_rejected';
@@ -455,8 +478,10 @@ class AuthoritativeMatchSession
         if (_rules?.phase != MatchPhase.running) return 'match_not_running';
         final x = message['x'];
         final y = message['y'];
-        if (x is! num || y is! num ||
-            !x.toDouble().isFinite || !y.toDouble().isFinite) {
+        if (x is! num ||
+            y is! num ||
+            !x.toDouble().isFinite ||
+            !y.toDouble().isFinite) {
           return 'invalid_rebuild_position';
         }
         // The owner is always the authenticated connection's server-side
@@ -504,7 +529,11 @@ class AuthoritativeMatchSession
   }
 
   /// Server-authoritative movement through map collision and terrain rules.
-  Offset? movePlayer(String playerId, Offset desiredDelta, {double radius = 18}) {
+  Offset? movePlayer(
+    String playerId,
+    Offset desiredDelta, {
+    double radius = 18,
+  }) {
     final rules = _rules;
     final matchWorld = world;
     if (rules?.phase != MatchPhase.running || matchWorld == null) return null;
@@ -527,7 +556,9 @@ class AuthoritativeMatchSession
       crystalId: crystalId,
       amount: amount,
     );
-    if (result.accepted && result.ownerId != null && result.livingCrystals != null) {
+    if (result.accepted &&
+        result.ownerId != null &&
+        result.livingCrystals != null) {
       rules!.setLivingCrystals(result.ownerId!, result.livingCrystals!);
       _queueFinishedSettlements();
     }
@@ -543,7 +574,10 @@ class AuthoritativeMatchSession
     if (rules?.phase != MatchPhase.running || matchWorld == null) {
       return CrystalRebuildResult.blocked;
     }
-    final result = matchWorld.rebuildCrystal(ownerId: ownerId, position: position);
+    final result = matchWorld.rebuildCrystal(
+      ownerId: ownerId,
+      position: position,
+    );
     if (result == CrystalRebuildResult.ok) {
       rules!.setLivingCrystals(ownerId, matchWorld.livingCrystals(ownerId));
       _queueFinishedSettlements();
@@ -572,7 +606,8 @@ class AuthoritativeMatchSession
     final authority = combat;
     if (authority != null) {
       for (final player in _players) {
-        if (!player.connected || (player.moveX == 0 && player.moveY == 0)) continue;
+        if (!player.connected || (player.moveX == 0 && player.moveY == 0))
+          continue;
         try {
           authority.moveHero(
             player.id,
@@ -610,8 +645,8 @@ class AuthoritativeMatchSession
       'durationMinutes': duration.minutes,
       'phase': rules?.phase.name ?? MatchPhase.waiting.name,
       'elapsedMs': rules?.elapsed.inMilliseconds ?? 0,
-      'remainingMs': rules?.remaining.inMilliseconds ??
-          duration.duration.inMilliseconds,
+      'remainingMs':
+          rules?.remaining.inMilliseconds ?? duration.duration.inMilliseconds,
       'players': [
         for (final player in _players)
           {
@@ -626,7 +661,8 @@ class AuthoritativeMatchSession
               },
             if (player.lastCombatAction != null)
               'lastCombatAction': player.lastCombatAction,
-            if (player.lastPurchase != null) 'lastPurchase': player.lastPurchase,
+            if (player.lastPurchase != null)
+              'lastPurchase': player.lastPurchase,
             if (player.lastRebuild != null) 'lastRebuild': player.lastRebuild,
           },
       ],
@@ -656,18 +692,22 @@ class AuthoritativeMatchSession
                 'maxHealth': entry.value.maxHealth,
                 'level': entry.value.level,
                 'isAlive': entry.value.isAlive,
-                'respawnRemainingMs': entry.value.respawnRemaining.inMilliseconds,
-                'protectionRemainingMs': entry.value.protectionRemaining.inMilliseconds,
+                'respawnRemainingMs':
+                    entry.value.respawnRemaining.inMilliseconds,
+                'protectionRemainingMs':
+                    entry.value.protectionRemaining.inMilliseconds,
                 'weaponId': entry.value.combat.selectedWeapon.id,
                 'comboIndex': entry.value.combat.comboIndex,
-                'attackCooldownMs': entry.value.combat.attackCooldownRemainingMs,
+                'attackCooldownMs':
+                    entry.value.combat.attackCooldownRemainingMs,
                 'energy': entry.value.combat.energy,
                 'maxEnergy': entry.value.combat.maxEnergy,
                 'ultimateCooldowns': entry.value.combat.ultimateCooldowns,
               },
           },
           'monsterProgression': {
-            for (final entry in matchCombat.configuration.monsterProgressionByPlayer.entries)
+            for (final entry
+                in matchCombat.configuration.monsterProgressionByPlayer.entries)
               entry.key: entry.value.toSaveData(),
           },
           'monsters': [
@@ -694,10 +734,15 @@ class AuthoritativeMatchSession
               },
           ],
           'projectiles': [
-            for (final projectile in matchCombat.monsters.projectileManager.active)
-              {'id': projectile.id, 'ownerId': projectile.ownerId,
-               'targetId': projectile.targetId, 'x': projectile.positionX,
-               'y': projectile.positionY},
+            for (final projectile
+                in matchCombat.monsters.projectileManager.active)
+              {
+                'id': projectile.id,
+                'ownerId': projectile.ownerId,
+                'targetId': projectile.targetId,
+                'x': projectile.positionX,
+                'y': projectile.positionY,
+              },
           ],
         },
       if (world case final matchWorld?)
@@ -878,8 +923,9 @@ class AuthoritativeMatchSession
     final heroes = combatData['heroes'];
     if (heroes is Map) {
       final scopedHeroes = Map<String, Object?>.from(heroes);
-      scopedHeroes.removeWhere((id, _) =>
-          id != player.id && !scopedPositions.containsKey(id));
+      scopedHeroes.removeWhere(
+        (id, _) => id != player.id && !scopedPositions.containsKey(id),
+      );
       scopedCombat['heroes'] = scopedHeroes;
     }
     final monsters = combatData['monsters'];
@@ -889,13 +935,11 @@ class AuthoritativeMatchSession
     final dying = combatData['dyingMonsters'];
     if (dying is List) {
       // Dying entries have no position; expose only the recipient's own units.
-      scopedCombat['dyingMonsters'] =
-          dying.where(visibleToPlayer).toList();
+      scopedCombat['dyingMonsters'] = dying.where(visibleToPlayer).toList();
     }
     final projectiles = combatData['projectiles'];
     if (projectiles is List) {
-      scopedCombat['projectiles'] =
-          projectiles.where(visibleToPlayer).toList();
+      scopedCombat['projectiles'] = projectiles.where(visibleToPlayer).toList();
     }
     result['combat'] = scopedCombat;
     final accountProgress = _accountHeroProgress[player.id];

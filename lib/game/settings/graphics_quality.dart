@@ -6,10 +6,10 @@ enum GraphicsQuality { auto, high, low }
 
 extension GraphicsQualityText on GraphicsQuality {
   String get nameAr => const {
-        GraphicsQuality.auto: 'تلقائي',
-        GraphicsQuality.high: 'عالية',
-        GraphicsQuality.low: 'منخفضة',
-      }[this]!;
+    GraphicsQuality.auto: 'تلقائي',
+    GraphicsQuality.high: 'عالية',
+    GraphicsQuality.low: 'منخفضة',
+  }[this]!;
 }
 
 class GraphicsSettings {
@@ -28,7 +28,7 @@ class GraphicsSettings {
       final name = prefs.getString(_key);
       quality =
           GraphicsQuality.values.where((q) => q.name == name).firstOrNull ??
-              GraphicsQuality.auto;
+          GraphicsQuality.auto;
     } catch (error) {
       debugPrint('Graphics settings unavailable: $error');
     }
@@ -50,10 +50,10 @@ class AdaptiveQuality {
   bool _autoLow = false;
 
   bool get isLow => switch (GraphicsSettings.quality) {
-        GraphicsQuality.low => true,
-        GraphicsQuality.high => false,
-        GraphicsQuality.auto => _autoLow,
-      };
+    GraphicsQuality.low => true,
+    GraphicsQuality.high => false,
+    GraphicsQuality.auto => _autoLow,
+  };
 
   void addFrame(double seconds) {
     if (!seconds.isFinite || seconds <= 0) return;

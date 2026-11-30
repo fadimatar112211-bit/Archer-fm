@@ -37,6 +37,7 @@ class GameClient {
   /// Production identity must come from the account/authentication service.
   String? profileKey;
   final void Function(String key)? onProfile;
+
   /// Supplies a fresh Supabase access token for each socket handshake,
   /// including reconnects. Omit only for local development hosts.
   final Future<String?> Function()? accessTokenProvider;
@@ -80,10 +81,7 @@ class GameClient {
     if (_state == value || _disposed) return;
     _state = value;
     _states.add(value);
-    _messages.add({
-      'type': 'connection',
-      'state': value.name,
-    });
+    _messages.add({'type': 'connection', 'state': value.name});
   }
 
   Future<void> create({int durationMinutes = 30}) {
@@ -96,28 +94,26 @@ class GameClient {
   }
 
   Future<void> join(String code) => _open({
-        'type': 'join',
-        'code': code,
-        if (profileKey != null) 'profile': profileKey,
-      });
+    'type': 'join',
+    'code': code,
+    if (profileKey != null) 'profile': profileKey,
+  });
 
   Future<void> resume(String code, String token) {
     _roomCode = code;
     _resumeToken = token;
-    return _open({
-      'type': 'resume',
-      'code': code,
-      'token': token,
-    });
+    return _open({'type': 'resume', 'code': code, 'token': token});
   }
 
   Future<void> _open(Map<String, Object?> hello) async {
     if (_disposed || _connecting) return;
     _reconnectTimer?.cancel();
     _connecting = true;
-    _setState(_retryAttempt == 0
-        ? GameConnectionState.connecting
-        : GameConnectionState.reconnecting);
+    _setState(
+      _retryAttempt == 0
+          ? GameConnectionState.connecting
+          : GameConnectionState.reconnecting,
+    );
 
     WebSocket? socket;
     try {
@@ -188,7 +184,8 @@ class GameClient {
         final token = _resumeToken;
         if (code != null && token != null) onSession?.call(code, token);
         for (final pending in _pendingReliable.values.toList()) {
-          if (identical(source, _socket) && source.readyState == WebSocket.open) {
+          if (identical(source, _socket) &&
+              source.readyState == WebSocket.open) {
             source.add(jsonEncode(pending));
           }
         }
@@ -234,7 +231,10 @@ class GameClient {
         : Duration(seconds: seconds);
     if (_retryAttempt < 10) _retryAttempt++;
     _reconnectTimer = Timer(delay, () {
-      if (!_disposed && !_connecting && _roomCode != null && _resumeToken != null) {
+      if (!_disposed &&
+          !_connecting &&
+          _roomCode != null &&
+          _resumeToken != null) {
         resume(_roomCode!, _resumeToken!);
       }
     });

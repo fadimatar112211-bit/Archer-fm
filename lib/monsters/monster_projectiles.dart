@@ -23,15 +23,20 @@ class MonsterProjectile {
     required double projectileSpeed,
     required this.positionX,
     required this.positionY,
-  })  : ownerId = source.ownerId,
-        sourceMonsterId = source.id,
-        speed = projectileSpeed,
-        damage = source.stats.damage {
-    if (id.isEmpty || targetId.isEmpty || !source.isAlive ||
+  }) : ownerId = source.ownerId,
+       sourceMonsterId = source.id,
+       speed = projectileSpeed,
+       damage = source.stats.damage {
+    if (id.isEmpty ||
+        targetId.isEmpty ||
+        !source.isAlive ||
         source.type != MonsterType.bogMonster ||
-        !positionX.isFinite || !positionY.isFinite ||
-        !speed.isFinite || speed <= 0 ||
-        !damage.isFinite || damage <= 0) {
+        !positionX.isFinite ||
+        !positionY.isFinite ||
+        !speed.isFinite ||
+        speed <= 0 ||
+        !damage.isFinite ||
+        damage <= 0) {
       throw ArgumentError('Invalid ranged projectile source or parameters.');
     }
   }
@@ -95,8 +100,8 @@ class MonsterProjectile {
       return MonsterProjectileResult.hit;
     }
 
-    final step = speed * elapsed.inMicroseconds /
-        Duration.microsecondsPerSecond;
+    final step =
+        speed * elapsed.inMicroseconds / Duration.microsecondsPerSecond;
     if (step >= distance) {
       positionX = targetX;
       positionY = targetY;

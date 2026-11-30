@@ -31,7 +31,9 @@ class MatchStatusEffectSpec {
         type == MatchStatusEffectType.poison;
     if (damageOverTime) {
       if (tickInterval <= Duration.zero || damagePerTick <= 0) {
-        throw ArgumentError('Burn and poison require positive tick damage and interval.');
+        throw ArgumentError(
+          'Burn and poison require positive tick damage and interval.',
+        );
       }
     } else if (damagePerTick != 0 || tickInterval != Duration.zero) {
       throw ArgumentError('Control effects cannot deal periodic damage.');
@@ -39,7 +41,9 @@ class MatchStatusEffectSpec {
     if ((type == MatchStatusEffectType.freeze ||
             type == MatchStatusEffectType.stun) &&
         movementMultiplier != 1) {
-      throw ArgumentError('Freeze and stun disable actions; movement multiplier must remain 1.');
+      throw ArgumentError(
+        'Freeze and stun disable actions; movement multiplier must remain 1.',
+      );
     }
   }
 }
@@ -76,8 +80,7 @@ class MatchStatusEffectRuntime {
     return multiplier;
   }
 
-  Set<MatchStatusEffectType> get activeTypes =>
-      Set.unmodifiable(_active.keys);
+  Set<MatchStatusEffectType> get activeTypes => Set.unmodifiable(_active.keys);
 
   void apply({
     required String sourcePlayerId,
@@ -107,8 +110,8 @@ class MatchStatusEffectRuntime {
         damagePerTick: spec.damagePerTick > existing.spec.damagePerTick
             ? spec.damagePerTick
             : existing.spec.damagePerTick,
-        movementMultiplier: spec.movementMultiplier <
-                existing.spec.movementMultiplier
+        movementMultiplier:
+            spec.movementMultiplier < existing.spec.movementMultiplier
             ? spec.movementMultiplier
             : existing.spec.movementMultiplier,
       );
@@ -134,11 +137,13 @@ class MatchStatusEffectRuntime {
       if (active.spec.damagePerTick > 0) {
         active.untilNextTick -= consumed;
         while (active.untilNextTick <= Duration.zero) {
-          damage.add(MatchStatusEffectDamage(
-            sourcePlayerId: active.sourcePlayerId,
-            type: active.spec.type,
-            amount: active.spec.damagePerTick,
-          ));
+          damage.add(
+            MatchStatusEffectDamage(
+              sourcePlayerId: active.sourcePlayerId,
+              type: active.spec.type,
+              amount: active.spec.damagePerTick,
+            ),
+          );
           active.untilNextTick += active.spec.tickInterval;
         }
       }
@@ -151,11 +156,9 @@ class MatchStatusEffectRuntime {
 }
 
 class _ActiveMatchStatusEffect {
-  _ActiveMatchStatusEffect({
-    required this.sourcePlayerId,
-    required this.spec,
-  })  : remaining = spec.duration,
-        untilNextTick = spec.tickInterval;
+  _ActiveMatchStatusEffect({required this.sourcePlayerId, required this.spec})
+    : remaining = spec.duration,
+      untilNextTick = spec.tickInterval;
 
   String sourcePlayerId;
   MatchStatusEffectSpec spec;

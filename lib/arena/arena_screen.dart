@@ -126,13 +126,15 @@ class _ArenaScreenState extends State<ArenaScreen>
     final score = match.scoreOf(match.localHero.ownerId);
     try {
       final hero = match.localHero;
-      final reward = await InventoryController.instance.mutate((inv) =>
-          inv.grantMatchReward(
-              score: score,
-              won: won,
-              heroId: hero.heroId,
-              heroXpEarned: hero.xp,
-              chestsFound: match.chestsCollected[hero.ownerId] ?? 0));
+      final reward = await InventoryController.instance.mutate(
+        (inv) => inv.grantMatchReward(
+          score: score,
+          won: won,
+          heroId: hero.heroId,
+          heroXpEarned: hero.xp,
+          chestsFound: match.chestsCollected[hero.ownerId] ?? 0,
+        ),
+      );
       if (mounted) setState(() => _reward = reward);
     } catch (error) {
       debugPrint('Match reward failed: $error');
@@ -172,9 +174,12 @@ class _ArenaScreenState extends State<ArenaScreen>
             ? (sound) => GameAudio.instance.effect(sound)
             : (_) {};
         hero.onStrike = (step) => match.attackWithHero(state, step: step);
-        hero.load().then((_) {
-          if (mounted) setState(() {});
-        }).catchError((_) {});
+        hero
+            .load()
+            .then((_) {
+              if (mounted) setState(() {});
+            })
+            .catchError((_) {});
         _heroes[state.id] = hero;
       }
       if (!mounted) return;
@@ -224,8 +229,12 @@ class _ArenaScreenState extends State<ArenaScreen>
 
     if (_stickActive) {
       final worldDirection = ArenaCamera.screenVectorToWorld(_stick);
-      match.moveHeroBy(match.localHero, worldDirection.dx, worldDirection.dy,
-          Duration(microseconds: (dt * 1e6).round()));
+      match.moveHeroBy(
+        match.localHero,
+        worldDirection.dx,
+        worldDirection.dy,
+        Duration(microseconds: (dt * 1e6).round()),
+      );
     }
     _attackCooldown = math.max(0, _attackCooldown - dt);
 
@@ -255,7 +264,8 @@ class _ArenaScreenState extends State<ArenaScreen>
       }
       _lastHeroHealth[state.id] = state.health;
       final prev = _lastHeroPositions[state.id];
-      final moving = state.isAlive &&
+      final moving =
+          state.isAlive &&
           prev != null &&
           ((state.x - prev.$1).abs() + (state.y - prev.$2).abs()) > 0.002;
       _lastHeroPositions[state.id] = (state.x, state.y);
@@ -372,14 +382,17 @@ class _ArenaScreenState extends State<ArenaScreen>
         }
       }
     };
-    view.load().then((_) {
-      if (mounted) setState(() {});
-    }).catchError((Object error, StackTrace stackTrace) {
-      // Keep the unit visible through the painter's silhouette fallback.
-      // Report failures so broken bundles are diagnosable from Android logs.
-      debugPrint('Monster 3D asset load failed: $error');
-      if (mounted) setState(() {});
-    });
+    view
+        .load()
+        .then((_) {
+          if (mounted) setState(() {});
+        })
+        .catchError((Object error, StackTrace stackTrace) {
+          // Keep the unit visible through the painter's silhouette fallback.
+          // Report failures so broken bundles are diagnosable from Android logs.
+          debugPrint('Monster 3D asset load failed: $error');
+          if (mounted) setState(() {});
+        });
     _monsters[unit.id] = view;
     return view;
   }
@@ -390,9 +403,9 @@ class _ArenaScreenState extends State<ArenaScreen>
     final state = match.localHero;
     final view = _heroes[state.id];
     if (view == null || !view.isReady || !state.isAlive) return;
-    view.face(ArenaCamera.worldVectorToScreen(
-      Offset(state.facingX, state.facingY),
-    ));
+    view.face(
+      ArenaCamera.worldVectorToScreen(Offset(state.facingX, state.facingY)),
+    );
     view.attack();
   }
 
@@ -403,9 +416,9 @@ class _ArenaScreenState extends State<ArenaScreen>
     final view = _heroes[state.id];
     if (view == null || !view.isReady || !view.canAct) return;
     if (match.ultimateWithHero(state, slot)) {
-      view.face(ArenaCamera.worldVectorToScreen(
-        Offset(state.facingX, state.facingY),
-      ));
+      view.face(
+        ArenaCamera.worldVectorToScreen(Offset(state.facingX, state.facingY)),
+      );
       view.ultimate(slot);
     }
   }
@@ -439,8 +452,10 @@ class _ArenaScreenState extends State<ArenaScreen>
       return Scaffold(
         backgroundColor: const Color(0xFF0B1310),
         body: Center(
-          child: Text(_error ?? 'تعذر تحميل الخريطة',
-              style: const TextStyle(color: Colors.white)),
+          child: Text(
+            _error ?? 'تعذر تحميل الخريطة',
+            style: const TextStyle(color: Colors.white),
+          ),
         ),
       );
     }
@@ -456,60 +471,64 @@ class _ArenaScreenState extends State<ArenaScreen>
         child: Stack(
           children: [
             Positioned.fill(
-              child: LayoutBuilder(builder: (context, constraints) {
-                final viewport =
-                    Size(constraints.maxWidth, constraints.maxHeight);
-                return Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    // Mount the real Filament scene first. The Canvas layer below
-                    // remains responsible for touch input, fog, health bars and HUD
-                    // overlays; it switches to overlay-only mode after Filament is ready.
-                    Arena3DRenderer(
-                      map: map,
-                      match: match,
-                      camera: _camera,
-                      heroes: _heroes,
-                      monsters: _monsters,
-                      onReady: () {
-                        if (mounted && !_rendererReady) {
-                          setState(() => _rendererReady = true);
-                        }
-                      },
-                      onError: (message) {
-                        if (mounted) {
-                          setState(() {
-                            _rendererReady = false;
-                            _toast = 'تعذر تشغيل العرض الثلاثي الأبعاد';
-                            _toastTimer = 4;
-                          });
-                        }
-                        debugPrint('Arena 3D renderer error: $message');
-                      },
-                    ),
-                    GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTapUp: (details) =>
-                          _handleMapTap(details.localPosition, viewport),
-                      child: CustomPaint(
-                        painter: _ArenaPainter(
-                          map: map,
-                          match: match,
-                          camera: _camera,
-                          terrain: _terrain,
-                          fog: _fogPicture,
-                          lowQuality: _quality.isLow,
-                          heroes: _heroes,
-                          monsters: _monsters,
-                          viewport: viewport,
-                          use3DWorld: _rendererReady,
-                        ),
-                        size: viewport,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final viewport = Size(
+                    constraints.maxWidth,
+                    constraints.maxHeight,
+                  );
+                  return Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      // Mount the real Filament scene first. The Canvas layer below
+                      // remains responsible for touch input, fog, health bars and HUD
+                      // overlays; it switches to overlay-only mode after Filament is ready.
+                      Arena3DRenderer(
+                        map: map,
+                        match: match,
+                        camera: _camera,
+                        heroes: _heroes,
+                        monsters: _monsters,
+                        onReady: () {
+                          if (mounted && !_rendererReady) {
+                            setState(() => _rendererReady = true);
+                          }
+                        },
+                        onError: (message) {
+                          if (mounted) {
+                            setState(() {
+                              _rendererReady = false;
+                              _toast = 'تعذر تشغيل العرض الثلاثي الأبعاد';
+                              _toastTimer = 4;
+                            });
+                          }
+                          debugPrint('Arena 3D renderer error: $message');
+                        },
                       ),
-                    ),
-                  ],
-                );
-              }),
+                      GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTapUp: (details) =>
+                            _handleMapTap(details.localPosition, viewport),
+                        child: CustomPaint(
+                          painter: _ArenaPainter(
+                            map: map,
+                            match: match,
+                            camera: _camera,
+                            terrain: _terrain,
+                            fog: _fogPicture,
+                            lowQuality: _quality.isLow,
+                            heroes: _heroes,
+                            monsters: _monsters,
+                            viewport: viewport,
+                            use3DWorld: _rendererReady,
+                          ),
+                          size: viewport,
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
             ),
             _buildHud(map, match, size),
             _buildControls(match, size),
@@ -532,14 +551,18 @@ class _ArenaScreenState extends State<ArenaScreen>
                 child: Center(
                   child: Container(
                     key: const ValueKey('arena-toast'),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xCC7A1F1F),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Text(_toast!,
-                        style: const TextStyle(color: Colors.white)),
+                    child: Text(
+                      _toast!,
+                      style: const TextStyle(color: Colors.white),
+                    ),
                   ),
                 ),
               ),
@@ -591,22 +614,24 @@ class _ArenaScreenState extends State<ArenaScreen>
     final me = match.localHero.ownerId;
     final army = match.playerArmies[me]!;
     Widget button(String label, VoidCallback? onTap, {Key? key}) => Padding(
-          padding: EdgeInsets.zero,
-          child: SizedBox(
-            width: 172,
-            child: FilledButton.tonal(
-              key: key,
-              style: FilledButton.styleFrom(
-                visualDensity: VisualDensity.compact,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-              ),
-              onPressed: onTap,
-              child: Text(label,
-                  style: const TextStyle(fontSize: 12),
-                  overflow: TextOverflow.ellipsis),
-            ),
+      padding: EdgeInsets.zero,
+      child: SizedBox(
+        width: 172,
+        child: FilledButton.tonal(
+          key: key,
+          style: FilledButton.styleFrom(
+            visualDensity: VisualDensity.compact,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
           ),
-        );
+          onPressed: onTap,
+          child: Text(
+            label,
+            style: const TextStyle(fontSize: 12),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ),
+    );
     return Positioned(
       top: 50,
       left: 0,
@@ -637,22 +662,28 @@ class _ArenaScreenState extends State<ArenaScreen>
                   for (final type in MonsterType.values)
                     button(
                       'شراء ${ArenaScreen.monsterNamesAr[type]} · ${match.monsterPrice(type)}',
-                      () => _shopAction(match.buyMonster(me, type),
-                          'انضم ${ArenaScreen.monsterNamesAr[type]} إلى جيشك'),
+                      () => _shopAction(
+                        match.buyMonster(me, type),
+                        'انضم ${ArenaScreen.monsterNamesAr[type]} إلى جيشك',
+                      ),
                       key: ValueKey('buy-${type.name}'),
                     ),
                   button(
                     'سعة الحمل +${ArenaBalance.carryUpgradeStep} · ${match.carryUpgradeCost(me)}',
                     () => _shopAction(
-                        match.upgradeCarryCapacity(me), 'زادت سعة الحمل'),
+                      match.upgradeCarryCapacity(me),
+                      'زادت سعة الحمل',
+                    ),
                     key: const ValueKey('upgrade-carry'),
                   ),
                   button(
                     'إعادة بناء بلورة · ${match.rebuildCost(me)}',
                     match.aliveCrystalsCount(me) >= ArenaBalance.maxCrystals
                         ? null
-                        : () => _shopAction(match.rebuildCrystal(me) != null,
-                            'تم بناء بلورة جديدة'),
+                        : () => _shopAction(
+                            match.rebuildCrystal(me) != null,
+                            'تم بناء بلورة جديدة',
+                          ),
                     key: const ValueKey('rebuild-crystal'),
                   ),
                 ],
@@ -725,8 +756,10 @@ class _ArenaScreenState extends State<ArenaScreen>
                 ),
               ),
               const SizedBox(height: 4),
-              Text('الفائز: ${match.winnerId}',
-                  style: const TextStyle(color: Colors.white70)),
+              Text(
+                'الفائز: ${match.winnerId}',
+                style: const TextStyle(color: Colors.white70),
+              ),
               const SizedBox(height: 12),
               for (var i = 0; i < standings.length; i++)
                 Padding(
@@ -746,22 +779,30 @@ class _ArenaScreenState extends State<ArenaScreen>
               if (_reward != null) ...[
                 if (_reward!.heroXp > 0)
                   Text(
-                      '+${_reward!.heroXp} خبرة للبطل${_reward!.levelUp ? ' · ارتفع المستوى!' : ''}',
-                      style: const TextStyle(color: Color(0xFF9CCFB0))),
+                    '+${_reward!.heroXp} خبرة للبطل${_reward!.levelUp ? ' · ارتفع المستوى!' : ''}',
+                    style: const TextStyle(color: Color(0xFF9CCFB0)),
+                  ),
                 Text(
-                    [
-                      for (final e in _reward!.materials.entries)
-                        '+${e.value} ${e.key.nameAr}',
-                    ].join(' · '),
-                    style: const TextStyle(color: Colors.white70)),
-                Text('+${_reward!.coins} 🪙 عملة دائمة',
-                    key: const ValueKey('arena-reward-coins'),
-                    style: const TextStyle(
-                        color: Color(0xFFFFC857), fontWeight: FontWeight.w700)),
+                  [
+                    for (final e in _reward!.materials.entries)
+                      '+${e.value} ${e.key.nameAr}',
+                  ].join(' · '),
+                  style: const TextStyle(color: Colors.white70),
+                ),
+                Text(
+                  '+${_reward!.coins} 🪙 عملة دائمة',
+                  key: const ValueKey('arena-reward-coins'),
+                  style: const TextStyle(
+                    color: Color(0xFFFFC857),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 if (_reward!.chest != null) ...[
                   const SizedBox(height: 4),
-                  const Text('محتوى الصناديق:',
-                      style: TextStyle(color: Colors.white)),
+                  const Text(
+                    'محتوى الصناديق:',
+                    style: TextStyle(color: Colors.white),
+                  ),
                   ChestRewardList(reward: _reward!.chest!),
                 ],
               ],
@@ -809,8 +850,9 @@ class _ArenaScreenState extends State<ArenaScreen>
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                  color: Colors.black54,
-                  borderRadius: BorderRadius.circular(10)),
+                color: Colors.black54,
+                borderRadius: BorderRadius.circular(10),
+              ),
               child: Text(
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -884,8 +926,10 @@ class _ArenaScreenState extends State<ArenaScreen>
                   SizedBox(
                     width: 56,
                     child: Tooltip(
-                      message: ArenaMatch.abilityNamesAr[match.localHero.heroId]
-                              ?[slot - 1] ??
+                      message:
+                          ArenaMatch.abilityNamesAr[match
+                              .localHero
+                              .heroId]?[slot - 1] ??
                           'القدرة $slot',
                       child: ElevatedButton(
                         key: ValueKey('arena-ult-$slot'),
@@ -913,8 +957,10 @@ class _ArenaScreenState extends State<ArenaScreen>
                 shape: const CircleBorder(),
                 backgroundColor: const Color(0xFFB23A3A),
                 foregroundColor: Colors.white,
-                textStyle:
-                    const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                textStyle: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               child: const Text('هجوم'),
             ),
@@ -1001,13 +1047,14 @@ class _ArenaScreenState extends State<ArenaScreen>
         final p2 = ArenaCamera.project(c.$1 + e, c.$2 + e, 0);
         final p3 = ArenaCamera.project(c.$1 - e, c.$2 + e, 0);
         canvas.drawPath(
-            ui.Path()
-              ..moveTo(p0.dx, p0.dy)
-              ..lineTo(p1.dx, p1.dy)
-              ..lineTo(p2.dx, p2.dy)
-              ..lineTo(p3.dx, p3.dy)
-              ..close(),
-            paint);
+          ui.Path()
+            ..moveTo(p0.dx, p0.dy)
+            ..lineTo(p1.dx, p1.dy)
+            ..lineTo(p2.dx, p2.dy)
+            ..lineTo(p3.dx, p3.dy)
+            ..close(),
+          paint,
+        );
       }
     }
     return recorder.endRecording();
@@ -1129,8 +1176,9 @@ class _ArenaPainter extends CustomPainter {
     canvas.save();
     final target = ArenaCamera.project(camera.targetX, camera.targetY, 0);
     canvas.translate(
-        size.width / 2 - target.dx * (camera.zoom / ArenaCamera.baseScale),
-        size.height / 2 - target.dy * (camera.zoom / ArenaCamera.baseScale));
+      size.width / 2 - target.dx * (camera.zoom / ArenaCamera.baseScale),
+      size.height / 2 - target.dy * (camera.zoom / ArenaCamera.baseScale),
+    );
     canvas.scale(camera.zoom / ArenaCamera.baseScale);
     if (!use3DWorld && terrain != null) canvas.drawPicture(terrain!);
     canvas.restore();
@@ -1139,70 +1187,118 @@ class _ArenaPainter extends CustomPainter {
     final drawables = <_Drawable>[];
 
     if (!use3DWorld) {
-    // Obstacles.
-    for (final wall in map.walls) {
-      drawables.add(_Drawable(
-        camera.worldToScreen(wall.rect.centerX, wall.rect.centerY, 0, size).dy,
-        (canvas) => _drawPrism(
-            canvas, camera, size, wall.rect, 1.8, const Color(0xFF8A7A62)),
-      ));
-    }
-    for (final rock in map.rocks) {
-      drawables.add(_Drawable(
-        camera.worldToScreen(rock.rect.centerX, rock.rect.centerY, 0, size).dy,
-        (canvas) => _drawPrism(
-            canvas, camera, size, rock.rect, 1.0, const Color(0xFF5A534A)),
-      ));
-    }
-    for (final tower in map.towers) {
-      drawables.add(_Drawable(
-        camera
-            .worldToScreen(tower.rect.centerX, tower.rect.centerY, 0, size)
-            .dy,
-        (canvas) => _drawPrism(
-            canvas, camera, size, tower.rect, 5.0, const Color(0xFF6A7A8A)),
-      ));
-    }
-    for (final player in map.players) {
-      final destroyed = match.isCastleDestroyed(player.id);
-      drawables.add(_Drawable(
-        camera
-            .worldToScreen(
-                player.castle.centerX, player.castle.centerY, 0, size)
-            .dy,
-        (canvas) {
-          _drawPrism(
-            canvas,
-            camera,
-            size,
-            player.castle,
-            destroyed ? 1.0 : 6.0,
-            destroyed ? const Color(0xFF444444) : Color(player.colorValue),
-          );
-          if (destroyed) return;
-          final top = camera.worldToScreen(
-              player.castle.centerX, player.castle.centerY, 6.6, size);
-          const barWidth = 60.0;
-          final fraction =
-              (match.aliveCrystalsCount(player.id) / 7).clamp(0.0, 1.0);
-          canvas.drawRect(
-              Rect.fromLTWH(top.dx - barWidth / 2, top.dy - 8, barWidth, 6),
-              Paint()..color = Colors.black54);
-          canvas.drawRect(
-              Rect.fromLTWH(
-                  top.dx - barWidth / 2, top.dy - 8, barWidth * fraction, 6),
-              Paint()..color = Color(player.colorValue));
-        },
-      ));
-    }
+      // Obstacles.
+      for (final wall in map.walls) {
+        drawables.add(
+          _Drawable(
+            camera
+                .worldToScreen(wall.rect.centerX, wall.rect.centerY, 0, size)
+                .dy,
+            (canvas) => _drawPrism(
+              canvas,
+              camera,
+              size,
+              wall.rect,
+              1.8,
+              const Color(0xFF8A7A62),
+            ),
+          ),
+        );
+      }
+      for (final rock in map.rocks) {
+        drawables.add(
+          _Drawable(
+            camera
+                .worldToScreen(rock.rect.centerX, rock.rect.centerY, 0, size)
+                .dy,
+            (canvas) => _drawPrism(
+              canvas,
+              camera,
+              size,
+              rock.rect,
+              1.0,
+              const Color(0xFF5A534A),
+            ),
+          ),
+        );
+      }
+      for (final tower in map.towers) {
+        drawables.add(
+          _Drawable(
+            camera
+                .worldToScreen(tower.rect.centerX, tower.rect.centerY, 0, size)
+                .dy,
+            (canvas) => _drawPrism(
+              canvas,
+              camera,
+              size,
+              tower.rect,
+              5.0,
+              const Color(0xFF6A7A8A),
+            ),
+          ),
+        );
+      }
+      for (final player in map.players) {
+        final destroyed = match.isCastleDestroyed(player.id);
+        drawables.add(
+          _Drawable(
+            camera
+                .worldToScreen(
+                  player.castle.centerX,
+                  player.castle.centerY,
+                  0,
+                  size,
+                )
+                .dy,
+            (canvas) {
+              _drawPrism(
+                canvas,
+                camera,
+                size,
+                player.castle,
+                destroyed ? 1.0 : 6.0,
+                destroyed ? const Color(0xFF444444) : Color(player.colorValue),
+              );
+              if (destroyed) return;
+              final top = camera.worldToScreen(
+                player.castle.centerX,
+                player.castle.centerY,
+                6.6,
+                size,
+              );
+              const barWidth = 60.0;
+              final fraction = (match.aliveCrystalsCount(player.id) / 7).clamp(
+                0.0,
+                1.0,
+              );
+              canvas.drawRect(
+                Rect.fromLTWH(top.dx - barWidth / 2, top.dy - 8, barWidth, 6),
+                Paint()..color = Colors.black54,
+              );
+              canvas.drawRect(
+                Rect.fromLTWH(
+                  top.dx - barWidth / 2,
+                  top.dy - 8,
+                  barWidth * fraction,
+                  6,
+                ),
+                Paint()..color = Color(player.colorValue),
+              );
+            },
+          ),
+        );
+      }
     }
     for (final crystal in map.crystals) {
       if (!crystal.isAlive) continue;
       final color = Color(
-          map.players.firstWhere((p) => p.id == crystal.ownerId).colorValue);
-      drawables.add(_Drawable(
-        camera.worldToScreen(crystal.x, crystal.y, 0, size).dy,
-        (canvas) {
+        map.players.firstWhere((p) => p.id == crystal.ownerId).colorValue,
+      );
+      drawables.add(
+        _Drawable(camera.worldToScreen(crystal.x, crystal.y, 0, size).dy, (
+          canvas,
+        ) {
           final center = camera.worldToScreen(crystal.x, crystal.y, 3.0, size);
           final ground = camera.worldToScreen(crystal.x, crystal.y, 0, size);
           if (!use3DWorld) {
@@ -1219,21 +1315,25 @@ class _ArenaPainter extends CustomPainter {
           final barWidth = 26.0;
           final left = ground.dx - barWidth / 2;
           final top = ground.dy - 30;
-          canvas.drawRect(Rect.fromLTWH(left, top, barWidth, 4),
-              Paint()..color = Colors.black54);
           canvas.drawRect(
-              Rect.fromLTWH(left, top, barWidth * crystal.healthFraction, 4),
-              Paint()..color = Colors.greenAccent);
-        },
-      ));
+            Rect.fromLTWH(left, top, barWidth, 4),
+            Paint()..color = Colors.black54,
+          );
+          canvas.drawRect(
+            Rect.fromLTWH(left, top, barWidth * crystal.healthFraction, 4),
+            Paint()..color = Colors.greenAccent,
+          );
+        }),
+      );
     }
     for (final camp in map.camps) {
-      final state = match.camps.firstWhere((c) => c.camp.id == camp.id,
-          orElse: () => match.camps.first);
+      final state = match.camps.firstWhere(
+        (c) => c.camp.id == camp.id,
+        orElse: () => match.camps.first,
+      );
       final color = _campColor(camp.type);
-      drawables.add(_Drawable(
-        camera.worldToScreen(camp.x, camp.y, 0, size).dy,
-        (canvas) {
+      drawables.add(
+        _Drawable(camera.worldToScreen(camp.x, camp.y, 0, size).dy, (canvas) {
           final center = camera.worldToScreen(camp.x, camp.y, 0.5, size);
           canvas.drawCircle(center, 6, Paint()..color = color);
           if (state.aliveCount == 0) {
@@ -1245,18 +1345,23 @@ class _ArenaPainter extends CustomPainter {
               textDirection: TextDirection.ltr,
             )..layout();
             text.paint(
-                canvas, Offset(center.dx - text.width / 2, center.dy - 18));
+              canvas,
+              Offset(center.dx - text.width / 2, center.dy - 18),
+            );
           }
-        },
-      ));
+        }),
+      );
     }
     for (final chest in match.mapChests) {
       final c = camera.worldToScreen(chest.x, chest.y, 0, size);
-      canvas.drawRect(Rect.fromCenter(center: c, width: 14, height: 10),
-          Paint()..color = const Color(0xFF8B5A2B));
       canvas.drawRect(
-          Rect.fromCenter(center: c.translate(0, -3), width: 14, height: 3),
-          Paint()..color = const Color(0xFFFFC857));
+        Rect.fromCenter(center: c, width: 14, height: 10),
+        Paint()..color = const Color(0xFF8B5A2B),
+      );
+      canvas.drawRect(
+        Rect.fromCenter(center: c.translate(0, -3), width: 14, height: 3),
+        Paint()..color = const Color(0xFFFFC857),
+      );
     }
     final ownerColors = {
       for (final p in map.players) p.id: Color(p.colorValue),
@@ -1267,33 +1372,41 @@ class _ArenaPainter extends CustomPainter {
       final radius = mine.radius * scale;
       final color = ownerColors[mine.ownerId] ?? Colors.white;
       canvas.drawCircle(
-          center, radius, Paint()..color = color.withValues(alpha: 0.18));
+        center,
+        radius,
+        Paint()..color = color.withValues(alpha: 0.18),
+      );
       canvas.drawCircle(
-          center,
-          radius,
-          Paint()
-            ..color = color.withValues(alpha: 0.8)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2);
+        center,
+        radius,
+        Paint()
+          ..color = color.withValues(alpha: 0.8)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
       if (mine.capturingOwnerId != null) {
         canvas.drawArc(
-            Rect.fromCircle(center: center, radius: radius + 3),
-            -math.pi / 2,
-            math.pi * 2 * mine.captureFraction,
-            false,
-            Paint()
-              ..color = ownerColors[mine.capturingOwnerId] ?? Colors.white
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 4);
+          Rect.fromCircle(center: center, radius: radius + 3),
+          -math.pi / 2,
+          math.pi * 2 * mine.captureFraction,
+          false,
+          Paint()
+            ..color = ownerColors[mine.capturingOwnerId] ?? Colors.white
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 4,
+        );
       }
       final label = TextPainter(
         text: TextSpan(
-            text: '⛏ ${mine.size.nameAr}',
-            style: const TextStyle(color: Colors.white, fontSize: 10)),
+          text: '⛏ ${mine.size.nameAr}',
+          style: const TextStyle(color: Colors.white, fontSize: 10),
+        ),
         textDirection: TextDirection.rtl,
       )..layout();
-      label.paint(canvas,
-          Offset(center.dx - label.width / 2, center.dy - label.height / 2));
+      label.paint(
+        canvas,
+        Offset(center.dx - label.width / 2, center.dy - label.height / 2),
+      );
     }
     for (final pile in match.piles) {
       final c = camera.worldToScreen(pile.x, pile.y, 0, size);
@@ -1305,10 +1418,11 @@ class _ArenaPainter extends CustomPainter {
         ..close();
       canvas.drawPath(path, Paint()..color = const Color(0xFFFFC857));
       canvas.drawPath(
-          path,
-          Paint()
-            ..color = Colors.black54
-            ..style = PaintingStyle.stroke);
+        path,
+        Paint()
+          ..color = Colors.black54
+          ..style = PaintingStyle.stroke,
+      );
     }
 
     // Heroes.
@@ -1321,9 +1435,8 @@ class _ArenaPainter extends CustomPainter {
         continue;
       }
       final screen = camera.worldToScreen(state.x, state.y, 0, size);
-      drawables.add(_Drawable(
-        screen.dy,
-        (canvas) {
+      drawables.add(
+        _Drawable(screen.dy, (canvas) {
           final heroSize = 46.0;
           hero.position = Offset(heroSize / 2, heroSize * 0.88);
           hero.height = heroSize * 0.85;
@@ -1351,10 +1464,7 @@ class _ArenaPainter extends CustomPainter {
               canvas.drawCircle(
                 Offset(screen.dx + (hit - 2) * 7.0, screen.dy - 42),
                 2.6,
-                Paint()
-                  ..color = hit < comboCount
-                      ? comboColor
-                      : Colors.black54,
+                Paint()..color = hit < comboCount ? comboColor : Colors.black54,
               );
             }
             final label = TextPainter(
@@ -1390,19 +1500,31 @@ class _ArenaPainter extends CustomPainter {
             textDirection: TextDirection.rtl,
           )..layout();
           name.paint(
-              canvas, Offset(screen.dx - name.width / 2, screen.dy - 66));
+            canvas,
+            Offset(screen.dx - name.width / 2, screen.dy - 66),
+          );
           // health bar
           final barWidth = 28.0;
           canvas.drawRect(
-              Rect.fromLTWH(
-                  screen.dx - barWidth / 2, screen.dy - 52, barWidth, 4),
-              Paint()..color = Colors.black54);
+            Rect.fromLTWH(
+              screen.dx - barWidth / 2,
+              screen.dy - 52,
+              barWidth,
+              4,
+            ),
+            Paint()..color = Colors.black54,
+          );
           canvas.drawRect(
-              Rect.fromLTWH(screen.dx - barWidth / 2, screen.dy - 52,
-                  barWidth * state.healthFraction, 4),
-              Paint()..color = Colors.lightGreenAccent);
-        },
-      ));
+            Rect.fromLTWH(
+              screen.dx - barWidth / 2,
+              screen.dy - 52,
+              barWidth * state.healthFraction,
+              4,
+            ),
+            Paint()..color = Colors.lightGreenAccent,
+          );
+        }),
+      );
     }
 
     // Monsters remain recognisable at every quality level. Low quality and
@@ -1413,22 +1535,31 @@ class _ArenaPainter extends CustomPainter {
         continue;
       }
       final view = monsters[unit.id];
-      final screen = camera.worldToScreen(unit.positionX, unit.positionY, 0, size);
-      if (screen.dx < -80 || screen.dx > size.width + 80 ||
-          screen.dy < -80 || screen.dy > size.height + 80) {
+      final screen = camera.worldToScreen(
+        unit.positionX,
+        unit.positionY,
+        0,
+        size,
+      );
+      if (screen.dx < -80 ||
+          screen.dx > size.width + 80 ||
+          screen.dy < -80 ||
+          screen.dy > size.height + 80) {
         continue;
       }
       final teamColor = ownerColors[unit.ownerId] ?? Colors.redAccent;
       if (use3DWorld) {
         if (unit.isAlive) {
-          drawables.add(_Drawable(screen.dy, (canvas) {
-            _paintMonsterHealthBar(
-              canvas,
-              screen,
-              unit.health / unit.stats.maxHealth,
-              teamColor,
-            );
-          }));
+          drawables.add(
+            _Drawable(screen.dy, (canvas) {
+              _paintMonsterHealthBar(
+                canvas,
+                screen,
+                unit.health / unit.stats.maxHealth,
+                teamColor,
+              );
+            }),
+          );
         }
         continue;
       }
@@ -1436,34 +1567,53 @@ class _ArenaPainter extends CustomPainter {
         continue;
       }
       if (lowQuality || view == null || !view.isReady) {
-        drawables.add(_Drawable(screen.dy, (canvas) {
-          _paintMonsterFallback(canvas, screen, unit.type, teamColor);
-          if (unit.isAlive) {
-            _paintMonsterHealthBar(canvas, screen,
-                unit.health / unit.stats.maxHealth, teamColor);
-          }
-        }));
+        drawables.add(
+          _Drawable(screen.dy, (canvas) {
+            _paintMonsterFallback(canvas, screen, unit.type, teamColor);
+            if (unit.isAlive) {
+              _paintMonsterHealthBar(
+                canvas,
+                screen,
+                unit.health / unit.stats.maxHealth,
+                teamColor,
+              );
+            }
+          }),
+        );
         continue;
       }
-      drawables.add(_Drawable(screen.dy, (canvas) {
-        const monsterSize = 50.0;
-        view.position = const Offset(monsterSize / 2, monsterSize * 0.9);
-        view.height = monsterSize * 0.9;
-        canvas.save();
-        canvas.translate(screen.dx - monsterSize / 2, screen.dy - monsterSize);
-        view.paint(canvas);
-        canvas.restore();
-        if (unit.isAlive) {
-          _paintMonsterHealthBar(canvas, screen,
-              unit.health / unit.stats.maxHealth, teamColor);
-        }
-      }));
+      drawables.add(
+        _Drawable(screen.dy, (canvas) {
+          const monsterSize = 50.0;
+          view.position = const Offset(monsterSize / 2, monsterSize * 0.9);
+          view.height = monsterSize * 0.9;
+          canvas.save();
+          canvas.translate(
+            screen.dx - monsterSize / 2,
+            screen.dy - monsterSize,
+          );
+          view.paint(canvas);
+          canvas.restore();
+          if (unit.isAlive) {
+            _paintMonsterHealthBar(
+              canvas,
+              screen,
+              unit.health / unit.stats.maxHealth,
+              teamColor,
+            );
+          }
+        }),
+      );
     }
 
     // Projectiles.
     for (final projectile in match.projectiles) {
       final screen = camera.worldToScreen(
-          projectile.positionX, projectile.positionY, 0.5, size);
+        projectile.positionX,
+        projectile.positionY,
+        0.5,
+        size,
+      );
       canvas.drawCircle(screen, 4, Paint()..color = const Color(0xFF7DEBFF));
     }
 
@@ -1487,10 +1637,11 @@ class _ArenaPainter extends CustomPainter {
         text: TextSpan(
           text: '-${popup.damage}',
           style: TextStyle(
-            color: (popup.finisher
-                    ? const Color(0xFFFFD65A)
-                    : const Color(0xFFFFFFFF))
-                .withValues(alpha: alpha),
+            color:
+                (popup.finisher
+                        ? const Color(0xFFFFD65A)
+                        : const Color(0xFFFFFFFF))
+                    .withValues(alpha: alpha),
             fontSize: popup.finisher ? 17 : 13,
             fontWeight: FontWeight.w900,
             shadows: const [
@@ -1513,8 +1664,9 @@ class _ArenaPainter extends CustomPainter {
     if (fog != null) {
       canvas.save();
       canvas.translate(
-          size.width / 2 - target.dx * (camera.zoom / ArenaCamera.baseScale),
-          size.height / 2 - target.dy * (camera.zoom / ArenaCamera.baseScale));
+        size.width / 2 - target.dx * (camera.zoom / ArenaCamera.baseScale),
+        size.height / 2 - target.dy * (camera.zoom / ArenaCamera.baseScale),
+      );
       canvas.scale(camera.zoom / ArenaCamera.baseScale);
       canvas.drawPicture(fog!);
       canvas.restore();
@@ -1526,13 +1678,18 @@ class _ArenaPainter extends CustomPainter {
 }
 
 void _paintMonsterHealthBar(
-  Canvas canvas, Offset ground, double healthFraction, Color teamColor,
+  Canvas canvas,
+  Offset ground,
+  double healthFraction,
+  Color teamColor,
 ) {
   const width = 30.0;
   final fraction = healthFraction.clamp(0.0, 1.0).toDouble();
   final rect = Rect.fromLTWH(ground.dx - width / 2, ground.dy - 53, width, 4);
-  canvas.drawRRect(RRect.fromRectAndRadius(rect, const Radius.circular(2)),
-      Paint()..color = Colors.black87);
+  canvas.drawRRect(
+    RRect.fromRectAndRadius(rect, const Radius.circular(2)),
+    Paint()..color = Colors.black87,
+  );
   canvas.drawRRect(
     RRect.fromRectAndRadius(
       Rect.fromLTWH(rect.left, rect.top, width * fraction, rect.height),
@@ -1545,7 +1702,10 @@ void _paintMonsterHealthBar(
 /// Compact, distinct screen-space silhouettes for low-end devices and missing
 /// model assets. Each monster family keeps a recognisable outline and colour.
 void _paintMonsterFallback(
-  Canvas canvas, Offset ground, MonsterType type, Color teamColor,
+  Canvas canvas,
+  Offset ground,
+  MonsterType type,
+  Color teamColor,
 ) {
   final body = switch (type) {
     MonsterType.werewolf => const Color(0xFF8A5638),
@@ -1559,19 +1719,23 @@ void _paintMonsterFallback(
     ..color = Colors.black87
     ..style = PaintingStyle.stroke
     ..strokeWidth = 1.8;
-  canvas.drawOval(Rect.fromCenter(
-    center: ground.translate(0, -1), width: 30, height: 9,
-  ), Paint()..color = Colors.black45);
-  canvas.drawOval(Rect.fromCenter(
-    center: ground.translate(0, -17), width: 20, height: 25,
-  ), Paint()..color = body);
+  canvas.drawOval(
+    Rect.fromCenter(center: ground.translate(0, -1), width: 30, height: 9),
+    Paint()..color = Colors.black45,
+  );
+  canvas.drawOval(
+    Rect.fromCenter(center: ground.translate(0, -17), width: 20, height: 25),
+    Paint()..color = body,
+  );
   canvas.drawCircle(ground.translate(0, -34), 8, light);
-  canvas.drawOval(Rect.fromCenter(
-    center: ground.translate(-8, -15), width: 7, height: 17,
-  ), dark);
-  canvas.drawOval(Rect.fromCenter(
-    center: ground.translate(8, -15), width: 7, height: 17,
-  ), dark);
+  canvas.drawOval(
+    Rect.fromCenter(center: ground.translate(-8, -15), width: 7, height: 17),
+    dark,
+  );
+  canvas.drawOval(
+    Rect.fromCenter(center: ground.translate(8, -15), width: 7, height: 17),
+    dark,
+  );
   canvas.drawLine(ground.translate(-6, -8), ground.translate(-9, -1), outline);
   canvas.drawLine(ground.translate(6, -8), ground.translate(9, -1), outline);
   switch (type) {
@@ -1586,40 +1750,80 @@ void _paintMonsterFallback(
       canvas.drawPath(ears, dark);
       break;
     case MonsterType.stoneGolem:
-      canvas.drawRRect(RRect.fromRectAndRadius(
-        Rect.fromCenter(center: ground.translate(0, -18), width: 24, height: 25),
-        const Radius.circular(5),
-      ), dark);
-      canvas.drawCircle(ground.translate(-4, -37), 1.8,
-          Paint()..color = Colors.orangeAccent);
-      canvas.drawCircle(ground.translate(4, -37), 1.8,
-          Paint()..color = Colors.orangeAccent);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(
+            center: ground.translate(0, -18),
+            width: 24,
+            height: 25,
+          ),
+          const Radius.circular(5),
+        ),
+        dark,
+      );
+      canvas.drawCircle(
+        ground.translate(-4, -37),
+        1.8,
+        Paint()..color = Colors.orangeAccent,
+      );
+      canvas.drawCircle(
+        ground.translate(4, -37),
+        1.8,
+        Paint()..color = Colors.orangeAccent,
+      );
       break;
     case MonsterType.blindStalker:
-      canvas.drawCircle(ground.translate(-3, -35), 1.6,
-          Paint()..color = Colors.cyanAccent);
-      canvas.drawCircle(ground.translate(3, -35), 1.6,
-          Paint()..color = Colors.cyanAccent);
-      canvas.drawLine(ground.translate(-8, -24), ground.translate(-13, -31), outline);
-      canvas.drawLine(ground.translate(8, -24), ground.translate(13, -31), outline);
+      canvas.drawCircle(
+        ground.translate(-3, -35),
+        1.6,
+        Paint()..color = Colors.cyanAccent,
+      );
+      canvas.drawCircle(
+        ground.translate(3, -35),
+        1.6,
+        Paint()..color = Colors.cyanAccent,
+      );
+      canvas.drawLine(
+        ground.translate(-8, -24),
+        ground.translate(-13, -31),
+        outline,
+      );
+      canvas.drawLine(
+        ground.translate(8, -24),
+        ground.translate(13, -31),
+        outline,
+      );
       break;
     case MonsterType.bogMonster:
       canvas.drawCircle(ground.translate(-7, -41), 4, dark);
       canvas.drawCircle(ground.translate(7, -41), 4, dark);
-      canvas.drawCircle(ground.translate(-3, -35), 1.5,
-          Paint()..color = Colors.limeAccent);
-      canvas.drawCircle(ground.translate(3, -35), 1.5,
-          Paint()..color = Colors.limeAccent);
+      canvas.drawCircle(
+        ground.translate(-3, -35),
+        1.5,
+        Paint()..color = Colors.limeAccent,
+      );
+      canvas.drawCircle(
+        ground.translate(3, -35),
+        1.5,
+        Paint()..color = Colors.limeAccent,
+      );
       break;
   }
-  canvas.drawRRect(RRect.fromRectAndRadius(
-    Rect.fromCenter(center: ground.translate(0, -17), width: 21, height: 25),
-    const Radius.circular(6),
-  ), outline);
+  canvas.drawRRect(
+    RRect.fromRectAndRadius(
+      Rect.fromCenter(center: ground.translate(0, -17), width: 21, height: 25),
+      const Radius.circular(6),
+    ),
+    outline,
+  );
   canvas.drawCircle(ground.translate(0, -34), 8, outline);
-  canvas.drawOval(Rect.fromCenter(
-    center: ground.translate(0, -2), width: 23, height: 4,
-  ), Paint()..color = teamColor..style = PaintingStyle.stroke..strokeWidth = 2);
+  canvas.drawOval(
+    Rect.fromCenter(center: ground.translate(0, -2), width: 23, height: 4),
+    Paint()
+      ..color = teamColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2,
+  );
 }
 
 class _Drawable {
@@ -1628,8 +1832,14 @@ class _Drawable {
   final void Function(Canvas canvas) paint;
 }
 
-void _drawPrism(Canvas canvas, ArenaCamera camera, Size size, ArenaRect rect,
-    double height, Color color) {
+void _drawPrism(
+  Canvas canvas,
+  ArenaCamera camera,
+  Size size,
+  ArenaRect rect,
+  double height,
+  Color color,
+) {
   final bl0 = camera.worldToScreen(rect.left, rect.bottom, 0, size);
   final br0 = camera.worldToScreen(rect.right, rect.bottom, 0, size);
   final tr0 = camera.worldToScreen(rect.right, rect.top, 0, size);

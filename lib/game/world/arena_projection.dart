@@ -19,8 +19,8 @@ class ArenaWorldProjection {
     this.groundScaleY = 1,
     this.scale = 1,
     this.focus = Offset.zero,
-  })  : assert(groundScaleY > 0),
-        assert(scale > 0);
+  }) : assert(groundScaleY > 0),
+       assert(scale > 0);
 
   final double yawRadians;
   final double groundScaleY;
@@ -38,10 +38,7 @@ class ArenaWorldProjection {
     final dy = worldPoint.dy - focus.dy;
     final cameraRight = dx * _cosYaw - dy * _sinYaw;
     final cameraDepth = dx * _sinYaw + dy * _cosYaw;
-    return Offset(
-      cameraRight * scale,
-      cameraDepth * groundScaleY * scale,
-    );
+    return Offset(cameraRight * scale, cameraDepth * groundScaleY * scale);
   }
 
   /// Inverse of [projectGround], used by pointer input and world hit tests.
@@ -97,5 +94,7 @@ class ArenaWorldProjection {
 }
 
 /// Single default projection shared by the arena renderer and input mapping.
-const ArenaWorldProjection defaultArenaWorldProjection =
-    ArenaWorldProjection(groundScaleY: 0.82, scale: 1.15);
+const ArenaWorldProjection defaultArenaWorldProjection = ArenaWorldProjection(
+  groundScaleY: 0.82,
+  scale: 1.15,
+);

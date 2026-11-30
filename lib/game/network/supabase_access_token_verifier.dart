@@ -13,8 +13,8 @@ class SupabaseAccessTokenVerifier {
     required this.anonKey,
     HttpClient? httpClient,
     this.timeout = const Duration(seconds: 5),
-  })  : endpoint = _userEndpoint(supabaseUrl),
-        _httpClient = httpClient ?? HttpClient();
+  }) : endpoint = _userEndpoint(supabaseUrl),
+       _httpClient = httpClient ?? HttpClient();
 
   final Uri endpoint;
   final String anonKey;
@@ -55,7 +55,10 @@ class SupabaseAccessTokenVerifier {
         ..set('apikey', anonKey)
         ..set(HttpHeaders.acceptHeader, 'application/json');
       final response = await request.close().timeout(timeout);
-      final body = await response.transform(utf8.decoder).join().timeout(timeout);
+      final body = await response
+          .transform(utf8.decoder)
+          .join()
+          .timeout(timeout);
       if (response.statusCode != HttpStatus.ok) return null;
 
       final decoded = jsonDecode(body);
@@ -71,6 +74,6 @@ class SupabaseAccessTokenVerifier {
   void close() => _httpClient.close(force: true);
 
   bool _isUuid(String value) => RegExp(
-        r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$',
-      ).hasMatch(value);
+    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$',
+  ).hasMatch(value);
 }

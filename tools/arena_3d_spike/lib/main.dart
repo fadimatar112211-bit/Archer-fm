@@ -2,8 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart' hide BoxShape;
 import 'package:flutter/services.dart';
+
 import '../../../lib/arena/arena_3d_terrain_data.dart';
 import '../../../lib/arena/arena_map.dart';
+
 import 'package:flutter/scheduler.dart';
 import 'package:stage_3d/stage_3d.dart';
 
@@ -21,10 +23,10 @@ class Arena3DSpikeApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData.dark(),
-        home: const Arena3DSpikeScene(),
-      );
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData.dark(),
+    home: const Arena3DSpikeScene(),
+  );
 }
 
 class Arena3DSpikeScene extends StatefulWidget {
@@ -108,7 +110,10 @@ class _Arena3DSpikeSceneState extends State<Arena3DSpikeScene>
       visualOffset: const Vector3(0, 0, 0),
     );
     _scene.add(
-      StageObject.node('archer-fm-ranger', components: [_rangerBody, _rangerModel]),
+      StageObject.node(
+        'archer-fm-ranger',
+        components: [_rangerBody, _rangerModel],
+      ),
     );
 
     final monsterAsset = _models.loadAsset(
@@ -142,7 +147,9 @@ class _Arena3DSpikeSceneState extends State<Arena3DSpikeScene>
 
   Future<void> _onRendererReady() async {
     try {
-      final animations = await _models.getAnimations(_rangerModel.requireInstance);
+      final animations = await _models.getAnimations(
+        _rangerModel.requireInstance,
+      );
       if (!mounted) return;
       if (animations.isNotEmpty) {
         _models.playAnimation(
@@ -164,8 +171,8 @@ class _Arena3DSpikeSceneState extends State<Arena3DSpikeScene>
     final previous = _lastTick;
     _lastTick = elapsed;
     if (previous == null) return;
-    final delta = (elapsed - previous).inMicroseconds /
-        Duration.microsecondsPerSecond;
+    final delta =
+        (elapsed - previous).inMicroseconds / Duration.microsecondsPerSecond;
     _world.step(delta);
     _scene.update(delta);
   }
@@ -181,45 +188,42 @@ class _Arena3DSpikeSceneState extends State<Arena3DSpikeScene>
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: Stack(
-          children: [
-            Positioned.fill(
-              child: _terrainReady
-                  ? FilamentViewport(
-                      cube: _rangerBody.transform,
-                      fallbackCamera: _fallbackCamera,
-                      controller: _viewport,
-                      environmentController: _environment,
-                      lightController: _lights,
-                      modelController: _models,
-                      meshPrototypes: _meshes,
-                      onRendererReady: _onRendererReady,
-                    )
-                  : const Center(child: CircularProgressIndicator()),
-            ),
-            SafeArea(
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: Container(
-                  margin: const EdgeInsets.all(12),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xdd101820),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    'ARCHER FM • 3D RENDERER SPIKE\n$_status',
-                    textAlign: TextAlign.center,
-                  ),
-                ),
+    body: Stack(
+      children: [
+        Positioned.fill(
+          child: _terrainReady
+              ? FilamentViewport(
+                  cube: _rangerBody.transform,
+                  fallbackCamera: _fallbackCamera,
+                  controller: _viewport,
+                  environmentController: _environment,
+                  lightController: _lights,
+                  modelController: _models,
+                  meshPrototypes: _meshes,
+                  onRendererReady: _onRendererReady,
+                )
+              : const Center(child: CircularProgressIndicator()),
+        ),
+        SafeArea(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: Container(
+              margin: const EdgeInsets.all(12),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xdd101820),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                'ARCHER FM • 3D RENDERER SPIKE\n$_status',
+                textAlign: TextAlign.center,
               ),
             ),
-          ],
+          ),
         ),
-      );
+      ],
+    ),
+  );
 }
 
 Future<void> _loadArenaTerrain() async {
@@ -243,7 +247,8 @@ Future<void> _loadArenaTerrain() async {
     if (!mounted) return;
     setState(() {
       _meshes = meshes;
-      _status = '96×96 arena • 4 biomes • ${features.all.length} structure/water groups';
+      _status =
+          '96×96 arena • 4 biomes • ${features.all.length} structure/water groups';
       _terrainReady = true;
     });
   } catch (error) {
@@ -270,9 +275,11 @@ TexturedMeshPrototype _terrainMesh(Arena3DTerrainChunk chunk) {
     for (var col = 0; col < side; col++) {
       final current = chunk.vertices[row * side + col];
       final left = chunk.vertices[row * side + (col == 0 ? 0 : col - 1)];
-      final right = chunk.vertices[row * side + (col == cells ? cells : col + 1)];
+      final right =
+          chunk.vertices[row * side + (col == cells ? cells : col + 1)];
       final north = chunk.vertices[(row == 0 ? 0 : row - 1) * side + col];
-      final south = chunk.vertices[(row == cells ? cells : row + 1) * side + col];
+      final south =
+          chunk.vertices[(row == cells ? cells : row + 1) * side + col];
       final dx = right.x - left.x;
       final dz = north.z - south.z;
       final slopeX = dx == 0 ? 0.0 : (right.y - left.y) / dx;
@@ -281,11 +288,13 @@ TexturedMeshPrototype _terrainMesh(Arena3DTerrainChunk chunk) {
       const ny = 1.0;
       final nz = -slopeZ;
       final length = math.sqrt(nx * nx + ny * ny + nz * nz);
-      vertices.add(MeshVertex(
-        position: Vector3(current.x, current.y, current.z),
-        uv: Offset(col / cells, row / cells),
-        normal: Vector3(nx / length, ny / length, nz / length),
-      ));
+      vertices.add(
+        MeshVertex(
+          position: Vector3(current.x, current.y, current.z),
+          uv: Offset(col / cells, row / cells),
+          normal: Vector3(nx / length, ny / length, nz / length),
+        ),
+      );
     }
   }
 
@@ -308,19 +317,19 @@ TexturedMeshPrototype _featureMesh(Arena3DMeshData mesh) {
     repeatU: 2,
     repeatV: 2,
   );
-  final vertices = mesh.vertices.map((vertex) => MeshVertex(
-    position: Vector3(
-      vertex.position.x,
-      vertex.position.y,
-      vertex.position.z,
-    ),
-    uv: Offset(vertex.u, vertex.v),
-    normal: Vector3(
-      vertex.normal.x,
-      vertex.normal.y,
-      vertex.normal.z,
-    ),
-  )).toList(growable: false);
+  final vertices = mesh.vertices
+      .map(
+        (vertex) => MeshVertex(
+          position: Vector3(
+            vertex.position.x,
+            vertex.position.y,
+            vertex.position.z,
+          ),
+          uv: Offset(vertex.u, vertex.v),
+          normal: Vector3(vertex.normal.x, vertex.normal.y, vertex.normal.z),
+        ),
+      )
+      .toList(growable: false);
   final isWater = mesh.name == 'water';
   final isCrystal = mesh.name == 'crystals';
   return TexturedMeshPrototype(

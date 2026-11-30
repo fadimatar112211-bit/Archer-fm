@@ -173,14 +173,17 @@ class ArenaMatch {
     int localHeroLevel = 1,
     String? localWeaponId,
     math.Random? random,
-  })  : catalog = catalog ?? defaultCatalog(),
-        _random = random ?? math.Random() {
+  }) : catalog = catalog ?? defaultCatalog(),
+       _random = random ?? math.Random() {
     final army = localArmy ?? ArenaBalance.defaultArmy;
     final armySize = army.values.fold<int>(0, (a, b) => a + b);
     if (armySize != ArenaBalance.startingArmySize ||
         army.values.any((c) => c < 0)) {
       throw ArgumentError.value(
-          localArmy, 'localArmy', 'The free starting army is exactly 20.');
+        localArmy,
+        'localArmy',
+        'The free starting army is exactly 20.',
+      );
     }
     _localMonsterLevels = Map.of(localMonsterLevels);
     if (!_heroIds.contains(localHeroId)) {
@@ -195,18 +198,21 @@ class ArenaMatch {
       final player = map.players[i];
       scores[player.id] = 0;
       resources[player.id] = ArenaBalance.startingResources;
-      carryCapacity[player.id] = ArenaBalance.baseCarryCapacity +
+      carryCapacity[player.id] =
+          ArenaBalance.baseCarryCapacity +
           (i == 0 ? math.max(0, localCarryBonus) : 0);
-      heroes.add(ArenaHeroState(
-        id: 'hero:${player.id}',
-        ownerId: player.id,
-        playerIndex: i,
-        heroId: heroOrder[i % heroOrder.length],
-        x: player.spawnX,
-        y: player.spawnY,
-        spawnX: player.spawnX,
-        spawnY: player.spawnY,
-      ));
+      heroes.add(
+        ArenaHeroState(
+          id: 'hero:${player.id}',
+          ownerId: player.id,
+          playerIndex: i,
+          heroId: heroOrder[i % heroOrder.length],
+          x: player.spawnX,
+          y: player.spawnY,
+          spawnX: player.spawnX,
+          spawnY: player.spawnY,
+        ),
+      );
     }
 
     // Bots play at the local player's level so the match stays fair.
@@ -237,39 +243,44 @@ class ArenaMatch {
       camps.add(state);
       armies.add(army);
       _campByOwner[ownerId] = state;
-      _externalEntities.add(MonsterExternalEntityAdapter(
-        id: 'camp-anchor:${camp.id}',
-        ownerId: ownerId,
-        kind: MonsterTargetKind.crystal,
-        isAlive: true,
-        positionX: camp.x,
-        positionY: camp.y,
-        applyDamage: (_) => false,
-      ));
+      _externalEntities.add(
+        MonsterExternalEntityAdapter(
+          id: 'camp-anchor:${camp.id}',
+          ownerId: ownerId,
+          kind: MonsterTargetKind.crystal,
+          isAlive: true,
+          positionX: camp.x,
+          positionY: camp.y,
+          applyDamage: (_) => false,
+        ),
+      );
     }
 
     for (final hero in heroes) {
-      _externalEntities.add(MonsterExternalEntityAdapter(
-        id: hero.id,
-        ownerId: hero.ownerId,
-        kind: MonsterTargetKind.hero,
-        isAlive: hero.isAlive,
-        positionX: hero.x,
-        positionY: hero.y,
-        isAliveNow: () => hero.isAlive,
-        positionXNow: () => hero.x,
-        positionYNow: () => hero.y,
-        applyDamage: (amount) {
-          final died = hero.applyDamage(amount);
-          if (died) {
-            hero.respawnRemaining = heroRespawnSeconds;
-            _onHeroDeath(hero);
-            addEvent(
-                'سقط ${hero.ownerId}. إعادة الظهور بعد ${heroRespawnSeconds.toInt()} ث');
-          }
-          return died;
-        },
-      ));
+      _externalEntities.add(
+        MonsterExternalEntityAdapter(
+          id: hero.id,
+          ownerId: hero.ownerId,
+          kind: MonsterTargetKind.hero,
+          isAlive: hero.isAlive,
+          positionX: hero.x,
+          positionY: hero.y,
+          isAliveNow: () => hero.isAlive,
+          positionXNow: () => hero.x,
+          positionYNow: () => hero.y,
+          applyDamage: (amount) {
+            final died = hero.applyDamage(amount);
+            if (died) {
+              hero.respawnRemaining = heroRespawnSeconds;
+              _onHeroDeath(hero);
+              addEvent(
+                'سقط ${hero.ownerId}. إعادة الظهور بعد ${heroRespawnSeconds.toInt()} ث',
+              );
+            }
+            return died;
+          },
+        ),
+      );
     }
 
     for (final crystal in map.crystals) {
@@ -284,23 +295,28 @@ class ArenaMatch {
 
     for (final point in map.controlPoints) {
       controlPoints.add(ArenaControlPointState(point));
-      mines.add(ArenaMine(
-        id: point.id,
-        x: point.x,
-        y: point.y,
-        size: point.id == 'CentralAltar' ? MineSize.large : MineSize.medium,
-      ));
+      mines.add(
+        ArenaMine(
+          id: point.id,
+          x: point.x,
+          y: point.y,
+          size: point.id == 'CentralAltar' ? MineSize.large : MineSize.medium,
+        ),
+      );
     }
     // Plan: eight neutral mines. One large (centre), four medium (wells)
     // and three small ones placed randomly each match.
     for (var n = 0; n < ArenaBalance.smallMineCount; n++) {
       final spot = _randomOpenSpot();
       if (spot == null) continue;
-      mines.add(ArenaMine(
+      mines.add(
+        ArenaMine(
           id: 'SmallMine${n + 1}',
           x: spot.$1,
           y: spot.$2,
-          size: MineSize.small));
+          size: MineSize.small,
+        ),
+      );
     }
 
     // Plan: each player starts with a free army of 20 beside the castle.
@@ -431,13 +447,19 @@ class ArenaMatch {
     final n = _spawnSeq++;
     final angle = n * 2.399963; // golden angle spreads units evenly
     final radius = 6.0 + (n % 5) * 0.9;
-    final cell = map.nearestWalkable(map.worldToCell(
-      player.castle.centerX + math.cos(angle) * radius,
-      player.castle.centerY + math.sin(angle) * radius,
-    ));
+    final cell = map.nearestWalkable(
+      map.worldToCell(
+        player.castle.centerX + math.cos(angle) * radius,
+        player.castle.centerY + math.sin(angle) * radius,
+      ),
+    );
     final c = map.cellCenter(cell);
-    final unit = playerArmies[ownerId]!.addUnit(type,
-        positionX: c.$1, positionY: c.$2, stats: armyStats(ownerId, type));
+    final unit = playerArmies[ownerId]!.addUnit(
+      type,
+      positionX: c.$1,
+      positionY: c.$2,
+      stats: armyStats(ownerId, type),
+    );
     unit.order = MonsterOrder.auto;
     return unit;
   }
@@ -470,9 +492,11 @@ class ArenaMatch {
       aliveCrystalsCount(ownerId) < ArenaBalance.maxCrystals &&
       resourcesOf(ownerId) >= rebuildCost(ownerId);
 
-  bool _clearOfMines(double x, double y) => mines.every((m) =>
-      (m.x - x) * (m.x - x) + (m.y - y) * (m.y - y) >
-      (m.radius + 1.5) * (m.radius + 1.5));
+  bool _clearOfMines(double x, double y) => mines.every(
+    (m) =>
+        (m.x - x) * (m.x - x) + (m.y - y) * (m.y - y) >
+        (m.radius + 1.5) * (m.radius + 1.5),
+  );
 
   /// Plan: rebuild anywhere in own territory if clear of obstacles and mines;
   /// immediate after payment, allowed during combat. With no position the
@@ -490,7 +514,7 @@ class ArenaMatch {
           for (var a = 0; a < 16; a++)
             (
               player.castle.centerX + math.cos(a * math.pi / 8) * r,
-              player.castle.centerY + math.sin(a * math.pi / 8) * r
+              player.castle.centerY + math.sin(a * math.pi / 8) * r,
             ),
     ];
     for (final (cx, cy) in candidates) {
@@ -570,10 +594,11 @@ class ArenaMatch {
         final dist = math.sqrt(dx * dx + dy * dy);
         if (dist < 0.6) continue;
         final step = math.min(
-            dist,
-            unit.stats.moveSpeed *
-                seconds *
-                map.speedFactorAt(unit.positionX, unit.positionY));
+          dist,
+          unit.stats.moveSpeed *
+              seconds *
+              map.speedFactorAt(unit.positionX, unit.positionY),
+        );
         final nx = unit.positionX + dx / dist * step;
         final ny = unit.positionY + dy / dist * step;
         if (map.walkableAt(nx, ny)) {
@@ -622,12 +647,15 @@ class ArenaMatch {
       if (spot != null &&
           piles.where((p) => p.mineId == 'wild').length <
               ArenaBalance.maxWildPiles) {
-        piles.add(ResourcePile(
+        piles.add(
+          ResourcePile(
             id: 'pile${_pileSeq++}',
             x: spot.$1,
             y: spot.$2,
             amount: ArenaBalance.wildResourceAmount,
-            mineId: 'wild'));
+            mineId: 'wild',
+          ),
+        );
       }
     }
     _chestTimer -= seconds;
@@ -719,8 +747,10 @@ class ArenaMatch {
             if (killer != null) {
               grantXp(killer, _xpForMonster(unit));
               _addScore(killer.ownerId, scoreMonsterKill);
-              addResources(killer.ownerId,
-                  ArenaBalance.monsterKillResources(unit.stats));
+              addResources(
+                killer.ownerId,
+                ArenaBalance.monsterKillResources(unit.stats),
+              );
             }
           }
         } else if (hero != null && hero.isAlive) {
@@ -749,26 +779,28 @@ class ArenaMatch {
   }
 
   void _registerCrystal(ArenaCrystal crystal) {
-    _externalEntities.add(MonsterExternalEntityAdapter(
-      id: 'crystal:${crystal.id}',
-      ownerId: crystal.ownerId,
-      kind: MonsterTargetKind.crystal,
-      isAlive: crystal.isAlive,
-      positionX: crystal.x,
-      positionY: crystal.y,
-      isAliveNow: () => crystal.isAlive,
-      applyDamage: (amount) {
-        final destroyed = crystal.applyDamage(amount);
-        if (destroyed) _onCrystalDestroyed(crystal);
-        return destroyed;
-      },
-    ));
+    _externalEntities.add(
+      MonsterExternalEntityAdapter(
+        id: 'crystal:${crystal.id}',
+        ownerId: crystal.ownerId,
+        kind: MonsterTargetKind.crystal,
+        isAlive: crystal.isAlive,
+        positionX: crystal.x,
+        positionY: crystal.y,
+        isAliveNow: () => crystal.isAlive,
+        applyDamage: (amount) {
+          final destroyed = crystal.applyDamage(amount);
+          if (destroyed) _onCrystalDestroyed(crystal);
+          return destroyed;
+        },
+      ),
+    );
   }
 
   /// Plan: a dead hero loses 20% of current match resources.
   void _onHeroDeath(ArenaHeroState hero, {String? killerOwnerId}) {
-    final lost =
-        (resourcesOf(hero.ownerId) * ArenaBalance.deathResourceLoss).floor();
+    final lost = (resourcesOf(hero.ownerId) * ArenaBalance.deathResourceLoss)
+        .floor();
     resources[hero.ownerId] = resourcesOf(hero.ownerId) - lost;
     if (killerOwnerId != null) {
       addResources(killerOwnerId, ArenaBalance.heroKillResources);
@@ -817,13 +849,15 @@ class ArenaMatch {
       }
       final a = (_pileSeq * 2.1) % (math.pi * 2);
       final r = mine.radius * 0.6;
-      piles.add(ResourcePile(
-        id: 'pile${_pileSeq++}',
-        x: mine.x + math.cos(a) * r,
-        y: mine.y + math.sin(a) * r,
-        amount: mine.size.pileAmount,
-        mineId: mine.id,
-      ));
+      piles.add(
+        ResourcePile(
+          id: 'pile${_pileSeq++}',
+          x: mine.x + math.cos(a) * r,
+          y: mine.y + math.sin(a) * r,
+          amount: mine.size.pileAmount,
+          mineId: mine.id,
+        ),
+      );
     }
   }
 
@@ -884,55 +918,55 @@ class ArenaMatch {
   }
 
   static MonsterCatalog defaultCatalog() => MonsterCatalog({
-        MonsterType.blindStalker: MonsterDefinition(
-          type: MonsterType.blindStalker,
-          baseStats: MonsterStats(
-            // goblin camp: 150 HP / 12 damage / 10 gold (design table).
-            maxHealth: 150,
-            damage: 12,
-            moveSpeed: 3.5,
-            attackRange: 2.2,
-            attackCooldown: const Duration(milliseconds: 900),
-            purchaseCost: 10,
-          ),
-        ),
-        MonsterType.werewolf: MonsterDefinition(
-          type: MonsterType.werewolf,
-          baseStats: MonsterStats(
-            // wolf camp: 400 HP / 30 damage / 30 gold.
-            maxHealth: 400,
-            damage: 30,
-            moveSpeed: 5.5,
-            attackRange: 2.4,
-            attackCooldown: const Duration(milliseconds: 800),
-            purchaseCost: 30,
-          ),
-        ),
-        MonsterType.stoneGolem: MonsterDefinition(
-          type: MonsterType.stoneGolem,
-          baseStats: MonsterStats(
-            // golem camp: 1400 HP / 70 damage / 100 gold.
-            maxHealth: 1400,
-            damage: 70,
-            moveSpeed: 2.0,
-            attackRange: 3.0,
-            attackCooldown: const Duration(milliseconds: 1400),
-            purchaseCost: 100,
-          ),
-        ),
-        MonsterType.bogMonster: MonsterDefinition(
-          type: MonsterType.bogMonster,
-          baseStats: MonsterStats(
-            // crystal drake: 6000 HP / 140 damage / 500 gold.
-            maxHealth: 6000,
-            damage: 140,
-            moveSpeed: 3.0,
-            attackRange: 3.5,
-            attackCooldown: const Duration(milliseconds: 1500),
-            purchaseCost: 500,
-          ),
-        ),
-      });
+    MonsterType.blindStalker: MonsterDefinition(
+      type: MonsterType.blindStalker,
+      baseStats: MonsterStats(
+        // goblin camp: 150 HP / 12 damage / 10 gold (design table).
+        maxHealth: 150,
+        damage: 12,
+        moveSpeed: 3.5,
+        attackRange: 2.2,
+        attackCooldown: const Duration(milliseconds: 900),
+        purchaseCost: 10,
+      ),
+    ),
+    MonsterType.werewolf: MonsterDefinition(
+      type: MonsterType.werewolf,
+      baseStats: MonsterStats(
+        // wolf camp: 400 HP / 30 damage / 30 gold.
+        maxHealth: 400,
+        damage: 30,
+        moveSpeed: 5.5,
+        attackRange: 2.4,
+        attackCooldown: const Duration(milliseconds: 800),
+        purchaseCost: 30,
+      ),
+    ),
+    MonsterType.stoneGolem: MonsterDefinition(
+      type: MonsterType.stoneGolem,
+      baseStats: MonsterStats(
+        // golem camp: 1400 HP / 70 damage / 100 gold.
+        maxHealth: 1400,
+        damage: 70,
+        moveSpeed: 2.0,
+        attackRange: 3.0,
+        attackCooldown: const Duration(milliseconds: 1400),
+        purchaseCost: 100,
+      ),
+    ),
+    MonsterType.bogMonster: MonsterDefinition(
+      type: MonsterType.bogMonster,
+      baseStats: MonsterStats(
+        // crystal drake: 6000 HP / 140 damage / 500 gold.
+        maxHealth: 6000,
+        damage: 140,
+        moveSpeed: 3.0,
+        attackRange: 3.5,
+        attackCooldown: const Duration(milliseconds: 1500),
+        purchaseCost: 500,
+      ),
+    ),
+  });
 
   /// Closest available 3D monster for each authored camp type.
   ///
@@ -1087,14 +1121,15 @@ class ArenaMatch {
     addEvent('فاز $winner ($reason)');
   }
 
-  void _showDamagePopup(double x, double y, double damage,
-      {bool finisher = false}) {
-    damagePopups.add(ArenaDamagePopup(
-      x: x,
-      y: y,
-      damage: damage.round(),
-      finisher: finisher,
-    ));
+  void _showDamagePopup(
+    double x,
+    double y,
+    double damage, {
+    bool finisher = false,
+  }) {
+    damagePopups.add(
+      ArenaDamagePopup(x: x, y: y, damage: damage.round(), finisher: finisher),
+    );
     if (damagePopups.length > 36) damagePopups.removeAt(0);
   }
 
@@ -1117,8 +1152,10 @@ class ArenaMatch {
     elapsedMatch += elapsed;
     for (final h in heroes) {
       if (h.isAlive) {
-        h.energy = math.min(ArenaBalance.maxEnergy,
-            h.energy + ArenaBalance.energyPerSecond * seconds);
+        h.energy = math.min(
+          ArenaBalance.maxEnergy,
+          h.energy + ArenaBalance.energyPerSecond * seconds,
+        );
       }
       if (h.protectionRemaining > 0) {
         h.protectionRemaining = math.max(0, h.protectionRemaining - seconds);
@@ -1334,8 +1371,10 @@ class ArenaMatch {
   /// Captures neutral control points when exactly one player's hero is nearby.
   /// The central altar remains locked while the crystal-drake camp is active.
   void _updateControlPoints(double seconds) {
-    final drakeAlive = camps.any((state) =>
-        state.camp.type == ArenaCampType.crystalDrake && state.aliveCount > 0);
+    final drakeAlive = camps.any(
+      (state) =>
+          state.camp.type == ArenaCampType.crystalDrake && state.aliveCount > 0,
+    );
     for (final state in controlPoints) {
       final point = state.point;
       if (point.id == 'CentralAltar' && drakeAlive) {
@@ -1441,8 +1480,10 @@ class ArenaMatch {
   /// fall back to the hero's starting weapon.
   void equipWeapon(ArenaHeroState hero, String? weaponId) {
     final def = archerFmHeroes.firstWhere((d) => d.id.name == hero.heroId);
-    final weapon = def.weapons
-        .firstWhere((w) => w.id == weaponId, orElse: () => def.weapons.first);
+    final weapon = def.weapons.firstWhere(
+      (w) => w.id == weaponId,
+      orElse: () => def.weapons.first,
+    );
     hero
       ..weaponId = weapon.id
       ..weaponNameAr = weapon.nameAr
@@ -1492,7 +1533,16 @@ class ArenaMatch {
     s = s.clamp(0, combo - 1).toInt();
     final dmg = comboDamage[s] * damageScale(hero) * hero.weaponMultiplier;
     if (s == combo - 1) {
-      return _damageArea(hero, hero.x, hero.y, 3.2, dmg, showPopups: true, finisher: true) > 0;
+      return _damageArea(
+            hero,
+            hero.x,
+            hero.y,
+            3.2,
+            dmg,
+            showPopups: true,
+            finisher: true,
+          ) >
+          0;
     }
     if (!_attackNearest(hero, dmg)) return false;
     // Multi-target weapons also strike the next nearest enemies in reach.
@@ -1542,17 +1592,22 @@ class ArenaMatch {
     final r = ultRadius[i];
     final aim = _aimPoint(hero, 10);
     StatusEffect burn(double dps) => StatusEffect(
-        kind: StatusKind.burn,
-        remaining: 4,
-        damagePerSecond: dps,
-        sourceOwnerId: hero.ownerId);
+      kind: StatusKind.burn,
+      remaining: 4,
+      damagePerSecond: dps,
+      sourceOwnerId: hero.ownerId,
+    );
     StatusEffect poison(double dps) => StatusEffect(
-        kind: StatusKind.poison,
-        remaining: 6,
-        damagePerSecond: dps,
-        sourceOwnerId: hero.ownerId);
+      kind: StatusKind.poison,
+      remaining: 6,
+      damagePerSecond: dps,
+      sourceOwnerId: hero.ownerId,
+    );
     StatusEffect control(StatusKind kind, double seconds) => StatusEffect(
-        kind: kind, remaining: seconds, sourceOwnerId: hero.ownerId);
+      kind: kind,
+      remaining: seconds,
+      sourceOwnerId: hero.ownerId,
+    );
 
     switch ('${hero.heroId}:$slot') {
       // Ranger: ranged precision.
@@ -1561,34 +1616,70 @@ class ArenaMatch {
       case 'ranger:2':
         _hitLine(hero, 12, 1.2, dmg * 1.2);
       case 'ranger:3':
-        _hitArea(hero, hero.x, hero.y, r * 0.8, dmg * 0.8,
-            effect: () => control(StatusKind.stun, 1.5));
+        _hitArea(
+          hero,
+          hero.x,
+          hero.y,
+          r * 0.8,
+          dmg * 0.8,
+          effect: () => control(StatusKind.stun, 1.5),
+        );
       case 'ranger:4':
         final t = _pickEnemy(hero, 12, strongest: true);
         if (t != null) _hit(hero, t, dmg * 2.2);
       // Flame: burning area damage.
       case 'flame:1':
-        _hitArea(hero, hero.x, hero.y, r * 0.8, dmg * 0.8,
-            effect: () => burn(dmg * 0.08));
+        _hitArea(
+          hero,
+          hero.x,
+          hero.y,
+          r * 0.8,
+          dmg * 0.8,
+          effect: () => burn(dmg * 0.08),
+        );
       case 'flame:2':
-        _hitArea(hero, aim.$1, aim.$2, r * 0.6, dmg * 1.1,
-            effect: () => burn(dmg * 0.08));
+        _hitArea(
+          hero,
+          aim.$1,
+          aim.$2,
+          r * 0.6,
+          dmg * 1.1,
+          effect: () => burn(dmg * 0.08),
+        );
       case 'flame:3':
         _hitLine(hero, 8, 2.0, dmg * 0.7, effect: () => burn(dmg * 0.12));
       case 'flame:4':
-        _hitArea(hero, hero.x, hero.y, r, dmg * 1.3,
-            effect: () => burn(dmg * 0.1));
+        _hitArea(
+          hero,
+          hero.x,
+          hero.y,
+          r,
+          dmg * 1.3,
+          effect: () => burn(dmg * 0.1),
+        );
       // Shadow: mobility, poison, executions.
       case 'shadow:1':
         _blink(hero, 6);
         hero.protectionRemaining = math.max(hero.protectionRemaining, 1.5);
         _hitArea(hero, hero.x, hero.y, r * 0.5, dmg);
       case 'shadow:2':
-        _hitArea(hero, hero.x, hero.y, r * 0.6, dmg,
-            effect: () => poison(dmg * 0.06));
+        _hitArea(
+          hero,
+          hero.x,
+          hero.y,
+          r * 0.6,
+          dmg,
+          effect: () => poison(dmg * 0.06),
+        );
       case 'shadow:3':
-        _hitArea(hero, aim.$1, aim.$2, r * 0.6, dmg * 0.5,
-            effect: () => poison(dmg * 0.15));
+        _hitArea(
+          hero,
+          aim.$1,
+          aim.$2,
+          r * 0.6,
+          dmg * 0.5,
+          effect: () => poison(dmg * 0.15),
+        );
       case 'shadow:4':
         final t = _pickEnemy(hero, 9, weakest: true);
         if (t != null) _hit(hero, t, dmg * 2.5);
@@ -1603,11 +1694,23 @@ class ArenaMatch {
           _hit(hero, t, dmg * 0.75);
         }
       case 'storm:3':
-        _hitArea(hero, aim.$1, aim.$2, r * 0.7, dmg * 0.6,
-            effect: () => control(StatusKind.freeze, 2));
+        _hitArea(
+          hero,
+          aim.$1,
+          aim.$2,
+          r * 0.7,
+          dmg * 0.6,
+          effect: () => control(StatusKind.freeze, 2),
+        );
       case 'storm:4':
-        _hitArea(hero, hero.x, hero.y, r, dmg * 1.2,
-            effect: () => control(StatusKind.stun, 1.5));
+        _hitArea(
+          hero,
+          hero.x,
+          hero.y,
+          r,
+          dmg * 1.2,
+          effect: () => control(StatusKind.stun, 1.5),
+        );
       default:
         _damageArea(hero, hero.x, hero.y, r, dmg);
     }
@@ -1617,21 +1720,25 @@ class ArenaMatch {
   }
 
   double _posX(Object t) => switch (t) {
-        MonsterUnit u => u.positionX,
-        ArenaHeroState h => h.x,
-        ArenaCrystal c => c.x,
-        _ => 0,
-      };
+    MonsterUnit u => u.positionX,
+    ArenaHeroState h => h.x,
+    ArenaCrystal c => c.x,
+    _ => 0,
+  };
   double _posY(Object t) => switch (t) {
-        MonsterUnit u => u.positionY,
-        ArenaHeroState h => h.y,
-        ArenaCrystal c => c.y,
-        _ => 0,
-      };
+    MonsterUnit u => u.positionY,
+    ArenaHeroState h => h.y,
+    ArenaCrystal c => c.y,
+    _ => 0,
+  };
 
   /// Living enemies of [hero] within [radius] of a point, nearest first.
   List<Object> _enemiesNear(
-      ArenaHeroState hero, double cx, double cy, double radius) {
+    ArenaHeroState hero,
+    double cx,
+    double cy,
+    double radius,
+  ) {
     final r2 = radius * radius;
     final found = <(double, Object)>[];
     void consider(Object t) {
@@ -1653,20 +1760,27 @@ class ArenaMatch {
     return [for (final f in found) f.$2];
   }
 
-  Object? _pickEnemy(ArenaHeroState hero, double radius,
-      {bool strongest = false, bool weakest = false}) {
-    final list = _enemiesNear(hero, hero.x, hero.y, radius)
-        .where((t) => t is! ArenaCrystal)
-        .toList();
+  Object? _pickEnemy(
+    ArenaHeroState hero,
+    double radius, {
+    bool strongest = false,
+    bool weakest = false,
+  }) {
+    final list = _enemiesNear(
+      hero,
+      hero.x,
+      hero.y,
+      radius,
+    ).where((t) => t is! ArenaCrystal).toList();
     if (list.isEmpty) {
       final crystals = _enemiesNear(hero, hero.x, hero.y, radius);
       return crystals.isEmpty ? null : crystals.first;
     }
     double hp(Object t) => switch (t) {
-          MonsterUnit u => u.health,
-          ArenaHeroState h => h.health.toDouble(),
-          _ => 0,
-        };
+      MonsterUnit u => u.health,
+      ArenaHeroState h => h.health.toDouble(),
+      _ => 0,
+    };
     if (strongest) list.sort((a, b) => hp(b).compareTo(hp(a)));
     if (weakest) list.sort((a, b) => hp(a).compareTo(hp(b)));
     return list.first;
@@ -1680,16 +1794,26 @@ class ArenaMatch {
   }
 
   void _hitArea(
-      ArenaHeroState hero, double cx, double cy, double radius, double dmg,
-      {StatusEffect Function()? effect}) {
+    ArenaHeroState hero,
+    double cx,
+    double cy,
+    double radius,
+    double dmg, {
+    StatusEffect Function()? effect,
+  }) {
     for (final t in _enemiesNear(hero, cx, cy, radius)) {
       _hit(hero, t, dmg, effect: effect);
     }
   }
 
   /// Everything in a strip [length] long and [width] wide ahead of the hero.
-  void _hitLine(ArenaHeroState hero, double length, double width, double dmg,
-      {StatusEffect Function()? effect}) {
+  void _hitLine(
+    ArenaHeroState hero,
+    double length,
+    double width,
+    double dmg, {
+    StatusEffect Function()? effect,
+  }) {
     final fx = hero.facingX, fy = hero.facingY;
     for (final t in _enemiesNear(hero, hero.x, hero.y, length)) {
       final dx = _posX(t) - hero.x, dy = _posY(t) - hero.y;
@@ -1715,8 +1839,13 @@ class ArenaMatch {
   }
 
   /// One ability hit with kill rewards and an optional lingering effect.
-  void _hit(ArenaHeroState hero, Object target, double dmg,
-      {StatusEffect Function()? effect, bool showPopup = false}) {
+  void _hit(
+    ArenaHeroState hero,
+    Object target,
+    double dmg, {
+    StatusEffect Function()? effect,
+    bool showPopup = false,
+  }) {
     if (showPopup) {
       switch (target) {
         case MonsterUnit unit:
@@ -1733,7 +1862,9 @@ class ArenaMatch {
           grantXp(hero, _xpForMonster(unit));
           _addScore(hero.ownerId, scoreMonsterKill);
           addResources(
-              hero.ownerId, ArenaBalance.monsterKillResources(unit.stats));
+            hero.ownerId,
+            ArenaBalance.monsterKillResources(unit.stats),
+          );
         } else if (effect != null) {
           applyStatus(unit.id, effect());
         }
@@ -1756,8 +1887,14 @@ class ArenaMatch {
   }
 
   int _damageArea(
-      ArenaHeroState hero, double cx, double cy, double radius, double dmg,
-      {bool showPopups = false, bool finisher = false}) {
+    ArenaHeroState hero,
+    double cx,
+    double cy,
+    double radius,
+    double dmg, {
+    bool showPopups = false,
+    bool finisher = false,
+  }) {
     final r2 = radius * radius;
     var hits = 0;
     for (final unit in _runtime.liveUnits.toList()) {
@@ -1766,13 +1903,20 @@ class ArenaMatch {
       if (dx * dx + dy * dy > r2) continue;
       hits++;
       if (showPopups) {
-        _showDamagePopup(unit.positionX, unit.positionY, dmg, finisher: finisher);
+        _showDamagePopup(
+          unit.positionX,
+          unit.positionY,
+          dmg,
+          finisher: finisher,
+        );
       }
       if (unit.applyDamage(dmg)) {
         grantXp(hero, _xpForMonster(unit));
         _addScore(hero.ownerId, scoreMonsterKill);
         addResources(
-            hero.ownerId, ArenaBalance.monsterKillResources(unit.stats));
+          hero.ownerId,
+          ArenaBalance.monsterKillResources(unit.stats),
+        );
       }
     }
     for (final other in heroes) {
@@ -1881,7 +2025,9 @@ class ArenaMatch {
         grantXp(hero, _xpForMonster(monster));
         _addScore(hero.ownerId, scoreMonsterKill);
         addResources(
-            hero.ownerId, ArenaBalance.monsterKillResources(monster.stats));
+          hero.ownerId,
+          ArenaBalance.monsterKillResources(monster.stats),
+        );
         addEvent('أسقط البطل ${campLabelForUnit(monster)}');
       }
       return true;

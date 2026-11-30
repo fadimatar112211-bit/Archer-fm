@@ -22,7 +22,11 @@ class Arena3DTerrainData {
       throw ArgumentError.value(
         map.heights.length,
         'map.heights',
-        'Expected a ' + ArenaMap.size.toString() + 'x' + ArenaMap.size.toString() + ' height map.',
+        'Expected a ' +
+            ArenaMap.size.toString() +
+            'x' +
+            ArenaMap.size.toString() +
+            ' height map.',
       );
     }
 
@@ -44,11 +48,13 @@ class Arena3DTerrainData {
         for (var localCol = 0; localCol <= cellsPerSide; localCol++) {
           final col = firstCol + localCol;
           final row = firstRow + localRow;
-          vertices.add(ArenaTerrainVertex(
-            x: col - ArenaMap.halfExtent,
-            y: _heightAtGridVertex(map, col, row),
-            z: ArenaMap.halfExtent - row,
-          ));
+          vertices.add(
+            ArenaTerrainVertex(
+              x: col - ArenaMap.halfExtent,
+              y: _heightAtGridVertex(map, col, row),
+              z: ArenaMap.halfExtent - row,
+            ),
+          );
         }
       }
 
@@ -68,16 +74,18 @@ class Arena3DTerrainData {
         }
       }
 
-      chunks.add(Arena3DTerrainChunk(
-        biome: biome,
-        firstCol: firstCol,
-        firstRow: firstRow,
-        vertices: List.unmodifiable(vertices),
-        indices: List.unmodifiable(indices),
-        groundLowColor: biome.ground.$1,
-        groundHighColor: biome.ground.$2,
-        accentColor: _accentColor(biome),
-      ));
+      chunks.add(
+        Arena3DTerrainChunk(
+          biome: biome,
+          firstCol: firstCol,
+          firstRow: firstRow,
+          vertices: List.unmodifiable(vertices),
+          indices: List.unmodifiable(indices),
+          groundLowColor: biome.ground.$1,
+          groundHighColor: biome.ground.$2,
+          accentColor: _accentColor(biome),
+        ),
+      );
     }
 
     return Arena3DTerrainData._(List.unmodifiable(chunks));
@@ -105,11 +113,11 @@ class Arena3DTerrainData {
   }
 
   static int _accentColor(ArenaBiome biome) => switch (biome) {
-        ArenaBiome.forest => 0xFF8EBB55,
-        ArenaBiome.desert => 0xFFE8C98A,
-        ArenaBiome.snow => 0xFFF5FCFF,
-        ArenaBiome.volcanic => 0xFFE66A3D,
-      };
+    ArenaBiome.forest => 0xFF8EBB55,
+    ArenaBiome.desert => 0xFFE8C98A,
+    ArenaBiome.snow => 0xFFF5FCFF,
+    ArenaBiome.volcanic => 0xFFE66A3D,
+  };
 }
 
 /// One 48x48 biome quadrant ready to become a GPU indexed triangle mesh.
@@ -134,23 +142,18 @@ class Arena3DTerrainChunk {
   final int groundHighColor;
   final int accentColor;
 
-  int get cellCount => Arena3DTerrainData.cellsPerSide *
-      Arena3DTerrainData.cellsPerSide;
+  int get cellCount =>
+      Arena3DTerrainData.cellsPerSide * Arena3DTerrainData.cellsPerSide;
 }
 
 /// Position in renderer-neutral 3D coordinates: X east, Y elevation, Z north.
 class ArenaTerrainVertex {
-  const ArenaTerrainVertex({
-    required this.x,
-    required this.y,
-    required this.z,
-  });
+  const ArenaTerrainVertex({required this.x, required this.y, required this.z});
 
   final double x;
   final double y;
   final double z;
 }
-
 
 /// Static world-space geometry for the authored arena structures and water.
 /// These meshes are visual-only; all gameplay, collision and navigation still
@@ -185,19 +188,19 @@ class Arena3DFeatureMeshes {
   final Arena3DMeshData volcanicProps;
 
   List<Arena3DMeshData> get all => [
-        water,
-        waterBanks,
-        bridges,
-        castles,
-        walls,
-        towers,
-        rocks,
-        crystals,
-        forestProps,
-        desertProps,
-        snowProps,
-        volcanicProps,
-      ].where((mesh) => mesh.indices.isNotEmpty).toList(growable: false);
+    water,
+    waterBanks,
+    bridges,
+    castles,
+    walls,
+    towers,
+    rocks,
+    crystals,
+    forestProps,
+    desertProps,
+    snowProps,
+    volcanicProps,
+  ].where((mesh) => mesh.indices.isNotEmpty).toList(growable: false);
 
   factory Arena3DFeatureMeshes.fromMap(ArenaMap map) {
     final water = _Arena3DMeshBuilder();
@@ -227,12 +230,50 @@ class Arena3DFeatureMeshes {
           const (0.0, 1.0, 0.0),
         );
 
-        final neighborEdges = <(int, int, (double, double, double), (double, double, double), (double, double, double), (double, double, double))>[
-          (col - 1, row, (x, waterLevel, z), (x, 0, z), (x, 0, z - 1), (x, waterLevel, z - 1)),
-          (col + 1, row, (x + 1, waterLevel, z - 1), (x + 1, 0, z - 1), (x + 1, 0, z), (x + 1, waterLevel, z)),
-          (col, row - 1, (x, waterLevel, z), (x, 0, z), (x + 1, 0, z), (x + 1, waterLevel, z)),
-          (col, row + 1, (x + 1, waterLevel, z - 1), (x + 1, 0, z - 1), (x, 0, z - 1), (x, waterLevel, z - 1)),
-        ];
+        final neighborEdges =
+            <
+              (
+                int,
+                int,
+                (double, double, double),
+                (double, double, double),
+                (double, double, double),
+                (double, double, double),
+              )
+            >[
+              (
+                col - 1,
+                row,
+                (x, waterLevel, z),
+                (x, 0, z),
+                (x, 0, z - 1),
+                (x, waterLevel, z - 1),
+              ),
+              (
+                col + 1,
+                row,
+                (x + 1, waterLevel, z - 1),
+                (x + 1, 0, z - 1),
+                (x + 1, 0, z),
+                (x + 1, waterLevel, z),
+              ),
+              (
+                col,
+                row - 1,
+                (x, waterLevel, z),
+                (x, 0, z),
+                (x + 1, 0, z),
+                (x + 1, waterLevel, z),
+              ),
+              (
+                col,
+                row + 1,
+                (x + 1, waterLevel, z - 1),
+                (x + 1, 0, z - 1),
+                (x, 0, z - 1),
+                (x, waterLevel, z - 1),
+              ),
+            ];
         for (final edge in neighborEdges) {
           final neighborCol = edge.$1;
           final neighborRow = edge.$2;
@@ -306,9 +347,7 @@ class Arena3DFeatureMeshes {
       }
 
       // Short transverse plank seams across the deck.
-      for (var along = -halfLength + 0.45;
-          along < halfLength;
-          along += 0.85) {
+      for (var along = -halfLength + 0.45; along < halfLength; along += 0.85) {
         bridges.addPrism(
           _orientedRectCorners(
             bridge.centerX,
@@ -335,8 +374,14 @@ class Arena3DFeatureMeshes {
         3.2,
       );
       final cornerOffset = 0.8;
-      for (final x in [player.castle.left + cornerOffset, player.castle.right - cornerOffset]) {
-        for (final z in [player.castle.bottom + cornerOffset, player.castle.top - cornerOffset]) {
+      for (final x in [
+        player.castle.left + cornerOffset,
+        player.castle.right - cornerOffset,
+      ]) {
+        for (final z in [
+          player.castle.bottom + cornerOffset,
+          player.castle.top - cornerOffset,
+        ]) {
           castles.addPrism(
             _rectCorners(ArenaRect(x - 0.35, z - 0.35, x + 0.35, z + 0.35)),
             _groundHeight(map, x, z) + 3.2,
@@ -466,12 +511,14 @@ class _Arena3DMeshBuilder {
     final points = [a, b, c, d];
     for (var i = 0; i < points.length; i++) {
       final p = points[i];
-      _vertices.add(Arena3DMeshVertex(
-        position: ArenaTerrainVertex(x: p.$1, y: p.$2, z: p.$3),
-        normal: ArenaTerrainVertex(x: normal.$1, y: normal.$2, z: normal.$3),
-        u: i == 1 || i == 2 ? 1 : 0,
-        v: i >= 2 ? 1 : 0,
-      ));
+      _vertices.add(
+        Arena3DMeshVertex(
+          position: ArenaTerrainVertex(x: p.$1, y: p.$2, z: p.$3),
+          normal: ArenaTerrainVertex(x: normal.$1, y: normal.$2, z: normal.$3),
+          u: i == 1 || i == 2 ? 1 : 0,
+          v: i >= 2 ? 1 : 0,
+        ),
+      );
     }
     _indices.addAll([start, start + 1, start + 2, start, start + 2, start + 3]);
   }
@@ -508,12 +555,14 @@ class _Arena3DMeshBuilder {
     final insetX = rect.width * 0.18;
     final insetZ = rect.height * 0.18;
     addPrism(
-      _rectCorners(ArenaRect(
-        rect.left + insetX,
-        rect.bottom + insetZ,
-        rect.right - insetX,
-        rect.top - insetZ,
-      )),
+      _rectCorners(
+        ArenaRect(
+          rect.left + insetX,
+          rect.bottom + insetZ,
+          rect.right - insetX,
+          rect.top - insetZ,
+        ),
+      ),
       baseY,
       math.max(0.55, math.min(rect.width, rect.height) * 0.7).toDouble(),
     );
@@ -546,12 +595,16 @@ class _Arena3DMeshBuilder {
   }
 
   void addTree(double x, double y, double z, double height) {
-    addPrism([
-      (x - 0.12, z - 0.12),
-      (x + 0.12, z - 0.12),
-      (x + 0.12, z + 0.12),
-      (x - 0.12, z + 0.12),
-    ], y, height * 0.42);
+    addPrism(
+      [
+        (x - 0.12, z - 0.12),
+        (x + 0.12, z - 0.12),
+        (x + 0.12, z + 0.12),
+        (x - 0.12, z + 0.12),
+      ],
+      y,
+      height * 0.42,
+    );
     addCone(x, y + height * 0.28, z, 0.68, height * 0.72);
     addCone(x, y + height * 0.55, z, 0.48, height * 0.58);
   }
@@ -593,30 +646,32 @@ class _Arena3DMeshBuilder {
         : (nx / length, ny / length, nz / length);
     final start = _vertices.length;
     for (final p in [a, b, c]) {
-      _vertices.add(Arena3DMeshVertex(
-        position: ArenaTerrainVertex(x: p.$1, y: p.$2, z: p.$3),
-        normal: ArenaTerrainVertex(x: normal.$1, y: normal.$2, z: normal.$3),
-        u: 0,
-        v: 0,
-      ));
+      _vertices.add(
+        Arena3DMeshVertex(
+          position: ArenaTerrainVertex(x: p.$1, y: p.$2, z: p.$3),
+          normal: ArenaTerrainVertex(x: normal.$1, y: normal.$2, z: normal.$3),
+          u: 0,
+          v: 0,
+        ),
+      );
     }
     _indices.addAll([start, start + 1, start + 2]);
   }
 
   Arena3DMeshData build(String name, int color) => Arena3DMeshData(
-        name: name,
-        vertices: List.unmodifiable(_vertices),
-        indices: List.unmodifiable(_indices),
-        color: color,
-      );
+    name: name,
+    vertices: List.unmodifiable(_vertices),
+    indices: List.unmodifiable(_indices),
+    color: color,
+  );
 }
 
 List<(double, double)> _rectCorners(ArenaRect rect) => [
-      (rect.left, rect.bottom),
-      (rect.left, rect.top),
-      (rect.right, rect.top),
-      (rect.right, rect.bottom),
-    ];
+  (rect.left, rect.bottom),
+  (rect.left, rect.top),
+  (rect.right, rect.top),
+  (rect.right, rect.bottom),
+];
 
 double _groundHeight(ArenaMap map, double x, double y) {
   final cell = map.worldToCell(x, y);
@@ -644,9 +699,9 @@ List<(double, double)> _orientedRectCorners(
   required double halfWidth,
 }) {
   (double, double) point(double along, double across) => (
-        centerX + radialX * along + tangentX * across,
-        centerZ + radialZ * along + tangentZ * across,
-      );
+    centerX + radialX * along + tangentX * across,
+    centerZ + radialZ * along + tangentZ * across,
+  );
   return [
     point(alongCenter - halfLength, acrossCenter - halfWidth),
     point(alongCenter - halfLength, acrossCenter + halfWidth),

@@ -12,7 +12,10 @@ void main() {
 
   Future<ArenaMatch> newMatch({Map<MonsterType, int>? army}) async =>
       ArenaMatch(
-          map: await ArenaMap.load(), localArmy: army, random: math.Random(7));
+        map: await ArenaMap.load(),
+        localArmy: army,
+        random: math.Random(7),
+      );
 
   void step(ArenaMatch m, double seconds) {
     final ticks = (seconds / 0.1).round();
@@ -21,33 +24,34 @@ void main() {
     }
   }
 
-  test('every player starts with a free army of 20 beside the castle',
-      () async {
-    final m = await newMatch();
-    for (final p in m.map.players) {
-      final army = m.playerArmies[p.id]!;
-      expect(army.aliveCount, 20);
-      for (final unit in army.units) {
-        final dx = unit.positionX - p.castle.centerX;
-        final dy = unit.positionY - p.castle.centerY;
-        expect(dx * dx + dy * dy, lessThan(12 * 12));
-        expect(m.map.walkableAt(unit.positionX, unit.positionY), isTrue);
+  test(
+    'every player starts with a free army of 20 beside the castle',
+    () async {
+      final m = await newMatch();
+      for (final p in m.map.players) {
+        final army = m.playerArmies[p.id]!;
+        expect(army.aliveCount, 20);
+        for (final unit in army.units) {
+          final dx = unit.positionX - p.castle.centerX;
+          final dy = unit.positionY - p.castle.centerY;
+          expect(dx * dx + dy * dy, lessThan(12 * 12));
+          expect(m.map.walkableAt(unit.positionX, unit.positionY), isTrue);
+        }
       }
-    }
-  });
+    },
+  );
 
   test('chosen starting army must total exactly 20', () async {
     final map = await ArenaMap.load();
     expect(
-        () => ArenaMatch(
-            map: map, localArmy: {MonsterType.werewolf: 21}),
-        throwsArgumentError);
+      () => ArenaMatch(map: map, localArmy: {MonsterType.werewolf: 21}),
+      throwsArgumentError,
+    );
     final m = ArenaMatch(map: map, localArmy: {MonsterType.werewolf: 20});
     expect(m.playerArmies['P1']!.countOf(MonsterType.werewolf), 20);
   });
 
-  test('buying a monster spends resources and spawns at the castle',
-      () async {
+  test('buying a monster spends resources and spawns at the castle', () async {
     final m = await newMatch();
     final before = m.resourcesOf('P1');
     final price = m.monsterPrice(MonsterType.werewolf);
@@ -58,18 +62,22 @@ void main() {
     expect(m.buyMonster('P1', MonsterType.werewolf), isFalse);
   });
 
-  test('resources are capped by carry capacity, which can be upgraded',
-      () async {
-    final m = await newMatch();
-    m.resources['P1'] = 0;
-    expect(m.addResources('P1', 9999), ArenaBalance.baseCarryCapacity);
-    final cost = m.carryUpgradeCost('P1');
-    expect(m.upgradeCarryCapacity('P1'), isTrue);
-    expect(m.capacityOf('P1'),
-        ArenaBalance.baseCarryCapacity + ArenaBalance.carryUpgradeStep);
-    expect(m.resourcesOf('P1'), ArenaBalance.baseCarryCapacity - cost);
-    expect(m.carryUpgradeCost('P1'), greaterThan(cost));
-  });
+  test(
+    'resources are capped by carry capacity, which can be upgraded',
+    () async {
+      final m = await newMatch();
+      m.resources['P1'] = 0;
+      expect(m.addResources('P1', 9999), ArenaBalance.baseCarryCapacity);
+      final cost = m.carryUpgradeCost('P1');
+      expect(m.upgradeCarryCapacity('P1'), isTrue);
+      expect(
+        m.capacityOf('P1'),
+        ArenaBalance.baseCarryCapacity + ArenaBalance.carryUpgradeStep,
+      );
+      expect(m.resourcesOf('P1'), ArenaBalance.baseCarryCapacity - cost);
+      expect(m.carryUpgradeCost('P1'), greaterThan(cost));
+    },
+  );
 
   test('a dead hero loses 20% of current resources', () async {
     final m = await newMatch();
@@ -88,75 +96,82 @@ void main() {
     expect(m.resourcesOf(hero.ownerId), 160);
   });
 
-  test('mines: 10 s capture, contested pause, production must be collected',
-      () async {
-    final m = await newMatch();
-    expect(m.mines.length, 8, reason: "plan: eight neutral mines");
-    expect(m.mines.map((x) => x.size).toSet(), MineSize.values.toSet());
-    final mine = m.mines.firstWhere((x) => x.size == MineSize.small);
-    final me = m.localHero;
-    final rival = m.heroes[1];
-    // Keep everyone else far away.
-    for (final h in m.heroes) {
-      h.x = -46;
-      h.y = -46;
-    }
-    // Keep every army out of the way and the capturing hero alive.
-    for (final army in m.playerArmies.values) {
-      for (final u in army.units) {
-        u.applyDamage(u.health);
+  test(
+    'mines: 10 s capture, contested pause, production must be collected',
+    () async {
+      final m = await newMatch();
+      expect(m.mines.length, 8, reason: "plan: eight neutral mines");
+      expect(m.mines.map((x) => x.size).toSet(), MineSize.values.toSet());
+      final mine = m.mines.firstWhere((x) => x.size == MineSize.small);
+      final me = m.localHero;
+      final rival = m.heroes[1];
+      // Keep everyone else far away.
+      for (final h in m.heroes) {
+        h.x = -46;
+        h.y = -46;
       }
-    }
-    me
-      ..x = mine.x
-      ..y = mine.y
-      ..protectionRemaining = 999;
-    step(m, 5);
-    rival
-      ..x = mine.x
-      ..y = mine.y
-      ..protectionRemaining = 999; // keep the rival alive while contesting
-    step(m, 6);
-    expect(mine.ownerId, isNull, reason: 'contested: capture paused');
-    rival
-      ..x = -46
-      ..y = -46;
-    step(m, 5.2);
-    expect(mine.ownerId, me.ownerId);
+      // Keep every army out of the way and the capturing hero alive.
+      for (final army in m.playerArmies.values) {
+        for (final u in army.units) {
+          u.applyDamage(u.health);
+        }
+      }
+      me
+        ..x = mine.x
+        ..y = mine.y
+        ..protectionRemaining = 999;
+      step(m, 5);
+      rival
+        ..x = mine.x
+        ..y = mine.y
+        ..protectionRemaining = 999; // keep the rival alive while contesting
+      step(m, 6);
+      expect(mine.ownerId, isNull, reason: 'contested: capture paused');
+      rival
+        ..x = -46
+        ..y = -46;
+      step(m, 5.2);
+      expect(mine.ownerId, me.ownerId);
 
-    me
-      ..x = -46
-      ..y = -46;
-    m.resources[me.ownerId] = 0;
-    step(m, ArenaBalance.mineProduceSeconds + 0.2);
-    expect(m.piles, isNotEmpty, reason: 'owned mines produce while away');
-    expect(m.resourcesOf(me.ownerId), 0, reason: 'not auto-deposited');
-    final pile = m.piles.first;
-    me
-      ..x = pile.x
-      ..y = pile.y;
-    m.update(const Duration(milliseconds: 100));
-    expect(m.resourcesOf(me.ownerId), pile.amount);
-  });
+      me
+        ..x = -46
+        ..y = -46;
+      m.resources[me.ownerId] = 0;
+      step(m, ArenaBalance.mineProduceSeconds + 0.2);
+      expect(m.piles, isNotEmpty, reason: 'owned mines produce while away');
+      expect(m.resourcesOf(me.ownerId), 0, reason: 'not auto-deposited');
+      final pile = m.piles.first;
+      me
+        ..x = pile.x
+        ..y = pile.y;
+      m.update(const Duration(milliseconds: 100));
+      expect(m.resourcesOf(me.ownerId), pile.amount);
+    },
+  );
 
-  test('crystals rebuild in own territory with rising cost, max seven',
-      () async {
-    final m = await newMatch();
-    m.resources['P1'] = 500;
-    expect(m.rebuildCrystal('P1'), isNull, reason: 'already seven');
-    final lost = m.map.crystalsOf('P1').first;
-    lost.applyDamage(lost.maxHealth);
-    m.update(const Duration(milliseconds: 50));
-    expect(m.aliveCrystalsCount('P1'), 6);
-    final first = m.rebuildCost('P1');
-    final rebuilt = m.rebuildCrystal('P1');
-    expect(rebuilt, isNotNull);
-    expect(m.aliveCrystalsCount('P1'), 7);
-    expect(m.resourcesOf('P1'), 500 - first);
-    expect(m.rebuildCost('P1'), greaterThan(first));
-    expect(m.map.walkableAt(rebuilt!.x, rebuilt.y), isFalse,
-        reason: 'the new crystal blocks its footprint');
-  });
+  test(
+    'crystals rebuild in own territory with rising cost, max seven',
+    () async {
+      final m = await newMatch();
+      m.resources['P1'] = 500;
+      expect(m.rebuildCrystal('P1'), isNull, reason: 'already seven');
+      final lost = m.map.crystalsOf('P1').first;
+      lost.applyDamage(lost.maxHealth);
+      m.update(const Duration(milliseconds: 50));
+      expect(m.aliveCrystalsCount('P1'), 6);
+      final first = m.rebuildCost('P1');
+      final rebuilt = m.rebuildCrystal('P1');
+      expect(rebuilt, isNotNull);
+      expect(m.aliveCrystalsCount('P1'), 7);
+      expect(m.resourcesOf('P1'), 500 - first);
+      expect(m.rebuildCost('P1'), greaterThan(first));
+      expect(
+        m.map.walkableAt(rebuilt!.x, rebuilt.y),
+        isFalse,
+        reason: 'the new crystal blocks its footprint',
+      );
+    },
+  );
 
   test('a fallen castle returns with the first rebuilt crystal', () async {
     final m = await newMatch();
@@ -176,8 +191,11 @@ void main() {
     for (final unit in m.playerArmies['P1']!.units) {
       if (unit.targetId == null) continue;
       for (final own in ['hero:P1', 'crystal:P1-', 'army:P1']) {
-        expect(unit.targetId!.startsWith(own), isFalse,
-            reason: '${unit.id} targets ${unit.targetId}');
+        expect(
+          unit.targetId!.startsWith(own),
+          isFalse,
+          reason: '${unit.id} targets ${unit.targetId}',
+        );
       }
       expect(unit.targetId!.startsWith('camp-anchor:'), isFalse);
     }
@@ -218,8 +236,9 @@ void main() {
       u.positionY = crystal.y;
     }
     step(m, 0.2);
-    final defenders = m.playerArmies['P1']!.units
-        .where((u) => u.targetId == intruder.id || u.targetId == 'hero:P3');
+    final defenders = m.playerArmies['P1']!.units.where(
+      (u) => u.targetId == intruder.id || u.targetId == 'hero:P3',
+    );
     expect(defenders, isNotEmpty);
   });
 }

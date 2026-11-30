@@ -10,7 +10,8 @@ class _TestEconomy implements HeroProgressionEconomy {
   const _TestEconomy();
 
   @override
-  int? unlockCost(String weaponId) => weaponId.endsWith('_longbow') ? 200 : null;
+  int? unlockCost(String weaponId) =>
+      weaponId.endsWith('_longbow') ? 200 : null;
 
   @override
   int? upgradeCost(String weaponId, int nextLevel) =>
@@ -36,8 +37,10 @@ void main() {
     expect(result.accepted, isTrue);
     expect(result.currencyBalance, 300);
     expect(result.weaponLevel, 0);
-    expect(service.unlock(progress, longbowId).result,
-        ProgressionResult.alreadyOwned);
+    expect(
+      service.unlock(progress, longbowId).result,
+      ProgressionResult.alreadyOwned,
+    );
     expect(progress.permanentCurrency, 300);
   });
 
@@ -54,70 +57,85 @@ void main() {
     expect(second.weaponLevel, 2);
   });
 
-  test('persistent service serializes concurrent unlocks and saves the balance', () async {
-    final directory = await Directory.systemTemp.createTemp('archer_progress_');
-    try {
-      final persistent = PersistentHeroProgressionService(
-        store: FileHeroProgressStore(directory),
-        economy: const _TestEconomy(),
+  test(
+    'persistent service serializes concurrent unlocks and saves the balance',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'archer_progress_',
       );
-      await persistent.store.save(
-        'verified-account-1',
-        HeroProgress(permanentCurrency: 500),
-      );
+      try {
+        final persistent = PersistentHeroProgressionService(
+          store: FileHeroProgressStore(directory),
+          economy: const _TestEconomy(),
+        );
+        await persistent.store.save(
+          'verified-account-1',
+          HeroProgress(permanentCurrency: 500),
+        );
 
-      final results = await Future.wait([
-        persistent.unlockWeapon('verified-account-1', longbowId),
-        persistent.unlockWeapon('verified-account-1', longbowId),
-      ]);
-      expect(results.where((result) => result.accepted), hasLength(1));
-      expect(
-        results.where((result) => result.result == ProgressionResult.alreadyOwned),
-        hasLength(1),
-      );
+        final results = await Future.wait([
+          persistent.unlockWeapon('verified-account-1', longbowId),
+          persistent.unlockWeapon('verified-account-1', longbowId),
+        ]);
+        expect(results.where((result) => result.accepted), hasLength(1));
+        expect(
+          results.where(
+            (result) => result.result == ProgressionResult.alreadyOwned,
+          ),
+          hasLength(1),
+        );
 
-      final reloaded = await persistent.load('verified-account-1');
-      expect(reloaded.ownsWeapon(longbowId), isTrue);
-      expect(reloaded.permanentCurrency, 300);
-      expect(await persistent.ownsWeapon('verified-account-1', longbowId), isTrue);
-    } finally {
-      await directory.delete(recursive: true);
-    }
-  });
+        final reloaded = await persistent.load('verified-account-1');
+        expect(reloaded.ownsWeapon(longbowId), isTrue);
+        expect(reloaded.permanentCurrency, 300);
+        expect(
+          await persistent.ownsWeapon('verified-account-1', longbowId),
+          isTrue,
+        );
+      } finally {
+        await directory.delete(recursive: true);
+      }
+    },
+  );
 
-  test('persistent service serializes and saves post-match hero XP awards', () async {
-    final directory = await Directory.systemTemp.createTemp('archer_hero_xp_');
-    try {
-      final persistent = PersistentHeroProgressionService(
-        store: FileHeroProgressStore(directory),
-        economy: const _TestEconomy(),
+  test(
+    'persistent service serializes and saves post-match hero XP awards',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'archer_hero_xp_',
       );
-      await persistent.store.save(
-        'verified-account-xp',
-        HeroProgress.fresh(),
-      );
-
-      final results = await Future.wait([
-        persistent.awardHeroExperience(
+      try {
+        final persistent = PersistentHeroProgressionService(
+          store: FileHeroProgressStore(directory),
+          economy: const _TestEconomy(),
+        );
+        await persistent.store.save(
           'verified-account-xp',
-          'ranger',
-          amount: 100,
-        ),
-        persistent.awardHeroExperience(
-          'verified-account-xp',
-          'ranger',
-          amount: 100,
-        ),
-      ]);
-      expect(results, [0, 1]);
-      final reloaded = await persistent.load('verified-account-xp');
-      expect(reloaded.heroLevel('ranger'), 2);
-      expect(reloaded.heroXp('ranger'), 50);
-      expect(reloaded.heroLevel('flame'), 1);
-    } finally {
-      await directory.delete(recursive: true);
-    }
-  });
+          HeroProgress.fresh(),
+        );
+
+        final results = await Future.wait([
+          persistent.awardHeroExperience(
+            'verified-account-xp',
+            'ranger',
+            amount: 100,
+          ),
+          persistent.awardHeroExperience(
+            'verified-account-xp',
+            'ranger',
+            amount: 100,
+          ),
+        ]);
+        expect(results, [0, 1]);
+        final reloaded = await persistent.load('verified-account-xp');
+        expect(reloaded.heroLevel('ranger'), 2);
+        expect(reloaded.heroXp('ranger'), 50);
+        expect(reloaded.heroLevel('flame'), 1);
+      } finally {
+        await directory.delete(recursive: true);
+      }
+    },
+  );
 
   test('unknown items and insufficient funds do not mutate progress', () {
     final before = progress.permanentCurrency;

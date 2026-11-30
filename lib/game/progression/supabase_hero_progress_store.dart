@@ -39,8 +39,8 @@ class SupabaseHeroProgressStore implements HeroProgressStore {
 
   @override
   Future<void> save(String trustedAccountId, HeroProgress progress) async {
-    final expectedRevision = _revisions[trustedAccountId] ??
-        await _readRevision(trustedAccountId);
+    final expectedRevision =
+        _revisions[trustedAccountId] ?? await _readRevision(trustedAccountId);
     final nextRevision = await client.saveProgression(
       rpc: 'save_hero_progress',
       trustedAccountId: trustedAccountId,

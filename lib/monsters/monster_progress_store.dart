@@ -7,8 +7,5 @@ import 'monster_progression.dart';
 /// server-verified authentication context, never directly from a client field.
 abstract interface class MonsterProgressStore {
   Future<Map<String, Object?>> loadData(String trustedAccountId);
-  Future<void> save(
-    String trustedAccountId,
-    MonsterProgression progression,
-  );
+  Future<void> save(String trustedAccountId, MonsterProgression progression);
 }

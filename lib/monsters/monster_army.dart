@@ -10,7 +10,7 @@ class InitialArmySelection {
   InitialArmySelection._empty() : counts = const <MonsterType, int>{};
 
   InitialArmySelection(Map<MonsterType, int> counts)
-      : counts = Map.unmodifiable(counts) {
+    : counts = Map.unmodifiable(counts) {
     if (MonsterType.values.any((type) => (this.counts[type] ?? 0) < 0)) {
       throw ArgumentError('Initial army counts cannot be negative.');
     }
@@ -18,10 +18,13 @@ class InitialArmySelection {
       throw ArgumentError('Initial army contains an unknown monster type.');
     }
     final total = MonsterType.values.fold<int>(
-      0, (sum, type) => sum + (this.counts[type] ?? 0),
+      0,
+      (sum, type) => sum + (this.counts[type] ?? 0),
     );
     if (total != 20) {
-      throw ArgumentError('Initial army must contain exactly 20 monsters; got $total.');
+      throw ArgumentError(
+        'Initial army must contain exactly 20 monsters; got $total.',
+      );
     }
   }
 
@@ -46,12 +49,17 @@ class MonsterArmy {
     this.statsForType,
   }) : idPrefix = idPrefix ?? ownerId {
     if (ownerId.isEmpty) throw ArgumentError.value(ownerId, 'ownerId');
-    if (this.idPrefix.isEmpty) throw ArgumentError.value(this.idPrefix, 'idPrefix');
+    if (this.idPrefix.isEmpty)
+      throw ArgumentError.value(this.idPrefix, 'idPrefix');
     if (!castleX.isFinite || !castleY.isFinite) {
       throw ArgumentError('Castle position must be finite.');
     }
     if (maxUnits != null && maxUnits! < 20) {
-      throw ArgumentError.value(maxUnits, 'maxUnits', 'Must allow the 20-unit starting army.');
+      throw ArgumentError.value(
+        maxUnits,
+        'maxUnits',
+        'Must allow the 20-unit starting army.',
+      );
     }
     for (final type in MonsterType.values) {
       final count = selection.counts[type] ?? 0;
@@ -131,7 +139,8 @@ class MonsterArmy {
     if (!positionX.isFinite || !positionY.isFinite) {
       throw ArgumentError('Spawn position must be finite.');
     }
-    final resolvedStats = stats ?? statsForType?.call(type) ?? catalog[type].baseStats;
+    final resolvedStats =
+        stats ?? statsForType?.call(type) ?? catalog[type].baseStats;
     resolvedStats.validate();
     final unit = MonsterUnit(
       id: id ?? '$idPrefix-spawn-${_nextId++}',
@@ -146,7 +155,8 @@ class MonsterArmy {
     return unit;
   }
 
-  MonsterUnit _createUnit(MonsterType type, int index) {    final slot = index % 8;
+  MonsterUnit _createUnit(MonsterType type, int index) {
+    final slot = index % 8;
     final ring = index ~/ 8;
     final angle = slot * (math.pi / 4);
     final radius = 34.0 + ring * 24.0;
@@ -194,10 +204,7 @@ class MonsterArmy {
     final cost = catalog[type].baseStats.purchaseCost;
     if (currentResources < cost || !tryDebit(cost)) return null;
     try {
-      final result = purchase(
-        type: type,
-        currentResources: currentResources,
-      );
+      final result = purchase(type: type, currentResources: currentResources);
       if (result == null) {
         refund(cost);
         return null;

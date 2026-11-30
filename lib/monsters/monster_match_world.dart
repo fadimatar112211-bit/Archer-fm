@@ -30,7 +30,9 @@ class MonsterMatchWorldSnapshot {
           unit.ownerId.isEmpty ||
           !unit.positionX.isFinite ||
           !unit.positionY.isFinite) {
-        throw ArgumentError('Monster world units require valid identities and positions.');
+        throw ArgumentError(
+          'Monster world units require valid identities and positions.',
+        );
       }
       if (targets.containsKey(unit.id)) {
         throw ArgumentError('Duplicate match entity id: ' + unit.id);
@@ -61,14 +63,16 @@ class MonsterMatchWorldSnapshot {
           !target.positionY.isFinite) {
         continue;
       }
-      candidates.add(MonsterTarget(
-        id: target.id,
-        ownerId: target.ownerId,
-        kind: target.kind,
-        x: target.positionX,
-        y: target.positionY,
-        isAlive: target.isAlive,
-      ));
+      candidates.add(
+        MonsterTarget(
+          id: target.id,
+          ownerId: target.ownerId,
+          kind: target.kind,
+          x: target.positionX,
+          y: target.positionY,
+          isAlive: target.isAlive,
+        ),
+      );
     }
     return List.unmodifiable(candidates);
   }
@@ -91,16 +95,15 @@ class MonsterMatchWorldSnapshot {
     required DateTime now,
     required Duration elapsed,
     MonsterNavigationGrid? navigationGrid,
-  }) =>
-      loop.update(
-        units: units,
-        candidatesFor: candidatesFor,
-        resolveDamageTarget: resolveDamageTarget,
-        resolvePositionedTarget: resolvePositionedTarget,
-        now: now,
-        elapsed: elapsed,
-        navigationGrid: navigationGrid,
-      );
+  }) => loop.update(
+    units: units,
+    candidatesFor: candidatesFor,
+    resolveDamageTarget: resolveDamageTarget,
+    resolvePositionedTarget: resolvePositionedTarget,
+    now: now,
+    elapsed: elapsed,
+    navigationGrid: navigationGrid,
+  );
 
   static void _validateEntity(MonsterPositionedDamageTarget entity) {
     if (entity.id.isEmpty ||

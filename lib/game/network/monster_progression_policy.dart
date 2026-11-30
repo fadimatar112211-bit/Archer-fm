@@ -10,24 +10,30 @@ class MonsterProgressionPolicy {
   MonsterProgressionPolicy({
     required Map<MonsterType, MonsterUpgradeGrowth> growth,
     required Map<MonsterType, Map<int, int>> upgradeCosts,
-  })  : growth = Map.unmodifiable(growth),
-        upgradeCosts = Map.unmodifiable({
-          for (final entry in upgradeCosts.entries)
-            entry.key: Map<int, int>.unmodifiable(entry.value),
-        }) {
+  }) : growth = Map.unmodifiable(growth),
+       upgradeCosts = Map.unmodifiable({
+         for (final entry in upgradeCosts.entries)
+           entry.key: Map<int, int>.unmodifiable(entry.value),
+       }) {
     if (this.growth.length != MonsterType.values.length ||
         this.upgradeCosts.length != MonsterType.values.length ||
-        MonsterType.values.any((type) =>
-            !this.growth.containsKey(type) ||
-            !this.upgradeCosts.containsKey(type))) {
-      throw ArgumentError('Monster progression policy must define all four types.');
+        MonsterType.values.any(
+          (type) =>
+              !this.growth.containsKey(type) ||
+              !this.upgradeCosts.containsKey(type),
+        )) {
+      throw ArgumentError(
+        'Monster progression policy must define all four types.',
+      );
     }
     for (final type in MonsterType.values) {
       this.growth[type]!.validate();
       final costs = this.upgradeCosts[type]!;
       if (costs.length != MonsterProgression.maxLevel - 1 ||
-          List<int>.generate(MonsterProgression.maxLevel - 1, (i) => i + 2)
-              .any((level) => !costs.containsKey(level)) ||
+          List<int>.generate(
+            MonsterProgression.maxLevel - 1,
+            (i) => i + 2,
+          ).any((level) => !costs.containsKey(level)) ||
           costs.values.any((cost) => cost <= 0)) {
         throw ArgumentError(
           'Monster upgrade costs for ${type.name} must define positive costs for levels 2–40.',
@@ -82,11 +88,13 @@ class MonsterProgressionPolicy {
             'damagePerLevel',
             'speedPerLevel',
           }).isNotEmpty ||
-          rawTypeCosts.keys.any((key) =>
-              key is! String ||
-              int.tryParse(key) == null ||
-              int.parse(key) < 2 ||
-              int.parse(key) > MonsterProgression.maxLevel)) {
+          rawTypeCosts.keys.any(
+            (key) =>
+                key is! String ||
+                int.tryParse(key) == null ||
+                int.parse(key) < 2 ||
+                int.parse(key) > MonsterProgression.maxLevel,
+          )) {
         throw FormatException(
           'monsterProgressionPolicy has unknown keys for ${type.name}.',
         );
@@ -98,10 +106,16 @@ class MonsterProgressionPolicy {
       );
       parsedCosts[type] = costs;
     }
-    if (rawGrowth.keys.any((key) =>
-            key is! String || !MonsterType.values.any((type) => type.name == key)) ||
-        rawCosts.keys.any((key) =>
-            key is! String || !MonsterType.values.any((type) => type.name == key))) {
+    if (rawGrowth.keys.any(
+          (key) =>
+              key is! String ||
+              !MonsterType.values.any((type) => type.name == key),
+        ) ||
+        rawCosts.keys.any(
+          (key) =>
+              key is! String ||
+              !MonsterType.values.any((type) => type.name == key),
+        )) {
       throw const FormatException(
         'monsterProgressionPolicy contains an unknown monster type.',
       );
@@ -115,11 +129,10 @@ class MonsterProgressionPolicy {
   MonsterProgression restore({
     required MonsterCatalog catalog,
     required Map<String, Object?> saveData,
-  }) =>
-      MonsterProgression.fromSaveData(
-        catalog: catalog,
-        growth: growth,
-        costForLevel: (type, level) => upgradeCosts[type]![level]!,
-        data: saveData,
-      );
+  }) => MonsterProgression.fromSaveData(
+    catalog: catalog,
+    growth: growth,
+    costForLevel: (type, level) => upgradeCosts[type]![level]!,
+    data: saveData,
+  );
 }

@@ -9,9 +9,15 @@ void main() {
   late ArenaMap map;
 
   setUpAll(() async {
-    final jsonText = await rootBundle.loadString('assets/maps/arena/archer_fm_map.json');
-    final gridText = await rootBundle.loadString('assets/maps/arena/nav_grid.txt');
-    final heightText = await rootBundle.loadString('assets/maps/arena/height_map.csv');
+    final jsonText = await rootBundle.loadString(
+      'assets/maps/arena/archer_fm_map.json',
+    );
+    final gridText = await rootBundle.loadString(
+      'assets/maps/arena/nav_grid.txt',
+    );
+    final heightText = await rootBundle.loadString(
+      'assets/maps/arena/height_map.csv',
+    );
     map = ArenaMap.parse(
       jsonText: jsonText,
       navGridText: gridText,
@@ -33,7 +39,6 @@ void main() {
     expect(map.controlPoints.length, 5);
     expect(map.bridges.length, 8);
   });
-
 
   test('preserves all four biome regions and distinct ground palettes', () {
     expect(map.biomeAt(-20, 20), ArenaBiome.forest);
@@ -58,8 +63,11 @@ void main() {
 
   test('spawns and towers are on walkable cells', () {
     for (final player in map.players) {
-      expect(map.walkableAt(player.spawnX, player.spawnY), isTrue,
-          reason: '${player.id} spawn is blocked');
+      expect(
+        map.walkableAt(player.spawnX, player.spawnY),
+        isTrue,
+        reason: '${player.id} spawn is blocked',
+      );
     }
   });
 
@@ -70,30 +78,44 @@ void main() {
     expect(map.walkableCell(waterCell), isTrue);
     final c = map.cellCenter(waterCell);
     expect(map.speedFactorAt(c.$1, c.$2), ArenaMap.waterSpeedFactor);
-    expect(map.movementCost(waterCell),
-        greaterThan(ArenaMap.movementCosts['.']!));
+    expect(
+      map.movementCost(waterCell),
+      greaterThan(ArenaMap.movementCosts['.']!),
+    );
     for (final wall in map.walls) {
       final cell = map.worldToCell(wall.rect.centerX, wall.rect.centerY);
-      expect(map.walkableCell(cell), isFalse,
-          reason: 'wall ${wall.id} is walkable');
+      expect(
+        map.walkableCell(cell),
+        isFalse,
+        reason: 'wall ${wall.id} is walkable',
+      );
     }
     for (final rock in map.rocks) {
       final cell = map.worldToCell(rock.rect.centerX, rock.rect.centerY);
-      expect(map.walkableCell(cell), isFalse,
-          reason: 'rock ${rock.id} is walkable');
+      expect(
+        map.walkableCell(cell),
+        isFalse,
+        reason: 'rock ${rock.id} is walkable',
+      );
     }
     for (final tower in map.towers) {
       final cell = map.worldToCell(tower.rect.centerX, tower.rect.centerY);
-      expect(map.walkableCell(cell), isFalse,
-          reason: 'tower ${tower.id} is walkable');
+      expect(
+        map.walkableCell(cell),
+        isFalse,
+        reason: 'tower ${tower.id} is walkable',
+      );
     }
   });
 
   test('intact crystals are not walkable', () {
     for (final crystal in map.crystals) {
       final cell = map.worldToCell(crystal.x, crystal.y);
-      expect(map.walkableCell(cell), isFalse,
-          reason: 'crystal ${crystal.id} is walkable');
+      expect(
+        map.walkableCell(cell),
+        isFalse,
+        reason: 'crystal ${crystal.id} is walkable',
+      );
     }
   });
 
@@ -121,7 +143,9 @@ void main() {
       if (dc == 1 && dr == 1) {
         expect(
           map.walkableCell(ArenaCell(path[i - 1].col + dc, path[i - 1].row)) &&
-              map.walkableCell(ArenaCell(path[i - 1].col, path[i - 1].row + dr)),
+              map.walkableCell(
+                ArenaCell(path[i - 1].col, path[i - 1].row + dr),
+              ),
           isTrue,
           reason: 'diagonal corner cut',
         );
@@ -132,12 +156,7 @@ void main() {
   test('line of sight is blocked by walls and clear on roads', () {
     final tower = map.towers.first;
     expect(
-      map.lineOfSight(
-        tower.rect.centerX,
-        tower.rect.centerY,
-        0,
-        -46,
-      ),
+      map.lineOfSight(tower.rect.centerX, tower.rect.centerY, 0, -46),
       isFalse,
     );
     final player = map.players.first;
@@ -152,8 +171,11 @@ void main() {
     expect(map.revision, greaterThan(revisionBefore));
     expect(crystal.destroyed, isTrue);
     for (final cell in map.footprintCells(crystal.footprint)) {
-      expect(map.walkableCell(cell), isTrue,
-          reason: 'crystal footprint still blocked');
+      expect(
+        map.walkableCell(cell),
+        isTrue,
+        reason: 'crystal footprint still blocked',
+      );
     }
   });
 

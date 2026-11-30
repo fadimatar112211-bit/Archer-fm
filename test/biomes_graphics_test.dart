@@ -12,7 +12,12 @@ void main() {
   test('the map has the four plan biomes', () async {
     final map = await ArenaMap.load();
     final biomes = {
-      for (final (x, y) in const [(30.0, 30.0), (30.0, -30.0), (-30.0, 30.0), (-30.0, -30.0)])
+      for (final (x, y) in const [
+        (30.0, 30.0),
+        (30.0, -30.0),
+        (-30.0, 30.0),
+        (-30.0, -30.0),
+      ])
         map.biomeAt(x, y),
     };
     expect(biomes, ArenaBiome.values.toSet());
@@ -47,15 +52,18 @@ void main() {
     GraphicsSettings.quality = GraphicsQuality.auto;
   });
 
-  testWidgets('pre-match screen lists all four players and heroes',
-      (tester) async {
+  testWidgets('pre-match screen lists all four players and heroes', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1600, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const MaterialApp(home: BotsMatchSetupScreen()));
     final players = find.byKey(const ValueKey('bots-players'));
     expect(
-        find.descendant(of: players, matching: find.byType(Chip)), findsNWidgets(4));
+      find.descendant(of: players, matching: find.byType(Chip)),
+      findsNWidgets(4),
+    );
     expect(find.textContaining('أنت ·'), findsOneWidget);
     expect(find.textContaining('بوت 4'), findsOneWidget);
   });

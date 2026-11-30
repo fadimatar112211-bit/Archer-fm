@@ -53,64 +53,60 @@ class PersistentMonsterProgressionService {
     required int Function() readCurrency,
     required bool Function(int amount) tryDebit,
     required void Function(int amount) refund,
-  }) =>
-      _serialize(trustedAccountId, () async {
-        final progression = _restore(
-          await store.loadData(trustedAccountId),
-        );
-        final balance = readCurrency();
-        if (balance < 0) {
-          throw ArgumentError.value(balance, 'currencyBalance');
-        }
-        final currentLevel = progression.levelOf(type);
-        if (currentLevel >= MonsterProgression.maxLevel) {
-          return PersistentMonsterUpgrade(
-            result: MonsterUpgradeResult.maxLevelReached,
-            currencyBalance: balance,
-            level: currentLevel,
-          );
-        }
-        final nextLevel = currentLevel + 1;
-        final cost = economy.upgradeCost(type, nextLevel);
-        if (cost == null || cost < 0) {
-          throw StateError('No valid upgrade cost configured for ${type.name}.');
-        }
+  }) => _serialize(trustedAccountId, () async {
+    final progression = _restore(await store.loadData(trustedAccountId));
+    final balance = readCurrency();
+    if (balance < 0) {
+      throw ArgumentError.value(balance, 'currencyBalance');
+    }
+    final currentLevel = progression.levelOf(type);
+    if (currentLevel >= MonsterProgression.maxLevel) {
+      return PersistentMonsterUpgrade(
+        result: MonsterUpgradeResult.maxLevelReached,
+        currencyBalance: balance,
+        level: currentLevel,
+      );
+    }
+    final nextLevel = currentLevel + 1;
+    final cost = economy.upgradeCost(type, nextLevel);
+    if (cost == null || cost < 0) {
+      throw StateError('No valid upgrade cost configured for ${type.name}.');
+    }
 
-        final result = progression.upgrade(
-          type: type,
-          currentCurrency: balance,
-          tryDebit: tryDebit,
-          refund: refund,
-        );
-        if (result != MonsterUpgradeResult.upgraded) {
-          return PersistentMonsterUpgrade(
-            result: result,
-            currencyBalance: balance,
-            level: progression.levelOf(type),
-          );
-        }
+    final result = progression.upgrade(
+      type: type,
+      currentCurrency: balance,
+      tryDebit: tryDebit,
+      refund: refund,
+    );
+    if (result != MonsterUpgradeResult.upgraded) {
+      return PersistentMonsterUpgrade(
+        result: result,
+        currencyBalance: balance,
+        level: progression.levelOf(type),
+      );
+    }
 
-        try {
-          await store.save(trustedAccountId, progression);
-        } catch (_) {
-          // The in-memory progression is discarded; reload sees the old save.
-          // Restore the profile currency if durable progression could not commit.
-          refund(cost);
-          rethrow;
-        }
-        return PersistentMonsterUpgrade(
-          result: result,
-          currencyBalance: balance - cost,
-          level: progression.levelOf(type),
-        );
-      });
+    try {
+      await store.save(trustedAccountId, progression);
+    } catch (_) {
+      // The in-memory progression is discarded; reload sees the old save.
+      // Restore the profile currency if durable progression could not commit.
+      refund(cost);
+      rethrow;
+    }
+    return PersistentMonsterUpgrade(
+      result: result,
+      currencyBalance: balance - cost,
+      level: progression.levelOf(type),
+    );
+  });
 
   MonsterProgression _restore(Map<String, Object?> data) =>
       MonsterProgression.fromSaveData(
         catalog: catalog,
         growth: growth,
-        costForLevel: (type, level) =>
-            economy.upgradeCost(type, level) ?? -1,
+        costForLevel: (type, level) => economy.upgradeCost(type, level) ?? -1,
         data: data,
       );
 

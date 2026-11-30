@@ -24,8 +24,8 @@ class MonsterBattleLayer extends StatefulWidget {
     this.projectileColor = const Color(0xFF7DEBFF),
     this.onDeathAnimationComplete,
     this.onCombatHit,
-  })  : assert(unitSize > 0),
-        assert(projectileSize > 0);
+  }) : assert(unitSize > 0),
+       assert(projectileSize > 0);
 
   /// Live units plus any recently defeated units retained for their death animation.
   final List<MonsterUnit> units;
@@ -40,7 +40,13 @@ class MonsterBattleLayer extends StatefulWidget {
   final double projectileSize;
   final Color projectileColor;
   final ValueChanged<String>? onDeathAnimationComplete;
-  final void Function(String attackerId, Offset center, double radius, double damage)? onCombatHit;
+  final void Function(
+    String attackerId,
+    Offset center,
+    double radius,
+    double damage,
+  )?
+  onCombatHit;
 
   @override
   State<MonsterBattleLayer> createState() => _MonsterBattleLayerState();
@@ -79,8 +85,9 @@ class _MonsterBattleLayerState extends State<MonsterBattleLayer>
       }
       final controller = _animations[unit.id];
       if (controller == null || controller.type != unit.type) {
-        _animations[unit.id] =
-            MonsterAnimationCatalog.createController(unit.type);
+        _animations[unit.id] = MonsterAnimationCatalog.createController(
+          unit.type,
+        );
       }
 
       final previous = _previousPositions[unit.id];
@@ -111,7 +118,9 @@ class _MonsterBattleLayerState extends State<MonsterBattleLayer>
   }
 
   void _syncTicker() {
-    final needsTicks = _animations.values.any((animation) => animation.needsTicks);
+    final needsTicks = _animations.values.any(
+      (animation) => animation.needsTicks,
+    );
     if (needsTicks) {
       if (!_ticker.isActive) {
         _lastElapsed = Duration.zero;
@@ -170,25 +179,30 @@ class _MonsterBattleLayerState extends State<MonsterBattleLayer>
         continue;
       }
       final visualHeight = widget.unitSize + 7;
-      children.add(Positioned(
-        key: ValueKey('monster-layer-unit-${unit.id}'),
-        left: point.dx - widget.unitSize / 2,
-        top: point.dy - visualHeight / 2,
-        child: MonsterSpriteView(
-          key: ValueKey('monster-${unit.id}'),
-          animation: animation,
-          animationManagedExternally: true,
-          size: widget.unitSize,
-          alive: unit.isAlive,
-          moving: _movingUnitIds.contains(unit.id),
-          attacking: unit.isAlive && widget.attackingUnitIds.contains(unit.id),
-          healthFraction: unit.health / unit.stats.maxHealth,
-          onDeathAnimationComplete: unit.isAlive
-              ? null
-              : () => widget.onDeathAnimationComplete?.call(unit.id),
-          onCombatHit: widget.onCombatHit == null ? null : (c,r,d) => widget.onCombatHit!(unit.id, c, r, d),
+      children.add(
+        Positioned(
+          key: ValueKey('monster-layer-unit-${unit.id}'),
+          left: point.dx - widget.unitSize / 2,
+          top: point.dy - visualHeight / 2,
+          child: MonsterSpriteView(
+            key: ValueKey('monster-${unit.id}'),
+            animation: animation,
+            animationManagedExternally: true,
+            size: widget.unitSize,
+            alive: unit.isAlive,
+            moving: _movingUnitIds.contains(unit.id),
+            attacking:
+                unit.isAlive && widget.attackingUnitIds.contains(unit.id),
+            healthFraction: unit.health / unit.stats.maxHealth,
+            onDeathAnimationComplete: unit.isAlive
+                ? null
+                : () => widget.onDeathAnimationComplete?.call(unit.id),
+            onCombatHit: widget.onCombatHit == null
+                ? null
+                : (c, r, d) => widget.onCombatHit!(unit.id, c, r, d),
+          ),
         ),
-      ));
+      );
     }
 
     for (final projectile in widget.projectiles) {
@@ -197,33 +211,32 @@ class _MonsterBattleLayerState extends State<MonsterBattleLayer>
         projectile.positionY,
       );
       if (!point.dx.isFinite || !point.dy.isFinite) continue;
-      children.add(Positioned(
-        key: ValueKey('monster-layer-projectile-${projectile.id}'),
-        left: point.dx - widget.projectileSize / 2,
-        top: point.dy - widget.projectileSize / 2,
-        child: SizedBox(
-          width: widget.projectileSize,
-          height: widget.projectileSize,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: widget.projectileColor,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: widget.projectileColor.withValues(alpha: 0.65),
-                  blurRadius: widget.projectileSize * 1.2,
-                  spreadRadius: widget.projectileSize * 0.15,
-                ),
-              ],
+      children.add(
+        Positioned(
+          key: ValueKey('monster-layer-projectile-${projectile.id}'),
+          left: point.dx - widget.projectileSize / 2,
+          top: point.dy - widget.projectileSize / 2,
+          child: SizedBox(
+            width: widget.projectileSize,
+            height: widget.projectileSize,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: widget.projectileColor,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: widget.projectileColor.withValues(alpha: 0.65),
+                    blurRadius: widget.projectileSize * 1.2,
+                    spreadRadius: widget.projectileSize * 0.15,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
-      ));
+      );
     }
 
-    return Stack(
-      clipBehavior: Clip.none,
-      children: children,
-    );
+    return Stack(clipBehavior: Clip.none, children: children);
   }
 }

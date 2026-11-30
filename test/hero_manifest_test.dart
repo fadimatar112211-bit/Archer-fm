@@ -18,16 +18,7 @@ const List<String> _states = [
   'hit',
   'death',
 ];
-const List<String> _directions = [
-  's',
-  'sw',
-  'w',
-  'nw',
-  'n',
-  'ne',
-  'e',
-  'se',
-];
+const List<String> _directions = ['s', 'sw', 'w', 'nw', 'n', 'ne', 'e', 'se'];
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -62,7 +53,11 @@ void main() {
         expect(clip, isNotNull, reason: 'missing clip $name');
         expect(clip!.frames.length, greaterThanOrEqualTo(2), reason: name);
         expect(clip.frameDurationMs, greaterThan(0), reason: name);
-        expect(manifest.atlasFor(name), isNotNull, reason: 'missing atlas $name');
+        expect(
+          manifest.atlasFor(name),
+          isNotNull,
+          reason: 'missing atlas $name',
+        );
       }
     }
   });
@@ -75,15 +70,21 @@ void main() {
           .where((event) => event.name == 'projectile_release')
           .toList();
       expect(releases, hasLength(1), reason: 'attack_$direction');
-      expect(releases.single.frame, attack.frames.length ~/ 2,
-          reason: 'projectile_release must map to the configured release frame');
+      expect(
+        releases.single.frame,
+        attack.frames.length ~/ 2,
+        reason: 'projectile_release must map to the configured release frame',
+      );
 
       final volleys = skill.events
           .where((event) => event.name == 'volley_release')
           .toList();
       expect(volleys, hasLength(1), reason: 'skill_$direction');
-      expect(volleys.single.frame, skill.frames.length ~/ 2,
-          reason: 'volley_release must map to the configured release frame');
+      expect(
+        volleys.single.frame,
+        skill.frames.length ~/ 2,
+        reason: 'volley_release must map to the configured release frame',
+      );
       for (final clip in [attack, skill]) {
         for (final event in clip.events) {
           expect(event.frame, lessThan(clip.frames.length), reason: clip.name);
@@ -92,28 +93,28 @@ void main() {
     }
   });
 
-  test('the runtime player emits projectile_release on the configured frame', () {
-    for (final direction in _directions) {
-      final clip = manifest.clipFor('attack', direction)!;
-      final emitted = <AnimationEvent>[];
-      final releaseIndex = clip.events
-          .singleWhere((event) => event.name == 'projectile_release')
-          .frame;
-      final player = SpritePlayer(
-        clip: clip,
-        onEvent: emitted.add,
-      );
+  test(
+    'the runtime player emits projectile_release on the configured frame',
+    () {
+      for (final direction in _directions) {
+        final clip = manifest.clipFor('attack', direction)!;
+        final emitted = <AnimationEvent>[];
+        final releaseIndex = clip.events
+            .singleWhere((event) => event.name == 'projectile_release')
+            .frame;
+        final player = SpritePlayer(clip: clip, onEvent: emitted.add);
 
-      player.advance(clip.frameDurationMs * releaseIndex);
+        player.advance(clip.frameDurationMs * releaseIndex);
 
-      expect(player.frameIndex, releaseIndex, reason: 'attack_$direction');
-      expect(
-        emitted.where((event) => event.name == 'projectile_release'),
-        hasLength(1),
-        reason: 'attack_$direction',
-      );
-    }
-  });
+        expect(player.frameIndex, releaseIndex, reason: 'attack_$direction');
+        expect(
+          emitted.where((event) => event.name == 'projectile_release'),
+          hasLength(1),
+          reason: 'attack_$direction',
+        );
+      }
+    },
+  );
 
   test('atlas metadata covers every frame and each tile is 192x192', () {
     for (final entry in manifest.atlases) {
@@ -125,14 +126,20 @@ void main() {
       final clip = manifest.clips[entry.animation];
       expect(clip, isNotNull, reason: entry.animation);
       for (final frameId in clip!.frames) {
-        expect(frames.containsKey(frameId), isTrue,
-            reason: '${entry.animation} is missing $frameId');
+        expect(
+          frames.containsKey(frameId),
+          isTrue,
+          reason: '${entry.animation} is missing $frameId',
+        );
         final rect = frames[frameId]['frame'] as Map<String, dynamic>;
         expect(rect['w'], 192, reason: frameId);
         expect(rect['h'], 192, reason: frameId);
       }
-      expect(File('$_renderRoot/${entry.image}').existsSync(), isTrue,
-          reason: entry.image);
+      expect(
+        File('$_renderRoot/${entry.image}').existsSync(),
+        isTrue,
+        reason: entry.image,
+      );
     }
   });
   test('the real Ranger bundle decodes every atlas and covers every frame', () async {
@@ -165,13 +172,20 @@ void main() {
           expect(rect.height, loaded.frameHeight.toDouble(), reason: frameId);
           expect(rect.left, greaterThanOrEqualTo(0), reason: frameId);
           expect(rect.top, greaterThanOrEqualTo(0), reason: frameId);
-          expect(rect.right, lessThanOrEqualTo(sheet.width.toDouble()), reason: frameId);
-          expect(rect.bottom, lessThanOrEqualTo(sheet.height.toDouble()), reason: frameId);
+          expect(
+            rect.right,
+            lessThanOrEqualTo(sheet.width.toDouble()),
+            reason: frameId,
+          );
+          expect(
+            rect.bottom,
+            lessThanOrEqualTo(sheet.height.toDouble()),
+            reason: frameId,
+          );
         }
       } finally {
         loader.dispose();
       }
     }
   });
-
 }

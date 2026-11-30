@@ -18,9 +18,9 @@ class MonsterAttackSlotCoordinator {
   final Map<String, _TargetReservations> _reservations = {};
 
   int get activeReservationCount => _reservations.values.fold<int>(
-        0,
-        (sum, reservation) => sum + reservation.slotByUnit.length,
-      );
+    0,
+    (sum, reservation) => sum + reservation.slotByUnit.length,
+  );
 
   Map<String, (double, double)> assignForTargets({
     required Map<String, List<MonsterUnit>> unitsByTarget,
@@ -28,7 +28,8 @@ class MonsterAttackSlotCoordinator {
   }) {
     _reservations.removeWhere(
       (targetId, _) =>
-          !unitsByTarget.containsKey(targetId) || !targetsById.containsKey(targetId),
+          !unitsByTarget.containsKey(targetId) ||
+          !targetsById.containsKey(targetId),
     );
 
     final result = <String, (double, double)>{};
@@ -64,16 +65,20 @@ class MonsterAttackSlotCoordinator {
         final slot = reservation.slotByUnit[unit.id]!;
         final range = unit.stats.attackRange;
         final radius = range * 0.82;
-        final slotsPerRing = math.max(
-          1,
-          (2 * math.pi * math.max(radius, desiredSpacing) / desiredSpacing)
-              .floor(),
-        ).toInt();
+        final slotsPerRing = math
+            .max(
+              1,
+              (2 * math.pi * math.max(radius, desiredSpacing) / desiredSpacing)
+                  .floor(),
+            )
+            .toInt();
         final ring = slot ~/ slotsPerRing;
         final positionInRing = slot % slotsPerRing;
-        final ringRadius = math.max(0, radius - ring * desiredSpacing * 0.85).toDouble();
-        final angle = -math.pi / 2 +
-            2 * math.pi * positionInRing / slotsPerRing;
+        final ringRadius = math
+            .max(0, radius - ring * desiredSpacing * 0.85)
+            .toDouble();
+        final angle =
+            -math.pi / 2 + 2 * math.pi * positionInRing / slotsPerRing;
         result[unit.id] = (
           target.x + math.cos(angle) * ringRadius,
           target.y + math.sin(angle) * ringRadius,

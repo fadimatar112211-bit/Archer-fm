@@ -11,7 +11,9 @@ void main() {
       MaterialApp(
         home: MatchResultPanel(
           localPlayerId: 'p2',
-          onReturnHome: () { returnedHome = true; },
+          onReturnHome: () {
+            returnedHome = true;
+          },
           result: {
             'reason': 'timeExpired',
             'winnerId': 'p2',
@@ -53,33 +55,31 @@ void main() {
     final semantics = tester.ensureSemantics();
     try {
       await tester.pumpWidget(
-      MaterialApp(
-        home: MatchResultPanel(
-          localPlayerId: 'p1',
-          onReturnHome: () {},
-          result: {
-            'reason': 'timeExpired',
-            'winnerId': 'p1',
-            'tiedPlayerIds': [],
-            'standings': [
-              {
-                'playerId': 'p1',
-                'rank': 1,
-                'score': 120,
-                'livingCrystals': 5,
-                'hasForfeited': false,
-              },
-            ],
-          },
+        MaterialApp(
+          home: MatchResultPanel(
+            localPlayerId: 'p1',
+            onReturnHome: () {},
+            result: {
+              'reason': 'timeExpired',
+              'winnerId': 'p1',
+              'tiedPlayerIds': [],
+              'standings': [
+                {
+                  'playerId': 'p1',
+                  'rank': 1,
+                  'score': 120,
+                  'livingCrystals': 5,
+                  'hasForfeited': false,
+                },
+              ],
+            },
+          ),
         ),
-      ),
-    );
+      );
 
-    expect(find.bySemanticsLabel('نتيجة المباراة'), findsOneWidget);
+      expect(find.bySemanticsLabel('نتيجة المباراة'), findsOneWidget);
       expect(
-        find.bySemanticsLabel(
-          'المركز 1، أنت، النقاط 120، البلورات 5 من 7',
-        ),
+        find.bySemanticsLabel('المركز 1، أنت، النقاط 120، البلورات 5 من 7'),
         findsOneWidget,
       );
     } finally {
@@ -87,41 +87,42 @@ void main() {
     }
   });
 
-  testWidgets('shows a tie and crystal victory reason without inventing a winner', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        home: MatchResultPanel(
-          localPlayerId: 'p4',
-          onReturnHome: () {},
-          result: {
-            'reason': 'lastCrystalHolder',
-            'winnerId': null,
-            'tiedPlayerIds': ['p1', 'p4'],
-            'standings': [
-              {
-                'playerId': 'p1',
-                'score': 100,
-                'livingCrystals': 1,
-                'rank': 1,
-                'hasForfeited': false,
-              },
-              {
-                'playerId': 'p4',
-                'score': 100,
-                'livingCrystals': 1,
-                'rank': 1,
-                'hasForfeited': false,
-              },
-            ],
-          },
+  testWidgets(
+    'shows a tie and crystal victory reason without inventing a winner',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MatchResultPanel(
+            localPlayerId: 'p4',
+            onReturnHome: () {},
+            result: {
+              'reason': 'lastCrystalHolder',
+              'winnerId': null,
+              'tiedPlayerIds': ['p1', 'p4'],
+              'standings': [
+                {
+                  'playerId': 'p1',
+                  'score': 100,
+                  'livingCrystals': 1,
+                  'rank': 1,
+                  'hasForfeited': false,
+                },
+                {
+                  'playerId': 'p4',
+                  'score': 100,
+                  'livingCrystals': 1,
+                  'rank': 1,
+                  'hasForfeited': false,
+                },
+              ],
+            },
+          ),
         ),
-      ),
-    );
+      );
 
-    expect(find.text('تعادل بين: اللاعب 1، أنت'), findsOneWidget);
-    expect(find.textContaining('ببقاء بلورات لاعب واحد'), findsOneWidget);
-    expect(find.text('الفائز: اللاعب 1'), findsNothing);
-  });
+      expect(find.text('تعادل بين: اللاعب 1، أنت'), findsOneWidget);
+      expect(find.textContaining('ببقاء بلورات لاعب واحد'), findsOneWidget);
+      expect(find.text('الفائز: اللاعب 1'), findsNothing);
+    },
+  );
 }

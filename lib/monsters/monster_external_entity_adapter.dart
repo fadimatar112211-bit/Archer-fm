@@ -6,8 +6,7 @@ import 'monster_projectiles.dart';
 /// Snapshot values are convenient for immutable entities. When an entity can
 /// move or die during the same simulation tick, provide the live getter
 /// callbacks so later attacks/projectiles observe its updated state.
-class MonsterExternalEntityAdapter
-    implements MonsterPositionedDamageTarget {
+class MonsterExternalEntityAdapter implements MonsterPositionedDamageTarget {
   const MonsterExternalEntityAdapter({
     required this.id,
     required this.ownerId,
@@ -19,13 +18,13 @@ class MonsterExternalEntityAdapter
     bool Function()? isAliveNow,
     double Function()? positionXNow,
     double Function()? positionYNow,
-  })  : _isAliveSnapshot = isAlive,
-        _positionXSnapshot = positionX,
-        _positionYSnapshot = positionY,
-        _applyDamage = applyDamage,
-        _isAliveNow = isAliveNow,
-        _positionXNow = positionXNow,
-        _positionYNow = positionYNow;
+  }) : _isAliveSnapshot = isAlive,
+       _positionXSnapshot = positionX,
+       _positionYSnapshot = positionY,
+       _applyDamage = applyDamage,
+       _isAliveNow = isAliveNow,
+       _positionXNow = positionXNow,
+       _positionYNow = positionYNow;
 
   @override
   final String id;

@@ -14,28 +14,32 @@ void main() {
     final map = await ArenaMap.load();
     final long = ArenaMatch(map: map, localWeaponId: 'ranger_longbow');
     final twin = ArenaMatch(
-        map: await ArenaMap.load(), localWeaponId: 'ranger_twinshot');
+      map: await ArenaMap.load(),
+      localWeaponId: 'ranger_twinshot',
+    );
     final a = long.localHero, b = twin.localHero;
     expect(a.weaponMultiplier, greaterThan(b.weaponMultiplier));
     expect(a.weaponCooldown, greaterThan(b.weaponCooldown));
     expect(b.weaponTargets, 2);
     expect(long.rangeFor(a), 6.0, reason: 'bows are ranged');
-    final flame = ArenaMatch(
-        map: await ArenaMap.load(), localHeroId: 'flame');
+    final flame = ArenaMatch(map: await ArenaMap.load(), localHeroId: 'flame');
     expect(flame.rangeFor(flame.localHero), lessThan(3));
   });
 
   test("another hero's weapon falls back to the starting weapon", () async {
     final m = ArenaMatch(
-        map: await ArenaMap.load(),
-        localHeroId: 'storm',
-        localWeaponId: 'ranger_longbow');
+      map: await ArenaMap.load(),
+      localHeroId: 'storm',
+      localWeaponId: 'ranger_longbow',
+    );
     expect(m.localHero.weaponId, 'storm_spear');
   });
 
   test('multi-target weapon hits two nearby enemies', () async {
     final m = ArenaMatch(
-        map: await ArenaMap.load(), localWeaponId: 'ranger_twinshot');
+      map: await ArenaMap.load(),
+      localWeaponId: 'ranger_twinshot',
+    );
     for (final army in m.playerArmies.values) {
       for (final u in army.units) {
         u.applyDamage(u.health);
@@ -78,7 +82,8 @@ void main() {
     final inv = Inventory(random: math.Random(5));
     final r = inv.grantMatchReward(score: 0, won: false, chestsFound: 2);
     expect(r.chest, isNotNull);
-    final total = r.chest!.items.length +
+    final total =
+        r.chest!.items.length +
         r.chest!.convertedDuplicates.values.fold<int>(0, (a, b) => a + b);
     expect(total, greaterThan(0));
     expect(ArenaBalance.maxMapChests, greaterThan(0));

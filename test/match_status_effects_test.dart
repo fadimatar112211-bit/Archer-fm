@@ -3,36 +3,39 @@ import 'package:archer_fm/game/network/match_status_effects.dart';
 
 void main() {
   group('Match status-effect runtime', () {
-    test('burn and poison apply deterministic periodic damage until expiry', () {
-      final effects = MatchStatusEffectRuntime()
-        ..apply(
-          sourcePlayerId: 'p1',
-          spec: const MatchStatusEffectSpec(
-            type: MatchStatusEffectType.burn,
-            duration: Duration(seconds: 3),
-            tickInterval: Duration(seconds: 1),
-            damagePerTick: 7,
-          ),
-        )
-        ..apply(
-          sourcePlayerId: 'p2',
-          spec: const MatchStatusEffectSpec(
-            type: MatchStatusEffectType.poison,
-            duration: Duration(seconds: 2),
-            tickInterval: Duration(seconds: 1),
-            damagePerTick: 5,
-          ),
-        );
+    test(
+      'burn and poison apply deterministic periodic damage until expiry',
+      () {
+        final effects = MatchStatusEffectRuntime()
+          ..apply(
+            sourcePlayerId: 'p1',
+            spec: const MatchStatusEffectSpec(
+              type: MatchStatusEffectType.burn,
+              duration: Duration(seconds: 3),
+              tickInterval: Duration(seconds: 1),
+              damagePerTick: 7,
+            ),
+          )
+          ..apply(
+            sourcePlayerId: 'p2',
+            spec: const MatchStatusEffectSpec(
+              type: MatchStatusEffectType.poison,
+              duration: Duration(seconds: 2),
+              tickInterval: Duration(seconds: 1),
+              damagePerTick: 5,
+            ),
+          );
 
-      final first = effects.advance(const Duration(seconds: 1));
-      expect(first.map((item) => item.amount), [7, 5]);
-      expect(first.map((item) => item.sourcePlayerId), ['p1', 'p2']);
-      final second = effects.advance(const Duration(seconds: 1));
-      expect(second.map((item) => item.amount), [7, 5]);
-      final third = effects.advance(const Duration(seconds: 1));
-      expect(third.map((item) => item.amount), [7]);
-      expect(effects.isEmpty, isTrue);
-    });
+        final first = effects.advance(const Duration(seconds: 1));
+        expect(first.map((item) => item.amount), [7, 5]);
+        expect(first.map((item) => item.sourcePlayerId), ['p1', 'p2']);
+        final second = effects.advance(const Duration(seconds: 1));
+        expect(second.map((item) => item.amount), [7, 5]);
+        final third = effects.advance(const Duration(seconds: 1));
+        expect(third.map((item) => item.amount), [7]);
+        expect(effects.isEmpty, isTrue);
+      },
+    );
 
     test('slow uses the strongest active movement reduction', () {
       final effects = MatchStatusEffectRuntime()
@@ -111,22 +114,25 @@ void main() {
       expect(effects.movementMultiplier, 1);
     });
 
-    test('rejects malformed effect specifications and negative elapsed time', () {
-      final effects = MatchStatusEffectRuntime();
-      expect(
-        () => effects.apply(
-          sourcePlayerId: 'p1',
-          spec: const MatchStatusEffectSpec(
-            type: MatchStatusEffectType.poison,
-            duration: Duration(seconds: 2),
+    test(
+      'rejects malformed effect specifications and negative elapsed time',
+      () {
+        final effects = MatchStatusEffectRuntime();
+        expect(
+          () => effects.apply(
+            sourcePlayerId: 'p1',
+            spec: const MatchStatusEffectSpec(
+              type: MatchStatusEffectType.poison,
+              duration: Duration(seconds: 2),
+            ),
           ),
-        ),
-        throwsArgumentError,
-      );
-      expect(
-        () => effects.advance(const Duration(milliseconds: -1)),
-        throwsArgumentError,
-      );
-    });
+          throwsArgumentError,
+        );
+        expect(
+          () => effects.advance(const Duration(milliseconds: -1)),
+          throwsArgumentError,
+        );
+      },
+    );
   });
 }

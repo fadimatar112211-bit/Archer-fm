@@ -15,17 +15,17 @@ import 'arena_map.dart';
 /// corner-cutting rule.
 class ArenaMonsterNavigationGrid extends MonsterNavigationGrid {
   ArenaMonsterNavigationGrid(this.map)
-      : super(
-          columns: ArenaMap.size,
-          rows: ArenaMap.size,
-          cellSize: ArenaMap.cellSize,
-          originX: -ArenaMap.halfExtent,
-          originY: -ArenaMap.halfExtent,
-          blocked: map.blockedCells
-              .map((cell) => MonsterGridCell(cell.col, cell.row))
-              .toSet(),
-          revision: map.revision,
-        );
+    : super(
+        columns: ArenaMap.size,
+        rows: ArenaMap.size,
+        cellSize: ArenaMap.cellSize,
+        originX: -ArenaMap.halfExtent,
+        originY: -ArenaMap.halfExtent,
+        blocked: map.blockedCells
+            .map((cell) => MonsterGridCell(cell.col, cell.row))
+            .toSet(),
+        revision: map.revision,
+      );
 
   final ArenaMap map;
 
@@ -41,10 +41,8 @@ class ArenaMonsterNavigationGrid extends MonsterNavigationGrid {
   }
 
   @override
-  (double, double) cellCenter(MonsterGridCell cell) => (
-        cell.x - ArenaMap.halfExtent + 0.5,
-        ArenaMap.halfExtent - cell.y - 0.5,
-      );
+  (double, double) cellCenter(MonsterGridCell cell) =>
+      (cell.x - ArenaMap.halfExtent + 0.5, ArenaMap.halfExtent - cell.y - 0.5);
 
   @override
   bool isWalkable(MonsterGridCell cell) =>

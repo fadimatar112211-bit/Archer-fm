@@ -12,13 +12,13 @@ class MatchWorldAuthority {
     required this.map,
     required List<String> playerIds,
     math.Random? random,
-  })  : playerIds = List.unmodifiable(playerIds),
-        castles = CastleController(
-          map: map,
-          localPlayerId: playerIds.isEmpty ? '' : playerIds.first,
-          playerIds: playerIds,
-        ),
-        mines = MineController(map: map, random: random) {
+  }) : playerIds = List.unmodifiable(playerIds),
+       castles = CastleController(
+         map: map,
+         localPlayerId: playerIds.isEmpty ? '' : playerIds.first,
+         playerIds: playerIds,
+       ),
+       mines = MineController(map: map, random: random) {
     if (playerIds.length != 4 ||
         playerIds.toSet().length != 4 ||
         playerIds.any((id) => id.trim().isEmpty)) {
@@ -102,7 +102,9 @@ class MatchWorldAuthority {
         !desiredDelta.dy.isFinite ||
         !radius.isFinite ||
         radius <= 0) {
-      throw ArgumentError('Movement delta and radius must be finite; radius must be positive.');
+      throw ArgumentError(
+        'Movement delta and radius must be finite; radius must be positive.',
+      );
     }
     final current = _positions[playerId]!;
     final target = map.slideMove(current, desiredDelta, radius);
@@ -147,9 +149,7 @@ class MatchWorldAuthority {
     }
     return MatchWorldTickResult(
       collectedResources: collected,
-      livingCrystals: {
-        for (final id in playerIds) id: livingCrystals(id),
-      },
+      livingCrystals: {for (final id in playerIds) id: livingCrystals(id)},
       walletBalances: resources,
     );
   }
@@ -243,13 +243,13 @@ class CrystalDamageResult {
   });
 
   const CrystalDamageResult.unknownCrystal()
-      : this._(accepted: false, error: 'unknown_crystal');
+    : this._(accepted: false, error: 'unknown_crystal');
   const CrystalDamageResult.friendlyTarget()
-      : this._(accepted: false, error: 'friendly_target');
+    : this._(accepted: false, error: 'friendly_target');
   const CrystalDamageResult.alreadyDestroyed()
-      : this._(accepted: false, error: 'already_destroyed');
+    : this._(accepted: false, error: 'already_destroyed');
   const CrystalDamageResult.invalidDamage()
-      : this._(accepted: false, error: 'invalid_damage');
+    : this._(accepted: false, error: 'invalid_damage');
 
   const CrystalDamageResult.applied({
     required String ownerId,
@@ -257,12 +257,12 @@ class CrystalDamageResult {
     required bool destroyedNow,
     required int livingCrystals,
   }) : this._(
-          accepted: true,
-          ownerId: ownerId,
-          remainingHp: remainingHp,
-          destroyedNow: destroyedNow,
-          livingCrystals: livingCrystals,
-        );
+         accepted: true,
+         ownerId: ownerId,
+         remainingHp: remainingHp,
+         destroyedNow: destroyedNow,
+         livingCrystals: livingCrystals,
+       );
 
   final bool accepted;
   final String? ownerId;

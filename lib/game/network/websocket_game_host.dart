@@ -32,10 +32,7 @@ abstract interface class GameServerSession {
   void leave(GameServerPlayer player);
 
   /// Apply one already sequence-validated command; return a rejection code.
-  String? handle(
-    GameServerPlayer player,
-    Map<String, dynamic> message,
-  );
+  String? handle(GameServerPlayer player, Map<String, dynamic> message);
 
   void tick(Duration elapsed);
   Map<String, Object?> snapshot();
@@ -46,7 +43,8 @@ typedef GameServerSessionFactory = GameServerSession Function(
   Map<String, dynamic> createMessage,
 );
 
-abstract interface class AccountBoundGameServerSession implements GameServerSession {
+abstract interface class AccountBoundGameServerSession
+    implements GameServerSession {
   GameServerPlayer? joinForAccount(String accountId);
   bool ownsResumeToken(String resumeToken, String accountId);
 }
@@ -59,17 +57,17 @@ abstract interface class AccountProvisioningGameServerSession {
 
 typedef GameAccessTokenVerifier = Future<String?> Function(String accessToken);
 
-typedef AccountProgressionPurchaseHandler = Future<Map<String, dynamic>> Function({
-  required String trustedAccountId,
-  required String purchaseType,
-  required String targetId,
-  required String idempotencyKey,
-  required int quotedCost,
-});
+typedef AccountProgressionPurchaseHandler =
+    Future<Map<String, dynamic>> Function({
+      required String trustedAccountId,
+      required String purchaseType,
+      required String targetId,
+      required String idempotencyKey,
+      required int quotedCost,
+    });
 
-typedef AccountProgressionCatalogHandler = Future<Map<String, dynamic>> Function({
-  required String trustedAccountId,
-});
+typedef AccountProgressionCatalogHandler =
+    Future<Map<String, dynamic>> Function({required String trustedAccountId});
 
 /// WebSocket room gateway adapted from the supplied multiplayer sample.
 ///
@@ -91,23 +89,26 @@ class WebSocketGameHost {
     this.progressionPurchaseHandler,
     this.progressionCatalogHandler,
     this.authenticationRecheckInterval = const Duration(minutes: 1),
-  })  : assert(port >= 0 && port <= 65535),
-        assert(maxRooms > 0),
-        assert(maxMessageCharacters > 0),
-        assert(rateLimitBurst > 0),
-        assert(rateLimitRefillPerSecond > 0),
-        assert(tickInterval > Duration.zero),
-        assert(broadcastInterval > Duration.zero),
-        assert(authenticationRecheckInterval > Duration.zero);
+  }) : assert(port >= 0 && port <= 65535),
+       assert(maxRooms > 0),
+       assert(maxMessageCharacters > 0),
+       assert(rateLimitBurst > 0),
+       assert(rateLimitRefillPerSecond > 0),
+       assert(tickInterval > Duration.zero),
+       assert(broadcastInterval > Duration.zero),
+       assert(authenticationRecheckInterval > Duration.zero);
 
   final GameServerSessionFactory sessionFactory;
+
   /// When set, all handshakes require a verified token and account-bound room.
   /// Keep null only for isolated local development and tests.
   final GameAccessTokenVerifier? accessTokenVerifier;
+
   /// Invoked only after the HTTP bearer token has been verified. The callback
   /// receives no client-supplied account ID, price, level cap or row revision.
   final AccountProgressionPurchaseHandler? progressionPurchaseHandler;
   final AccountProgressionCatalogHandler? progressionCatalogHandler;
+
   /// Revalidates active bearer sessions so expired/revoked tokens cannot keep
   /// issuing commands indefinitely after a successful WebSocket handshake.
   final Duration authenticationRecheckInterval;
@@ -122,6 +123,7 @@ class WebSocketGameHost {
 
   final Map<String, GameServerSession> _rooms = {};
   final Map<String, WebSocket> _sockets = {};
+
   /// Room code -> id of the player who created the room (may kick before start).
   final Map<String, String> _roomOwners = {};
   final Random _random = Random.secure();
@@ -139,16 +141,15 @@ class WebSocketGameHost {
   Uri get uri {
     final server = _server;
     if (server == null) throw StateError('WebSocketGameHost is not running.');
-    return Uri(
-      scheme: 'ws',
-      host: server.address.address,
-      port: server.port,
-    );
+    return Uri(scheme: 'ws', host: server.address.address, port: server.port);
   }
 
   Future<void> start() async {
     if (_server != null) throw StateError('WebSocketGameHost already started.');
-    final server = await HttpServer.bind(address ?? InternetAddress.anyIPv4, port);
+    final server = await HttpServer.bind(
+      address ?? InternetAddress.anyIPv4,
+      port,
+    );
     _server = server;
     _clock = Stopwatch()..start();
     _lastTick = Duration.zero;
@@ -171,35 +172,43 @@ class WebSocketGameHost {
       unawaited(request.response.close());
       return;
     }
-    WebSocketTransformer.upgrade(request).then(_serve).catchError((Object error) {
-      stderr.writeln('WebSocket upgrade failed: $error');
-    });
+    WebSocketTransformer.upgrade(request)
+        .then(_serve)
+        .catchError((Object error) {
+          stderr.writeln('WebSocket upgrade failed: $error');
+        });
   }
 
   Future<void> _handleProgressionCatalogRequest(HttpRequest request) async {
     final handler = progressionCatalogHandler;
     final verifier = accessTokenVerifier;
     if (request.method != 'GET') {
-      await _writeJson(request.response, HttpStatus.methodNotAllowed,
-          {'error': 'method_not_allowed'});
+      await _writeJson(request.response, HttpStatus.methodNotAllowed, {
+        'error': 'method_not_allowed',
+      });
       return;
     }
     if (handler == null || verifier == null) {
-      await _writeJson(request.response, HttpStatus.serviceUnavailable,
-          {'error': 'purchase_service_unavailable'});
+      await _writeJson(request.response, HttpStatus.serviceUnavailable, {
+        'error': 'purchase_service_unavailable',
+      });
       return;
     }
-    final authorization = request.headers.value(HttpHeaders.authorizationHeader);
+    final authorization = request.headers.value(
+      HttpHeaders.authorizationHeader,
+    );
     if (authorization == null || !authorization.startsWith('Bearer ')) {
-      await _writeJson(request.response, HttpStatus.unauthorized,
-          {'error': 'unauthorized'});
+      await _writeJson(request.response, HttpStatus.unauthorized, {
+        'error': 'unauthorized',
+      });
       return;
     }
     try {
       final accountId = await verifier(authorization.substring(7));
       if (accountId == null || accountId.isEmpty) {
-        await _writeJson(request.response, HttpStatus.unauthorized,
-            {'error': 'unauthorized'});
+        await _writeJson(request.response, HttpStatus.unauthorized, {
+          'error': 'unauthorized',
+        });
         return;
       }
       final catalog = await handler(trustedAccountId: accountId);
@@ -208,11 +217,13 @@ class WebSocketGameHost {
         ...catalog,
       });
     } on FormatException catch (error) {
-      await _writeJson(request.response, HttpStatus.conflict,
-          {'error': error.message.toString()});
+      await _writeJson(request.response, HttpStatus.conflict, {
+        'error': error.message.toString(),
+      });
     } on Object {
-      await _writeJson(request.response, HttpStatus.serviceUnavailable,
-          {'error': 'catalog_temporarily_unavailable'});
+      await _writeJson(request.response, HttpStatus.serviceUnavailable, {
+        'error': 'catalog_temporarily_unavailable',
+      });
     }
   }
 
@@ -220,56 +231,69 @@ class WebSocketGameHost {
     final handler = progressionPurchaseHandler;
     final verifier = accessTokenVerifier;
     if (request.method != 'POST') {
-      await _writeJson(request.response, HttpStatus.methodNotAllowed,
-          {'error': 'method_not_allowed'});
+      await _writeJson(request.response, HttpStatus.methodNotAllowed, {
+        'error': 'method_not_allowed',
+      });
       return;
     }
     if (handler == null || verifier == null) {
-      await _writeJson(request.response, HttpStatus.serviceUnavailable,
-          {'error': 'purchase_service_unavailable'});
+      await _writeJson(request.response, HttpStatus.serviceUnavailable, {
+        'error': 'purchase_service_unavailable',
+      });
       return;
     }
-    final authorization = request.headers.value(HttpHeaders.authorizationHeader);
+    final authorization = request.headers.value(
+      HttpHeaders.authorizationHeader,
+    );
     if (authorization == null || !authorization.startsWith('Bearer ')) {
-      await _writeJson(request.response, HttpStatus.unauthorized,
-          {'error': 'unauthorized'});
+      await _writeJson(request.response, HttpStatus.unauthorized, {
+        'error': 'unauthorized',
+      });
       return;
     }
     try {
       if (request.headers.contentType?.mimeType != 'application/json') {
-        await _writeJson(request.response, HttpStatus.unsupportedMediaType,
-            {'error': 'application_json_required'});
+        await _writeJson(request.response, HttpStatus.unsupportedMediaType, {
+          'error': 'application_json_required',
+        });
         return;
       }
       if (request.contentLength > 4096) {
-        await _writeJson(request.response, HttpStatus.requestEntityTooLarge,
-            {'error': 'request_too_large'});
+        await _writeJson(request.response, HttpStatus.requestEntityTooLarge, {
+          'error': 'request_too_large',
+        });
         return;
       }
       final raw = await utf8.decoder.bind(request).join();
       if (raw.length > 4096) {
-        await _writeJson(request.response, HttpStatus.requestEntityTooLarge,
-            {'error': 'request_too_large'});
+        await _writeJson(request.response, HttpStatus.requestEntityTooLarge, {
+          'error': 'request_too_large',
+        });
         return;
       }
       final decoded = jsonDecode(raw);
       if (decoded is! Map<String, dynamic> ||
-          decoded.keys.toSet().difference(
-            {'purchaseType', 'targetId', 'idempotencyKey', 'quotedCost'},
-          ).isNotEmpty ||
+          decoded.keys.toSet().difference({
+            'purchaseType',
+            'targetId',
+            'idempotencyKey',
+            'quotedCost',
+          }).isNotEmpty ||
           decoded['purchaseType'] is! String ||
           decoded['targetId'] is! String ||
           decoded['idempotencyKey'] is! String ||
           decoded['quotedCost'] is! int ||
           (decoded['quotedCost'] as int) <= 0) {
-        await _writeJson(request.response, HttpStatus.badRequest,
-            {'error': 'invalid_purchase_request'});
+        await _writeJson(request.response, HttpStatus.badRequest, {
+          'error': 'invalid_purchase_request',
+        });
         return;
       }
       final accountId = await verifier(authorization.substring(7));
       if (accountId == null || accountId.isEmpty) {
-        await _writeJson(request.response, HttpStatus.unauthorized,
-            {'error': 'unauthorized'});
+        await _writeJson(request.response, HttpStatus.unauthorized, {
+          'error': 'unauthorized',
+        });
         return;
       }
       final result = await handler(
@@ -289,14 +313,17 @@ class WebSocketGameHost {
       });
     } on FormatException catch (error) {
       final code = error.message.toString();
-      await _writeJson(request.response, HttpStatus.conflict,
-          {'error': code.length <= 64 ? code : 'purchase_rejected'});
+      await _writeJson(request.response, HttpStatus.conflict, {
+        'error': code.length <= 64 ? code : 'purchase_rejected',
+      });
     } on HttpException {
-      await _writeJson(request.response, HttpStatus.serviceUnavailable,
-          {'error': 'purchase_backend_unavailable'});
+      await _writeJson(request.response, HttpStatus.serviceUnavailable, {
+        'error': 'purchase_backend_unavailable',
+      });
     } on Object {
-      await _writeJson(request.response, HttpStatus.serviceUnavailable,
-          {'error': 'purchase_temporarily_unavailable'});
+      await _writeJson(request.response, HttpStatus.serviceUnavailable, {
+        'error': 'purchase_temporarily_unavailable',
+      });
     }
   }
 
@@ -338,8 +365,9 @@ class WebSocketGameHost {
   void _broadcastSnapshots() {
     for (final room in _rooms.values) {
       final players = room.players.toList();
-      final sharedSnapshot =
-          room is PlayerScopedSnapshotSession ? null : room.snapshot();
+      final sharedSnapshot = room is PlayerScopedSnapshotSession
+          ? null
+          : room.snapshot();
       for (final player in players) {
         final socket = _sockets[player.id];
         if (socket == null) continue;
@@ -402,50 +430,52 @@ class WebSocketGameHost {
           if (player == null) {
             if (handshakePending) return;
             handshakePending = true;
-            unawaited(_handshake(socket, message, (session, joined, verifiedAccountId) {
-              room = session;
-              player = joined;
-              final verifier = accessTokenVerifier;
-              final token = message['accessToken'];
-              if (verifier != null && token is String) {
-                authenticationTimer?.cancel();
-                authenticationTimer = Timer.periodic(
-                  authenticationRecheckInterval,
-                  (timer) async {
-                    if (authenticationCheckInFlight ||
-                        !identical(_sockets[joined.id], socket)) {
-                      return;
-                    }
-                    authenticationCheckInFlight = true;
-                    try {
-                      final verifiedAccount = await verifier(token);
-                      if (verifiedAccount == null ||
-                          verifiedAccount != verifiedAccountId) {
+            unawaited(
+              _handshake(socket, message, (session, joined, verifiedAccountId) {
+                room = session;
+                player = joined;
+                final verifier = accessTokenVerifier;
+                final token = message['accessToken'];
+                if (verifier != null && token is String) {
+                  authenticationTimer?.cancel();
+                  authenticationTimer = Timer.periodic(
+                    authenticationRecheckInterval,
+                    (timer) async {
+                      if (authenticationCheckInFlight ||
+                          !identical(_sockets[joined.id], socket)) {
+                        return;
+                      }
+                      authenticationCheckInFlight = true;
+                      try {
+                        final verifiedAccount = await verifier(token);
+                        if (verifiedAccount == null ||
+                            verifiedAccount != verifiedAccountId) {
+                          timer.cancel();
+                          if (identical(_sockets[joined.id], socket)) {
+                            socket.close(
+                              WebSocketStatus.policyViolation,
+                              'session_expired_or_revoked',
+                            );
+                          }
+                        }
+                      } on Object {
+                        // Fail closed: an unverifiable session must not retain
+                        // authority when the identity provider cannot be reached.
                         timer.cancel();
                         if (identical(_sockets[joined.id], socket)) {
                           socket.close(
                             WebSocketStatus.policyViolation,
-                            'session_expired_or_revoked',
+                            'session_revalidation_failed',
                           );
                         }
+                      } finally {
+                        authenticationCheckInFlight = false;
                       }
-                    } on Object {
-                      // Fail closed: an unverifiable session must not retain
-                      // authority when the identity provider cannot be reached.
-                      timer.cancel();
-                      if (identical(_sockets[joined.id], socket)) {
-                        socket.close(
-                          WebSocketStatus.policyViolation,
-                          'session_revalidation_failed',
-                        );
-                      }
-                    } finally {
-                      authenticationCheckInFlight = false;
-                    }
-                  },
-                );
-              }
-            }).whenComplete(() => handshakePending = false));
+                    },
+                  );
+                }
+              }).whenComplete(() => handshakePending = false),
+            );
             return;
           }
 
@@ -480,11 +510,7 @@ class WebSocketGameHost {
 
           currentPlayer.lastSequence = sequence;
           final error = currentRoom.handle(currentPlayer, message);
-          _send(socket, {
-            'type': 'ack',
-            'seq': sequence,
-            'error': error,
-          });
+          _send(socket, {'type': 'ack', 'seq': sequence, 'error': error});
         } catch (_) {
           _send(socket, {'type': 'error', 'reason': 'bad_message'});
         }
@@ -534,7 +560,10 @@ class WebSocketGameHost {
           room = sessionFactory(code, message);
           player = joinRoom(room);
           if (player == null) {
-            _send(socket, {'type': 'error', 'reason': 'account_binding_unavailable'});
+            _send(socket, {
+              'type': 'error',
+              'reason': 'account_binding_unavailable',
+            });
             return;
           }
           _rooms[code] = room;
@@ -600,7 +629,9 @@ class WebSocketGameHost {
         'lastSeq': joinedPlayer.lastSequence,
       });
       final initialSnapshot = joinedRoom is PlayerScopedSnapshotSession
-          ? (joinedRoom as PlayerScopedSnapshotSession).snapshotFor(joinedPlayer)
+          ? (joinedRoom as PlayerScopedSnapshotSession).snapshotFor(
+              joinedPlayer,
+            )
           : joinedRoom.snapshot();
       _send(socket, initialSnapshot);
     } catch (_) {

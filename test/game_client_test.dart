@@ -38,14 +38,16 @@ void main() {
     await client.create(durationMinutes: 10);
     await Future<void>.delayed(const Duration(milliseconds: 20));
     expect(received.single['durationMinutes'], 10);
-    socket!.add(jsonEncode({
-      'type': 'welcome',
-      'id': 'p1',
-      'code': '123456',
-      'token': 'resume-token',
-      'profile': 'profile-key',
-      'lastSeq': 0,
-    }));
+    socket!.add(
+      jsonEncode({
+        'type': 'welcome',
+        'id': 'p1',
+        'code': '123456',
+        'token': 'resume-token',
+        'profile': 'profile-key',
+        'lastSeq': 0,
+      }),
+    );
 
     final welcome = await client.messages.firstWhere(
       (message) => message['type'] == 'welcome',

@@ -17,20 +17,18 @@ void main() {
     });
 
     test('does not invent ranged attack or death sheets', () {
-      final ranged =
-          MonsterAnimationCatalog.createController(MonsterType.bogMonster);
+      final ranged = MonsterAnimationCatalog.createController(
+        MonsterType.bogMonster,
+      );
       expect(ranged.attackSheet, isNull);
       expect(ranged.deathSheet, isNull);
     });
 
     test('one-shot attack animation stops ticking at its final frame', () {
-      final controller =
-          MonsterAnimationCatalog.createController(MonsterType.werewolf);
-      controller.synchronize(
-        alive: true,
-        moving: false,
-        attacking: true,
+      final controller = MonsterAnimationCatalog.createController(
+        MonsterType.werewolf,
       );
+      controller.synchronize(alive: true, moving: false, attacking: true);
       expect(controller.needsTicks, isTrue);
       controller.advance(const Duration(seconds: 1));
       expect(controller.frameIndex, 3);

@@ -23,7 +23,7 @@ class FakeSocialServer {
         return name;
       case 'search_players':
         return [
-          {'user_id': 'u2', 'username': 'rami', 'avatar_id': 1}
+          {'user_id': 'u2', 'username': 'rami', 'avatar_id': 1},
         ];
       case 'send_friend_request':
         friendships.add({
@@ -34,7 +34,9 @@ class FakeSocialServer {
         });
         return 'sent';
       case 'respond_friend_request':
-        final row = friendships.firstWhere((f) => f['other_id'] == p['p_requester']);
+        final row = friendships.firstWhere(
+          (f) => f['other_id'] == p['p_requester'],
+        );
         if (p['p_accept'] == true) {
           row['relation'] = 'friend';
         } else {
@@ -54,7 +56,7 @@ class FakeSocialServer {
             'matches_played': 7,
             'wins': 3,
             'best_score': 900,
-          }
+          },
         ];
       case 'join_matchmaking':
         queueRow = {
@@ -149,29 +151,35 @@ void main() {
     await pump(tester, FriendsScreen(social: social));
     await tester.tap(find.text('انضمام'));
     await tester.pumpAndSettle();
-    final screen =
-        tester.widget<MatchLoadoutScreen>(find.byType(MatchLoadoutScreen));
+    final screen = tester.widget<MatchLoadoutScreen>(
+      find.byType(MatchLoadoutScreen),
+    );
     expect(screen.initialRoomCode, 'ABC123');
     expect(screen.initialServerUrl, 'ws://192.168.43.1:8787');
   });
 
-  testWidgets('matchmaking without a configured server explains why',
-      (tester) async {
+  testWidgets('matchmaking without a configured server explains why', (
+    tester,
+  ) async {
     await pump(tester, MatchmakingScreen(social: social, serverUrl: ''));
     expect(find.byKey(const ValueKey('matchmaking-no-server')), findsOneWidget);
-    final start =
-        tester.widget<FilledButton>(find.byKey(const ValueKey('mm-start')));
+    final start = tester.widget<FilledButton>(
+      find.byKey(const ValueKey('mm-start')),
+    );
     expect(start.onPressed, isNull);
   });
 
-  testWidgets('matchmaking waits, then a member joins the published room',
-      (tester) async {
+  testWidgets('matchmaking waits, then a member joins the published room', (
+    tester,
+  ) async {
     await pump(
-        tester,
-        MatchmakingScreen(
-            social: social,
-            serverUrl: 'wss://play.example',
-            pollInterval: const Duration(seconds: 1)));
+      tester,
+      MatchmakingScreen(
+        social: social,
+        serverUrl: 'wss://play.example',
+        pollInterval: const Duration(seconds: 1),
+      ),
+    );
     await tester.tap(find.byKey(const ValueKey('mm-duration-20')));
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('mm-start')));
@@ -184,8 +192,9 @@ void main() {
       ..['room_code'] = 'ROOM77';
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    final screen =
-        tester.widget<MatchLoadoutScreen>(find.byType(MatchLoadoutScreen));
+    final screen = tester.widget<MatchLoadoutScreen>(
+      find.byType(MatchLoadoutScreen),
+    );
     expect(screen.initialRoomCode, 'ROOM77');
     expect(screen.initialDurationMinutes, 20);
     expect(server.calls, contains('leave_matchmaking'));
@@ -193,11 +202,13 @@ void main() {
 
   testWidgets('the group host creates the room', (tester) async {
     await pump(
-        tester,
-        MatchmakingScreen(
-            social: social,
-            serverUrl: 'wss://play.example',
-            pollInterval: const Duration(seconds: 1)));
+      tester,
+      MatchmakingScreen(
+        social: social,
+        serverUrl: 'wss://play.example',
+        pollInterval: const Duration(seconds: 1),
+      ),
+    );
     await tester.tap(find.byKey(const ValueKey('mm-start')));
     await tester.pump();
     server.queueRow!
@@ -205,8 +216,9 @@ void main() {
       ..['is_host'] = true;
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    final screen =
-        tester.widget<MatchLoadoutScreen>(find.byType(MatchLoadoutScreen));
+    final screen = tester.widget<MatchLoadoutScreen>(
+      find.byType(MatchLoadoutScreen),
+    );
     expect(screen.initialRoomCode, isNull);
     expect(screen.onRoomCreated, isNotNull);
     screen.onRoomCreated!('NEW1');

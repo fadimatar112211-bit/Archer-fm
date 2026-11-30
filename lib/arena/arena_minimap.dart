@@ -31,16 +31,22 @@ class ArenaMinimap extends StatelessWidget {
           '~' => const Color(0xFF2F6D8E),
           '=' => const Color(0xFFC9A86A),
           'B' || 'b' => const Color(0xFF8B5A2B),
-          '.' => Color(map
-              .biomeAt(col - ArenaMap.halfExtent + 0.5,
-                  ArenaMap.halfExtent - row - 0.5)
-              .ground
-              .$1),
+          '.' => Color(
+            map
+                .biomeAt(
+                  col - ArenaMap.halfExtent + 0.5,
+                  ArenaMap.halfExtent - row - 0.5,
+                )
+                .ground
+                .$1,
+          ),
           ':' => const Color(0xFF6D6255),
           _ => const Color(0xFF3A3A3A),
         };
-        canvas.drawRect(Rect.fromLTWH(col.toDouble(), row.toDouble(), 1, 1),
-            Paint()..color = color);
+        canvas.drawRect(
+          Rect.fromLTWH(col.toDouble(), row.toDouble(), 1, 1),
+          Paint()..color = color,
+        );
       }
     }
     return recorder.endRecording();
@@ -54,8 +60,10 @@ class ArenaMinimap extends StatelessWidget {
           ? null
           : (d) {
               final s = ArenaMap.size / size;
-              onTapWorld!(d.localPosition.dx * s - ArenaMap.halfExtent,
-                  ArenaMap.halfExtent - d.localPosition.dy * s);
+              onTapWorld!(
+                d.localPosition.dx * s - ArenaMap.halfExtent,
+                ArenaMap.halfExtent - d.localPosition.dy * s,
+              );
             },
       child: Container(
         width: size,
@@ -96,9 +104,14 @@ class _MinimapPainter extends CustomPainter {
       for (var c = 0; c < fog.columns; c++) {
         if (fog.isRevealedCell(c, r)) continue;
         canvas.drawRect(
-            Rect.fromLTWH(c * fog.cellSize * k, r * fog.cellSize * k,
-                fog.cellSize * k + 0.5, fog.cellSize * k + 0.5),
-            fogPaint);
+          Rect.fromLTWH(
+            c * fog.cellSize * k,
+            r * fog.cellSize * k,
+            fog.cellSize * k + 0.5,
+            fog.cellSize * k + 0.5,
+          ),
+          fogPaint,
+        );
       }
     }
 
@@ -110,13 +123,18 @@ class _MinimapPainter extends CustomPainter {
     // Mines and crystals are always shown.
     for (final mine in match.mines) {
       final c = p(mine.x, mine.y);
-      canvas.drawRect(Rect.fromCenter(center: c, width: 6, height: 6),
-          Paint()..color = colors[mine.ownerId] ?? Colors.white70);
+      canvas.drawRect(
+        Rect.fromCenter(center: c, width: 6, height: 6),
+        Paint()..color = colors[mine.ownerId] ?? Colors.white70,
+      );
     }
     for (final crystal in match.map.crystals) {
       if (!crystal.isAlive) continue;
-      canvas.drawCircle(p(crystal.x, crystal.y), 2.2,
-          Paint()..color = colors[crystal.ownerId] ?? Colors.white);
+      canvas.drawCircle(
+        p(crystal.x, crystal.y),
+        2.2,
+        Paint()..color = colors[crystal.ownerId] ?? Colors.white,
+      );
     }
 
     for (final unit in match.liveMonsters) {
@@ -124,8 +142,11 @@ class _MinimapPainter extends CustomPainter {
       if (!own && !match.visibleToLocal(unit.positionX, unit.positionY)) {
         continue;
       }
-      canvas.drawCircle(p(unit.positionX, unit.positionY), 1.2,
-          Paint()..color = colors[unit.ownerId] ?? Colors.redAccent);
+      canvas.drawCircle(
+        p(unit.positionX, unit.positionY),
+        1.2,
+        Paint()..color = colors[unit.ownerId] ?? Colors.redAccent,
+      );
     }
     for (final hero in match.heroes) {
       if (!hero.isAlive) continue;
@@ -133,8 +154,11 @@ class _MinimapPainter extends CustomPainter {
       if (!own && !match.visibleToLocal(hero.x, hero.y)) continue;
       final c = p(hero.x, hero.y);
       canvas.drawCircle(c, own ? 3.5 : 3, Paint()..color = Colors.white);
-      canvas.drawCircle(c, own ? 2.5 : 2,
-          Paint()..color = colors[hero.ownerId] ?? Colors.white);
+      canvas.drawCircle(
+        c,
+        own ? 2.5 : 2,
+        Paint()..color = colors[hero.ownerId] ?? Colors.white,
+      );
     }
   }
 

@@ -54,36 +54,36 @@ class _HealthEntity {
   double health;
 
   MonsterExternalEntityAdapter adapter() => MonsterExternalEntityAdapter(
-        id: id,
-        ownerId: ownerId,
-        kind: kind,
-        isAlive: health > 0,
-        positionX: x,
-        positionY: y,
-        applyDamage: (amount) {
-          health = (health - amount).clamp(0, double.infinity).toDouble();
-          return health <= 0;
-        },
-      );
+    id: id,
+    ownerId: ownerId,
+    kind: kind,
+    isAlive: health > 0,
+    positionX: x,
+    positionY: y,
+    applyDamage: (amount) {
+      health = (health - amount).clamp(0, double.infinity).toDouble();
+      return health <= 0;
+    },
+  );
 
   MonsterTarget candidate() => MonsterTarget(
-        id: id,
-        ownerId: ownerId,
-        kind: kind,
-        x: x,
-        y: y,
-        isAlive: health > 0,
-      );
+    id: id,
+    ownerId: ownerId,
+    kind: kind,
+    x: x,
+    y: y,
+    isAlive: health > 0,
+  );
 }
 
 MonsterMatchCombatLoop _loop() => MonsterMatchCombatLoop(
-      combat: const MonsterCombatController(),
-      resolver: const MonsterCombatResolver(),
-      rangedHandler: const MonsterRangedAttackHandler(),
-      projectiles: MonsterProjectileManager(maxActiveProjectiles: 16),
-      projectileSpeed: 10,
-      projectileId: (unit) => 'bolt-${unit.id}',
-    );
+  combat: const MonsterCombatController(),
+  resolver: const MonsterCombatResolver(),
+  rangedHandler: const MonsterRangedAttackHandler(),
+  projectiles: MonsterProjectileManager(maxActiveProjectiles: 16),
+  projectileSpeed: 10,
+  projectileId: (unit) => 'bolt-${unit.id}',
+);
 
 void main() {
   group('Monster combat health integration contracts', () {
@@ -159,51 +159,54 @@ void main() {
       expect(defender.isAlive, isFalse);
     });
 
-    test('lethal hero damage is reflected by fresh lookups and cannot repeat', () {
-      final attacker = _unit(MonsterType.werewolf);
-      final hero = _HealthEntity(
-        id: 'hero-low-health',
-        ownerId: 'p2',
-        kind: MonsterTargetKind.hero,
-        x: attacker.positionX + 1,
-        y: attacker.positionY,
-        health: 12,
-      );
-      final loop = _loop();
-      final first = loop.update(
-        units: [attacker],
-        candidatesFor: (_) => [hero.candidate()],
-        resolveDamageTarget: (_) => hero.adapter(),
-        resolvePositionedTarget: (_) => hero.adapter(),
-        now: DateTime.utc(2026, 11, 17),
-        elapsed: Duration.zero,
-      );
-      final second = loop.update(
-        units: [attacker],
-        // Deliberately stale targeting snapshot: the authoritative lookup
-        // below must still reject the already-defeated hero.
-        candidatesFor: (_) => [
-          MonsterTarget(
-            id: hero.id,
-            ownerId: hero.ownerId,
-            kind: hero.kind,
-            x: hero.x,
-            y: hero.y,
-            isAlive: true,
-          ),
-        ],
-        resolveDamageTarget: (_) => hero.adapter(),
-        resolvePositionedTarget: (_) => hero.adapter(),
-        now: DateTime.utc(2026, 11, 17).add(const Duration(seconds: 1)),
-        elapsed: const Duration(seconds: 1),
-      );
+    test(
+      'lethal hero damage is reflected by fresh lookups and cannot repeat',
+      () {
+        final attacker = _unit(MonsterType.werewolf);
+        final hero = _HealthEntity(
+          id: 'hero-low-health',
+          ownerId: 'p2',
+          kind: MonsterTargetKind.hero,
+          x: attacker.positionX + 1,
+          y: attacker.positionY,
+          health: 12,
+        );
+        final loop = _loop();
+        final first = loop.update(
+          units: [attacker],
+          candidatesFor: (_) => [hero.candidate()],
+          resolveDamageTarget: (_) => hero.adapter(),
+          resolvePositionedTarget: (_) => hero.adapter(),
+          now: DateTime.utc(2026, 11, 17),
+          elapsed: Duration.zero,
+        );
+        final second = loop.update(
+          units: [attacker],
+          // Deliberately stale targeting snapshot: the authoritative lookup
+          // below must still reject the already-defeated hero.
+          candidatesFor: (_) => [
+            MonsterTarget(
+              id: hero.id,
+              ownerId: hero.ownerId,
+              kind: hero.kind,
+              x: hero.x,
+              y: hero.y,
+              isAlive: true,
+            ),
+          ],
+          resolveDamageTarget: (_) => hero.adapter(),
+          resolvePositionedTarget: (_) => hero.adapter(),
+          now: DateTime.utc(2026, 11, 17).add(const Duration(seconds: 1)),
+          elapsed: const Duration(seconds: 1),
+        );
 
-      expect(first.meleeHitsApplied, 1);
-      expect(hero.health, 0);
-      expect(second.meleeHitsApplied, 0);
-      expect(second.rejectedAttacks, 1);
-      expect(hero.health, 0);
-    });
+        expect(first.meleeHitsApplied, 1);
+        expect(hero.health, 0);
+        expect(second.meleeHitsApplied, 0);
+        expect(second.rejectedAttacks, 1);
+        expect(hero.health, 0);
+      },
+    );
 
     test('ranged projectile applies damage to an enemy hero', () {
       final attacker = _unit(MonsterType.bogMonster);
@@ -234,7 +237,10 @@ void main() {
 
       expect(first.rangedProjectilesCreated, 1);
       expect(hero.health, 38);
-      expect(second.projectileResults.values, contains(MonsterProjectileResult.hit));
+      expect(
+        second.projectileResults.values,
+        contains(MonsterProjectileResult.hit),
+      );
     });
 
     test('ranged projectile applies lethal damage to an enemy crystal', () {
@@ -266,9 +272,15 @@ void main() {
       );
 
       expect(first.rangedProjectilesCreated, 1);
-      expect(second.projectileResults.values, contains(MonsterProjectileResult.hit));
+      expect(
+        second.projectileResults.values,
+        contains(MonsterProjectileResult.hit),
+      );
       expect(crystal.health, 0);
-      expect(second.projectileResults.values, isNot(contains(MonsterProjectileResult.travelling)));
+      expect(
+        second.projectileResults.values,
+        isNot(contains(MonsterProjectileResult.travelling)),
+      );
     });
   });
 }

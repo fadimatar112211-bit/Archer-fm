@@ -7,37 +7,36 @@ import 'package:archer_fm/monsters/monster_models.dart';
 import 'package:archer_fm/monsters/monster_progression.dart';
 
 MonsterCatalog _catalog() => MonsterCatalog({
-      for (final type in MonsterType.values)
-        type: MonsterDefinition(
-          type: type,
-          baseStats: const MonsterStats(
-            maxHealth: 100,
-            damage: 10,
-            moveSpeed: 10,
-            attackRange: 20,
-            attackCooldown: Duration(seconds: 1),
-            purchaseCost: 10,
-          ),
-        ),
-    });
+  for (final type in MonsterType.values)
+    type: MonsterDefinition(
+      type: type,
+      baseStats: const MonsterStats(
+        maxHealth: 100,
+        damage: 10,
+        moveSpeed: 10,
+        attackRange: 20,
+        attackCooldown: Duration(seconds: 1),
+        purchaseCost: 10,
+      ),
+    ),
+});
 
 MonsterProgression _progression(
   MonsterCatalog catalog, {
   required int runnerLevel,
-}) =>
-    MonsterProgression(
-      catalog: catalog,
-      growth: {
-        for (final type in MonsterType.values)
-          type: const MonsterUpgradeGrowth(
-            healthPerLevel: 0.1,
-            damagePerLevel: 0.05,
-            speedPerLevel: 0.02,
-          ),
-      },
-      costForLevel: (_, level) => level * 10,
-      levels: {MonsterType.werewolf: runnerLevel},
-    );
+}) => MonsterProgression(
+  catalog: catalog,
+  growth: {
+    for (final type in MonsterType.values)
+      type: const MonsterUpgradeGrowth(
+        healthPerLevel: 0.1,
+        damagePerLevel: 0.05,
+        speedPerLevel: 0.02,
+      ),
+  },
+  costForLevel: (_, level) => level * 10,
+  levels: {MonsterType.werewolf: runnerLevel},
+);
 
 void main() {
   late Directory directory;
@@ -109,12 +108,23 @@ void main() {
   });
 
   test('rejects malformed persisted progression data', () async {
-    final key = base64Url.encode(utf8.encode('broken-account')).replaceAll('=', '');
-    final file = File('${directory.path}${Platform.pathSeparator}$key.monsters.json');
-    await file.writeAsString(jsonEncode({
-      'version': MonsterProgression.saveSchemaVersion,
-      'levels': {'werewolf': 41, 'stoneGolem': 1, 'blindStalker': 1, 'bogMonster': 1},
-    }));
+    final key = base64Url
+        .encode(utf8.encode('broken-account'))
+        .replaceAll('=', '');
+    final file = File(
+      '${directory.path}${Platform.pathSeparator}$key.monsters.json',
+    );
+    await file.writeAsString(
+      jsonEncode({
+        'version': MonsterProgression.saveSchemaVersion,
+        'levels': {
+          'werewolf': 41,
+          'stoneGolem': 1,
+          'blindStalker': 1,
+          'bogMonster': 1,
+        },
+      }),
+    );
 
     await expectLater(store.loadData('broken-account'), throwsFormatException);
   });

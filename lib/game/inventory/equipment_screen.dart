@@ -6,14 +6,14 @@ import 'inventory.dart';
 import 'inventory_controller.dart';
 
 String inventoryResultAr(InventoryResult r) => switch (r) {
-      InventoryResult.ok => 'تم',
-      InventoryResult.notEnoughCoins => 'العملات غير كافية',
-      InventoryResult.notEnoughMaterials => 'المواد غير كافية',
-      InventoryResult.maxLevel => 'وصل للمستوى الأقصى 40',
-      InventoryResult.unknownItem => 'العنصر غير موجود',
-      InventoryResult.equipped => 'انزع العنصر قبل بيعه',
-      InventoryResult.wrongHero => 'هذا السلاح لبطل آخر',
-    };
+  InventoryResult.ok => 'تم',
+  InventoryResult.notEnoughCoins => 'العملات غير كافية',
+  InventoryResult.notEnoughMaterials => 'المواد غير كافية',
+  InventoryResult.maxLevel => 'وصل للمستوى الأقصى 40',
+  InventoryResult.unknownItem => 'العنصر غير موجود',
+  InventoryResult.equipped => 'انزع العنصر قبل بيعه',
+  InventoryResult.wrongHero => 'هذا السلاح لبطل آخر',
+};
 
 /// Plan: equipment page with one upgrade page per hero, six slots,
 /// upgrade, sell and duplicate-to-material handling.
@@ -63,7 +63,9 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
   }
 
   Future<void> _act(
-      InventoryResult Function(Inventory) action, String success) async {
+    InventoryResult Function(Inventory) action,
+    String success,
+  ) async {
     final result = await _c.mutate(action);
     _toast(result == InventoryResult.ok ? success : inventoryResultAr(result));
   }
@@ -83,8 +85,10 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Center(
-                  child: Text('🪙 ${inv.coins}',
-                      key: const ValueKey('equipment-coins')),
+                  child: Text(
+                    '🪙 ${inv.coins}',
+                    key: const ValueKey('equipment-coins'),
+                  ),
                 ),
               ),
           ],
@@ -106,10 +110,9 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
   }
 
   Widget _body(Inventory inv) {
-    final shown = inv.items
-        .where((i) => _filter == null || i.slot == _filter)
-        .toList()
-      ..sort((a, b) => b.power.compareTo(a.power));
+    final shown =
+        inv.items.where((i) => _filter == null || i.slot == _filter).toList()
+          ..sort((a, b) => b.power.compareTo(a.power));
     return ListView(
       padding: const EdgeInsets.all(12),
       children: [
@@ -127,30 +130,45 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
           ],
         ),
         const SizedBox(height: 8),
-        Builder(builder: (context) {
-          final level = inv.heroLevel(_heroId);
-          final maxed = level >= Inventory.maxHeroLevel;
-          return Card(
-            color: const Color(0xDD1B2A25),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: heroCatalog.firstWhere((h) => h.id == _heroId).theme.accent.withValues(alpha: .28))),
-            key: const ValueKey('hero-upgrade-card'),
-            child: ListTile(
-              leading: const Icon(Icons.military_tech),
-              title: Text('مستوى البطل: $level / ${Inventory.maxHeroLevel}'),
-              subtitle: Text(maxed
-                  ? 'أقصى مستوى'
-                  : 'التطوير: 🪙${inv.heroUpgradeCoinCost(level)} + ${inv.heroUpgradeEmblemCost(level)} ${UpgradeMaterial.heroEmblem.nameAr} · القدرات تُفتح عند 1/10/20/30 والأسلحة عند 1/10/20'),
-              trailing: FilledButton(
-                key: const ValueKey('upgrade-hero'),
-                onPressed: maxed
-                    ? null
-                    : () => _act(
-                        (i) => i.upgradeHero(_heroId), 'ارتفع مستوى البطل'),
-                child: const Text('تطوير'),
+        Builder(
+          builder: (context) {
+            final level = inv.heroLevel(_heroId);
+            final maxed = level >= Inventory.maxHeroLevel;
+            return Card(
+              color: const Color(0xDD1B2A25),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(
+                  color: heroCatalog
+                      .firstWhere((h) => h.id == _heroId)
+                      .theme
+                      .accent
+                      .withValues(alpha: .28),
+                ),
               ),
-            ),
-          );
-        }),
+              key: const ValueKey('hero-upgrade-card'),
+              child: ListTile(
+                leading: const Icon(Icons.military_tech),
+                title: Text('مستوى البطل: $level / ${Inventory.maxHeroLevel}'),
+                subtitle: Text(
+                  maxed
+                      ? 'أقصى مستوى'
+                      : 'التطوير: 🪙${inv.heroUpgradeCoinCost(level)} + ${inv.heroUpgradeEmblemCost(level)} ${UpgradeMaterial.heroEmblem.nameAr} · القدرات تُفتح عند 1/10/20/30 والأسلحة عند 1/10/20',
+                ),
+                trailing: FilledButton(
+                  key: const ValueKey('upgrade-hero'),
+                  onPressed: maxed
+                      ? null
+                      : () => _act(
+                          (i) => i.upgradeHero(_heroId),
+                          'ارتفع مستوى البطل',
+                        ),
+                  child: const Text('تطوير'),
+                ),
+              ),
+            );
+          },
+        ),
         const SizedBox(height: 10),
         Wrap(
           spacing: 8,
@@ -198,10 +216,13 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
     final cost = item.isMaxLevel
         ? 'أقصى مستوى'
         : 'تطوير: 🪙${EquipmentBalance.upgradeCoinCost(item.rarity, item.level)}'
-            ' + ${EquipmentBalance.upgradeMaterialCost(item.rarity, item.level)} ${item.slot.material.nameAr}';
+              ' + ${EquipmentBalance.upgradeMaterialCost(item.rarity, item.level)} ${item.slot.material.nameAr}';
     return Card(
       color: const Color(0xDD1B2A25),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: item.rarity.color.withValues(alpha: .3))),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: item.rarity.color.withValues(alpha: .3)),
+      ),
       key: ValueKey('item-${item.uid}'),
       child: Padding(
         padding: const EdgeInsets.all(10),
@@ -216,16 +237,24 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('${item.template.nameAr} · ${item.rarity.nameAr}',
-                          style: TextStyle(
-                              color: item.rarity.color,
-                              fontWeight: FontWeight.w700)),
                       Text(
-                          '${item.slot.nameAr} · مستوى ${item.level} · صحة +${item.health} · هجوم +${item.attack} · قوة ${item.power}',
-                          style: const TextStyle(fontSize: 12)),
-                      Text(cost,
-                          style: const TextStyle(
-                              fontSize: 11, color: Colors.white60)),
+                        '${item.template.nameAr} · ${item.rarity.nameAr}',
+                        style: TextStyle(
+                          color: item.rarity.color,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        '${item.slot.nameAr} · مستوى ${item.level} · صحة +${item.health} · هجوم +${item.attack} · قوة ${item.power}',
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                      Text(
+                        cost,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Colors.white60,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -244,8 +273,10 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                 if (wornHere)
                   const Padding(
                     padding: EdgeInsets.all(12),
-                    child: Text('مجهّز',
-                        style: TextStyle(color: Colors.greenAccent)),
+                    child: Text(
+                      'مجهّز',
+                      style: TextStyle(color: Colors.greenAccent),
+                    ),
                   ),
                 TextButton(
                   key: ValueKey('upgrade-${item.uid}'),
@@ -256,8 +287,10 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                 ),
                 TextButton(
                   key: ValueKey('sell-${item.uid}'),
-                  onPressed: () => _act((i) => i.sell(item.uid),
-                      'تم البيع مقابل 🪙${EquipmentBalance.sellPrice(item.rarity, item.level)}'),
+                  onPressed: () => _act(
+                    (i) => i.sell(item.uid),
+                    'تم البيع مقابل 🪙${EquipmentBalance.sellPrice(item.rarity, item.level)}',
+                  ),
                   child: const Text('بيع'),
                 ),
               ],

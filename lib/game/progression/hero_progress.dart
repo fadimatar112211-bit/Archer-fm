@@ -22,11 +22,11 @@ class HeroProgress {
     Map<String, int>? weaponUpgradeLevels,
     Map<String, int>? heroLevels,
     Map<String, int>? heroExperience,
-  })  : permanentCurrency = permanentCurrency,
-        unlockedWeaponIds = unlockedWeaponIds ?? _initialWeaponIds(),
-        weaponUpgradeLevels = weaponUpgradeLevels ?? {},
-        heroLevels = heroLevels ?? _initialHeroLevels(),
-        heroExperience = heroExperience ?? {} {
+  }) : permanentCurrency = permanentCurrency,
+       unlockedWeaponIds = unlockedWeaponIds ?? _initialWeaponIds(),
+       weaponUpgradeLevels = weaponUpgradeLevels ?? {},
+       heroLevels = heroLevels ?? _initialHeroLevels(),
+       heroExperience = heroExperience ?? {} {
     _validate();
   }
 
@@ -42,7 +42,9 @@ class HeroProgress {
     final levels = json['weaponUpgradeLevels'];
     final savedHeroLevels = json['heroLevels'];
     final savedHeroExperience = json['heroExperience'];
-    if (currency is! int || unlocked is! List || levels is! Map ||
+    if (currency is! int ||
+        unlocked is! List ||
+        levels is! Map ||
         (savedHeroLevels != null && savedHeroLevels is! Map) ||
         (savedHeroExperience != null && savedHeroExperience is! Map)) {
       throw const FormatException('Invalid hero progression document.');
@@ -70,12 +72,12 @@ class HeroProgress {
   final Map<String, int> heroExperience;
 
   static Set<String> _initialWeaponIds() => {
-        for (final hero in archerFmHeroes) hero.weapons.first.id,
-      };
+    for (final hero in archerFmHeroes) hero.weapons.first.id,
+  };
 
   static Map<String, int> _initialHeroLevels() => {
-        for (final hero in archerFmHeroes) hero.id.name: 1,
-      };
+    for (final hero in archerFmHeroes) hero.id.name: 1,
+  };
 
   static final Set<String> _allHeroIds = {
     for (final hero in archerFmHeroes) hero.id.name,
@@ -104,10 +106,14 @@ class HeroProgress {
       throw const FormatException('Unknown weapon or invalid upgrade level.');
     }
     if (!unlockedWeaponIds.containsAll(_initialWeaponIds())) {
-      throw const FormatException('Every hero initial weapon must be unlocked.');
+      throw const FormatException(
+        'Every hero initial weapon must be unlocked.',
+      );
     }
     if (weaponUpgradeLevels.keys.any((id) => !unlockedWeaponIds.contains(id))) {
-      throw const FormatException('A locked weapon cannot have upgrade levels.');
+      throw const FormatException(
+        'A locked weapon cannot have upgrade levels.',
+      );
     }
     if (!heroLevels.keys.every(_allHeroIds.contains) ||
         heroLevels.values.any((level) => level < 1 || level > heroLevelCap) ||
@@ -120,7 +126,9 @@ class HeroProgress {
       final xp = heroXp(heroId);
       if (level == heroLevelCap && xp != 0 ||
           level < heroLevelCap && xp >= experienceRequiredForLevel(level)) {
-        throw const FormatException('Hero XP is outside the current level range.');
+        throw const FormatException(
+          'Hero XP is outside the current level range.',
+        );
       }
     }
   }
@@ -154,7 +162,8 @@ class HeroProgress {
   int weaponLevel(String weaponId) => weaponUpgradeLevels[weaponId] ?? 0;
 
   ProgressionResult unlockWeapon(String weaponId, {required int cost}) {
-    if (!_allWeaponIds.contains(weaponId)) return ProgressionResult.unknownWeapon;
+    if (!_allWeaponIds.contains(weaponId))
+      return ProgressionResult.unknownWeapon;
     if (cost < 0) return ProgressionResult.invalidCost;
     if (ownsWeapon(weaponId)) return ProgressionResult.alreadyOwned;
     if (permanentCurrency < cost) return ProgressionResult.insufficientCurrency;
@@ -169,7 +178,8 @@ class HeroProgress {
     required int cost,
     required int maxLevel,
   }) {
-    if (!_allWeaponIds.contains(weaponId)) return ProgressionResult.unknownWeapon;
+    if (!_allWeaponIds.contains(weaponId))
+      return ProgressionResult.unknownWeapon;
     if (!ownsWeapon(weaponId)) return ProgressionResult.weaponLocked;
     if (cost < 0 || maxLevel < 0 || maxLevel > heroLevelCap) {
       return ProgressionResult.invalidCost;
@@ -189,11 +199,11 @@ class HeroProgress {
   }
 
   Map<String, Object> toJson() => {
-        'schemaVersion': 1,
-        'permanentCurrency': permanentCurrency,
-        'unlockedWeaponIds': unlockedWeaponIds.toList()..sort(),
-        'weaponUpgradeLevels': weaponUpgradeLevels,
-        'heroLevels': heroLevels,
-        'heroExperience': heroExperience,
-      };
+    'schemaVersion': 1,
+    'permanentCurrency': permanentCurrency,
+    'unlockedWeaponIds': unlockedWeaponIds.toList()..sort(),
+    'weaponUpgradeLevels': weaponUpgradeLevels,
+    'heroLevels': heroLevels,
+    'heroExperience': heroExperience,
+  };
 }

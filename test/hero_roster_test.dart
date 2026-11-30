@@ -4,8 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('Archer FM hero roster', () {
     test('contains all four heroes with three unique weapons each', () {
-      expect(archerFmHeroes.map((hero) => hero.id).toSet(), HeroId.values.toSet());
-      expect(archerFmHeroes.map((hero) => hero.modelAssetPath).toSet(), hasLength(4));
+      expect(
+        archerFmHeroes.map((hero) => hero.id).toSet(),
+        HeroId.values.toSet(),
+      );
+      expect(
+        archerFmHeroes.map((hero) => hero.modelAssetPath).toSet(),
+        hasLength(4),
+      );
       for (final hero in archerFmHeroes) {
         expect(hero.weapons, hasLength(3), reason: hero.id.name);
         expect(hero.modelAssetPath, contains('/model/'));
@@ -16,20 +22,27 @@ void main() {
 
     test('all heroes have equal health at every shared level', () {
       for (var level = 1; level <= heroLevelCap; level++) {
-        final healthValues = archerFmHeroes.map((hero) => hero.healthAt(level)).toSet();
+        final healthValues = archerFmHeroes
+            .map((hero) => hero.healthAt(level))
+            .toSet();
         expect(healthValues, hasLength(1), reason: 'level $level');
       }
     });
 
     test('hero movement speeds are distinct', () {
-      expect(archerFmHeroes.map((hero) => hero.moveSpeed).toSet(), hasLength(4));
+      expect(
+        archerFmHeroes.map((hero) => hero.moveSpeed).toSet(),
+        hasLength(4),
+      );
     });
 
     test('four independent Ultimates unlock at 1, 10, 20 and 30', () {
       for (final hero in archerFmHeroes) {
         expect(hero.ultimates, hasLength(4));
-        expect(hero.ultimates.map((ultimate) => ultimate.unlockLevel).toList(),
-            ultimateUnlockLevels);
+        expect(
+          hero.ultimates.map((ultimate) => ultimate.unlockLevel).toList(),
+          ultimateUnlockLevels,
+        );
         for (var index = 0; index < 4; index++) {
           final unlock = ultimateUnlockLevels[index];
           expect(hero.isUltimateUnlocked(index, unlock), isTrue);

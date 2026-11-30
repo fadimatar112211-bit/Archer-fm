@@ -79,10 +79,10 @@ enum MineSize { small, medium, large }
 
 extension MineSizeRadius on MineSize {
   double get radius => switch (this) {
-        MineSize.small => 72,
-        MineSize.medium => 100,
-        MineSize.large => 132,
-      };
+    MineSize.small => 72,
+    MineSize.medium => 100,
+    MineSize.large => 132,
+  };
 }
 
 class MineSite {
@@ -120,8 +120,7 @@ class Bridge {
   /// Size along Y (river width plus banks).
   final double depth;
 
-  Rect get rect =>
-      Rect.fromCenter(center: center, width: width, height: depth);
+  Rect get rect => Rect.fromCenter(center: center, width: width, height: depth);
 
   bool contains(Offset point) {
     final rect = this.rect;
@@ -134,11 +133,7 @@ class Bridge {
 
 /// A river is a polyline of water with bridges across it.
 class River {
-  River({
-    required this.points,
-    required this.width,
-    required this.bridges,
-  });
+  River({required this.points, required this.width, required this.bridges});
 
   final List<Offset> points;
   final double width;
@@ -146,7 +141,8 @@ class River {
 
   double get halfWidth => width / 2;
 
-  bool bridgeAt(Offset point) => bridges.any((bridge) => bridge.contains(point));
+  bool bridgeAt(Offset point) =>
+      bridges.any((bridge) => bridge.contains(point));
 
   bool contains(Offset point) => _distanceTo(point) <= halfWidth;
 
@@ -163,8 +159,7 @@ class River {
     final ab = b - a;
     final lengthSquared = ab.distanceSquared;
     if (lengthSquared <= 0.0001) return (p - a).distance;
-    final t = (((p.dx - a.dx) * ab.dx + (p.dy - a.dy) * ab.dy) /
-            lengthSquared)
+    final t = (((p.dx - a.dx) * ab.dx + (p.dy - a.dy) * ab.dy) / lengthSquared)
         .clamp(0.0, 1.0);
     final closest = a + ab * t;
     return (p - closest).distance;
@@ -245,9 +240,9 @@ class ArenaMap {
   }
 
   Offset clampToBounds(Offset point, double radius) => Offset(
-        point.dx.clamp(radius, size.width - radius).toDouble(),
-        point.dy.clamp(radius, size.height - radius).toDouble(),
-      );
+    point.dx.clamp(radius, size.width - radius).toDouble(),
+    point.dy.clamp(radius, size.height - radius).toDouble(),
+  );
 
   /// Steps [from] by [step], sliding along obstacles/walls instead of sticking.
   Offset slideMove(Offset from, Offset step, double radius) {
@@ -272,8 +267,14 @@ class ArenaMap {
     final mines = _generateMines(rng, size, castles, rivers);
     final biomes = _generateBiomes(rng, size);
     final pickups = _generatePickups(rng, size, castles, mines, rivers);
-    final obstacles =
-        _generateObstacles(rng, size, castles, mines, rivers, pickups);
+    final obstacles = _generateObstacles(
+      rng,
+      size,
+      castles,
+      mines,
+      rivers,
+      pickups,
+    );
 
     return ArenaMap._(
       size: size,
@@ -421,8 +422,7 @@ class ArenaMap {
         ],
       );
       final clearOfCastles = castles.every(
-        (castle) => candidate._distanceTo(castle) >
-            candidate.halfWidth + 112,
+        (castle) => candidate._distanceTo(castle) > candidate.halfWidth + 112,
       );
       if (clearOfCastles) {
         tributary = candidate;
@@ -455,10 +455,7 @@ class ArenaMap {
       );
     })();
 
-    return [
-      mainRiver,
-      tributary,
-    ];
+    return [mainRiver, tributary];
   }
 
   static Offset _pointAlong(List<Offset> points, double t) {
@@ -521,10 +518,11 @@ class ArenaMap {
           (castle) => (castle - point).distance >= 240,
         );
         final clearOfMines = sites.every(
-          (site) => (site.position - point).distance >= site.radius + mineSize.radius + 90,
+          (site) =>
+              (site.position - point).distance >=
+              site.radius + mineSize.radius + 90,
         );
-        final clearOfWater =
-            rivers.every((river) => !river.contains(point));
+        final clearOfWater = rivers.every((river) => !river.contains(point));
         if (!clearOfCastles || !clearOfMines || !clearOfWater) continue;
         sites.add(MineSite(position: point, size: mineSize));
         break;
@@ -569,7 +567,9 @@ class ArenaMap {
         );
         if (_inWater(rivers, point)) continue;
         if (castles.any((castle) => (castle - point).distance < 200)) continue;
-        if (mines.any((mine) => (mine.position - point).distance < mine.radius + 60)) {
+        if (mines.any(
+          (mine) => (mine.position - point).distance < mine.radius + 60,
+        )) {
           continue;
         }
         if (pickups.any((other) => (other.position - point).distance < 120)) {
@@ -612,21 +612,21 @@ class ArenaMap {
         if (_inWater(rivers, point)) continue;
         if ((point - spawn).distance < 220) continue;
         if (castles.any((castle) => (castle - point).distance < 250)) continue;
-        if (mines.any((mine) => (mine.position - point).distance < mine.radius + 50)) {
+        if (mines.any(
+          (mine) => (mine.position - point).distance < mine.radius + 50,
+        )) {
           continue;
         }
         if (pickups.any((pickup) => (pickup.position - point).distance < 70)) {
           continue;
         }
         if (obstacles.any(
-          (other) => (other.position - point).distance <
-              other.radius + radius + 18,
+          (other) =>
+              (other.position - point).distance < other.radius + radius + 18,
         )) {
           continue;
         }
-        obstacles.add(
-          MapObstacle(position: point, radius: radius, kind: kind),
-        );
+        obstacles.add(MapObstacle(position: point, radius: radius, kind: kind));
         return;
       }
     }

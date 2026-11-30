@@ -97,8 +97,9 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
           .toList();
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(SocialService.describe(error))));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(SocialService.describe(error))));
       }
       return;
     }
@@ -126,16 +127,21 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
     );
     if (chosen == null) return;
     try {
-      await social.inviteFriend(chosen.player.userId,
-          serverUrl: _url.text.trim(), roomCode: room);
+      await social.inviteFriend(
+        chosen.player.userId,
+        serverUrl: _url.text.trim(),
+        roomCode: room,
+      );
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text('تمت دعوة ${chosen.player.username}')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تمت دعوة ${chosen.player.username}')),
+        );
       }
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(SocialService.describe(error))));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(SocialService.describe(error))));
       }
     }
   }
@@ -166,7 +172,8 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
     await _disposeClient();
     if (!mounted) return;
     _lastAttemptCreate = create;
-    final client = widget.clientFactory?.call(url) ??
+    final client =
+        widget.clientFactory?.call(url) ??
         GameClient(
           url,
           accessTokenProvider: SupabaseAccountService.instance?.accessToken,
@@ -259,12 +266,15 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
         final players = message['players'];
         if (players is List) {
           _playersCount = players.length;
-          _allPlayersReady = players.length == 4 &&
-              players.every((player) =>
-                  player is Map &&
-                  player['heroId'] is String &&
-                  player['weaponId'] is String &&
-                  player['initialArmy'] is Map);
+          _allPlayersReady =
+              players.length == 4 &&
+              players.every(
+                (player) =>
+                    player is Map &&
+                    player['heroId'] is String &&
+                    player['weaponId'] is String &&
+                    player['initialArmy'] is Map,
+              );
         }
         _matchPhase = message['phase']?.toString() ?? 'waiting';
       }
@@ -274,21 +284,25 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
 
   String _errorLabel(String reason) {
     const labels = {
-      'connect_failed': 'تعذّر الاتصال بالخادم؛ تحقق من العنوان والشبكة ثم أعد المحاولة',
-      'no_session': 'انتهت صلاحية جلسة الغرفة؛ أنشئ غرفة جديدة أو اطلب رمز انضمام جديداً',
+      'connect_failed':
+          'تعذّر الاتصال بالخادم؛ تحقق من العنوان والشبكة ثم أعد المحاولة',
+      'no_session':
+          'انتهت صلاحية جلسة الغرفة؛ أنشئ غرفة جديدة أو اطلب رمز انضمام جديداً',
       'invalid_message': 'رسالة غير صالحة',
       'need_four_players': 'تحتاج المباراة إلى أربعة لاعبين',
       'all_players_must_select': 'يجب على كل اللاعبين اختيار البطل والسلاح',
       'all_players_must_select_army': 'يجب على كل اللاعبين اختيار جيشهم',
       'weapon_locked': 'هذا السلاح غير مفتوح لحسابك',
-      'invalid_army_selection': 'تشكيلة الجيش غير صالحة؛ يجب أن يكون المجموع 20',
+      'invalid_army_selection':
+          'تشكيلة الجيش غير صالحة؛ يجب أن يكون المجموع 20',
       'match_already_started': 'المباراة بدأت بالفعل',
       'player_unavailable': 'اللاعب غير متاح',
       'match_not_running': 'المباراة لم تبدأ',
       'combat_not_configured': 'إعداد القتال غير متاح على هذا الخادم',
       'invalid_target': 'الهدف المحدد غير صالح',
       'attack_rejected': 'رفض الخادم الهجوم؛ تحقق من المدى والتبريد',
-      'ultimate_rejected': 'رفض الخادم الضربة الخاصة؛ تحقق من المستوى والطاقة والتبريد',
+      'ultimate_rejected':
+          'رفض الخادم الضربة الخاصة؛ تحقق من المستوى والطاقة والتبريد',
       'purchase_rejected': 'تعذّر الشراء؛ تحقق من الرصيد والسعة',
       'invalid_rebuild_position': 'موقع إعادة البناء غير صالح',
       'rebuild_not_enough_resources': 'الموارد غير كافية لإعادة بناء البلورة',
@@ -309,7 +323,9 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
       'weaponId': weapon.id,
     });
     final army = client.send('army_select', {
-      'counts': {for (final entry in _counts.entries) entry.key.name: entry.value},
+      'counts': {
+        for (final entry in _counts.entries) entry.key.name: entry.value,
+      },
     });
     if (!selected || !army) {
       _lastError = 'لم يتم إرسال التجهيز؛ تحقق من اتصال الخادم';
@@ -327,7 +343,10 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
 
   void _sendStart() {
     if (_playersCount != 4 || !_allPlayersReady) {
-      setState(() => _lastError = 'لا يمكن البدء قبل اكتمال أربعة لاعبين وتجهيز جيوشهم');
+      setState(
+        () =>
+            _lastError = 'لا يمكن البدء قبل اكتمال أربعة لاعبين وتجهيز جيوشهم',
+      );
       return;
     }
     if (_armyTotal != 20) {
@@ -339,7 +358,9 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
     if (!accepted) {
       setState(() => _lastError = 'لا يوجد اتصال لإرسال بدء المباراة');
     } else {
-      setState(() => _events.insert(0, 'تم طلب بدء المباراة؛ ينتظر تأكيد الخادم'));
+      setState(
+        () => _events.insert(0, 'تم طلب بدء المباراة؛ ينتظر تأكيد الخادم'),
+      );
     }
   }
 
@@ -351,308 +372,357 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-      appBar: AppBar(
-        title: const Text('تجهيز المباراة'),
-        centerTitle: true,
-        actions: [
-          if (widget.social != null && _room != null)
-            IconButton(
-              key: const ValueKey('invite-friend'),
-              tooltip: 'دعوة صديق',
-              onPressed: _inviteFriend,
-              icon: const Icon(Icons.person_add),
-            ),
-          if (!kIsWeb)
-            TextButton.icon(
-              key: const ValueKey('open-lan-play'),
-              onPressed: _busy || _room != null
-                  ? null
-                  : () async {
-                      final url = await Navigator.of(context).push<String>(
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              LanPlayScreen(hostName: _hero.nameAr),
-                        ),
-                      );
-                      if (url != null && mounted) {
-                        setState(() => _url.text = url);
-                      }
-                    },
-              icon: const Icon(Icons.wifi_tethering),
-              label: const Text('Hotspot'),
-            ),
-        ],
-      ),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) => Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1000),
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  _section(
-                    title: 'الاتصال بالغرفة',
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        DropdownButtonFormField<int>(
-                          value: _durationMinutes,
-                          decoration: const InputDecoration(
-                            labelText: 'مدة المباراة',
-                            border: OutlineInputBorder(),
+        appBar: AppBar(
+          title: const Text('تجهيز المباراة'),
+          centerTitle: true,
+          actions: [
+            if (widget.social != null && _room != null)
+              IconButton(
+                key: const ValueKey('invite-friend'),
+                tooltip: 'دعوة صديق',
+                onPressed: _inviteFriend,
+                icon: const Icon(Icons.person_add),
+              ),
+            if (!kIsWeb)
+              TextButton.icon(
+                key: const ValueKey('open-lan-play'),
+                onPressed: _busy || _room != null
+                    ? null
+                    : () async {
+                        final url = await Navigator.of(context).push<String>(
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                LanPlayScreen(hostName: _hero.nameAr),
                           ),
-                          items: const [10, 20, 30, 45, 60]
-                              .map((minutes) => DropdownMenuItem<int>(
+                        );
+                        if (url != null && mounted) {
+                          setState(() => _url.text = url);
+                        }
+                      },
+                icon: const Icon(Icons.wifi_tethering),
+                label: const Text('Hotspot'),
+              ),
+          ],
+        ),
+        body: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) => Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1000),
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    _section(
+                      title: 'الاتصال بالغرفة',
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          DropdownButtonFormField<int>(
+                            value: _durationMinutes,
+                            decoration: const InputDecoration(
+                              labelText: 'مدة المباراة',
+                              border: OutlineInputBorder(),
+                            ),
+                            items: const [10, 20, 30, 45, 60]
+                                .map(
+                                  (minutes) => DropdownMenuItem<int>(
                                     value: minutes,
                                     child: Text('$minutes دقيقة'),
-                                  ))
-                              .toList(),
-                          onChanged: _busy || _room != null
-                              ? null
-                              : (value) {
-                                  if (value != null) {
-                                    setState(() => _durationMinutes = value);
-                                  }
-                                },
-                        ),
-                        const SizedBox(height: 8),
-                        TextField(
-                          controller: _url,
-                          textDirection: TextDirection.ltr,
-                          decoration: const InputDecoration(
-                            labelText: 'عنوان الخادم',
-                            hintText: 'ws://192.168.1.10:8080',
-                            border: OutlineInputBorder(),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: _busy || _room != null
+                                ? null
+                                : (value) {
+                                    if (value != null) {
+                                      setState(() => _durationMinutes = value);
+                                    }
+                                  },
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        TextField(
-                          controller: _roomCode,
-                          textDirection: TextDirection.ltr,
-                          decoration: const InputDecoration(
-                            labelText: 'رمز الغرفة للانضمام',
-                            border: OutlineInputBorder(),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            FilledButton.icon(
-                              onPressed: _busy ? null : () => _connect(create: true),
-                              icon: const Icon(Icons.add_circle_outline),
-                              label: const Text('إنشاء غرفة'),
-                            ),
-                            OutlinedButton.icon(
-                              onPressed: _busy ? null : () => _connect(create: false),
-                              icon: const Icon(Icons.login),
-                              label: const Text('انضمام'),
-                            ),
-                            OutlinedButton.icon(
-                              onPressed: _client == null || _matchPhase != 'waiting' ? null : _sendLoadout,
-                              icon: const Icon(Icons.save_alt),
-                              label: const Text('إرسال التجهيز'),
-                            ),
-                            if (!_busy && _client != null &&
-                                _lastError != null && _room == null)
-                              TextButton.icon(
-                                onPressed: () => _connect(create: _lastAttemptCreate),
-                                icon: const Icon(Icons.refresh),
-                                label: const Text('إعادة المحاولة'),
-                              ),
-                          ],
-                        ),
-                        if (_busy) ...[
                           const SizedBox(height: 8),
-                          const LinearProgressIndicator(),
-                          const SizedBox(height: 4),
-                          const Text('جارٍ انتظار رد الخادم…', textAlign: TextAlign.center),
-                        ],
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Icon(
-                              _connectionLabel == 'متصل' ? Icons.wifi : Icons.wifi_off,
-                              size: 18,
-                              color: _connectionLabel == 'متصل'
-                                  ? Colors.greenAccent
-                                  : Colors.orangeAccent,
-                            ),
-                            const SizedBox(width: 8),
-                            Text('الحالة: $_connectionLabel'),
-                            const Spacer(),
-                            if (_room != null) SelectableText('الغرفة: $_room'),
-                          ],
-                        ),
-                        if (_connectionLabel == 'إعادة الاتصال')
-                          const Padding(
-                            padding: EdgeInsets.only(top: 6),
-                            child: Text(
-                              'جارٍ استعادة الاتصال بالغرفة؛ سيُعاد الاتصال تلقائياً',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(color: Colors.orangeAccent),
+                          TextField(
+                            controller: _url,
+                            textDirection: TextDirection.ltr,
+                            decoration: const InputDecoration(
+                              labelText: 'عنوان الخادم',
+                              hintText: 'ws://192.168.1.10:8080',
+                              border: OutlineInputBorder(),
                             ),
                           ),
-                        const SizedBox(height: 6),
-                        Text('اللاعبون: $_playersCount / 4 · الحالة: ${_phaseLabel(_matchPhase)}'),
-                        if (_playerId != null) const Text('تم ربطك كلاعب داخل الغرفة'),
-                        Text(
-                          _allPlayersReady ? 'كل اللاعبين أكملوا التجهيز' : 'بانتظار تجهيز بقية اللاعبين',
-                          style: TextStyle(
-                            color: _allPlayersReady ? Colors.greenAccent : Colors.white60,
-                            fontSize: 12,
+                          const SizedBox(height: 8),
+                          TextField(
+                            controller: _roomCode,
+                            textDirection: TextDirection.ltr,
+                            decoration: const InputDecoration(
+                              labelText: 'رمز الغرفة للانضمام',
+                              border: OutlineInputBorder(),
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  if (_matchPhase == 'running' || _matchPhase == 'finished') ...[
-                    const SizedBox(height: 12),
-                    _buildLiveHud(),
-                  ],
-                  _section(
-                    title: 'اختيار البطل والسلاح',
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            for (final hero in archerFmHeroes)
-                              ChoiceChip(
-                                label: Text(hero.nameAr),
-                                selected: _hero.id == hero.id,
-                                onSelected: _matchPhase == 'waiting' ? (_) => setState(() {
-                                  _hero = hero;
-                                  _weaponIndex = 0;
-                                }) : null,
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              FilledButton.icon(
+                                onPressed: _busy
+                                    ? null
+                                    : () => _connect(create: true),
+                                icon: const Icon(Icons.add_circle_outline),
+                                label: const Text('إنشاء غرفة'),
                               ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Text('${_hero.nameAr} · ${_hero.roleAr}'),
-                        const SizedBox(height: 8),
-                        for (var i = 0; i < _hero.weapons.length; i++)
-                          RadioListTile<int>(
-                            value: i,
-                            groupValue: _weaponIndex,
-                            onChanged: i == 0 && _matchPhase == 'waiting'
-                                ? (value) => setState(() => _weaponIndex = value!)
-                                : null,
-                            title: Text(_hero.weapons[i].nameAr),
-                            subtitle: Text(i == 0
-                                ? _hero.weapons[i].descriptionAr
-                                : 'مقفل — يتطلب فتح السلاح من التقدم'),
-                            dense: true,
+                              OutlinedButton.icon(
+                                onPressed: _busy
+                                    ? null
+                                    : () => _connect(create: false),
+                                icon: const Icon(Icons.login),
+                                label: const Text('انضمام'),
+                              ),
+                              OutlinedButton.icon(
+                                onPressed:
+                                    _client == null || _matchPhase != 'waiting'
+                                    ? null
+                                    : _sendLoadout,
+                                icon: const Icon(Icons.save_alt),
+                                label: const Text('إرسال التجهيز'),
+                              ),
+                              if (!_busy &&
+                                  _client != null &&
+                                  _lastError != null &&
+                                  _room == null)
+                                TextButton.icon(
+                                  onPressed: () =>
+                                      _connect(create: _lastAttemptCreate),
+                                  icon: const Icon(Icons.refresh),
+                                  label: const Text('إعادة المحاولة'),
+                                ),
+                            ],
                           ),
-                        const Text(
-                          'الضربات الخاصة منفصلة عن كومبو الخمس ضربات.',
-                          style: TextStyle(color: Colors.white70),
-                        ),
-                        const SizedBox(height: 4),
-                        for (final ultimate in _hero.ultimates)
-                          ListTile(
-                            dense: true,
-                            leading: const Icon(Icons.auto_awesome),
-                            title: Text(ultimate.nameAr),
-                            subtitle: Text(
-                              'يفتح عند المستوى ${ultimate.unlockLevel} · تبريد ${(ultimate.cooldownMs / 1000).round()} ث',
+                          if (_busy) ...[
+                            const SizedBox(height: 8),
+                            const LinearProgressIndicator(),
+                            const SizedBox(height: 4),
+                            const Text(
+                              'جارٍ انتظار رد الخادم…',
+                              textAlign: TextAlign.center,
                             ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  _section(
-                    title: 'تشكيلة الجيش الابتدائي',
-                    child: Column(
-                      children: [
-                        for (final type in MonsterType.values)
-                          _armyCounter(type),
-                        const Divider(),
-                        Row(
-                          children: [
-                            const Text('المجموع'),
-                            const Spacer(),
-                            Text(
-                              '$_armyTotal / 20',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: _armyTotal == 20
+                          ],
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              Icon(
+                                _connectionLabel == 'متصل'
+                                    ? Icons.wifi
+                                    : Icons.wifi_off,
+                                size: 18,
+                                color: _connectionLabel == 'متصل'
                                     ? Colors.greenAccent
                                     : Colors.orangeAccent,
                               ),
+                              const SizedBox(width: 8),
+                              Text('الحالة: $_connectionLabel'),
+                              const Spacer(),
+                              if (_room != null)
+                                SelectableText('الغرفة: $_room'),
+                            ],
+                          ),
+                          if (_connectionLabel == 'إعادة الاتصال')
+                            const Padding(
+                              padding: EdgeInsets.only(top: 6),
+                              child: Text(
+                                'جارٍ استعادة الاتصال بالغرفة؛ سيُعاد الاتصال تلقائياً',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(color: Colors.orangeAccent),
+                              ),
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        FilledButton.icon(
-                          onPressed: _armyTotal == 20 && _matchPhase == 'waiting' ? _sendLoadout : null,
-                          icon: const Icon(Icons.check_circle_outline),
-                          label: const Text('تأكيد التشكيلة وإرسالها'),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  _section(
-                    title: 'بدء المباراة',
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const Text(
-                          'تبدأ المباراة عندما تصبح الغرفة مكتملة بأربعة لاعبين ويؤكد كل لاعب اختياره.',
-                          style: TextStyle(color: Colors.white70, height: 1.5),
-                        ),
-                        const SizedBox(height: 8),
-                        FilledButton.icon(
-                          onPressed: _client?.isConnected == true && _allPlayersReady ? _sendStart : null,
-                          icon: const Icon(Icons.play_arrow),
-                          label: const Text('طلب بدء المباراة'),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (_lastError != null) ...[
-                    const SizedBox(height: 12),
-                    Card(
-                      color: const Color(0xFF4A2020),
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Text(_lastError!),
+                          const SizedBox(height: 6),
+                          Text(
+                            'اللاعبون: $_playersCount / 4 · الحالة: ${_phaseLabel(_matchPhase)}',
+                          ),
+                          if (_playerId != null)
+                            const Text('تم ربطك كلاعب داخل الغرفة'),
+                          Text(
+                            _allPlayersReady
+                                ? 'كل اللاعبين أكملوا التجهيز'
+                                : 'بانتظار تجهيز بقية اللاعبين',
+                            style: TextStyle(
+                              color: _allPlayersReady
+                                  ? Colors.greenAccent
+                                  : Colors.white60,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                  if (_events.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    if (_matchPhase == 'running' ||
+                        _matchPhase == 'finished') ...[
+                      const SizedBox(height: 12),
+                      _buildLiveHud(),
+                    ],
+                    _section(
+                      title: 'اختيار البطل والسلاح',
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              for (final hero in archerFmHeroes)
+                                ChoiceChip(
+                                  label: Text(hero.nameAr),
+                                  selected: _hero.id == hero.id,
+                                  onSelected: _matchPhase == 'waiting'
+                                      ? (_) => setState(() {
+                                          _hero = hero;
+                                          _weaponIndex = 0;
+                                        })
+                                      : null,
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text('${_hero.nameAr} · ${_hero.roleAr}'),
+                          const SizedBox(height: 8),
+                          for (var i = 0; i < _hero.weapons.length; i++)
+                            RadioListTile<int>(
+                              value: i,
+                              groupValue: _weaponIndex,
+                              onChanged: i == 0 && _matchPhase == 'waiting'
+                                  ? (value) =>
+                                        setState(() => _weaponIndex = value!)
+                                  : null,
+                              title: Text(_hero.weapons[i].nameAr),
+                              subtitle: Text(
+                                i == 0
+                                    ? _hero.weapons[i].descriptionAr
+                                    : 'مقفل — يتطلب فتح السلاح من التقدم',
+                              ),
+                              dense: true,
+                            ),
+                          const Text(
+                            'الضربات الخاصة منفصلة عن كومبو الخمس ضربات.',
+                            style: TextStyle(color: Colors.white70),
+                          ),
+                          const SizedBox(height: 4),
+                          for (final ultimate in _hero.ultimates)
+                            ListTile(
+                              dense: true,
+                              leading: const Icon(Icons.auto_awesome),
+                              title: Text(ultimate.nameAr),
+                              subtitle: Text(
+                                'يفتح عند المستوى ${ultimate.unlockLevel} · تبريد ${(ultimate.cooldownMs / 1000).round()} ث',
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     _section(
-                      title: 'سجل الاتصال',
+                      title: 'تشكيلة الجيش الابتدائي',
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [for (final event in _events) Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 3),
-                          child: Text(event, style: const TextStyle(color: Colors.white70)),
-                        )],
+                        children: [
+                          for (final type in MonsterType.values)
+                            _armyCounter(type),
+                          const Divider(),
+                          Row(
+                            children: [
+                              const Text('المجموع'),
+                              const Spacer(),
+                              Text(
+                                '$_armyTotal / 20',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: _armyTotal == 20
+                                      ? Colors.greenAccent
+                                      : Colors.orangeAccent,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          FilledButton.icon(
+                            onPressed:
+                                _armyTotal == 20 && _matchPhase == 'waiting'
+                                ? _sendLoadout
+                                : null,
+                            icon: const Icon(Icons.check_circle_outline),
+                            label: const Text('تأكيد التشكيلة وإرسالها'),
+                          ),
+                        ],
                       ),
                     ),
+                    const SizedBox(height: 12),
+                    _section(
+                      title: 'بدء المباراة',
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const Text(
+                            'تبدأ المباراة عندما تصبح الغرفة مكتملة بأربعة لاعبين ويؤكد كل لاعب اختياره.',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              height: 1.5,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          FilledButton.icon(
+                            onPressed:
+                                _client?.isConnected == true && _allPlayersReady
+                                ? _sendStart
+                                : null,
+                            icon: const Icon(Icons.play_arrow),
+                            label: const Text('طلب بدء المباراة'),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (_lastError != null) ...[
+                      const SizedBox(height: 12),
+                      Card(
+                        color: const Color(0xFF4A2020),
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Text(_lastError!),
+                        ),
+                      ),
+                    ],
+                    if (_events.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      _section(
+                        title: 'سجل الاتصال',
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (final event in _events)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 3,
+                                ),
+                                child: Text(
+                                  event,
+                                  style: const TextStyle(color: Colors.white70),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
         ),
-      ),
       ),
     );
   }
 
   bool _sendMove(Offset direction) {
     final client = _client;
-    if (client == null || !client.isConnected || _matchPhase != 'running') return false;
+    if (client == null || !client.isConnected || _matchPhase != 'running')
+      return false;
     return client.send('move', {'dx': direction.dx, 'dy': direction.dy});
   }
 
@@ -684,14 +754,15 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
       return;
     }
     final currentIndex = targets.indexOf(_currentEnemyTarget() ?? '');
-    final nextIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % targets.length;
+    final nextIndex = currentIndex < 0
+        ? 0
+        : (currentIndex + 1) % targets.length;
     setState(() {
       _selectedTargetId = targets[nextIndex];
       _lastError = null;
     });
     unawaited(GameFeedbackPreferences.selectionClick());
   }
-
 
   void _sendCombat(String type, {int? ultimateIndex}) {
     final client = _client;
@@ -705,7 +776,10 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
       return;
     }
     final sent = type == 'ultimate'
-        ? client.send('ultimate', {'targetId': targetId, 'index': ultimateIndex!})
+        ? client.send('ultimate', {
+            'targetId': targetId,
+            'index': ultimateIndex!,
+          })
         : client.send('attack', {'targetId': targetId});
     if (!sent) {
       setState(() => _lastError = 'تعذّر إرسال أمر القتال');
@@ -716,7 +790,8 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
 
   void _sendPurchase(MonsterType type) {
     final client = _client;
-    if (client == null || !client.isConnected || _matchPhase != 'running') return;
+    if (client == null || !client.isConnected || _matchPhase != 'running')
+      return;
     if (!client.send('purchase', {'monsterType': type.name})) {
       setState(() => _lastError = 'تعذّر إرسال طلب شراء الوحدة');
     } else {
@@ -739,8 +814,8 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
     final hint = !unlocked
         ? 'يفتح عند المستوى ${ultimate.unlockLevel}'
         : !ready
-            ? 'متبقي ${(remainingMs / 1000).ceil()} ث'
-            : 'جاهزة للاستخدام';
+        ? 'متبقي ${(remainingMs / 1000).ceil()} ث'
+        : 'جاهزة للاستخدام';
     final enabled = canAct && unlocked && ready;
     return Semantics(
       button: true,
@@ -777,8 +852,12 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
     final combat = state['combat'] is Map ? state['combat'] as Map : const {};
     final heroes = combat['heroes'] is Map ? combat['heroes'] as Map : const {};
     final world = state['world'] is Map ? state['world'] as Map : const {};
-    final resources = world['resources'] is Map ? world['resources'] as Map : const {};
-    final crystals = world['livingCrystals'] is Map ? world['livingCrystals'] as Map : const {};
+    final resources = world['resources'] is Map
+        ? world['resources'] as Map
+        : const {};
+    final crystals = world['livingCrystals'] is Map
+        ? world['livingCrystals'] as Map
+        : const {};
     final myHero = _playerId == null ? null : heroes[_playerId];
     final health = myHero is Map ? myHero['health'] : null;
     final maxHealth = myHero is Map ? myHero['maxHealth'] : null;
@@ -794,11 +873,14 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
         : 0;
     final myResources = _playerId == null ? null : resources[_playerId];
     final myCrystals = _playerId == null ? null : crystals[_playerId];
-    final monsters = combat['monsters'] is List ? (combat['monsters'] as List).length : 0;
+    final monsters = combat['monsters'] is List
+        ? (combat['monsters'] as List).length
+        : 0;
     final canAct = alive && combat.isNotEmpty && _client?.isConnected == true;
     final targetsAvailable = _availableEnemyTargets().isNotEmpty;
     final attackReady = attackCooldown is! num || attackCooldown <= 0;
-    final targetLabel = _selectedTargetId != null &&
+    final targetLabel =
+        _selectedTargetId != null &&
             _availableEnemyTargets().contains(_selectedTargetId)
         ? 'الهدف: اختيار يدوي'
         : 'الهدف: الأقرب تلقائياً';
@@ -835,13 +917,18 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
                         color: const Color(0xD91A2525),
                         borderRadius: BorderRadius.circular(12),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
                           child: Wrap(
                             alignment: WrapAlignment.center,
                             spacing: 14,
                             runSpacing: 5,
                             children: [
-                              Text('الصحة: ${health ?? '—'} / ${maxHealth ?? '—'}'),
+                              Text(
+                                'الصحة: ${health ?? '—'} / ${maxHealth ?? '—'}',
+                              ),
                               Text('المستوى: ${level ?? '—'}'),
                               Text('الكومبو: ${combo ?? '—'} / 5'),
                               Text('الموارد: ${myResources ?? '—'}'),
@@ -855,196 +942,223 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
                     ),
                   ),
                   if (_matchPhase == 'running')
-                  if (_lastError != null)
-                    Positioned(
-                      top: 62,
-                      left: 12,
-                      right: 12,
-                      child: Align(
-                        alignment: Alignment.topCenter,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 520),
-                          child: Material(
-                            color: const Color(0xEE6B2525),
-                            borderRadius: BorderRadius.circular(10),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.error_outline,
-                                    color: Colors.white,
-                                    size: 18,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      _lastError!,
-                                      textAlign: TextAlign.right,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ),
-                                  IconButton(
-                                    visualDensity: VisualDensity.compact,
-                                    tooltip: 'إغلاق التنبيه',
-                                    onPressed: () => setState(() => _lastError = null),
-                                    icon: const Icon(
-                                      Icons.close,
+                    if (_lastError != null)
+                      Positioned(
+                        top: 62,
+                        left: 12,
+                        right: 12,
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 520),
+                            child: Material(
+                              color: const Color(0xEE6B2525),
+                              borderRadius: BorderRadius.circular(10),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 8,
+                                ),
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.error_outline,
                                       color: Colors.white,
                                       size: 18,
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        _lastError!,
+                                        textAlign: TextAlign.right,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+                                    IconButton(
+                                      visualDensity: VisualDensity.compact,
+                                      tooltip: 'إغلاق التنبيه',
+                                      onPressed: () =>
+                                          setState(() => _lastError = null),
+                                      icon: const Icon(
+                                        Icons.close,
+                                        color: Colors.white,
+                                        size: 18,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
                         ),
+                      ),
+                  if (_matchPhase == 'running')
+                    Positioned(
+                      left: 12,
+                      bottom: 12,
+                      child: VirtualJoystick(
+                        size: joystickSize,
+                        sensitivity:
+                            GameFeedbackPreferences.movementSensitivity,
+                        onMove: _sendMove,
                       ),
                     ),
                   if (_matchPhase == 'running')
                     Positioned(
-                    left: 12,
-                    bottom: 12,
-                    child: VirtualJoystick(
-                      size: joystickSize,
-                      sensitivity: GameFeedbackPreferences.movementSensitivity,
-                      onMove: _sendMove,
-                    ),
-                  ),
-                  if (_matchPhase == 'running')
-                  Positioned(
-                    right: 12,
-                    bottom: 12,
-                    child: SizedBox(
-                      width: panelWidth,
-                      child: Material(
-                        color: const Color(0xE61A2525),
-                        borderRadius: BorderRadius.circular(14),
-                        child: Padding(
-                          padding: const EdgeInsets.all(8),
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              maxHeight: constraints.maxHeight * 0.84,
-                            ),
-                            child: SingleChildScrollView(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                              Wrap(
-                                alignment: WrapAlignment.end,
-                                spacing: 6,
-                                runSpacing: 6,
-                                children: [
-                                  Semantics(
-                                    button: true,
-                                    enabled: canAct && attackReady,
-                                    label: 'هجوم',
-                                    hint: 'كل لمسة تنفذ ضربة واحدة وتستهدف الهدف المحدد أو أقرب عدو تلقائياً',
-                                    child: FilledButton(
-                                      style: FilledButton.styleFrom(
-                                        minimumSize: const Size(120, 56),
-                                      ),
-                                      onPressed: canAct && attackReady
-                                          ? () => _sendCombat('attack')
-                                          : null,
-                                      child: const Text('هجوم'),
-                                    ),
-                                  ),
-                                  Semantics(
-                                    button: true,
-                                    enabled: canAct && targetsAvailable,
-                                    label: 'تغيير الهدف',
-                                    hint: 'ينتقل إلى العدو التالي؛ اضغط للتنقل بين الأهداف المتاحة',
-                                    child: OutlinedButton.icon(
-                                      style: OutlinedButton.styleFrom(
-                                        minimumSize: const Size(120, 48),
-                                      ),
-                                      onPressed: canAct && targetsAvailable
-                                          ? _cycleEnemyTarget
-                                          : null,
-                                      icon: const Icon(Icons.swap_horiz),
-                                      label: const Text('تغيير الهدف'),
-                                    ),
-                                  ),
-                                ],
+                      right: 12,
+                      bottom: 12,
+                      child: SizedBox(
+                        width: panelWidth,
+                        child: Material(
+                          color: const Color(0xE61A2525),
+                          borderRadius: BorderRadius.circular(14),
+                          child: Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxHeight: constraints.maxHeight * 0.84,
                               ),
-                              Align(
-                                alignment: Alignment.centerRight,
-                                child: Text(
-                                  !alive
-                                      ? 'الإحياء: ${(respawnMs / 1000).ceil()} ث'
-                                      : attackCooldown is num && attackCooldown > 0
-                                          ? 'الهجوم بعد ${(attackCooldown / 1000).toStringAsFixed(1)} ث · $targetLabel'
-                                          : targetLabel,
-                                  style: const TextStyle(color: Colors.white70, fontSize: 11),
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Wrap(
-                                alignment: WrapAlignment.end,
-                                spacing: 4,
-                                runSpacing: 4,
-                                children: [
-                                  for (var i = 0; i < _hero.ultimates.length; i++)
-                                    _ultimateButton(
-                                      index: i,
-                                      canAct: canAct,
-                                      level: level is num ? level : null,
-                                      cooldowns: cooldowns,
-                                    ),
-                                ],
-                              ),
-                              const Divider(height: 12),
-                              const Text('شراء وحدات', textAlign: TextAlign.right),
-                              Wrap(
-                                alignment: WrapAlignment.end,
-                                spacing: 4,
-                                runSpacing: 4,
-                                children: [
-                                  for (final type in MonsterType.values)
-                                    Semantics(
-                                      button: true,
-                                      enabled: canAct,
-                                      label: switch (type) {
-                                        MonsterType.werewolf => 'شراء عدّاء',
-                                        MonsterType.stoneGolem => 'شراء مدرّع',
-                                        MonsterType.blindStalker => 'شراء متسلّل',
-                                        MonsterType.bogMonster => 'شراء رامٍ',
-                                      },
-                                      hint: canAct
-                                          ? 'يرسل طلب الشراء إلى الخادم؛ يتحقق من الرصيد والسعة قبل الخصم'
-                                          : 'الشراء متاح أثناء المباراة عند الاتصال وبقاء بطلك حياً',
-                                      child: OutlinedButton(
-                                        style: OutlinedButton.styleFrom(
-                                          minimumSize: const Size(88, 48),
-                                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                              child: SingleChildScrollView(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Wrap(
+                                      alignment: WrapAlignment.end,
+                                      spacing: 6,
+                                      runSpacing: 6,
+                                      children: [
+                                        Semantics(
+                                          button: true,
+                                          enabled: canAct && attackReady,
+                                          label: 'هجوم',
+                                          hint: 'كل لمسة تنفذ ضربة واحدة وتستهدف الهدف المحدد أو أقرب عدو تلقائياً',
+                                          child: FilledButton(
+                                            style: FilledButton.styleFrom(
+                                              minimumSize: const Size(120, 56),
+                                            ),
+                                            onPressed: canAct && attackReady
+                                                ? () => _sendCombat('attack')
+                                                : null,
+                                            child: const Text('هجوم'),
+                                          ),
                                         ),
-                                        onPressed: canAct ? () => _sendPurchase(type) : null,
-                                        child: Text(switch (type) {
-                                          MonsterType.werewolf => 'عدّاء',
-                                          MonsterType.stoneGolem => 'مدرّع',
-                                          MonsterType.blindStalker => 'متسلّل',
-                                          MonsterType.bogMonster => 'رامٍ',
-                                        }),
+                                        Semantics(
+                                          button: true,
+                                          enabled: canAct && targetsAvailable,
+                                          label: 'تغيير الهدف',
+                                          hint: 'ينتقل إلى العدو التالي؛ اضغط للتنقل بين الأهداف المتاحة',
+                                          child: OutlinedButton.icon(
+                                            style: OutlinedButton.styleFrom(
+                                              minimumSize: const Size(120, 48),
+                                            ),
+                                            onPressed:
+                                                canAct && targetsAvailable
+                                                ? _cycleEnemyTarget
+                                                : null,
+                                            icon: const Icon(Icons.swap_horiz),
+                                            label: const Text('تغيير الهدف'),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    Align(
+                                      alignment: Alignment.centerRight,
+                                      child: Text(
+                                        !alive
+                                            ? 'الإحياء: ${(respawnMs / 1000).ceil()} ث'
+                                            : attackCooldown is num &&
+                                                  attackCooldown > 0
+                                            ? 'الهجوم بعد ${(attackCooldown / 1000).toStringAsFixed(1)} ث · $targetLabel'
+                                            : targetLabel,
+                                        style: const TextStyle(
+                                          color: Colors.white70,
+                                          fontSize: 11,
+                                        ),
                                       ),
                                     ),
-                                ],
-                              ),
-                                ],
+                                    const SizedBox(height: 4),
+                                    Wrap(
+                                      alignment: WrapAlignment.end,
+                                      spacing: 4,
+                                      runSpacing: 4,
+                                      children: [
+                                        for (
+                                          var i = 0;
+                                          i < _hero.ultimates.length;
+                                          i++
+                                        )
+                                          _ultimateButton(
+                                            index: i,
+                                            canAct: canAct,
+                                            level: level is num ? level : null,
+                                            cooldowns: cooldowns,
+                                          ),
+                                      ],
+                                    ),
+                                    const Divider(height: 12),
+                                    const Text(
+                                      'شراء وحدات',
+                                      textAlign: TextAlign.right,
+                                    ),
+                                    Wrap(
+                                      alignment: WrapAlignment.end,
+                                      spacing: 4,
+                                      runSpacing: 4,
+                                      children: [
+                                        for (final type in MonsterType.values)
+                                          Semantics(
+                                            button: true,
+                                            enabled: canAct,
+                                            label: switch (type) {
+                                              MonsterType.werewolf =>
+                                                'شراء عدّاء',
+                                              MonsterType.stoneGolem =>
+                                                'شراء مدرّع',
+                                              MonsterType.blindStalker =>
+                                                'شراء متسلّل',
+                                              MonsterType.bogMonster =>
+                                                'شراء رامٍ',
+                                            },
+                                            hint: canAct
+                                                ? 'يرسل طلب الشراء إلى الخادم؛ يتحقق من الرصيد والسعة قبل الخصم'
+                                                : 'الشراء متاح أثناء المباراة عند الاتصال وبقاء بطلك حياً',
+                                            child: OutlinedButton(
+                                              style: OutlinedButton.styleFrom(
+                                                minimumSize: const Size(88, 48),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 8,
+                                                    ),
+                                              ),
+                                              onPressed: canAct
+                                                  ? () => _sendPurchase(type)
+                                                  : null,
+                                              child: Text(switch (type) {
+                                                MonsterType.werewolf => 'عدّاء',
+                                                MonsterType.stoneGolem =>
+                                                  'مدرّع',
+                                                MonsterType.blindStalker =>
+                                                  'متسلّل',
+                                                MonsterType.bogMonster =>
+                                                  'رامٍ',
+                                              }),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
                   if (_matchPhase == 'finished')
                     Positioned.fill(
                       child: ColoredBox(
@@ -1058,8 +1172,7 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
                               maxHeight: constraints.maxHeight - 24,
                             ),
                             child: SingleChildScrollView(
-                              child: _playerId != null &&
-                                      state['result'] is Map
+                              child: _playerId != null && state['result'] is Map
                                   ? MatchResultPanel(
                                       result: Map<String, dynamic>.from(
                                         state['result'] as Map,
@@ -1079,7 +1192,9 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
                                             FilledButton(
                                               onPressed: () =>
                                                   Navigator.of(context).pop(),
-                                              child: const Text('العودة للقائمة الرئيسية'),
+                                              child: const Text(
+                                                'العودة للقائمة الرئيسية',
+                                              ),
                                             ),
                                           ],
                                         ),
@@ -1104,13 +1219,12 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
     final participants = state['participants'] is List
         ? state['participants'] as List
         : const [];
-    final combat = state['combat'] is Map
-        ? state['combat'] as Map
-        : const {};
+    final combat = state['combat'] is Map ? state['combat'] as Map : const {};
     final heroes = combat['heroes'] is Map ? combat['heroes'] as Map : const {};
     final world = state['world'] is Map ? state['world'] as Map : const {};
-    final resources =
-        world['resources'] is Map ? world['resources'] as Map : const {};
+    final resources = world['resources'] is Map
+        ? world['resources'] as Map
+        : const {};
     final crystals = world['livingCrystals'] is Map
         ? world['livingCrystals'] as Map
         : const {};
@@ -1123,28 +1237,36 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
     final attackCooldownLabel = attackCooldown is num
         ? '${(attackCooldown / 1000).toStringAsFixed(1)} ث'
         : '—';
-    final ultimateCooldowns = myHero is Map && myHero['ultimateCooldowns'] is List
+    final ultimateCooldowns =
+        myHero is Map && myHero['ultimateCooldowns'] is List
         ? myHero['ultimateCooldowns'] as List
         : const [];
     final alive = myHero is Map ? myHero['isAlive'] == true : false;
-    final respawnMs =
-        myHero is Map && myHero['respawnRemainingMs'] is num
-            ? (myHero['respawnRemainingMs'] as num).toInt()
-            : 0;
+    final respawnMs = myHero is Map && myHero['respawnRemainingMs'] is num
+        ? (myHero['respawnRemainingMs'] as num).toInt()
+        : 0;
     final monsters = combat['monsters'] is List
         ? (combat['monsters'] as List).length
         : 0;
     final myResources = _playerId == null ? null : resources[_playerId];
     final myCrystals = _playerId == null ? null : crystals[_playerId];
     final hasCombat = combat.isNotEmpty;
-    final canAct = alive && hasCombat && _matchPhase == 'running' && _client?.isConnected == true;
+    final canAct =
+        alive &&
+        hasCombat &&
+        _matchPhase == 'running' &&
+        _client?.isConnected == true;
 
     return _section(
-      title: _matchPhase == 'finished' ? 'نتيجة المباراة' : 'لوحة المباراة المباشرة',
+      title: _matchPhase == 'finished'
+          ? 'نتيجة المباراة'
+          : 'لوحة المباراة المباشرة',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_matchPhase == 'finished' && state['result'] is Map && _playerId != null)
+          if (_matchPhase == 'finished' &&
+              state['result'] is Map &&
+              _playerId != null)
             MatchResultPanel(
               result: Map<String, dynamic>.from(state['result'] as Map),
               localPlayerId: _playerId!,
@@ -1163,26 +1285,30 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
             runSpacing: 8,
             children: [
               Text('صحتك: ${myHealth ?? '—'} / ${myMaxHealth ?? '—'}'),
-              Text(alive
-                  ? 'الحالة: حي'
-                  : 'الإحياء: ${(respawnMs / 1000).ceil()} ث'),
+              Text(
+                alive
+                    ? 'الحالة: حي'
+                    : 'الإحياء: ${(respawnMs / 1000).ceil()} ث',
+              ),
               Text('مواردك: ${myResources ?? '—'}'),
               Text('بلوراتك: ${myCrystals ?? '—'} / 7'),
               Text('الوحوش الحية: $monsters'),
             ],
           ),
-          Text('مستواك: ${myLevel ?? '—'} · الكومبو: ${comboIndex ?? '—'} / 5 · تبريد الهجوم: $attackCooldownLabel'),
+          Text(
+            'مستواك: ${myLevel ?? '—'} · الكومبو: ${comboIndex ?? '—'} / 5 · تبريد الهجوم: $attackCooldownLabel',
+          ),
           const SizedBox(height: 4),
           Text(
             !alive
                 ? 'أنت خارج القتال مؤقتاً حتى يكتمل الإحياء'
                 : _client?.isConnected != true
-                    ? 'الاتصال غير مستقر؛ ستعود الأوامر عند استعادة الاتصال'
-                    : _matchPhase != 'running'
-                        ? 'التحكم القتالي متاح أثناء المباراة فقط'
-                        : attackCooldown is num && attackCooldown > 0
-                            ? 'الهجوم التالي بعد $attackCooldownLabel · كل لمسة تنفذ ضربة واحدة'
-                            : 'كل لمسة لزر الهجوم تنفذ ضربة واحدة · الكومبو خمس ضربات',
+                ? 'الاتصال غير مستقر؛ ستعود الأوامر عند استعادة الاتصال'
+                : _matchPhase != 'running'
+                ? 'التحكم القتالي متاح أثناء المباراة فقط'
+                : attackCooldown is num && attackCooldown > 0
+                ? 'الهجوم التالي بعد $attackCooldownLabel · كل لمسة تنفذ ضربة واحدة'
+                : 'كل لمسة لزر الهجوم تنفذ ضربة واحدة · الكومبو خمس ضربات',
             style: const TextStyle(color: Colors.white70, fontSize: 12),
           ),
           const SizedBox(height: 10),
@@ -1190,16 +1316,14 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
             textDirection: TextDirection.ltr,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              VirtualJoystick(
-                size: 116,
-                onMove: _sendMove,
-              ),
+              VirtualJoystick(size: 116, onMove: _sendMove),
               const Spacer(),
               Column(
                 children: [
                   Semantics(
                     button: true,
-                    enabled: canAct &&
+                    enabled:
+                        canAct &&
                         (attackCooldown is! num || attackCooldown <= 0),
                     label: 'هجوم',
                     hint: 'كل لمسة تنفذ ضربة واحدة وتستهدف الهدف المحدد أو أقرب عدو تلقائياً',
@@ -1207,7 +1331,8 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
                       style: FilledButton.styleFrom(
                         minimumSize: const Size(120, 56),
                       ),
-                      onPressed: canAct &&
+                      onPressed:
+                          canAct &&
                               (attackCooldown is! num || attackCooldown <= 0)
                           ? () => _sendCombat('attack')
                           : null,
@@ -1305,7 +1430,9 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
                     ),
                     Text('النقاط ${participants[index]['score'] ?? 0}'),
                     const SizedBox(width: 12),
-                    Text('البلورات ${participants[index]['livingCrystals'] ?? 0}/7'),
+                    Text(
+                      'البلورات ${participants[index]['livingCrystals'] ?? 0}/7',
+                    ),
                   ],
                 ),
               ),
@@ -1315,11 +1442,11 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
   }
 
   String _phaseLabel(String phase) => switch (phase) {
-        'waiting' => 'انتظار',
-        'running' => 'جارية',
-        'finished' => 'منتهية',
-        _ => 'غير معروف',
-      };
+    'waiting' => 'انتظار',
+    'running' => 'جارية',
+    'finished' => 'منتهية',
+    _ => 'غير معروف',
+  };
 
   Widget _armyCounter(MonsterType type) {
     final label = switch (type) {
@@ -1337,12 +1464,19 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
-            onPressed: count == 0 || _matchPhase != 'waiting' ? null : () => _changeArmy(type, -1),
+            onPressed: count == 0 || _matchPhase != 'waiting'
+                ? null
+                : () => _changeArmy(type, -1),
             icon: const Icon(Icons.remove_circle_outline),
           ),
-          SizedBox(width: 28, child: Text('$count', textAlign: TextAlign.center)),
+          SizedBox(
+            width: 28,
+            child: Text('$count', textAlign: TextAlign.center),
+          ),
           IconButton(
-            onPressed: _armyTotal == 20 || _matchPhase != 'waiting' ? null : () => _changeArmy(type, 1),
+            onPressed: _armyTotal == 20 || _matchPhase != 'waiting'
+                ? null
+                : () => _changeArmy(type, 1),
             icon: const Icon(Icons.add_circle_outline),
           ),
         ],

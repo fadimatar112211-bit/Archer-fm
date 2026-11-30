@@ -11,8 +11,10 @@ abstract class GameAudioBackend {
 
 class AudioplayersBackend implements GameAudioBackend {
   AudioplayersBackend({int effectVoices = 6})
-      : _voices = List.generate(effectVoices,
-            (_) => AudioPlayer()..setReleaseMode(ReleaseMode.stop));
+    : _voices = List.generate(
+        effectVoices,
+        (_) => AudioPlayer()..setReleaseMode(ReleaseMode.stop),
+      );
 
   final List<AudioPlayer> _voices;
   final AudioPlayer _music = AudioPlayer();
@@ -56,8 +58,8 @@ class SilentAudioBackend implements GameAudioBackend {
 /// (plan: "Music and sound effects can be toggled independently").
 class GameAudio {
   GameAudio({GameAudioBackend? backend, DateTime Function()? clock})
-      : _backend = backend,
-        _clock = clock ?? DateTime.now;
+    : _backend = backend,
+      _clock = clock ?? DateTime.now;
 
   /// Silent until [main] installs the real backend, so widget tests never
   /// touch the audio plugin.

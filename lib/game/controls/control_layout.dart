@@ -29,8 +29,9 @@ class ControlLayout {
       ControlLayout.scale = scale.clamp(minScale, maxScale).toDouble();
     }
     if (bottomOffset != null) {
-      ControlLayout.bottomOffset =
-          bottomOffset.clamp(0.0, maxOffset).toDouble();
+      ControlLayout.bottomOffset = bottomOffset
+          .clamp(0.0, maxOffset)
+          .toDouble();
     }
     if (sideOffset != null) {
       ControlLayout.sideOffset = sideOffset.clamp(0.0, maxOffset).toDouble();

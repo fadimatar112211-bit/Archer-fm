@@ -4,39 +4,38 @@ import 'package:archer_fm/monsters/monster_models.dart';
 import 'package:archer_fm/monsters/monster_progression.dart';
 
 MonsterCatalog _catalog() => MonsterCatalog({
-      for (final type in MonsterType.values)
-        type: MonsterDefinition(
-          type: type,
-          baseStats: const MonsterStats(
-            maxHealth: 100,
-            damage: 10,
-            moveSpeed: 10,
-            attackRange: 20,
-            attackCooldown: Duration(seconds: 1),
-            purchaseCost: 10,
-          ),
-        ),
-    });
+  for (final type in MonsterType.values)
+    type: MonsterDefinition(
+      type: type,
+      baseStats: const MonsterStats(
+        maxHealth: 100,
+        damage: 10,
+        moveSpeed: 10,
+        attackRange: 20,
+        attackCooldown: Duration(seconds: 1),
+        purchaseCost: 10,
+      ),
+    ),
+});
 
 Map<MonsterType, MonsterUpgradeGrowth> _growth() => {
-      for (final type in MonsterType.values)
-        type: const MonsterUpgradeGrowth(
-          healthPerLevel: 0.1,
-          damagePerLevel: 0.05,
-          speedPerLevel: 0.02,
-        ),
-    };
+  for (final type in MonsterType.values)
+    type: const MonsterUpgradeGrowth(
+      healthPerLevel: 0.1,
+      damagePerLevel: 0.05,
+      speedPerLevel: 0.02,
+    ),
+};
 
 MonsterProgression _progression({
   Map<MonsterType, int>? levels,
   MonsterUpgradeCostForLevel? costForLevel,
-}) =>
-    MonsterProgression(
-      catalog: _catalog(),
-      growth: _growth(),
-      costForLevel: costForLevel ?? (_, nextLevel) => nextLevel * 10,
-      levels: levels,
-    );
+}) => MonsterProgression(
+  catalog: _catalog(),
+  growth: _growth(),
+  costForLevel: costForLevel ?? (_, nextLevel) => nextLevel * 10,
+  levels: levels,
+);
 
 void main() {
   group('Monster permanent progression', () {
@@ -58,11 +57,23 @@ void main() {
       expect(currency, 80);
       expect(progression.levelOf(MonsterType.werewolf), 2);
       expect(progression.levelOf(MonsterType.stoneGolem), 1);
-      expect(progression.statsFor(MonsterType.werewolf).maxHealth, closeTo(110, 1e-9));
-      expect(progression.statsFor(MonsterType.werewolf).damage, closeTo(10.5, 1e-9));
-      expect(progression.statsFor(MonsterType.werewolf).moveSpeed, closeTo(10.2, 1e-9));
+      expect(
+        progression.statsFor(MonsterType.werewolf).maxHealth,
+        closeTo(110, 1e-9),
+      );
+      expect(
+        progression.statsFor(MonsterType.werewolf).damage,
+        closeTo(10.5, 1e-9),
+      );
+      expect(
+        progression.statsFor(MonsterType.werewolf).moveSpeed,
+        closeTo(10.2, 1e-9),
+      );
       expect(progression.statsFor(MonsterType.werewolf).purchaseCost, 10);
-      expect(progression.statsFor(MonsterType.stoneGolem).maxHealth, closeTo(100, 1e-9));
+      expect(
+        progression.statsFor(MonsterType.stoneGolem).maxHealth,
+        closeTo(100, 1e-9),
+      );
     });
 
     test('does not debit when currency is insufficient', () {
@@ -174,7 +185,12 @@ void main() {
           catalog: _catalog(),
           growth: _growth(),
           costForLevel: (_, __) => 1,
-          json: const {'werewolf': 0, 'stoneGolem': 1, 'blindStalker': 1, 'bogMonster': 1},
+          json: const {
+            'werewolf': 0,
+            'stoneGolem': 1,
+            'blindStalker': 1,
+            'bogMonster': 1,
+          },
         ),
         throwsFormatException,
       );

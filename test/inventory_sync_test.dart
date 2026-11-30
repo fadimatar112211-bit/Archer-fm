@@ -19,7 +19,7 @@ class FakeAccount {
         return data == null
             ? []
             : [
-                {'data': data, 'revision': revision}
+                {'data': data, 'revision': revision},
               ];
       case 'save_inventory':
         if (p['p_expected_revision'] != revision) {

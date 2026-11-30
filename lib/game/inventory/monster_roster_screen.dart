@@ -13,7 +13,7 @@ import 'inventory_controller.dart';
 /// permanent carry capacity can be raised.
 class MonsterRosterScreen extends StatefulWidget {
   const MonsterRosterScreen({super.key, InventoryController? controller})
-      : _controller = controller;
+    : _controller = controller;
 
   final InventoryController? _controller;
 
@@ -48,10 +48,15 @@ class _MonsterRosterScreenState extends State<MonsterRosterScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-          content: Text(result == InventoryResult.ok
-              ? 'تم التطوير'
-              : inventoryResultAr(result))));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            result == InventoryResult.ok
+                ? 'تم التطوير'
+                : inventoryResultAr(result),
+          ),
+        ),
+      );
   }
 
   /// Same growth the match applies to the local army.
@@ -71,7 +76,8 @@ class _MonsterRosterScreenState extends State<MonsterRosterScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Center(
                   child: Text(
-                      '🪙 ${inv.coins} · ${UpgradeMaterial.monsterEssence.nameAr} ${inv.materialOf(UpgradeMaterial.monsterEssence)}'),
+                    '🪙 ${inv.coins} · ${UpgradeMaterial.monsterEssence.nameAr} ${inv.materialOf(UpgradeMaterial.monsterEssence)}',
+                  ),
                 ),
               ),
           ],
@@ -89,10 +95,13 @@ class _MonsterRosterScreenState extends State<MonsterRosterScreen> {
                       key: const ValueKey('carry-card'),
                       leading: const Icon(Icons.backpack),
                       title: Text(
-                          'سعة حمل الموارد: ${500 + inv.carryBonus} (مستوى ${inv.carryLevel}/${Inventory.maxCarryLevel})'),
-                      subtitle: Text(inv.carryLevel >= Inventory.maxCarryLevel
-                          ? 'أقصى مستوى'
-                          : 'التطوير: 🪙${inv.carryUpgradeCoinCost} + ${inv.carryUpgradeLeatherCost} ${UpgradeMaterial.leather.nameAr} (لديك ${inv.materialOf(UpgradeMaterial.leather)})'),
+                        'سعة حمل الموارد: ${500 + inv.carryBonus} (مستوى ${inv.carryLevel}/${Inventory.maxCarryLevel})',
+                      ),
+                      subtitle: Text(
+                        inv.carryLevel >= Inventory.maxCarryLevel
+                            ? 'أقصى مستوى'
+                            : 'التطوير: 🪙${inv.carryUpgradeCoinCost} + ${inv.carryUpgradeLeatherCost} ${UpgradeMaterial.leather.nameAr} (لديك ${inv.materialOf(UpgradeMaterial.leather)})',
+                      ),
                       trailing: FilledButton(
                         key: const ValueKey('upgrade-carry-permanent'),
                         onPressed: () => _act((i) => i.upgradeCarry()),
@@ -123,8 +132,9 @@ class _MonsterRosterScreenState extends State<MonsterRosterScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                      '${ArenaScreen.monsterNamesAr[type]} · مستوى $level/${Inventory.maxMonsterLevel}',
-                      style: const TextStyle(fontWeight: FontWeight.w700)),
+                    '${ArenaScreen.monsterNamesAr[type]} · مستوى $level/${Inventory.maxMonsterLevel}',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
                   Text(
                     'صحة ${(base.maxHealth * g).round()}'
                     '${maxed ? '' : ' → ${(base.maxHealth * next).round()}'}'
@@ -136,16 +146,19 @@ class _MonsterRosterScreenState extends State<MonsterRosterScreen> {
                   if (!maxed)
                     Text(
                       'التطوير: 🪙${inv.monsterUpgradeCoinCost(level)} + ${inv.monsterUpgradeEssenceCost(level)} ${UpgradeMaterial.monsterEssence.nameAr}',
-                      style:
-                          const TextStyle(fontSize: 11, color: Colors.white60),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Colors.white60,
+                      ),
                     ),
                 ],
               ),
             ),
             FilledButton(
               key: ValueKey('upgrade-monster-${type.name}'),
-              onPressed:
-                  maxed ? null : () => _act((i) => i.upgradeMonster(type.name)),
+              onPressed: maxed
+                  ? null
+                  : () => _act((i) => i.upgradeMonster(type.name)),
               child: const Text('تطوير'),
             ),
           ],

@@ -23,15 +23,7 @@ import 'mine_system.dart';
 
 /// Exactly seven crystals, with the confirmed starting HP values in order.
 const int castleCrystalCount = 7;
-const List<int> crystalMaxHpValues = [
-  500,
-  700,
-  900,
-  1200,
-  1500,
-  1800,
-  2200,
-];
+const List<int> crystalMaxHpValues = [500, 700, 900, 1200, 1500, 1800, 2200];
 
 /// Provisional radius of a player's rebuilding territory around their castle.
 const double castleTerritoryRadius = 320;
@@ -128,11 +120,11 @@ class CastleState {
   int get destroyedCount => castleCrystalCount - aliveCount;
 
   CastleWall buildWall(double startAngle, double sweep) => CastleWall(
-        center: anchor,
-        radius: castleWallRadius,
-        startAngle: startAngle,
-        sweep: sweep,
-      );
+    center: anchor,
+    radius: castleWallRadius,
+    startAngle: startAngle,
+    sweep: sweep,
+  );
 }
 
 /// Castle layout, crystal damage and rebuilding.
@@ -213,8 +205,9 @@ class CastleController {
       final baseAngle = exposed
           ? math.pi / 4 + slot * math.pi / 2
           : slot * (math.pi * 2 / 3);
-      final baseRadius =
-          exposed ? crystalOuterRingRadius : crystalInnerRingRadius;
+      final baseRadius = exposed
+          ? crystalOuterRingRadius
+          : crystalInnerRingRadius;
       final position = _clearSpot(
         castle.anchor,
         baseAngle,
@@ -236,16 +229,12 @@ class CastleController {
   }
 
   /// Looks for the closest clear spot to the requested ring position.
-  Offset _clearSpot(
-    Offset anchor,
-    double angle,
-    double radius,
-    bool exposed,
-  ) {
+  Offset _clearSpot(Offset anchor, double angle, double radius, bool exposed) {
     for (var attempt = 0; attempt < 24; attempt++) {
       final ring = radius + (attempt.isEven ? 1 : -1) * (attempt * 4.0);
       final wobble = (attempt % 5 - 2) * 0.08;
-      final candidate = anchor +
+      final candidate =
+          anchor +
           Offset(
             math.cos(angle + wobble) * ring,
             math.sin(angle + wobble) * ring,
@@ -278,7 +267,8 @@ class CastleController {
     final walls = <CastleWall>[];
     for (var i = 0; i < gateAngles.length; i++) {
       final start = gateAngles[i] + gateHalf;
-      final end = (i == gateAngles.length - 1
+      final end =
+          (i == gateAngles.length - 1
               ? gateAngles[0] + math.pi * 2
               : gateAngles[i + 1]) -
           gateHalf;
@@ -325,8 +315,7 @@ class CastleController {
     if ((position - castle.anchor).distance > castleTerritoryRadius) {
       return CrystalRebuildResult.outsideTerritory;
     }
-    if (map.isWater(position) ||
-        map.isBlocked(position, crystalRadius + 4)) {
+    if (map.isWater(position) || map.isBlocked(position, crystalRadius + 4)) {
       return CrystalRebuildResult.blocked;
     }
     for (final mine in map.mines) {

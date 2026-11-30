@@ -30,21 +30,23 @@ void main() {
     return m;
   }
 
-  test('abilities cost energy, which regenerates; basic attacks are free',
-      () async {
-    final m = await duel('ranger');
-    final me = m.localHero;
-    expect(me.energy, ArenaBalance.maxEnergy);
-    expect(m.attackWithHero(me, step: 0), isTrue);
-    expect(me.energy, ArenaBalance.maxEnergy);
-    expect(m.ultimateWithHero(me, 1), isTrue);
-    expect(me.energy, ArenaBalance.maxEnergy - m.ultimateEnergyCost(1));
-    me.energy = 5;
-    me.ultCooldowns[0] = 0;
-    expect(m.ultimateWithHero(me, 1), isFalse, reason: 'not enough energy');
-    m.update(const Duration(seconds: 5));
-    expect(me.energy, closeTo(5 + 5 * ArenaBalance.energyPerSecond, 0.01));
-  });
+  test(
+    'abilities cost energy, which regenerates; basic attacks are free',
+    () async {
+      final m = await duel('ranger');
+      final me = m.localHero;
+      expect(me.energy, ArenaBalance.maxEnergy);
+      expect(m.attackWithHero(me, step: 0), isTrue);
+      expect(me.energy, ArenaBalance.maxEnergy);
+      expect(m.ultimateWithHero(me, 1), isTrue);
+      expect(me.energy, ArenaBalance.maxEnergy - m.ultimateEnergyCost(1));
+      me.energy = 5;
+      me.ultCooldowns[0] = 0;
+      expect(m.ultimateWithHero(me, 1), isFalse, reason: 'not enough energy');
+      m.update(const Duration(seconds: 5));
+      expect(me.energy, closeTo(5 + 5 * ArenaBalance.energyPerSecond, 0.01));
+    },
+  );
 
   test('flame burns: damage keeps ticking after the hit', () async {
     final m = await duel('flame');

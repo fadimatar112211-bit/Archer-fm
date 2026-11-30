@@ -41,7 +41,9 @@ void main() {
     final map = await ArenaMap.load();
     final (wx, wy) = waterSpot(map);
     final path = map.findPath(
-        map.worldToCell(wx, wy), map.worldToCell(wx + 3, wy));
+      map.worldToCell(wx, wy),
+      map.worldToCell(wx + 3, wy),
+    );
     expect(path, isNotEmpty, reason: 'water is walkable');
   });
 

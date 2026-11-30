@@ -4,7 +4,7 @@ import 'monster_projectiles.dart';
 /// Owns active projectiles for one authoritative match simulation.
 class MonsterProjectileManager {
   MonsterProjectileManager({required this.maxActiveProjectiles})
-      : assert(maxActiveProjectiles > 0) {
+    : assert(maxActiveProjectiles > 0) {
     if (maxActiveProjectiles <= 0) {
       throw ArgumentError.value(maxActiveProjectiles, 'maxActiveProjectiles');
     }
@@ -14,8 +14,7 @@ class MonsterProjectileManager {
   final Map<String, MonsterProjectile> _active = {};
 
   int get activeCount => _active.length;
-  List<MonsterProjectile> get active =>
-      List.unmodifiable(_active.values);
+  List<MonsterProjectile> get active => List.unmodifiable(_active.values);
 
   /// Returns false for duplicate IDs or when the configured safety budget is full.
   bool add(MonsterProjectile projectile) {

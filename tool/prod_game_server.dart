@@ -26,9 +26,11 @@ Future<void> main() async {
   final supabaseUrl = Platform.environment['SUPABASE_URL'];
   final supabaseAnonKey = Platform.environment['SUPABASE_ANON_KEY'];
   final serviceRoleKey = Platform.environment['SUPABASE_SERVICE_ROLE_KEY'];
-  final rewardConfigPath = Platform.environment['ARCHER_FM_MATCH_REWARDS_CONFIG'];
+  final rewardConfigPath =
+      Platform.environment['ARCHER_FM_MATCH_REWARDS_CONFIG'];
   final configPath = Platform.environment['ARCHER_FM_COMBAT_CONFIG'];
-  final economyConfigPath = Platform.environment['ARCHER_FM_PROGRESSION_ECONOMY_CONFIG'];
+  final economyConfigPath =
+      Platform.environment['ARCHER_FM_PROGRESSION_ECONOMY_CONFIG'];
   if (supabaseUrl == null ||
       supabaseUrl.trim().isEmpty ||
       supabaseAnonKey == null ||
@@ -116,17 +118,21 @@ Future<void> main() async {
     return;
   }
 
-  final bindAddress = InternetAddress.tryParse(
+  final bindAddress =
+      InternetAddress.tryParse(
         Platform.environment['ARCHER_FM_BIND_ADDRESS'] ?? '127.0.0.1',
       ) ??
       InternetAddress.loopbackIPv4;
   if (!bindAddress.isLoopback) {
-    stderr.writeln('Production gateway must bind to loopback behind a TLS proxy.');
+    stderr.writeln(
+      'Production gateway must bind to loopback behind a TLS proxy.',
+    );
     exitCode = 64;
     return;
   }
 
-  final port = int.tryParse(Platform.environment['ARCHER_FM_PORT'] ?? '') ?? 8080;
+  final port =
+      int.tryParse(Platform.environment['ARCHER_FM_PORT'] ?? '') ?? 8080;
   late final List<int> rewardSchedule;
   try {
     final decoded = jsonDecode(await rewardConfigFile.readAsString());
@@ -150,10 +156,11 @@ Future<void> main() async {
   );
   final heroProgressStore = SupabaseHeroProgressStore(persistenceClient);
   final monsterProgressStore = SupabaseMonsterProgressStore(persistenceClient);
-  final loadAccountMonsterProgression = (String accountId) async => monsterProgressionPolicy.restore(
-            catalog: combatConfiguration.monsterCatalog,
-            saveData: await monsterProgressStore.loadData(accountId),
-          );
+  final loadAccountMonsterProgression = (String accountId) async =>
+      monsterProgressionPolicy.restore(
+        catalog: combatConfiguration.monsterCatalog,
+        saveData: await monsterProgressStore.loadData(accountId),
+      );
   final settlementOutbox = FileMatchSettlementOutbox(
     file: File(
       Platform.environment['ARCHER_FM_SETTLEMENT_OUTBOX_PATH'] ??
@@ -177,16 +184,15 @@ Future<void> main() async {
     await settlementOutbox.load();
     await settlementOutbox.flushPending();
   } catch (error) {
-    stderr.writeln('Existing match settlements remain queued for retry: $error');
+    stderr.writeln(
+      'Existing match settlements remain queued for retry: $error',
+    );
   }
-  final outboxRetryTimer = Timer.periodic(
-    const Duration(seconds: 5),
-    (_) {
-      settlementOutbox.flushPending().catchError((Object error) {
-        stderr.writeln('Persistent settlement outbox retry failed: $error');
-      });
-    },
-  );
+  final outboxRetryTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+    settlementOutbox.flushPending().catchError((Object error) {
+      stderr.writeln('Persistent settlement outbox retry failed: $error');
+    });
+  });
 
   final verifier = SupabaseAccessTokenVerifier(
     supabaseUrl: supabaseUrl,
@@ -196,44 +202,45 @@ Future<void> main() async {
     address: bindAddress,
     port: port,
     accessTokenVerifier: verifier.verify,
-    progressionPurchaseHandler: ({
-      required trustedAccountId,
-      required purchaseType,
-      required targetId,
-      required idempotencyKey,
-      required quotedCost,
-    }) => progressionPurchaseService.purchase(
-      trustedAccountId: trustedAccountId,
-      purchaseType: purchaseType,
-      targetId: targetId,
-      idempotencyKey: idempotencyKey,
-      quotedCost: quotedCost,
-    ),
-    progressionCatalogHandler: ({
-      required trustedAccountId,
-    }) => progressionPurchaseService.catalog(trustedAccountId),
+    progressionPurchaseHandler:
+        ({
+          required trustedAccountId,
+          required purchaseType,
+          required targetId,
+          required idempotencyKey,
+          required quotedCost,
+        }) => progressionPurchaseService.purchase(
+          trustedAccountId: trustedAccountId,
+          purchaseType: purchaseType,
+          targetId: targetId,
+          idempotencyKey: idempotencyKey,
+          quotedCost: quotedCost,
+        ),
+    progressionCatalogHandler: ({required trustedAccountId}) =>
+        progressionPurchaseService.catalog(trustedAccountId),
     sessionFactory: AuthoritativeMatchSession.configuredFactory(
       combatConfiguration: combatConfiguration,
       loadAccountHeroProgress: heroProgressStore.load,
       loadAccountMonsterProgression: loadAccountMonsterProgression,
-      onMatchSettlement: ({
-        required matchId,
-        required accountId,
-        required standing,
-        required finishReason,
-      }) async {
-        final reward = rewardSchedule[standing.rank - 1];
-        await settlementOutbox.enqueueAndFlush(
-          matchId: matchId,
-          accountId: accountId,
-          placement: standing.rank,
-          score: standing.score,
-          crystalsRemaining: standing.livingCrystals,
-          finishReason: finishReason.name,
-          rewardAmount: reward,
-          idempotencyKey: 'match:$matchId:user:$accountId:reward:v1',
-        );
-      },
+      onMatchSettlement:
+          ({
+            required matchId,
+            required accountId,
+            required standing,
+            required finishReason,
+          }) async {
+            final reward = rewardSchedule[standing.rank - 1];
+            await settlementOutbox.enqueueAndFlush(
+              matchId: matchId,
+              accountId: accountId,
+              placement: standing.rank,
+              score: standing.score,
+              crystalsRemaining: standing.livingCrystals,
+              finishReason: finishReason.name,
+              rewardAmount: reward,
+              idempotencyKey: 'match:$matchId:user:$accountId:reward:v1',
+            );
+          },
       onMatchSettlementError: (error) {
         stderr.writeln('Match settlement pending retry: $error');
       },
@@ -243,7 +250,9 @@ Future<void> main() async {
   try {
     await host.start();
     stdout.writeln('Archer FM authenticated internal gateway: ${host.uri}');
-    stdout.writeln('Public clients must connect through the configured WSS proxy.');
+    stdout.writeln(
+      'Public clients must connect through the configured WSS proxy.',
+    );
     await Future.any([
       ProcessSignal.sigint.watch().first,
       ProcessSignal.sigterm.watch().first,
@@ -253,7 +262,9 @@ Future<void> main() async {
     try {
       await settlementOutbox.flushPending();
     } catch (error) {
-      stderr.writeln('Pending settlements retained on disk during shutdown: $error');
+      stderr.writeln(
+        'Pending settlements retained on disk during shutdown: $error',
+      );
     }
     await host.close();
     verifier.close();
@@ -267,7 +278,10 @@ List<int> _decodeRewardSchedule(Map<String, dynamic> json) {
       decoded is! List ||
       decoded.length != 4 ||
       decoded.any((value) => value is! int || value < 0) ||
-      json.keys.toSet().difference({'version', 'permanentCurrencyByRank'}).isNotEmpty) {
+      json.keys.toSet().difference({
+        'version',
+        'permanentCurrencyByRank',
+      }).isNotEmpty) {
     throw const FormatException(
       'Match rewards config must contain version 1 and exactly four non-negative permanentCurrencyByRank values.',
     );

@@ -30,21 +30,20 @@ MonsterUnit _unit(
   double attackRange = 20,
   double moveSpeed = 100,
   MonsterOrder order = MonsterOrder.auto,
-}) =>
-    MonsterUnit(
-      id: id,
-      ownerId: ownerId,
-      type: MonsterType.werewolf,
-      positionX: x,
-      positionY: y,
-      stats: _stats(attackRange: attackRange, moveSpeed: moveSpeed),
-      order: order,
-    );
+}) => MonsterUnit(
+  id: id,
+  ownerId: ownerId,
+  type: MonsterType.werewolf,
+  positionX: x,
+  positionY: y,
+  stats: _stats(attackRange: attackRange, moveSpeed: moveSpeed),
+  order: order,
+);
 
 MonsterCatalog _catalog() => MonsterCatalog({
-      for (final type in MonsterType.values)
-        type: MonsterDefinition(type: type, baseStats: _stats()),
-    });
+  for (final type in MonsterType.values)
+    type: MonsterDefinition(type: type, baseStats: _stats()),
+});
 
 void main() {
   group('Monster A* navigation', () {
@@ -53,9 +52,7 @@ void main() {
         columns: 7,
         rows: 5,
         cellSize: 10,
-        blocked: {
-          for (var y = 0; y < 4; y++) MonsterGridCell(3, y),
-        },
+        blocked: {for (var y = 0; y < 4; y++) MonsterGridCell(3, y)},
       );
       final path = MonsterPathfinder().findPath(
         grid: grid,
@@ -77,10 +74,7 @@ void main() {
         columns: 2,
         rows: 2,
         cellSize: 10,
-        blocked: {
-          const MonsterGridCell(1, 0),
-          const MonsterGridCell(0, 1),
-        },
+        blocked: {const MonsterGridCell(1, 0), const MonsterGridCell(0, 1)},
       );
       expect(
         MonsterPathfinder().findPath(
@@ -119,9 +113,7 @@ void main() {
         rows: 4,
         cellSize: 10,
         revision: 2,
-        blocked: {
-          for (var y = 0; y < 4; y++) MonsterGridCell(3, y),
-        },
+        blocked: {for (var y = 0; y < 4; y++) MonsterGridCell(3, y)},
       );
       expect(
         planner.nextWaypoint(
@@ -135,33 +127,31 @@ void main() {
       expect(planner.cachedRouteCount, 0);
     });
 
-    test('uses world-space coordinates when the grid has a non-zero origin',
-        () {
-      final unit = _unit('origin-unit', x: 105, y: 55);
-      final grid = MonsterNavigationGrid(
-        columns: 3,
-        rows: 2,
-        cellSize: 10,
-        originX: 100,
-        originY: 50,
-      );
-      final waypoint = MonsterPathfinder().nextWaypoint(
-        unit: unit,
-        grid: grid,
-        targetX: 125,
-        targetY: 55,
-      );
+    test(
+      'uses world-space coordinates when the grid has a non-zero origin',
+      () {
+        final unit = _unit('origin-unit', x: 105, y: 55);
+        final grid = MonsterNavigationGrid(
+          columns: 3,
+          rows: 2,
+          cellSize: 10,
+          originX: 100,
+          originY: 50,
+        );
+        final waypoint = MonsterPathfinder().nextWaypoint(
+          unit: unit,
+          grid: grid,
+          targetX: 125,
+          targetY: 55,
+        );
 
-      expect(waypoint, (115.0, 55.0));
-    });
+        expect(waypoint, (115.0, 55.0));
+      },
+    );
 
     test('replans when a unit is displaced away from its cached route', () {
       final unit = _unit('displaced-unit', x: 5, y: 5);
-      final grid = MonsterNavigationGrid(
-        columns: 8,
-        rows: 4,
-        cellSize: 10,
-      );
+      final grid = MonsterNavigationGrid(columns: 8, rows: 4, cellSize: 10);
       final planner = MonsterPathfinder();
       final first = planner.nextWaypoint(
         unit: unit,
@@ -184,18 +174,9 @@ void main() {
     });
 
     test('respects the configured A* expansion budget', () {
-      final grid = MonsterNavigationGrid(
-        columns: 30,
-        rows: 30,
-        cellSize: 10,
-      );
-      final path = MonsterPathfinder(maxExpandedNodes: 1).findPath(
-        grid: grid,
-        startX: 5,
-        startY: 5,
-        goalX: 285,
-        goalY: 285,
-      );
+      final grid = MonsterNavigationGrid(columns: 30, rows: 30, cellSize: 10);
+      final path = MonsterPathfinder(maxExpandedNodes: 1)
+          .findPath(grid: grid, startX: 5, startY: 5, goalX: 285, goalY: 285);
       expect(path, isNull);
     });
 
@@ -220,7 +201,10 @@ void main() {
 
   group('Automatic attack slot reservations', () {
     test('assigns stable unique approach points and prunes dead units', () {
-      final units = List.generate(20, (index) => _unit('u-$index', attackRange: 100));
+      final units = List.generate(
+        20,
+        (index) => _unit('u-$index', attackRange: 100),
+      );
       final target = const MonsterTarget(
         id: 'crystal-enemy',
         ownerId: 'p2',
@@ -269,13 +253,17 @@ void main() {
       );
       final coordinator = MonsterAttackSlotCoordinator();
       coordinator.assignForTargets(
-        unitsByTarget: {'first': [unit]},
+        unitsByTarget: {
+          'first': [unit],
+        },
         targetsById: {'first': firstTarget},
       );
       expect(coordinator.activeReservationCount, 1);
 
       coordinator.assignForTargets(
-        unitsByTarget: {'second': [unit]},
+        unitsByTarget: {
+          'second': [unit],
+        },
         targetsById: {'second': secondTarget},
       );
       expect(coordinator.activeReservationCount, 1);
@@ -311,57 +299,66 @@ void main() {
       );
 
       expect(
-        const MonsterTargeting().selectCombatTarget(
-          unit: unit,
-          candidates: [friendlyCrystal, nearestEnemy, crystalThreat],
-        )?.id,
+        const MonsterTargeting()
+            .selectCombatTarget(
+              unit: unit,
+              candidates: [friendlyCrystal, nearestEnemy, crystalThreat],
+            )
+            ?.id,
         'threat',
       );
       unit.order = MonsterOrder.advance;
       expect(
-        const MonsterTargeting().selectCombatTarget(
-          unit: unit,
-          candidates: [friendlyCrystal, nearestEnemy, crystalThreat],
-        )?.id,
+        const MonsterTargeting()
+            .selectCombatTarget(
+              unit: unit,
+              candidates: [friendlyCrystal, nearestEnemy, crystalThreat],
+            )
+            ?.id,
         'nearest',
       );
     });
 
-    test('auto defense reacts to threats when a unit is already guarding home', () {
-      final unit = _unit('home-guard', x: 0, y: 10, attackRange: 20);
-      const home = MonsterTarget(
-        id: 'home',
-        ownerId: 'p1',
-        kind: MonsterTargetKind.crystal,
-        x: 0,
-        y: 0,
-        isAlive: true,
-      );
-      const nearestButSafe = MonsterTarget(
-        id: 'safe-nearest',
-        ownerId: 'p2',
-        kind: MonsterTargetKind.hero,
-        x: 0,
-        y: 25,
-        isAlive: true,
-      );
-      const homeThreat = MonsterTarget(
-        id: 'home-threat',
-        ownerId: 'p3',
-        kind: MonsterTargetKind.monster,
-        x: 0,
-        y: -15,
-        isAlive: true,
-      );
+    test(
+      'auto defense reacts to threats when a unit is already guarding home',
+      () {
+        final unit = _unit('home-guard', x: 0, y: 10, attackRange: 20);
+        const home = MonsterTarget(
+          id: 'home',
+          ownerId: 'p1',
+          kind: MonsterTargetKind.crystal,
+          x: 0,
+          y: 0,
+          isAlive: true,
+        );
+        const nearestButSafe = MonsterTarget(
+          id: 'safe-nearest',
+          ownerId: 'p2',
+          kind: MonsterTargetKind.hero,
+          x: 0,
+          y: 25,
+          isAlive: true,
+        );
+        const homeThreat = MonsterTarget(
+          id: 'home-threat',
+          ownerId: 'p3',
+          kind: MonsterTargetKind.monster,
+          x: 0,
+          y: -15,
+          isAlive: true,
+        );
 
-      expect(
-        const MonsterTargeting().selectCombatTarget(
-          unit: unit,
-          candidates: [home, nearestButSafe, homeThreat],
-        )?.id,
-        'home-threat',
-      );
-    });
+        expect(
+          const MonsterTargeting()
+              .selectCombatTarget(
+                unit: unit,
+                candidates: [home, nearestButSafe, homeThreat],
+              )
+              ?.id,
+          'home-threat',
+        );
+      },
+    );
 
     test('defend order returns to its owned crystal after a threat clears', () {
       final unit = _unit(
@@ -449,37 +446,51 @@ void main() {
   });
 
   group('Terrain-aware movement speed', () {
-    test('surface multiplier scales per-unit travel without changing base stats',
-        () {
-      final unit = _unit('slow-surface', x: 0, y: 0, attackRange: 0, moveSpeed: 100);
-      const movement = MonsterFormationMovement();
+    test(
+      'surface multiplier scales per-unit travel without changing base stats',
+      () {
+        final unit = _unit(
+          'slow-surface',
+          x: 0,
+          y: 0,
+          attackRange: 0,
+          moveSpeed: 100,
+        );
+        const movement = MonsterFormationMovement();
 
-      movement.moveUnitToward(
-        unit: unit,
-        allies: const [],
-        targetX: 100,
-        targetY: 0,
-        elapsed: const Duration(seconds: 1),
-        speedMultiplier: 0.5,
-      );
-
-      expect(unit.positionX, closeTo(50, 1e-9));
-      expect(unit.stats.moveSpeed, 100);
-      expect(
-        () => movement.moveUnitToward(
+        movement.moveUnitToward(
           unit: unit,
           allies: const [],
           targetX: 100,
           targetY: 0,
           elapsed: const Duration(seconds: 1),
-          speedMultiplier: 0,
-        ),
-        throwsArgumentError,
-      );
-    });
+          speedMultiplier: 0.5,
+        );
+
+        expect(unit.positionX, closeTo(50, 1e-9));
+        expect(unit.stats.moveSpeed, 100);
+        expect(
+          () => movement.moveUnitToward(
+            unit: unit,
+            allies: const [],
+            targetX: 100,
+            targetY: 0,
+            elapsed: const Duration(seconds: 1),
+            speedMultiplier: 0,
+          ),
+          throwsArgumentError,
+        );
+      },
+    );
 
     test('match host can apply a terrain multiplier per monster', () {
-      final unit = _unit('water-unit', x: 0, y: 0, attackRange: 0, moveSpeed: 100);
+      final unit = _unit(
+        'water-unit',
+        x: 0,
+        y: 0,
+        attackRange: 0,
+        moveSpeed: 100,
+      );
       const target = MonsterTarget(
         id: 'far-enemy',
         ownerId: 'p2',
@@ -559,9 +570,7 @@ void main() {
         rows: 4,
         cellSize: 10,
         revision: 2,
-        blocked: {
-          for (var y = 0; y < 4; y++) MonsterGridCell(3, y),
-        },
+        blocked: {for (var y = 0; y < 4; y++) MonsterGridCell(3, y)},
       );
       loop.update(
         units: [unit],
@@ -597,9 +606,7 @@ void main() {
         columns: 7,
         rows: 5,
         cellSize: 10,
-        blocked: {
-          for (var y = 0; y < 4; y++) MonsterGridCell(3, y),
-        },
+        blocked: {for (var y = 0; y < 4; y++) MonsterGridCell(3, y)},
       );
       final loop = MonsterMatchCombatLoop(
         combat: const MonsterCombatController(),
@@ -633,50 +640,64 @@ void main() {
   });
 
   group('Owner-group cohesion', () {
-    test('match loop keeps units cohesive while they pursue separate targets', () {
-      final first = _unit('cohesive-a', x: 0, y: 0, attackRange: 0, moveSpeed: 10);
-      final second = _unit('cohesive-b', x: 0, y: 60, attackRange: 0, moveSpeed: 10);
-      const firstTarget = MonsterTarget(
-        id: 'target-a',
-        ownerId: 'p2',
-        kind: MonsterTargetKind.hero,
-        x: 100,
-        y: 0,
-        isAlive: true,
-      );
-      const secondTarget = MonsterTarget(
-        id: 'target-b',
-        ownerId: 'p3',
-        kind: MonsterTargetKind.hero,
-        x: 100,
-        y: 60,
-        isAlive: true,
-      );
-      final loop = MonsterMatchCombatLoop(
-        combat: const MonsterCombatController(),
-        resolver: const MonsterCombatResolver(),
-        rangedHandler: const MonsterRangedAttackHandler(),
-        projectiles: MonsterProjectileManager(maxActiveProjectiles: 4),
-        projectileSpeed: 10,
-        projectileId: (_) => 'unused-projectile',
-      );
+    test(
+      'match loop keeps units cohesive while they pursue separate targets',
+      () {
+        final first = _unit(
+          'cohesive-a',
+          x: 0,
+          y: 0,
+          attackRange: 0,
+          moveSpeed: 10,
+        );
+        final second = _unit(
+          'cohesive-b',
+          x: 0,
+          y: 60,
+          attackRange: 0,
+          moveSpeed: 10,
+        );
+        const firstTarget = MonsterTarget(
+          id: 'target-a',
+          ownerId: 'p2',
+          kind: MonsterTargetKind.hero,
+          x: 100,
+          y: 0,
+          isAlive: true,
+        );
+        const secondTarget = MonsterTarget(
+          id: 'target-b',
+          ownerId: 'p3',
+          kind: MonsterTargetKind.hero,
+          x: 100,
+          y: 60,
+          isAlive: true,
+        );
+        final loop = MonsterMatchCombatLoop(
+          combat: const MonsterCombatController(),
+          resolver: const MonsterCombatResolver(),
+          rangedHandler: const MonsterRangedAttackHandler(),
+          projectiles: MonsterProjectileManager(maxActiveProjectiles: 4),
+          projectileSpeed: 10,
+          projectileId: (_) => 'unused-projectile',
+        );
 
-      loop.update(
-        units: [first, second],
-        candidatesFor: (source) =>
-            source.id == first.id ? [firstTarget] : [secondTarget],
-        resolveDamageTarget: (_) => null,
-        resolvePositionedTarget: (_) => null,
-        now: DateTime.utc(2026, 11, 17),
-        elapsed: const Duration(seconds: 1),
-      );
+        loop.update(
+          units: [first, second],
+          candidatesFor: (source) =>
+              source.id == first.id ? [firstTarget] : [secondTarget],
+          resolveDamageTarget: (_) => null,
+          resolvePositionedTarget: (_) => null,
+          now: DateTime.utc(2026, 11, 17),
+          elapsed: const Duration(seconds: 1),
+        );
 
-      expect(first.targetId, 'target-a');
-      expect(second.targetId, 'target-b');
-      expect(first.positionY, greaterThan(0));
-      expect(second.positionY, lessThan(60));
-    });
-
+        expect(first.targetId, 'target-a');
+        expect(second.targetId, 'target-b');
+        expect(first.positionY, greaterThan(0));
+        expect(second.positionY, lessThan(60));
+      },
+    );
   });
 
   group('Runtime army safety budget', () {

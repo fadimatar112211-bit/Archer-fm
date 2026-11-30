@@ -8,7 +8,7 @@ import 'arena_match.dart';
 /// rebuild crystals and attack.
 class ArenaBots {
   ArenaBots(this.match, {math.Random? random})
-      : _random = random ?? math.Random();
+    : _random = random ?? math.Random();
 
   final ArenaMatch match;
   final math.Random _random;
@@ -46,7 +46,8 @@ class ArenaBots {
       }
       _think[hero.id] = 1.2 + _random.nextDouble() * 0.6;
 
-      final goal = _nearestChest(hero, 15) ??
+      final goal =
+          _nearestChest(hero, 15) ??
           _nearestPile(hero, 10) ??
           _nearestUnownedMine(hero, 32) ??
           match.nearestEnemyObjective(hero);

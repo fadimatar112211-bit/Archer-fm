@@ -66,17 +66,13 @@ class SupabaseAccountService {
   Future<AuthResponse> signUpWithEmail({
     required String email,
     required String password,
-  }) =>
-      _client.auth.signUp(email: email.trim(), password: password);
+  }) => _client.auth.signUp(email: email.trim(), password: password);
 
   Future<AuthResponse> signInWithEmail({
     required String email,
     required String password,
   }) =>
-      _client.auth.signInWithPassword(
-        email: email.trim(),
-        password: password,
-      );
+      _client.auth.signInWithPassword(email: email.trim(), password: password);
 
   /// Deep link the identity provider returns to; registered in the Android
   /// manifest and in the Supabase dashboard's redirect URLs.

@@ -46,8 +46,10 @@ class MonsterFormationMovement {
     required double targetY,
     required double attackRange,
   }) {
-    if (!targetX.isFinite || !targetY.isFinite ||
-        !attackRange.isFinite || attackRange < 0) {
+    if (!targetX.isFinite ||
+        !targetY.isFinite ||
+        !attackRange.isFinite ||
+        attackRange < 0) {
       throw ArgumentError('Invalid attack formation geometry.');
     }
     final living = units.where((unit) => unit.isAlive).toList(growable: false);
@@ -55,8 +57,10 @@ class MonsterFormationMovement {
     final radius = attackRange * 0.82;
     return List.generate(living.length, (index) {
       final angle = -math.pi / 2 + 2 * math.pi * index / living.length;
-      return (targetX + math.cos(angle) * radius,
-          targetY + math.sin(angle) * radius);
+      return (
+        targetX + math.cos(angle) * radius,
+        targetY + math.sin(angle) * radius,
+      );
     }, growable: false);
   }
 
@@ -76,7 +80,9 @@ class MonsterFormationMovement {
     if (living.isEmpty) return;
     final center = _center(living);
     final seconds = elapsed.inMicroseconds / Duration.microsecondsPerSecond;
-    final snapshots = living.map((unit) => (unit.positionX, unit.positionY)).toList();
+    final snapshots = living
+        .map((unit) => (unit.positionX, unit.positionY))
+        .toList();
 
     for (var i = 0; i < living.length; i++) {
       final unit = living[i];
@@ -84,9 +90,7 @@ class MonsterFormationMovement {
       final y = snapshots[i].$2;
       final goalX = targetX + (x - center.$1) * cohesionWeight;
       final goalY = targetY + (y - center.$2) * cohesionWeight;
-      final steer = _steering(
-        x, y, goalX, goalY, i, snapshots, obstacleList,
-      );
+      final steer = _steering(x, y, goalX, goalY, i, snapshots, obstacleList);
       final allies = <(double, double)>[
         for (var j = 0; j < snapshots.length; j++)
           if (j != i) snapshots[j],
@@ -126,10 +130,14 @@ class MonsterFormationMovement {
     if (!unit.positionX.isFinite || !unit.positionY.isFinite) {
       throw ArgumentError('Unit position must be finite.');
     }
-    final others = allies.where((other) =>
-        other.isAlive &&
-        other.id != unit.id &&
-        other.ownerId == unit.ownerId).toList(growable: false);
+    final others = allies
+        .where(
+          (other) =>
+              other.isAlive &&
+              other.id != unit.id &&
+              other.ownerId == unit.ownerId,
+        )
+        .toList(growable: false);
     _validateUnitPositions(others);
     final snapshots = <(double, double)>[
       (unit.positionX, unit.positionY),
@@ -174,18 +182,28 @@ class MonsterFormationMovement {
     if (!x.isFinite || !y.isFinite || elapsed.isNegative) {
       throw ArgumentError('Invalid movement input.');
     }
-    if (!desiredSpacing.isFinite || desiredSpacing <= 0 ||
-        !separationRadius.isFinite || separationRadius <= 0 ||
-        !obstacleClearance.isFinite || obstacleClearance < 0 ||
-        !cohesionWeight.isFinite || cohesionWeight < 0 ||
-        !separationWeight.isFinite || separationWeight < 0 ||
-        !obstacleWeight.isFinite || obstacleWeight < 0) {
-      throw ArgumentError('Movement tuning values must be finite and non-negative.');
+    if (!desiredSpacing.isFinite ||
+        desiredSpacing <= 0 ||
+        !separationRadius.isFinite ||
+        separationRadius <= 0 ||
+        !obstacleClearance.isFinite ||
+        obstacleClearance < 0 ||
+        !cohesionWeight.isFinite ||
+        cohesionWeight < 0 ||
+        !separationWeight.isFinite ||
+        separationWeight < 0 ||
+        !obstacleWeight.isFinite ||
+        obstacleWeight < 0) {
+      throw ArgumentError(
+        'Movement tuning values must be finite and non-negative.',
+      );
     }
     final snapshot = obstacles.toList(growable: false);
     for (final obstacle in snapshot) {
-      if (!obstacle.x.isFinite || !obstacle.y.isFinite ||
-          !obstacle.radius.isFinite || obstacle.radius <= 0) {
+      if (!obstacle.x.isFinite ||
+          !obstacle.y.isFinite ||
+          !obstacle.radius.isFinite ||
+          obstacle.radius <= 0) {
         throw ArgumentError('Obstacle geometry must be finite and positive.');
       }
     }
@@ -201,9 +219,9 @@ class MonsterFormationMovement {
   }
 
   (double, double) _center(List<MonsterUnit> units) => (
-        units.fold<double>(0, (sum, unit) => sum + unit.positionX) / units.length,
-        units.fold<double>(0, (sum, unit) => sum + unit.positionY) / units.length,
-      );
+    units.fold<double>(0, (sum, unit) => sum + unit.positionX) / units.length,
+    units.fold<double>(0, (sum, unit) => sum + unit.positionY) / units.length,
+  );
 
   (double, double) _steering(
     double x,
@@ -283,9 +301,14 @@ class MonsterFormationMovement {
     required int tieBreaker,
     double speedMultiplier = 1,
   }) {
-    if (!speedMultiplier.isFinite || speedMultiplier <= 0 ||
-        !dx.isFinite || !dy.isFinite || !seconds.isFinite || seconds <= 0 ||
-        !unit.stats.moveSpeed.isFinite || unit.stats.moveSpeed <= 0) {
+    if (!speedMultiplier.isFinite ||
+        speedMultiplier <= 0 ||
+        !dx.isFinite ||
+        !dy.isFinite ||
+        !seconds.isFinite ||
+        seconds <= 0 ||
+        !unit.stats.moveSpeed.isFinite ||
+        unit.stats.moveSpeed <= 0) {
       return;
     }
     final maximumStep = unit.stats.moveSpeed * speedMultiplier * seconds;
@@ -379,9 +402,9 @@ class MonsterFormationMovement {
     if (lengthSquared == 0) return (endX, endY);
     final toCenterX = obstacle.x - startX;
     final toCenterY = obstacle.y - startY;
-    final closestT = ((toCenterX * moveX + toCenterY * moveY) /
-            lengthSquared)
-        .clamp(0.0, 1.0).toDouble();
+    final closestT = ((toCenterX * moveX + toCenterY * moveY) / lengthSquared)
+        .clamp(0.0, 1.0)
+        .toDouble();
     final closestX = startX + moveX * closestT;
     final closestY = startY + moveY * closestT;
     final closestDx = closestX - obstacle.x;
@@ -395,7 +418,8 @@ class MonsterFormationMovement {
     final discriminant = b * b - 4 * lengthSquared * c;
     if (discriminant < 0) return (startX, startY);
     final hitT = ((-b - math.sqrt(discriminant)) / (2 * lengthSquared))
-        .clamp(0.0, 1.0).toDouble();
+        .clamp(0.0, 1.0)
+        .toDouble();
     final contactX = startX + moveX * hitT;
     final contactY = startY + moveY * hitT;
     var normalX = contactX - obstacle.x;
@@ -414,10 +438,6 @@ class MonsterFormationMovement {
     final tangentX = -normalY;
     final tangentY = normalX;
     final slide = remainingX * tangentX + remainingY * tangentY;
-    return (
-      contactX + tangentX * slide,
-      contactY + tangentY * slide,
-    );
+    return (contactX + tangentX * slide, contactY + tangentY * slide);
   }
-
 }

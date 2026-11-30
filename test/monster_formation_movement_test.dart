@@ -62,9 +62,7 @@ void main() {
         targetX: 100,
         targetY: 0,
         elapsed: const Duration(seconds: 1),
-        obstacles: const [
-          MonsterMovementObstacle(x: 2, y: 0, radius: 10),
-        ],
+        obstacles: const [MonsterMovementObstacle(x: 2, y: 0, radius: 10)],
       );
       expect(unit.positionX, lessThan(0));
     });
@@ -90,25 +88,34 @@ void main() {
     });
 
     test('rejects invalid obstacle geometry and negative elapsed', () {
-      expect(() => movement.moveGroup(
-        units: [_unit('a', 0, 0)],
-        targetX: 10,
-        targetY: 0,
-        elapsed: const Duration(milliseconds: -1),
-      ), throwsArgumentError);
-      expect(() => movement.moveGroup(
-        units: [_unit('a', 0, 0)],
-        targetX: 10,
-        targetY: 0,
-        elapsed: const Duration(seconds: 1),
-        obstacles: const [
-          MonsterMovementObstacle(x: 0, y: 0, radius: -1),
-        ],
-      ), throwsArgumentError);
+      expect(
+        () => movement.moveGroup(
+          units: [_unit('a', 0, 0)],
+          targetX: 10,
+          targetY: 0,
+          elapsed: const Duration(milliseconds: -1),
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => movement.moveGroup(
+          units: [_unit('a', 0, 0)],
+          targetX: 10,
+          targetY: 0,
+          elapsed: const Duration(seconds: 1),
+          obstacles: const [MonsterMovementObstacle(x: 0, y: 0, radius: -1)],
+        ),
+        throwsArgumentError,
+      );
     });
 
     test('assigns stable, evenly distributed attack slots', () {
-      final units = [_unit('a', 0, 0), _unit('b', 1, 0), _unit('c', 2, 0), _unit('d', 3, 0)];
+      final units = [
+        _unit('a', 0, 0),
+        _unit('b', 1, 0),
+        _unit('c', 2, 0),
+        _unit('d', 3, 0),
+      ];
       final slots = movement.assignAttackSlots(
         units: units,
         targetX: 50,
@@ -122,12 +129,15 @@ void main() {
     });
 
     test('attack slots reject invalid target geometry', () {
-      expect(() => movement.assignAttackSlots(
-        units: [_unit('a', 0, 0)],
-        targetX: double.nan,
-        targetY: 0,
-        attackRange: 10,
-      ), throwsArgumentError);
+      expect(
+        () => movement.assignAttackSlots(
+          units: [_unit('a', 0, 0)],
+          targetX: double.nan,
+          targetY: 0,
+          attackRange: 10,
+        ),
+        throwsArgumentError,
+      );
     });
 
     test('combat pursuit uses ally separation and obstacle steering', () {
@@ -138,16 +148,18 @@ void main() {
         unit: unit,
         candidates: const [
           MonsterTarget(
-            id: 'enemy', ownerId: 'p2', kind: MonsterTargetKind.hero,
-            x: 100, y: 0, isAlive: true,
+            id: 'enemy',
+            ownerId: 'p2',
+            kind: MonsterTargetKind.hero,
+            x: 100,
+            y: 0,
+            isAlive: true,
           ),
         ],
         now: DateTime.utc(2026, 1, 1),
         elapsed: const Duration(seconds: 1),
         allies: [unit, ally],
-        obstacles: const [
-          MonsterMovementObstacle(x: 1, y: 0, radius: 10),
-        ],
+        obstacles: const [MonsterMovementObstacle(x: 1, y: 0, radius: 10)],
       );
       expect(unit.positionY.abs(), greaterThan(0));
     });
@@ -176,21 +188,27 @@ void main() {
       );
 
       final corrupted = _unit('bad', 0, 0)..positionX = double.infinity;
-      expect(() => movement.moveGroup(
-        units: [corrupted],
-        targetX: 10,
-        targetY: 0,
-        elapsed: const Duration(seconds: 1),
-      ), throwsArgumentError);
+      expect(
+        () => movement.moveGroup(
+          units: [corrupted],
+          targetX: 10,
+          targetY: 0,
+          elapsed: const Duration(seconds: 1),
+        ),
+        throwsArgumentError,
+      );
     });
 
     test('rejects non-finite destination coordinates', () {
-      expect(() => movement.moveGroup(
-        units: [_unit('a', 0, 0)],
-        targetX: double.infinity,
-        targetY: 0,
-        elapsed: const Duration(seconds: 1),
-      ), throwsArgumentError);
+      expect(
+        () => movement.moveGroup(
+          units: [_unit('a', 0, 0)],
+          targetX: double.infinity,
+          targetY: 0,
+          elapsed: const Duration(seconds: 1),
+        ),
+        throwsArgumentError,
+      );
     });
   });
 }

@@ -19,12 +19,12 @@ void main() {
       expect(monster.isReady, isTrue, reason: '$id mesh should load');
       expect(monster.anim, 'Idle', reason: '$id should start idle');
 
-      monster.update(
-        0.05,
-        moveDir: const ui.Offset(1, 0),
-        moveSpeed: 20,
+      monster.update(0.05, moveDir: const ui.Offset(1, 0), moveSpeed: 20);
+      expect(
+        monster.anim,
+        isNot('Idle'),
+        reason: '$id should animate movement',
       );
-      expect(monster.anim, isNot('Idle'), reason: '$id should animate movement');
 
       monster.update(0.05, attacking: true);
       expect(monster.anim, 'Attack', reason: '$id should support attacks');

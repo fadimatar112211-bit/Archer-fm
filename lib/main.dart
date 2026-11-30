@@ -60,8 +60,7 @@ class _ArcherFmBootstrapState extends State<_ArcherFmBootstrap> {
     }
 
     try {
-      final service = await SupabaseAccountService
-          .initializeFromEnvironment()
+      final service = await SupabaseAccountService.initializeFromEnvironment()
           .timeout(const Duration(seconds: 5));
       if (!mounted) return;
       setState(() => _accountService = service);

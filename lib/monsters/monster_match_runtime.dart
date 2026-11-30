@@ -18,7 +18,11 @@ class MonsterMatchRuntime {
     required this.combatLoop,
   }) : armies = List<MonsterArmy>.unmodifiable(armies) {
     if (this.armies.isEmpty) {
-      throw ArgumentError.value(armies, 'armies', 'At least one army is required.');
+      throw ArgumentError.value(
+        armies,
+        'armies',
+        'At least one army is required.',
+      );
     }
     final unitIds = <String>{};
     for (final unit in liveUnits) {
@@ -39,9 +43,8 @@ class MonsterMatchRuntime {
   int get simulationTick => _simulationTick;
   MonsterMatchTickResult? get lastResult => _lastResult;
 
-  List<MonsterUnit> get liveUnits => List.unmodifiable(
-        armies.expand((army) => army.units),
-      );
+  List<MonsterUnit> get liveUnits =>
+      List.unmodifiable(armies.expand((army) => army.units));
 
   List<MonsterUnit> get dyingUnits => List.unmodifiable(_dyingUnits);
 
@@ -90,18 +93,23 @@ class MonsterMatchRuntime {
     required MonsterWorldToScreen worldToScreen,
     double unitSize = 64,
     double projectileSize = 9,
-    void Function(String attackerId, Offset center, double radius, double damage)? onCombatHit,
-  }) =>
-      MonsterBattleLayer(
-        units: liveUnits,
-        dyingUnits: dyingUnits,
-        projectiles: projectileManager.active,
-        worldToScreen: worldToScreen,
-        simulationTick: _simulationTick,
-        attackingUnitIds: _attackingUnitIds,
-        unitSize: unitSize,
-        projectileSize: projectileSize,
-        onDeathAnimationComplete: completeDeathAnimation,
-        onCombatHit: onCombatHit,
-      );
+    void Function(
+      String attackerId,
+      Offset center,
+      double radius,
+      double damage,
+    )?
+    onCombatHit,
+  }) => MonsterBattleLayer(
+    units: liveUnits,
+    dyingUnits: dyingUnits,
+    projectiles: projectileManager.active,
+    worldToScreen: worldToScreen,
+    simulationTick: _simulationTick,
+    attackingUnitIds: _attackingUnitIds,
+    unitSize: unitSize,
+    projectileSize: projectileSize,
+    onDeathAnimationComplete: completeDeathAnimation,
+    onCombatHit: onCombatHit,
+  );
 }

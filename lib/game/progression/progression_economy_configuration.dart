@@ -15,17 +15,26 @@ class ProgressionEconomyConfiguration {
     final rawWeapons = json['weapons'];
     final rawMonsters = json['monsters'];
     if (json['version'] != 1 || rawWeapons is! Map || rawMonsters is! Map) {
-      throw const FormatException('Progression economy config needs version 1, weapons and monsters.');
+      throw const FormatException(
+        'Progression economy config needs version 1, weapons and monsters.',
+      );
     }
     final weaponIds = {
       for (final hero in archerFmHeroes)
         for (final weapon in hero.weapons) weapon.id,
     };
     final monsterIds = {for (final type in MonsterType.values) type.name};
-    if (rawWeapons.keys.any((key) => key is! String || !weaponIds.contains(key)) ||
-        rawMonsters.keys.any((key) => key is! String || !monsterIds.contains(key)) ||
-        rawWeapons.length != weaponIds.length || rawMonsters.length != monsterIds.length) {
-      throw const FormatException('Progression economy must define exactly the 12 launch weapons and four monsters.');
+    if (rawWeapons.keys.any(
+          (key) => key is! String || !weaponIds.contains(key),
+        ) ||
+        rawMonsters.keys.any(
+          (key) => key is! String || !monsterIds.contains(key),
+        ) ||
+        rawWeapons.length != weaponIds.length ||
+        rawMonsters.length != monsterIds.length) {
+      throw const FormatException(
+        'Progression economy must define exactly the 12 launch weapons and four monsters.',
+      );
     }
     final starterWeaponIds = {
       for (final hero in archerFmHeroes) hero.weapons.first.id,
@@ -50,7 +59,11 @@ class ProgressionEconomyConfiguration {
     for (final id in monsterIds) {
       final raw = rawMonsters[id];
       if (raw is! Map) throw FormatException('Missing monsters.$id.');
-      monsterCosts[id] = _levelCosts(raw['upgradeCosts'], '$id upgradeCosts', 2);
+      monsterCosts[id] = _levelCosts(
+        raw['upgradeCosts'],
+        '$id upgradeCosts',
+        2,
+      );
     }
     return ProgressionEconomyConfiguration._(
       weaponUnlockCosts: Map.unmodifiable(unlockCosts),
@@ -81,8 +94,14 @@ class ProgressionEconomyConfiguration {
     Map<String, Map<int, int>> combatUpgradeCosts,
   ) {
     if (combatUpgradeCosts.length != monsterUpgradeCosts.length ||
-        combatUpgradeCosts.keys.toSet().difference(monsterUpgradeCosts.keys.toSet()).isNotEmpty ||
-        monsterUpgradeCosts.keys.toSet().difference(combatUpgradeCosts.keys.toSet()).isNotEmpty) {
+        combatUpgradeCosts.keys
+            .toSet()
+            .difference(monsterUpgradeCosts.keys.toSet())
+            .isNotEmpty ||
+        monsterUpgradeCosts.keys
+            .toSet()
+            .difference(combatUpgradeCosts.keys.toSet())
+            .isNotEmpty) {
       throw const FormatException(
         'Combat and purchase catalogs must define the same four monster types.',
       );
@@ -106,7 +125,9 @@ class ProgressionEconomyConfiguration {
 
   static Map<int, int> _levelCosts(Object? raw, String label, int firstLevel) {
     if (raw is! Map || raw.length != 40 - firstLevel + 1) {
-      throw FormatException('$label must define every target level from $firstLevel through 40.');
+      throw FormatException(
+        '$label must define every target level from $firstLevel through 40.',
+      );
     }
     final result = <int, int>{};
     for (var level = firstLevel; level <= 40; level++) {
@@ -116,8 +137,13 @@ class ProgressionEconomyConfiguration {
       }
       result[level] = value;
     }
-    if (raw.keys.any((key) => key is! String || int.tryParse(key) == null ||
-        int.parse(key) < firstLevel || int.parse(key) > 40)) {
+    if (raw.keys.any(
+      (key) =>
+          key is! String ||
+          int.tryParse(key) == null ||
+          int.parse(key) < firstLevel ||
+          int.parse(key) > 40,
+    )) {
       throw FormatException('$label contains an unsupported level.');
     }
     return result;

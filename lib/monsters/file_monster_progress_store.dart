@@ -28,9 +28,8 @@ class FileMonsterProgressStore implements MonsterProgressStore {
     return base64Url.encode(utf8.encode(accountId)).replaceAll('=', '');
   }
 
-  File _fileFor(String key) => File(
-        '${directory.path}${Platform.pathSeparator}$key.monsters.json',
-      );
+  File _fileFor(String key) =>
+      File('${directory.path}${Platform.pathSeparator}$key.monsters.json');
 
   @override
   Future<Map<String, Object?>> loadData(String trustedAccountId) async {
@@ -51,7 +50,9 @@ class FileMonsterProgressStore implements MonsterProgressStore {
     final data = <String, Object?>{};
     for (final entry in decoded.entries) {
       if (entry.key is! String) {
-        throw const FormatException('Monster progression keys must be strings.');
+        throw const FormatException(
+          'Monster progression keys must be strings.',
+        );
       }
       data[entry.key as String] = entry.value;
     }
@@ -82,12 +83,15 @@ class FileMonsterProgressStore implements MonsterProgressStore {
 
   void _validateSaveData(Map<String, Object?> data) {
     if (data['version'] != MonsterProgression.saveSchemaVersion) {
-      throw const FormatException('Unsupported monster progression save version.');
+      throw const FormatException(
+        'Unsupported monster progression save version.',
+      );
     }
     final rawLevels = data['levels'];
-    if (rawLevels is! Map ||
-        rawLevels.length != MonsterType.values.length) {
-      throw const FormatException('Monster progression must save all four types.');
+    if (rawLevels is! Map || rawLevels.length != MonsterType.values.length) {
+      throw const FormatException(
+        'Monster progression must save all four types.',
+      );
     }
     for (final type in MonsterType.values) {
       final level = rawLevels[type.name];
@@ -96,20 +100,21 @@ class FileMonsterProgressStore implements MonsterProgressStore {
       }
     }
     if (rawLevels.keys.any(
-      (key) => key is! String ||
-          !MonsterType.values.any((type) => type.name == key),
+      (key) =>
+          key is! String || !MonsterType.values.any((type) => type.name == key),
     )) {
-      throw const FormatException('Monster progression contains an unknown type.');
+      throw const FormatException(
+        'Monster progression contains an unknown type.',
+      );
     }
     if (data.keys.any((key) => key != 'version' && key != 'levels')) {
-      throw const FormatException('Monster progression contains unknown fields.');
+      throw const FormatException(
+        'Monster progression contains unknown fields.',
+      );
     }
   }
 
-  Future<void> _writeAtomically(
-    String key,
-    Map<String, Object?> data,
-  ) async {
+  Future<void> _writeAtomically(String key, Map<String, Object?> data) async {
     await directory.create(recursive: true);
     final destination = _fileFor(key);
     final temporary = File(

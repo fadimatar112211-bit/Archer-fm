@@ -10,19 +10,23 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   final config = decodeMatchCombatConfiguration(
-    (jsonDecode(File('config/match-combat.example.json').readAsStringSync())
-            as Map)
-        .cast<String, dynamic>(),
+    (jsonDecode(
+      File('config/match-combat.example.json').readAsStringSync(),
+    ) as Map).cast<String, dynamic>(),
   );
 
   test('beacon round-trips and rejects foreign packets', () {
     final packet = LanBeacon.encode(port: 8787, name: 'الرامي');
     expect(LanBeacon.decode(packet), (8787, 'الرامي'));
-    expect(LanBeacon.decode(utf8.encode('{"app":"other","v":1,"port":1}')),
-        isNull);
+    expect(
+      LanBeacon.decode(utf8.encode('{"app":"other","v":1,"port":1}')),
+      isNull,
+    );
     expect(LanBeacon.decode(utf8.encode('not json')), isNull);
-    expect(LanBeacon.decode(utf8.encode('{"app":"archer-fm","v":1,"port":0}')),
-        isNull);
+    expect(
+      LanBeacon.decode(utf8.encode('{"app":"archer-fm","v":1,"port":0}')),
+      isNull,
+    );
   });
 
   test('a phone can host a match that another device joins', () async {
@@ -44,13 +48,21 @@ void main() {
     // Uses a private discovery port so parallel tests do not collide.
     const port = 41299;
     final listener = LanDiscovery.scan(
-        timeout: const Duration(milliseconds: 1500), port: port);
-    final sender = await RawDatagramSocket.bind(InternetAddress.loopbackIPv4, 0);
+      timeout: const Duration(milliseconds: 1500),
+      port: port,
+    );
+    final sender = await RawDatagramSocket.bind(
+      InternetAddress.loopbackIPv4,
+      0,
+    );
     addTearDown(sender.close);
     for (var i = 0; i < 5; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 200));
-      sender.send(LanBeacon.encode(port: 8787, name: 'host'),
-          InternetAddress.loopbackIPv4, port);
+      sender.send(
+        LanBeacon.encode(port: 8787, name: 'host'),
+        InternetAddress.loopbackIPv4,
+        port,
+      );
     }
     final found = await listener;
     expect(found.single.port, 8787);

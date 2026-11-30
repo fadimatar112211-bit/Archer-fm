@@ -15,14 +15,22 @@ class ArenaBattlefield extends StatelessWidget {
 
   static Future<List<List<double>>> _loadHeightMap() async {
     final csv = await rootBundle.loadString('assets/maps/arena/height_map.csv');
-    final rows = csv.trim().split('\n').map((line) =>
-      line.split(',').map((value) => double.parse(value.trim())).toList(growable: false)
-    ).toList(growable: false);
+    final rows = csv
+        .trim()
+        .split('\n')
+        .map(
+          (line) => line
+              .split(',')
+              .map((value) => double.parse(value.trim()))
+              .toList(growable: false),
+        )
+        .toList(growable: false);
     if (rows.length != 96 || rows.any((row) => row.length != 96)) {
       throw FormatException('Arena height map must be 96x96.');
     }
     return rows;
   }
+
   const ArenaBattlefield({
     super.key,
     required this.snapshot,
@@ -37,7 +45,8 @@ class ArenaBattlefield extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final world = snapshot['world'];
-    final hasWorld = world is Map &&
+    final hasWorld =
+        world is Map &&
         world['size'] is Map &&
         (world['size']['width'] is num) &&
         (world['size']['height'] is num) &&
@@ -91,8 +100,12 @@ class ArenaBattlefield extends StatelessWidget {
 }
 
 class _ArenaPainter extends CustomPainter {
-  _ArenaPainter(this.snapshot, this.localPlayerId,
-      {this.heightMap, this.selectedTargetId});
+  _ArenaPainter(
+    this.snapshot,
+    this.localPlayerId, {
+    this.heightMap,
+    this.selectedTargetId,
+  });
 
   final Map<String, dynamic> snapshot;
   final String localPlayerId;
@@ -129,23 +142,21 @@ class _ArenaPainter extends CustomPainter {
         return _playerColors[data?['heroId']] ?? const Color(0xFFE7D7B5);
       }
     }
-    final index = players.indexWhere((p) =>
-        _map(p)?['id'] == id || _map(p)?['playerId'] == id);
+    final index = players.indexWhere(
+      (p) => _map(p)?['id'] == id || _map(p)?['playerId'] == id,
+    );
     const palette = [
       Color(0xFF9BE845),
       Color(0xFFFF8A24),
       Color(0xFFB98CF0),
       Color(0xFF48C8FF),
     ];
-    return index >= 0 ? palette[index % palette.length] : const Color(0xFFE7D7B5);
+    return index >= 0
+        ? palette[index % palette.length]
+        : const Color(0xFFE7D7B5);
   }
 
-  Offset _screen(
-    Offset world,
-    Size size,
-    Size worldSize,
-    Offset cameraOrigin,
-  ) {
+  Offset _screen(Offset world, Size size, Size worldSize, Offset cameraOrigin) {
     // The arena map is larger than the visible camera window. Follow the
     // local hero with a 960x540 world-unit viewport, matching the game's
     // landscape battle camera rather than shrinking the entire map to fit.
@@ -171,7 +182,8 @@ class _ArenaPainter extends CustomPainter {
     final visibleHeight = viewport.height / (scale * projectionYScale);
     final positions = _map(world['playerPositions']);
     final localPosition = _point(positions?[localPlayerId]);
-    final focus = localPosition ?? Offset(worldSize.width / 2, worldSize.height / 2);
+    final focus =
+        localPosition ?? Offset(worldSize.width / 2, worldSize.height / 2);
     final left = (focus.dx - visibleWidth / 2)
         .clamp(0.0, math.max(0.0, worldSize.width - visibleWidth))
         .toDouble();
@@ -209,11 +221,7 @@ class _ArenaPainter extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF344F38),
-            Color(0xFF263F30),
-            Color(0xFF1D3429),
-          ],
+          colors: [Color(0xFF344F38), Color(0xFF263F30), Color(0xFF1D3429)],
         ).createShader(bounds),
     );
     // Real elevated mesh facets are rendered before gameplay overlays so
@@ -232,8 +240,6 @@ class _ArenaPainter extends CustomPainter {
     _drawMinimap(canvas, snapshot, worldSize, cameraOrigin, size);
     canvas.restore();
   }
-
-
 
   /// Continuous triangulated ground surface across the full procedural map.
   /// The height function is deterministic and derived from world coordinates
@@ -274,7 +280,8 @@ class _ArenaPainter extends CustomPainter {
         final south = authored[y1][x0] * (1 - tx) + authored[y1][x1] * tx;
         return (north * (1 - ty) + south * ty) * 18.0;
       }
-      var height = 3.0 +
+      var height =
+          3.0 +
           math.sin(point.dx * 0.0061) * 3.0 +
           math.cos(point.dy * 0.0073) * 2.6 +
           math.sin((point.dx + point.dy) * 0.0037) * 2.0;
@@ -289,7 +296,6 @@ class _ArenaPainter extends CustomPainter {
       }
       return height.clamp(0.0, 20.0).toDouble();
     }
-
 
     Path triangle(Offset a, Offset b, Offset d) => Path()
       ..moveTo(a.dx, a.dy)
@@ -310,10 +316,18 @@ class _ArenaPainter extends CustomPainter {
     final visibleHeight = viewport.height / (scale * projectionYScale);
     final firstX = math.max(0, (cameraOrigin.dx / cell).floor() - 1).toInt();
     final firstY = math.max(0, (cameraOrigin.dy / cell).floor() - 1).toInt();
-    final lastX = math.min((worldSize.width / cell).ceil(),
-        ((cameraOrigin.dx + visibleWidth) / cell).ceil() + 1).toInt();
-    final lastY = math.min((worldSize.height / cell).ceil(),
-        ((cameraOrigin.dy + visibleHeight) / cell).ceil() + 1).toInt();
+    final lastX = math
+        .min(
+          (worldSize.width / cell).ceil(),
+          ((cameraOrigin.dx + visibleWidth) / cell).ceil() + 1,
+        )
+        .toInt();
+    final lastY = math
+        .min(
+          (worldSize.height / cell).ceil(),
+          ((cameraOrigin.dy + visibleHeight) / cell).ceil() + 1,
+        )
+        .toInt();
     for (var row = firstY; row < lastY; row++) {
       for (var column = firstX; column < lastX; column++) {
         final x = (column * cell).toDouble();
@@ -325,10 +339,12 @@ class _ArenaPainter extends CustomPainter {
         final d = vertex(x1, y1);
         final e = vertex(x, y1);
         final center = Offset((x + x1) * 0.5, (y + y1) * 0.5);
-        final palette = palettes.entries.firstWhere(
-          (entry) => entry.key == _biomeKindAt(center, biomes),
-          orElse: () => MapEntry('forest', [base, light, shade]),
-        ).value;
+        final palette = palettes.entries
+            .firstWhere(
+              (entry) => entry.key == _biomeKindAt(center, biomes),
+              orElse: () => MapEntry('forest', [base, light, shade]),
+            )
+            .value;
         final h00 = heightAt(Offset(x, y));
         final h10 = heightAt(Offset(x1, y));
         final h01 = heightAt(Offset(x, y1));
@@ -338,7 +354,8 @@ class _ArenaPainter extends CustomPainter {
         // Directional diffuse response: slopes facing the light receive a
         // brighter facet, while reverse slopes deepen into the terrain.
         final illumination = (0.92 + lightX * 0.28 - lightY * 0.22)
-            .clamp(0.62, 1.18).toDouble();
+            .clamp(0.62, 1.18)
+            .toDouble();
         Color lit(Color color, double factor) => Color.fromARGB(
           color.alpha,
           (color.red * factor).round().clamp(0, 255),
@@ -357,14 +374,14 @@ class _ArenaPainter extends CustomPainter {
     for (final biome in biomes) {
       final center = _point(biome);
       final radius = _number(biome['radius']);
-      if (center != null && radius != null &&
+      if (center != null &&
+          radius != null &&
           (point - center).distance <= radius) {
         return biome['kind']?.toString() ?? 'forest';
       }
     }
     return 'forest';
   }
-
 
   /// Software-rendered 3D terrain mesh. Each biome is built from lit triangular
   /// faces with explicit world height; it is not a flat tinted circle.
@@ -398,9 +415,8 @@ class _ArenaPainter extends CustomPainter {
           ? (biome['seed'] as num).toDouble()
           : center.dx * 0.013 + center.dy * 0.017;
       final projectedCenter = project(center);
-      final projectedRadius = (project(center + Offset(radius, 0)) -
-              projectedCenter)
-          .distance;
+      final projectedRadius =
+          (project(center + Offset(radius, 0)) - projectedCenter).distance;
       if (!projectedRadius.isFinite || projectedRadius <= 0) continue;
 
       // A low-frequency contour gives each biome a natural silhouette without
@@ -409,16 +425,19 @@ class _ArenaPainter extends CustomPainter {
       final contour = <Offset>[];
       for (var i = 0; i < segments; i++) {
         final angle = i * math.pi * 2 / segments;
-        final organic = 1 +
+        final organic =
+            1 +
             0.045 * math.sin(angle * 3 + seed) +
             0.022 * math.cos(angle * 5 - seed * 0.7) +
             0.012 * math.sin(angle * 8 + seed * 1.3);
-        final worldPoint = center +
+        final worldPoint =
+            center +
             Offset(math.cos(angle), math.sin(angle)) * (radius * organic);
         contour.add(project(worldPoint));
       }
 
-      final path = Path()..moveTo(
+      final path = Path()
+        ..moveTo(
           (contour.first.dx + contour.last.dx) * 0.5,
           (contour.first.dy + contour.last.dy) * 0.5,
         );
@@ -464,10 +483,7 @@ class _ArenaPainter extends CustomPainter {
         }
       }
       shadow.close();
-      canvas.drawPath(
-        shadow,
-        Paint()..color = const Color(0x12302018),
-      );
+      canvas.drawPath(shadow, Paint()..color = const Color(0x12302018));
     }
   }
 
@@ -497,11 +513,7 @@ class _ArenaPainter extends CustomPainter {
         scaleRadius,
         Paint()
           ..shader = RadialGradient(
-            colors: [
-              color,
-              color.withAlpha(0x18),
-              color.withAlpha(0),
-            ],
+            colors: [color, color.withAlpha(0x18), color.withAlpha(0)],
             stops: const [0, 0.72, 1],
           ).createShader(bounds),
       );
@@ -515,11 +527,7 @@ class _ArenaPainter extends CustomPainter {
         switch (kind) {
           case 'forest':
             canvas.drawOval(
-              Rect.fromCenter(
-                center: point,
-                width: 5.5,
-                height: 2.6,
-              ),
+              Rect.fromCenter(center: point, width: 5.5, height: 2.6),
               Paint()..color = const Color(0x335A9654),
             );
             break;
@@ -570,11 +578,13 @@ class _ArenaPainter extends CustomPainter {
     final biomes = _list(world['biomes'])
         .map(_map)
         .whereType<Map>()
-        .map((biome) => (
-              kind: biome['kind']?.toString() ?? 'forest',
-              center: _point(biome),
-              radius: _number(biome['radius']) ?? 0,
-            ))
+        .map(
+          (biome) => (
+            kind: biome['kind']?.toString() ?? 'forest',
+            center: _point(biome),
+            radius: _number(biome['radius']) ?? 0,
+          ),
+        )
         .where((biome) => biome.center != null && biome.radius > 0)
         .toList(growable: false);
     final startX = (cameraOrigin.dx / cell).floor() - 1;
@@ -692,10 +702,7 @@ class _ArenaPainter extends CustomPainter {
                 patchRect,
                 Paint()
                   ..shader = RadialGradient(
-                    colors: [
-                      const Color(0x554A9654),
-                      const Color(0x004A9654),
-                    ],
+                    colors: [const Color(0x554A9654), const Color(0x004A9654)],
                   ).createShader(patchRect),
               );
             }
@@ -749,9 +756,13 @@ class _ArenaPainter extends CustomPainter {
     for (final raw in _list(world['rivers'])) {
       final river = _map(raw);
       if (river == null) continue;
-      final points = _list(river['points']).map(_point).whereType<Offset>().toList();
+      final points = _list(river['points'])
+          .map(_point)
+          .whereType<Offset>()
+          .toList();
       if (points.length < 2) continue;
-      final path = Path()..moveTo(project(points.first).dx, project(points.first).dy);
+      final path = Path()
+        ..moveTo(project(points.first).dx, project(points.first).dy);
       for (final point in points.skip(1)) {
         final p = project(point);
         path.lineTo(p.dx, p.dy);
@@ -759,16 +770,24 @@ class _ArenaPainter extends CustomPainter {
       final width = _number(river['width']) ?? 70;
       final start = project(points.first);
       final end = project(points.last);
-      final projectedWidth = (project(points.first + Offset(width, 0)) - start).distance;
+      final projectedWidth =
+          (project(points.first + Offset(width, 0)) - start).distance;
       // Raised banks follow each river segment as shallow extruded channel
       // walls. They sit below the water fill and create a readable shoreline.
-      for (var bankSegment = 0; bankSegment < points.length - 1; bankSegment++) {
+      for (
+        var bankSegment = 0;
+        bankSegment < points.length - 1;
+        bankSegment++
+      ) {
         final bankA = project(points[bankSegment]);
         final bankB = project(points[bankSegment + 1]);
         final bankDelta = bankB - bankA;
         final bankLength = bankDelta.distance;
         if (bankLength < 1) continue;
-        final normal = Offset(-bankDelta.dy / bankLength, bankDelta.dx / bankLength);
+        final normal = Offset(
+          -bankDelta.dy / bankLength,
+          bankDelta.dx / bankLength,
+        );
         for (final side in [-1.0, 1.0]) {
           final innerA = bankA + normal * (projectedWidth * 0.47 * side);
           final innerB = bankB + normal * (projectedWidth * 0.47 * side);
@@ -782,13 +801,20 @@ class _ArenaPainter extends CustomPainter {
             ..lineTo(topB.dx, topB.dy)
             ..lineTo(topA.dx, topA.dy)
             ..close();
-          canvas.drawPath(bankFace, Paint()
-            ..color = side < 0
-                ? const Color(0xFF6F7650)
-                : const Color(0xFF536B46));
-          canvas.drawLine(topA, topB, Paint()
-            ..color = const Color(0xFF9AA16A)
-            ..strokeWidth = 1.6);
+          canvas.drawPath(
+            bankFace,
+            Paint()
+              ..color = side < 0
+                  ? const Color(0xFF6F7650)
+                  : const Color(0xFF536B46),
+          );
+          canvas.drawLine(
+            topA,
+            topB,
+            Paint()
+              ..color = const Color(0xFF9AA16A)
+              ..strokeWidth = 1.6,
+          );
         }
       }
       // A darker, soft bank separates the water from grass and stone.
@@ -839,24 +865,32 @@ class _ArenaPainter extends CustomPainter {
         for (var stone = 0; stone < 3; stone++) {
           final t = (stone * 0.31 + 0.17) % 0.86 + 0.07;
           final side = stone.isEven ? -1.0 : 1.0;
-          final center = Offset.lerp(a, b, t)! +
+          final center =
+              Offset.lerp(a, b, t)! +
               normal * (projectedWidth * (0.55 + (stone % 2) * 0.08) * side);
           final stoneRect = Rect.fromCenter(
             center: center.translate(0, -1.2),
             width: 3.2 + stone * 1.1,
             height: 1.8 + stone * 0.6,
           );
-          canvas.drawOval(stoneRect, Paint()
-            ..color = stone.isEven
-                ? const Color(0xFF9A9B80)
-                : const Color(0xFF6F806D));
+          canvas.drawOval(
+            stoneRect,
+            Paint()
+              ..color = stone.isEven
+                  ? const Color(0xFF9A9B80)
+                  : const Color(0xFF6F806D),
+          );
         }
         final foamA = Offset.lerp(a, b, 0.22)! + normal * projectedWidth * 0.43;
         final foamB = Offset.lerp(a, b, 0.61)! + normal * projectedWidth * 0.43;
-        canvas.drawLine(foamA, foamB, Paint()
-          ..color = const Color(0x668AD8E2)
-          ..strokeWidth = 1.2
-          ..strokeCap = StrokeCap.round);
+        canvas.drawLine(
+          foamA,
+          foamB,
+          Paint()
+            ..color = const Color(0x668AD8E2)
+            ..strokeWidth = 1.2
+            ..strokeCap = StrokeCap.round,
+        );
       }
       // Fine, offset glints make the water read as flowing rather than a flat
       // blue stripe. Their positions are deterministic along each river.
@@ -869,9 +903,13 @@ class _ArenaPainter extends CustomPainter {
         final normal = Offset(-delta.dy / length, delta.dx / length);
         for (var ripple = 1; ripple <= 4; ripple++) {
           final t = (segment * 0.37 + ripple * 0.19) % 0.82 + 0.08;
-          final center = Offset.lerp(a, b, t)! +
+          final center =
+              Offset.lerp(a, b, t)! +
               normal * ((ripple.isEven ? 1 : -1) * projectedWidth * 0.18);
-          final rippleLength = math.max(3.0, projectedWidth * (0.08 + ripple * 0.012));
+          final rippleLength = math.max(
+            3.0,
+            projectedWidth * (0.08 + ripple * 0.012),
+          );
           canvas.drawLine(
             center - delta / length * rippleLength,
             center + delta / length * rippleLength,
@@ -895,7 +933,10 @@ class _ArenaPainter extends CustomPainter {
         final bridgeLength = bridgeAxis.distance;
         final bridgeNormal = bridgeLength == 0
             ? Offset.zero
-            : Offset(-bridgeAxis.dy / bridgeLength, bridgeAxis.dx / bridgeLength);
+            : Offset(
+                -bridgeAxis.dy / bridgeLength,
+                bridgeAxis.dx / bridgeLength,
+              );
         // Extruded timber deck: four side faces and a raised top surface
         // give the crossing a visible thickness above the river.
         final halfDeck = math.max(6.0, projectedWidth * 0.24);
@@ -910,8 +951,12 @@ class _ArenaPainter extends CustomPainter {
           ..lineTo(p3.dx, p3.dy)
           ..close();
         canvas.drawPath(
-          quad(leftA.translate(0, 5), rightA.translate(0, 5),
-              rightB.translate(0, 5), leftB.translate(0, 5)),
+          quad(
+            leftA.translate(0, 5),
+            rightA.translate(0, 5),
+            rightB.translate(0, 5),
+            leftB.translate(0, 5),
+          ),
           Paint()..color = const Color(0xFF493628),
         );
         canvas.drawPath(
@@ -926,12 +971,20 @@ class _ArenaPainter extends CustomPainter {
           quad(leftA, rightA, rightB, leftB),
           Paint()..color = const Color(0xFFB18455),
         );
-        canvas.drawLine(leftA, leftB, Paint()
-          ..color = const Color(0xFFE0BD88)
-          ..strokeWidth = 1.8);
-        canvas.drawLine(rightA, rightB, Paint()
-          ..color = const Color(0xFF745137)
-          ..strokeWidth = 1.8);
+        canvas.drawLine(
+          leftA,
+          leftB,
+          Paint()
+            ..color = const Color(0xFFE0BD88)
+            ..strokeWidth = 1.8,
+        );
+        canvas.drawLine(
+          rightA,
+          rightB,
+          Paint()
+            ..color = const Color(0xFF745137)
+            ..strokeWidth = 1.8,
+        );
         // A dark under-shadow, timber deck, raised side rails and cross-planks
         // make bridges read as traversable structures over the river.
         canvas.drawLine(
@@ -993,7 +1046,11 @@ class _ArenaPainter extends CustomPainter {
     }
   }
 
-  void _drawObstacles(Canvas canvas, Map world, Offset Function(Offset) project) {
+  void _drawObstacles(
+    Canvas canvas,
+    Map world,
+    Offset Function(Offset) project,
+  ) {
     for (final raw in _list(world['obstacles'])) {
       final obstacle = _map(raw);
       if (obstacle == null) continue;
@@ -1001,7 +1058,9 @@ class _ArenaPainter extends CustomPainter {
       final radius = _number(obstacle['radius']);
       if (point == null || radius == null) continue;
       final p = project(point);
-      final r = math.max(4.0, (project(point + Offset(radius, 0)) - p).distance).toDouble();
+      final r = math
+          .max(4.0, (project(point + Offset(radius, 0)) - p).distance)
+          .toDouble();
       final tree = obstacle['kind'] == 'tree';
       canvas.drawOval(
         Rect.fromCenter(
@@ -1032,7 +1091,14 @@ class _ArenaPainter extends CustomPainter {
             ..close(),
           Paint()..color = const Color(0xFF9A7048),
         );
-        void crown(double centerY, double width, double height, Color light, Color mid, Color shade) {
+        void crown(
+          double centerY,
+          double width,
+          double height,
+          Color light,
+          Color mid,
+          Color shade,
+        ) {
           final apex = p + Offset(0, centerY - height);
           final left = p + Offset(-width, centerY + height * 0.32);
           final right = p + Offset(width, centerY + height * 0.32);
@@ -1060,18 +1126,44 @@ class _ArenaPainter extends CustomPainter {
               ..close(),
             Paint()..color = shade,
           );
-          canvas.drawLine(left, front, Paint()
-            ..color = light.withAlpha(0x88)
-            ..strokeWidth = 1.1);
+          canvas.drawLine(
+            left,
+            front,
+            Paint()
+              ..color = light.withAlpha(0x88)
+              ..strokeWidth = 1.1,
+          );
         }
-        crown(-r * 0.18, r * 0.76, r * 0.92,
-            const Color(0xFF78A95A), const Color(0xFF477A43), const Color(0xFF244A32));
-        crown(-r * 0.62, r * 0.62, r * 0.82,
-            const Color(0xFF8BBE68), const Color(0xFF568B4A), const Color(0xFF2D5A37));
-        crown(-r * 1.02, r * 0.45, r * 0.72,
-            const Color(0xFFA0CB78), const Color(0xFF679A54), const Color(0xFF38673D));
-        canvas.drawCircle(p + Offset(-r * 0.22, -r * 1.18), r * 0.07,
-            Paint()..color = const Color(0xFFD0E6A1));
+
+        crown(
+          -r * 0.18,
+          r * 0.76,
+          r * 0.92,
+          const Color(0xFF78A95A),
+          const Color(0xFF477A43),
+          const Color(0xFF244A32),
+        );
+        crown(
+          -r * 0.62,
+          r * 0.62,
+          r * 0.82,
+          const Color(0xFF8BBE68),
+          const Color(0xFF568B4A),
+          const Color(0xFF2D5A37),
+        );
+        crown(
+          -r * 1.02,
+          r * 0.45,
+          r * 0.72,
+          const Color(0xFFA0CB78),
+          const Color(0xFF679A54),
+          const Color(0xFF38673D),
+        );
+        canvas.drawCircle(
+          p + Offset(-r * 0.22, -r * 1.18),
+          r * 0.07,
+          Paint()..color = const Color(0xFFD0E6A1),
+        );
       } else {
         // Angular rock mesh with separately lit facets and a darker side wall.
         final apex = p + Offset(-r * 0.12, -r * 1.12);
@@ -1085,21 +1177,37 @@ class _ArenaPainter extends CustomPainter {
           ..lineTo(b.dx, b.dy)
           ..lineTo(d.dx, d.dy)
           ..close();
-        canvas.drawPath(face(apex, left, back),
-            Paint()..color = const Color(0xFFB7C0B9));
-        canvas.drawPath(face(apex, back, ridge),
-            Paint()..color = const Color(0xFFD4D9D3));
-        canvas.drawPath(face(apex, ridge, right),
-            Paint()..color = const Color(0xFF8E9992));
-        canvas.drawPath(face(left, back, front),
-            Paint()..color = const Color(0xFF78847D));
-        canvas.drawPath(face(back, ridge, front),
-            Paint()..color = const Color(0xFF69756E));
-        canvas.drawPath(face(ridge, right, front),
-            Paint()..color = const Color(0xFF4F5C56));
-        canvas.drawLine(apex, ridge, Paint()
-          ..color = const Color(0xFFE5EAE4)
-          ..strokeWidth = 1.2);
+        canvas.drawPath(
+          face(apex, left, back),
+          Paint()..color = const Color(0xFFB7C0B9),
+        );
+        canvas.drawPath(
+          face(apex, back, ridge),
+          Paint()..color = const Color(0xFFD4D9D3),
+        );
+        canvas.drawPath(
+          face(apex, ridge, right),
+          Paint()..color = const Color(0xFF8E9992),
+        );
+        canvas.drawPath(
+          face(left, back, front),
+          Paint()..color = const Color(0xFF78847D),
+        );
+        canvas.drawPath(
+          face(back, ridge, front),
+          Paint()..color = const Color(0xFF69756E),
+        );
+        canvas.drawPath(
+          face(ridge, right, front),
+          Paint()..color = const Color(0xFF4F5C56),
+        );
+        canvas.drawLine(
+          apex,
+          ridge,
+          Paint()
+            ..color = const Color(0xFFE5EAE4)
+            ..strokeWidth = 1.2,
+        );
       }
     }
   }
@@ -1137,13 +1245,23 @@ class _ArenaPainter extends CustomPainter {
         canvas.drawLine(
           p.translate(-6, 0),
           p.translate(6, 0),
-          Paint()..color = const Color(0xFFFFD77B)..strokeWidth = 1.3,
+          Paint()
+            ..color = const Color(0xFFFFD77B)
+            ..strokeWidth = 1.3,
         );
-        canvas.drawCircle(p.translate(0, 1), 1.4, Paint()..color = const Color(0xFF68401F));
+        canvas.drawCircle(
+          p.translate(0, 1),
+          1.4,
+          Paint()..color = const Color(0xFF68401F),
+        );
       } else {
         canvas.drawCircle(p, 8, Paint()..color = const Color(0x4468D9C4));
         canvas.drawCircle(p, 4, Paint()..color = const Color(0xFF68D9C4));
-        canvas.drawCircle(p.translate(-1, -1), 1.4, Paint()..color = Colors.white);
+        canvas.drawCircle(
+          p.translate(-1, -1),
+          1.4,
+          Paint()..color = Colors.white,
+        );
       }
     }
     for (final raw in _list(world['resourcePickups'])) {
@@ -1173,7 +1291,11 @@ class _ArenaPainter extends CustomPainter {
             colors: [color.withOpacity(0.30), color.withOpacity(0)],
           ).createShader(glowRect),
       );
-      canvas.drawCircle(p.translate(0, 1.5), 13, Paint()..color = const Color(0x77302B25));
+      canvas.drawCircle(
+        p.translate(0, 1.5),
+        13,
+        Paint()..color = const Color(0x77302B25),
+      );
       canvas.drawCircle(
         p,
         10,
@@ -1183,7 +1305,11 @@ class _ArenaPainter extends CustomPainter {
           ..strokeWidth = 2,
       );
       canvas.drawCircle(p, 7.5, Paint()..color = color.withOpacity(0.75));
-      canvas.drawCircle(p.translate(-2, -2), 2.2, Paint()..color = const Color(0xAAFFFFFF));
+      canvas.drawCircle(
+        p.translate(-2, -2),
+        2.2,
+        Paint()..color = const Color(0xAAFFFFFF),
+      );
       final capture = (_number(mine['captureFraction']) ?? 0).clamp(0.0, 1.0);
       canvas.drawArc(
         Rect.fromCircle(center: p, radius: 12),
@@ -1198,8 +1324,12 @@ class _ArenaPainter extends CustomPainter {
     }
   }
 
-
-  void _drawStoneTurret(Canvas canvas, Offset base, double halfSize, double height) {
+  void _drawStoneTurret(
+    Canvas canvas,
+    Offset base,
+    double halfSize,
+    double height,
+  ) {
     final top = base.translate(0, -height);
     final leftBase = base + Offset(-halfSize, -halfSize * 0.35);
     final rightBase = base + Offset(halfSize, -halfSize * 0.35);
@@ -1216,20 +1346,35 @@ class _ArenaPainter extends CustomPainter {
       }
       return path..close();
     }
+
     canvas.drawOval(
-      Rect.fromCenter(center: base.translate(0, 2), width: halfSize * 3.2, height: halfSize * 1.25),
+      Rect.fromCenter(
+        center: base.translate(0, 2),
+        width: halfSize * 3.2,
+        height: halfSize * 1.25,
+      ),
       Paint()..color = const Color(0x66302620),
     );
-    canvas.drawPath(polygon([leftBase, frontBase, frontTop, leftTop]),
-        Paint()..color = const Color(0xFF746B5D));
-    canvas.drawPath(polygon([frontBase, rightBase, rightTop, frontTop]),
-        Paint()..color = const Color(0xFF514B43));
-    canvas.drawPath(polygon([leftTop, frontTop, rightTop, backTop]),
-        Paint()..color = const Color(0xFFD1C3A8));
-    canvas.drawPath(polygon([leftBase, backBase, backTop, leftTop]),
-        Paint()..color = const Color(0xFF958A76));
-    canvas.drawPath(polygon([backBase, rightBase, rightTop, backTop]),
-        Paint()..color = const Color(0xFF665E52));
+    canvas.drawPath(
+      polygon([leftBase, frontBase, frontTop, leftTop]),
+      Paint()..color = const Color(0xFF746B5D),
+    );
+    canvas.drawPath(
+      polygon([frontBase, rightBase, rightTop, frontTop]),
+      Paint()..color = const Color(0xFF514B43),
+    );
+    canvas.drawPath(
+      polygon([leftTop, frontTop, rightTop, backTop]),
+      Paint()..color = const Color(0xFFD1C3A8),
+    );
+    canvas.drawPath(
+      polygon([leftBase, backBase, backTop, leftTop]),
+      Paint()..color = const Color(0xFF958A76),
+    );
+    canvas.drawPath(
+      polygon([backBase, rightBase, rightTop, backTop]),
+      Paint()..color = const Color(0xFF665E52),
+    );
     // crenellated crown blocks sit above the roof line
     for (var merlon = 0; merlon < 4; merlon++) {
       final x = -halfSize + merlon * (halfSize * 0.66);
@@ -1245,13 +1390,21 @@ class _ArenaPainter extends CustomPainter {
         Paint()..color = const Color(0xFFFFFFFF).withAlpha(0x88),
       );
     }
-    canvas.drawLine(leftTop, frontTop, Paint()
-      ..color = const Color(0xFFE5D9C2)
-      ..strokeWidth = 1.1);
+    canvas.drawLine(
+      leftTop,
+      frontTop,
+      Paint()
+        ..color = const Color(0xFFE5D9C2)
+        ..strokeWidth = 1.1,
+    );
   }
 
-  void _drawCastles(Canvas canvas, Map world, Offset Function(Offset) project,
-      {String? selectedTargetId}) {
+  void _drawCastles(
+    Canvas canvas,
+    Map world,
+    Offset Function(Offset) project, {
+    String? selectedTargetId,
+  }) {
     for (final raw in _list(world['castles'])) {
       final castle = _map(raw);
       if (castle == null) continue;
@@ -1260,11 +1413,7 @@ class _ArenaPainter extends CustomPainter {
       if (castle['fallen'] == true) continue;
       final center = project(anchor);
       final color = _ownerColor(castle['ownerId']?.toString(), snapshot);
-      canvas.drawCircle(
-        center,
-        38,
-        Paint()..color = color.withOpacity(0.12),
-      );
+      canvas.drawCircle(center, 38, Paint()..color = color.withOpacity(0.12));
       for (final wallRaw in _list(castle['walls'])) {
         final wall = _map(wallRaw);
         if (wall == null) continue;
@@ -1280,8 +1429,12 @@ class _ArenaPainter extends CustomPainter {
         for (var segment = 0; segment < wallSegments; segment++) {
           final a0 = start + sweep * segment / wallSegments;
           final a1 = start + sweep * (segment + 1) / wallSegments;
-          final base0 = project(anchor + Offset(math.cos(a0), math.sin(a0)) * radius);
-          final base1 = project(anchor + Offset(math.cos(a1), math.sin(a1)) * radius);
+          final base0 = project(
+            anchor + Offset(math.cos(a0), math.sin(a0)) * radius,
+          );
+          final base1 = project(
+            anchor + Offset(math.cos(a1), math.sin(a1)) * radius,
+          );
           final top0 = base0.translate(0, -8);
           final top1 = base1.translate(0, -8);
           final face = Path()
@@ -1290,17 +1443,28 @@ class _ArenaPainter extends CustomPainter {
             ..lineTo(top1.dx, top1.dy)
             ..lineTo(top0.dx, top0.dy)
             ..close();
-          canvas.drawPath(face, Paint()
-            ..color = segment.isEven
-                ? const Color(0xFF6D685F)
-                : const Color(0xFF777168));
-          canvas.drawLine(top0, top1, Paint()
-            ..color = const Color(0xFFD1C1A2)
-            ..strokeWidth = 2.2);
+          canvas.drawPath(
+            face,
+            Paint()
+              ..color = segment.isEven
+                  ? const Color(0xFF6D685F)
+                  : const Color(0xFF777168),
+          );
+          canvas.drawLine(
+            top0,
+            top1,
+            Paint()
+              ..color = const Color(0xFFD1C1A2)
+              ..strokeWidth = 2.2,
+          );
           if (segment % 2 == 0) {
-            canvas.drawLine(base0, top0, Paint()
-              ..color = const Color(0x55332E28)
-              ..strokeWidth = 0.8);
+            canvas.drawLine(
+              base0,
+              top0,
+              Paint()
+                ..color = const Color(0x55332E28)
+                ..strokeWidth = 0.8,
+            );
           }
         }
         canvas.drawArc(
@@ -1330,19 +1494,15 @@ class _ArenaPainter extends CustomPainter {
         final merlonCount = math.max(3, (sweep.abs() * radius / 34).round());
         for (var merlon = 0; merlon <= merlonCount; merlon++) {
           final angle = start + sweep * merlon / merlonCount;
-          final worldPoint = anchor +
-              Offset(math.cos(angle), math.sin(angle)) * radius;
+          final worldPoint =
+              anchor + Offset(math.cos(angle), math.sin(angle)) * radius;
           final p = project(worldPoint);
           canvas.drawCircle(
             p.translate(0, 1.5),
             3.1,
             Paint()..color = const Color(0x77352F29),
           );
-          canvas.drawCircle(
-            p,
-            2.4,
-            Paint()..color = const Color(0xFFD6C5A5),
-          );
+          canvas.drawCircle(p, 2.4, Paint()..color = const Color(0xFFD6C5A5));
         }
       }
       canvas.drawCircle(
@@ -1356,8 +1516,10 @@ class _ArenaPainter extends CustomPainter {
       // Four raised corner turrets and a keep make the castle read as a
       // fortified 3D structure instead of a flat circular marker.
       for (final offset in const [
-        Offset(-18, -18), Offset(18, -18),
-        Offset(-18, 18), Offset(18, 18),
+        Offset(-18, -18),
+        Offset(18, -18),
+        Offset(-18, 18),
+        Offset(18, 18),
       ]) {
         final turret = project(anchor + offset);
         _drawStoneTurret(canvas, turret, 7.0, 19.0);
@@ -1370,11 +1532,7 @@ class _ArenaPainter extends CustomPainter {
         if (point == null) continue;
         final p = project(point);
         if (crystal['id']?.toString() == selectedTargetId) {
-          canvas.drawCircle(
-            p,
-            19,
-            Paint()..color = const Color(0x44FFD66B),
-          );
+          canvas.drawCircle(p, 19, Paint()..color = const Color(0x44FFD66B));
           canvas.drawCircle(
             p,
             19,
@@ -1415,18 +1573,19 @@ class _ArenaPainter extends CustomPainter {
           ..lineTo(p.dx - 1.2, p.dy + 12.2)
           ..lineTo(p.dx + 4, p.dy + 8)
           ..close();
-        canvas.drawPath(crystalSide, Paint()
-          ..color = hp > 0 ? color.withOpacity(0.72) : const Color(0xFF393B3A));
+        canvas.drawPath(
+          crystalSide,
+          Paint()
+            ..color = hp > 0
+                ? color.withOpacity(0.72)
+                : const Color(0xFF393B3A),
+        );
         final crystalPaint = Paint();
         if (hp > 0) {
           crystalPaint.shader = LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              color.withOpacity(0.95),
-              color,
-              color.withOpacity(0.55),
-            ],
+            colors: [color.withOpacity(0.95), color, color.withOpacity(0.55)],
           ).createShader(path.getBounds());
         } else {
           crystalPaint.color = const Color(0xFF4A4540);
@@ -1474,17 +1633,14 @@ class _ArenaPainter extends CustomPainter {
     if (localPosition == null) {
       // Fail closed: without a trusted local position there is no safe
       // reveal center, so do not expose the battlefield.
-      canvas.drawRect(
-        bounds,
-        Paint()..color = const Color(0xF0000807),
-      );
+      canvas.drawRect(bounds, Paint()..color = const Color(0xF0000807));
       return;
     }
 
     final center = project(localPosition);
-    final radius = (project(localPosition + Offset(enemyVisibleRadius, 0)) -
-            center)
-        .distance;
+    final radius =
+        (project(localPosition + Offset(enemyVisibleRadius, 0)) - center)
+            .distance;
     if (!radius.isFinite || radius <= 0) return;
 
     canvas.saveLayer(bounds, Paint());
@@ -1527,15 +1683,19 @@ class _ArenaPainter extends CustomPainter {
     final inner = rect.deflate(5);
     canvas.drawRect(inner, Paint()..color = const Color(0xFF36513A));
     Offset miniPoint(Offset point) => Offset(
-          inner.left + point.dx / worldSize.width * inner.width,
-          inner.top + point.dy / worldSize.height * inner.height,
-        );
+      inner.left + point.dx / worldSize.width * inner.width,
+      inner.top + point.dy / worldSize.height * inner.height,
+    );
     for (final raw in _list(world['rivers'])) {
       final river = _map(raw);
       if (river == null) continue;
-      final points = _list(river['points']).map(_point).whereType<Offset>().toList();
+      final points = _list(river['points'])
+          .map(_point)
+          .whereType<Offset>()
+          .toList();
       if (points.length < 2) continue;
-      final path = Path()..moveTo(miniPoint(points.first).dx, miniPoint(points.first).dy);
+      final path = Path()
+        ..moveTo(miniPoint(points.first).dx, miniPoint(points.first).dy);
       for (final point in points.skip(1)) {
         final p = miniPoint(point);
         path.lineTo(p.dx, p.dy);
@@ -1551,7 +1711,8 @@ class _ArenaPainter extends CustomPainter {
     for (final raw in _list(world['castles'])) {
       final castle = _map(raw);
       final anchor = _point(_map(castle)?['anchor']);
-      if (castle == null || anchor == null || castle['fallen'] == true) continue;
+      if (castle == null || anchor == null || castle['fallen'] == true)
+        continue;
       canvas.drawCircle(
         miniPoint(anchor),
         3.5,
@@ -1596,9 +1757,10 @@ class _ArenaPainter extends CustomPainter {
       canvas.drawCircle(
         p,
         entry.key == localPlayerId ? 3.5 : 2.5,
-        Paint()..color = entry.key == localPlayerId
-            ? const Color(0xFFFFFFFF)
-            : const Color(0xFFFFC36A),
+        Paint()
+          ..color = entry.key == localPlayerId
+              ? const Color(0xFFFFFFFF)
+              : const Color(0xFFFFC36A),
       );
     }
     final combat = _map(state['combat']);
@@ -1607,11 +1769,7 @@ class _ArenaPainter extends CustomPainter {
       final point = _point(monster);
       if (monster == null ||
           point == null ||
-          !_enemyMonsterVisible(
-            point,
-            world,
-            monster['ownerId']?.toString(),
-          )) {
+          !_enemyMonsterVisible(point, world, monster['ownerId']?.toString())) {
         continue;
       }
       canvas.drawCircle(
@@ -1662,11 +1820,7 @@ class _ArenaPainter extends CustomPainter {
       if (point == null) continue;
       final p = project(point);
       final color = _ownerColor(projectile['ownerId']?.toString(), state);
-      canvas.drawCircle(
-        p,
-        7,
-        Paint()..color = color.withOpacity(0.22),
-      );
+      canvas.drawCircle(p, 7, Paint()..color = color.withOpacity(0.22));
       canvas.drawCircle(
         p,
         3.2,
@@ -1686,7 +1840,13 @@ class _ArenaPainter extends CustomPainter {
       ),
       textDirection: TextDirection.rtl,
     )..layout(maxWidth: size.width);
-    painter.paint(canvas, Offset((size.width - painter.width) / 2, (size.height - painter.height) / 2));
+    painter.paint(
+      canvas,
+      Offset(
+        (size.width - painter.width) / 2,
+        (size.height - painter.height) / 2,
+      ),
+    );
   }
 
   @override

@@ -5,10 +5,10 @@ enum MineSize { small, medium, large }
 
 extension MineSizeInfo on MineSize {
   String get nameAr => const {
-        MineSize.small: 'صغير',
-        MineSize.medium: 'متوسط',
-        MineSize.large: 'كبير',
-      }[this]!;
+    MineSize.small: 'صغير',
+    MineSize.medium: 'متوسط',
+    MineSize.large: 'كبير',
+  }[this]!;
 
   /// Resources in each pile the mine drops.
   int get pileAmount => const [15, 25, 45][index];

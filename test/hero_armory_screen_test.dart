@@ -11,9 +11,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(
-      const MaterialApp(home: HeroArmoryScreen()),
-    );
+    await tester.pumpWidget(const MaterialApp(home: HeroArmoryScreen()));
 
     expect(find.text('ترسانة الأبطال'), findsOneWidget);
     expect(find.text('قوس الطاقة الخضراء'), findsOneWidget);
@@ -25,7 +23,10 @@ void main() {
     await tester.drag(find.byType(ListView), const Offset(0, -700));
     await tester.pumpAndSettle();
     expect(find.text('القنص الأسطوري'), findsOneWidget);
-    expect(find.textContaining('خمس ضربات متتابعة بنظام الكومبو'), findsOneWidget);
+    expect(
+      find.textContaining('خمس ضربات متتابعة بنظام الكومبو'),
+      findsOneWidget,
+    );
 
     await tester.drag(find.byType(ListView), const Offset(0, 700));
     await tester.pumpAndSettle();

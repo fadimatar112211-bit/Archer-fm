@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('Arabic match setup shows all four heroes and four unit types',
-      (tester) async {
+  testWidgets('Arabic match setup shows all four heroes and four unit types', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1200, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -35,16 +36,15 @@ void main() {
     expect(find.text('ranged'), findsNothing);
   });
 
-  testWidgets('army selector never allows more than twenty starting units',
-      (tester) async {
+  testWidgets('army selector never allows more than twenty starting units', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1200, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(
-      const MaterialApp(home: MatchLoadoutScreen()),
-    );
+    await tester.pumpWidget(const MaterialApp(home: MatchLoadoutScreen()));
 
     final runnerRow = find.ancestor(
       of: find.text('عدّاء'),
@@ -69,16 +69,15 @@ void main() {
     expect(find.text('تأكيد التشكيلة وإرسالها'), findsOneWidget);
   });
 
-  testWidgets('connection validates server address before opening a socket',
-      (tester) async {
+  testWidgets('connection validates server address before opening a socket', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1200, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(
-      const MaterialApp(home: MatchLoadoutScreen()),
-    );
+    await tester.pumpWidget(const MaterialApp(home: MatchLoadoutScreen()));
 
     await tester.tap(find.text('إنشاء غرفة'));
     await tester.pump();
@@ -90,9 +89,9 @@ void main() {
     expect(find.text('جارٍ انتظار رد الخادم…'), findsNothing);
   });
 
-
-  testWidgets('match setup remains scrollable on a short landscape display',
-      (tester) async {
+  testWidgets('match setup remains scrollable on a short landscape display', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(800, 360);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -114,9 +113,9 @@ void main() {
     expect(scrollable, findsWidgets);
   });
 
-
-  testWidgets('setup remains scrollable at three landscape aspect sizes',
-      (tester) async {
+  testWidgets('setup remains scrollable at three landscape aspect sizes', (
+    tester,
+  ) async {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     for (final size in [
@@ -138,10 +137,11 @@ void main() {
       expect(find.text('تجهيز المباراة'), findsOneWidget);
       expect(find.text('الاتصال بالغرفة'), findsOneWidget);
       expect(find.byType(Scrollable), findsWidgets);
-      expect(tester.takeException(), isNull,
-          reason: 'No setup overflow at $size.');
+      expect(
+        tester.takeException(),
+        isNull,
+        reason: 'No setup overflow at $size.',
+      );
     }
   });
-
-
 }

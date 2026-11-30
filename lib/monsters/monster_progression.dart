@@ -48,8 +48,8 @@ class MonsterProgression {
     required Map<MonsterType, MonsterUpgradeGrowth> growth,
     required this.costForLevel,
     Map<MonsterType, int>? levels,
-  })  : growth = Map.unmodifiable(growth),
-        _levels = _normalizeLevels(levels) {
+  }) : growth = Map.unmodifiable(growth),
+       _levels = _normalizeLevels(levels) {
     if (this.growth.length != MonsterType.values.length ||
         MonsterType.values.any((type) => !this.growth.containsKey(type))) {
       throw ArgumentError(
@@ -80,7 +80,9 @@ class MonsterProgression {
     if (json.keys.any(
       (key) => !MonsterType.values.any((type) => type.name == key),
     )) {
-      throw const FormatException('Saved monster progression has unknown types.');
+      throw const FormatException(
+        'Saved monster progression has unknown types.',
+      );
     }
     return MonsterProgression(
       catalog: catalog,
@@ -107,12 +109,16 @@ class MonsterProgression {
     }
     final rawLevels = data['levels'];
     if (rawLevels is! Map) {
-      throw const FormatException('Monster progression save has no levels map.');
+      throw const FormatException(
+        'Monster progression save has no levels map.',
+      );
     }
     final levels = <String, Object?>{};
     for (final entry in rawLevels.entries) {
       if (entry.key is! String) {
-        throw const FormatException('Monster progression level keys must be strings.');
+        throw const FormatException(
+          'Monster progression level keys must be strings.',
+        );
       }
       levels[entry.key as String] = entry.value;
     }
@@ -129,9 +135,7 @@ class MonsterProgression {
   final MonsterUpgradeCostForLevel costForLevel;
   final Map<MonsterType, int> _levels;
 
-  static Map<MonsterType, int> _normalizeLevels(
-    Map<MonsterType, int>? levels,
-  ) {
+  static Map<MonsterType, int> _normalizeLevels(Map<MonsterType, int>? levels) {
     if (levels != null &&
         levels.keys.any((type) => !MonsterType.values.contains(type))) {
       throw ArgumentError('Progression contains an unknown monster type.');
@@ -169,11 +173,17 @@ class MonsterProgression {
   int costForNextLevel(MonsterType type) {
     final current = levelOf(type);
     if (current >= maxLevel) {
-      throw StateError(type.name + ' is already at level ' + maxLevel.toString());
+      throw StateError(
+        type.name + ' is already at level ' + maxLevel.toString(),
+      );
     }
     final cost = costForLevel(type, current + 1);
     if (cost < 0) {
-      throw ArgumentError.value(cost, 'cost', 'Upgrade cost cannot be negative.');
+      throw ArgumentError.value(
+        cost,
+        'cost',
+        'Upgrade cost cannot be negative.',
+      );
     }
     return cost;
   }
@@ -207,12 +217,12 @@ class MonsterProgression {
 
   /// JSON-safe map with all four type names and their permanent levels.
   Map<String, int> toJson() => {
-        for (final type in MonsterType.values) type.name: levelOf(type),
-      };
+    for (final type in MonsterType.values) type.name: levelOf(type),
+  };
 
   /// Versioned envelope suitable for storage inside a permanent player profile.
   Map<String, Object?> toSaveData() => {
-        'version': saveSchemaVersion,
-        'levels': toJson(),
-      };
+    'version': saveSchemaVersion,
+    'levels': toJson(),
+  };
 }

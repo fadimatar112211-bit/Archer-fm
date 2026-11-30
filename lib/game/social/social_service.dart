@@ -2,7 +2,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Calls one of the social SQL functions; swapped for a fake in tests.
 typedef SocialRpc = Future<dynamic> Function(
-    String function, Map<String, dynamic> params);
+  String function,
+  Map<String, dynamic> params,
+);
 
 enum FriendRelation { friend, incoming, outgoing }
 
@@ -88,7 +90,8 @@ class SocialService {
   final SocialRpc _rpc;
 
   static const Map<String, String> errorsAr = {
-    'invalid_username': 'اسم المستخدم من 3 إلى 20 حرفاً إنجليزياً صغيراً أو رقماً أو _',
+    'invalid_username':
+        'اسم المستخدم من 3 إلى 20 حرفاً إنجليزياً صغيراً أو رقماً أو _',
     'username_taken': 'اسم المستخدم مستخدم من لاعب آخر',
     'unknown_player': 'لا يوجد لاعب بهذا الاسم',
     'cannot_add_self': 'لا يمكنك إضافة نفسك',
@@ -127,19 +130,22 @@ class SocialService {
   Future<String> sendRequest(String username) async =>
       (await _rpc('send_friend_request', {'p_username': username})) as String;
 
-  Future<void> respond(String requesterId, {required bool accept}) =>
-      _rpc('respond_friend_request',
-          {'p_requester': requesterId, 'p_accept': accept});
+  Future<void> respond(String requesterId, {required bool accept}) => _rpc(
+    'respond_friend_request',
+    {'p_requester': requesterId, 'p_accept': accept},
+  );
 
   Future<void> removeFriend(String otherId) =>
       _rpc('remove_friend', {'p_other': otherId});
 
   Future<List<Friendship>> friendships() async =>
       _rows(await _rpc('list_friendships', const {}))
-          .map((row) => Friendship(
-                PlayerSummary.fromRow(row, idKey: 'other_id'),
-                FriendRelation.values.byName(row['relation'] as String),
-              ))
+          .map(
+            (row) => Friendship(
+              PlayerSummary.fromRow(row, idKey: 'other_id'),
+              FriendRelation.values.byName(row['relation'] as String),
+            ),
+          )
           .toList();
 
   Future<PlayerStats?> stats(String userId) async {
@@ -154,31 +160,38 @@ class SocialService {
     );
   }
 
-  Future<void> inviteFriend(String friendId,
-          {required String serverUrl, required String roomCode}) =>
-      _rpc('invite_friend', {
-        'p_friend': friendId,
-        'p_server_url': serverUrl,
-        'p_room_code': roomCode,
-      });
+  Future<void> inviteFriend(
+    String friendId, {
+    required String serverUrl,
+    required String roomCode,
+  }) => _rpc('invite_friend', {
+    'p_friend': friendId,
+    'p_server_url': serverUrl,
+    'p_room_code': roomCode,
+  });
 
   Future<List<RoomInvite>> invites() async =>
       _rows(await _rpc('list_room_invites', const {}))
-          .map((row) => RoomInvite(
-                id: (row['id'] as num).toInt(),
-                fromUsername: (row['from_username'] as String?) ?? '—',
-                serverUrl: row['server_url'] as String,
-                roomCode: row['room_code'] as String,
-              ))
+          .map(
+            (row) => RoomInvite(
+              id: (row['id'] as num).toInt(),
+              fromUsername: (row['from_username'] as String?) ?? '—',
+              serverUrl: row['server_url'] as String,
+              roomCode: row['room_code'] as String,
+            ),
+          )
           .toList();
 
   Future<void> dismissInvite(int id) =>
       _rpc('dismiss_room_invite', {'p_id': id});
 
-  Future<void> joinMatchmaking(
-          {required int durationMinutes, required String serverUrl}) =>
-      _rpc('join_matchmaking',
-          {'p_duration': durationMinutes, 'p_server_url': serverUrl});
+  Future<void> joinMatchmaking({
+    required int durationMinutes,
+    required String serverUrl,
+  }) => _rpc('join_matchmaking', {
+    'p_duration': durationMinutes,
+    'p_server_url': serverUrl,
+  });
 
   Future<MatchmakingStatus> matchmakingStatus() async {
     final rows = _rows(await _rpc('matchmaking_status', const {}));

@@ -11,7 +11,9 @@ MatchCombatConfiguration decodeMatchCombatConfiguration(
 ) {
   final rawCatalog = json['monsterCatalog'];
   if (rawCatalog is! Map) {
-    throw const FormatException('monsterCatalog must define all four monster types.');
+    throw const FormatException(
+      'monsterCatalog must define all four monster types.',
+    );
   }
 
   final definitions = <MonsterType, MonsterDefinition>{};
@@ -38,13 +40,18 @@ MatchCombatConfiguration decodeMatchCombatConfiguration(
     definitions[type] = MonsterDefinition(type: type, baseStats: stats);
   }
   if (rawCatalog.keys.any(
-    (key) => key is! String || !MonsterType.values.any((type) => type.name == key),
+    (key) =>
+        key is! String || !MonsterType.values.any((type) => type.name == key),
   )) {
-    throw const FormatException('monsterCatalog contains an unknown monster type.');
+    throw const FormatException(
+      'monsterCatalog contains an unknown monster type.',
+    );
   }
 
-  final weaponUpgradeDamagePerLevel =
-      _number(json, 'weaponUpgradeDamagePerLevel');
+  final weaponUpgradeDamagePerLevel = _number(
+    json,
+    'weaponUpgradeDamagePerLevel',
+  );
   final monsterKillScore = _integer(json, 'monsterKillScore');
   final monsterKillResources = _integer(json, 'monsterKillResources');
   final heroKillScore = _integer(json, 'heroKillScore');
@@ -55,12 +62,17 @@ MatchCombatConfiguration decodeMatchCombatConfiguration(
   final worldUnitsPerSecond = _number(json, 'worldUnitsPerSecond');
   final comboResetWindowMs = _integer(json, 'comboResetWindowMs');
   final maxHeroEnergy = _integer(json, 'maxHeroEnergy');
-  final energyRegenerationPerSecond = _number(json, 'energyRegenerationPerSecond');
+  final energyRegenerationPerSecond = _number(
+    json,
+    'energyRegenerationPerSecond',
+  );
   final rawEnergyCosts = json['ultimateEnergyCosts'];
   if (rawEnergyCosts is! Map ||
       rawEnergyCosts.keys.any((key) => key is! String) ||
       rawEnergyCosts.values.any((value) => value is! int)) {
-    throw const FormatException('ultimateEnergyCosts must map every Ultimate ID to an integer.');
+    throw const FormatException(
+      'ultimateEnergyCosts must map every Ultimate ID to an integer.',
+    );
   }
   final ultimateEnergyCosts = Map<String, int>.from(rawEnergyCosts);
   final rawMonsterPolicy = json['monsterProgressionPolicy'];

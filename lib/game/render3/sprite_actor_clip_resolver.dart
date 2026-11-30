@@ -12,8 +12,7 @@ class SpriteActorClipResolver {
   /// Backward-compatible access to the established eight-way convention.
   static const List<String> octantNames = GameWorld.octantNames;
 
-  static int octantIndexOf(Offset facing) =>
-      GameWorld.octantIndexOf(facing);
+  static int octantIndexOf(Offset facing) => GameWorld.octantIndexOf(facing);
 
   static String directionFor(Offset facing) =>
       octantNames[octantIndexOf(facing)];
@@ -25,6 +24,5 @@ class SpriteActorClipResolver {
     HeroManifest manifest,
     String state,
     Offset facing,
-  ) =>
-      manifest.clipFor(state, directionFor(facing));
+  ) => manifest.clipFor(state, directionFor(facing));
 }

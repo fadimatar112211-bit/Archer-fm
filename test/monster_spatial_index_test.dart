@@ -7,22 +7,21 @@ MonsterUnit _unit(
   String ownerId = 'p1',
   double x = 0,
   double y = 0,
-}) =>
-    MonsterUnit(
-      id: id,
-      ownerId: ownerId,
-      type: MonsterType.werewolf,
-      positionX: x,
-      positionY: y,
-      stats: const MonsterStats(
-        maxHealth: 100,
-        damage: 10,
-        moveSpeed: 10,
-        attackRange: 20,
-        attackCooldown: Duration(seconds: 1),
-        purchaseCost: 10,
-      ),
-    );
+}) => MonsterUnit(
+  id: id,
+  ownerId: ownerId,
+  type: MonsterType.werewolf,
+  positionX: x,
+  positionY: y,
+  stats: const MonsterStats(
+    maxHealth: 100,
+    damage: 10,
+    moveSpeed: 10,
+    attackRange: 20,
+    attackCooldown: Duration(seconds: 1),
+    purchaseCost: 10,
+  ),
+);
 
 void main() {
   group('MonsterSpatialIndex', () {
@@ -46,10 +45,7 @@ void main() {
     test('updates buckets after movement and removes dead units', () {
       final source = _unit('source');
       final ally = _unit('ally', x: 10, y: 0);
-      final index = MonsterSpatialIndex(
-        units: [source, ally],
-        cellSize: 48,
-      );
+      final index = MonsterSpatialIndex(units: [source, ally], cellSize: 48);
       expect(index.nearbyUnits(source, radius: 20), hasLength(1));
 
       ally.positionX = 300;
@@ -69,7 +65,10 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => MonsterSpatialIndex(units: [unit, _unit('same', x: 2)], cellSize: 48),
+        () => MonsterSpatialIndex(
+          units: [unit, _unit('same', x: 2)],
+          cellSize: 48,
+        ),
         throwsArgumentError,
       );
     });

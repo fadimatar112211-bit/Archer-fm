@@ -67,16 +67,20 @@ class _MonsterSpriteViewState extends State<MonsterSpriteView>
     m.isStealth = a3.role == 'stealth';
     m.isHeavyAoe = a3.role == 'heavy';
     m.onHit = widget.onCombatHit;
-    m.load().then((_) {
-      if (mounted) setState(() {});
-    }).catchError((_) {});
+    m
+        .load()
+        .then((_) {
+          if (mounted) setState(() {});
+        })
+        .catchError((_) {});
     _m3d = m;
   }
 
   @override
   void didUpdateWidget(covariant MonsterSpriteView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.animation != widget.animation || oldWidget.alive != widget.alive) {
+    if (oldWidget.animation != widget.animation ||
+        oldWidget.alive != widget.alive) {
       _deathCompletionNotified = false;
       _lastElapsed = Duration.zero;
     }
@@ -118,7 +122,9 @@ class _MonsterSpriteViewState extends State<MonsterSpriteView>
     final m = _m3d;
     if (m == null) {
       _deathCompletionNotified = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) cb(); });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) cb();
+      });
       return;
     }
     // Death completion is handled in _onTick.
@@ -128,11 +134,17 @@ class _MonsterSpriteViewState extends State<MonsterSpriteView>
     if (widget.animationManagedExternally) {
       // battle layer manages animation controller ticks; we still need our own ticker for 3D
       _ticker ??= createTicker(_onTick);
-      if (!_ticker!.isActive) { _lastElapsed = Duration.zero; _ticker!.start(); }
+      if (!_ticker!.isActive) {
+        _lastElapsed = Duration.zero;
+        _ticker!.start();
+      }
       return;
     }
     _ticker ??= createTicker(_onTick);
-    if (!_ticker!.isActive) { _lastElapsed = Duration.zero; _ticker!.start(); }
+    if (!_ticker!.isActive) {
+      _lastElapsed = Duration.zero;
+      _ticker!.start();
+    }
   }
 
   double _deathElapsed = 0;
@@ -151,13 +163,18 @@ class _MonsterSpriteViewState extends State<MonsterSpriteView>
     );
     if (!widget.animationManagedExternally) {
       final controllerDt = rawDt.clamp(0.0, 5.0);
-      widget.animation.advance(Duration(microseconds: (controllerDt * 1e6).round()));
+      widget.animation.advance(
+        Duration(microseconds: (controllerDt * 1e6).round()),
+      );
     }
 
     final m = _m3d;
     if (m != null && m.isReady) {
       if (!widget.alive) {
-        if (!_wasDead) { _wasDead = true; _deathElapsed = 0; }
+        if (!_wasDead) {
+          _wasDead = true;
+          _deathElapsed = 0;
+        }
         _deathElapsed += dt;
         if (!m.isDead) m.takeHit(m.hp + 1);
         m.update(dt);
@@ -168,9 +185,17 @@ class _MonsterSpriteViewState extends State<MonsterSpriteView>
         final attacking = widget.attacking;
         _roarCd -= dt;
         final wantRoar = !moving && !attacking && _roarCd <= 0 && m.isFree;
-        if (wantRoar) { m.triggerRoar(); _roarCd = 5.0 + (m.id.hashCode % 4); }
-        final speed = m.height * (m.id == 'werewolf' || m.id == 'blind-stalker' ? 1.6 : (m.id == 'stone-golem' ? 0.8 : 1.0));
-        m.update(dt,
+        if (wantRoar) {
+          m.triggerRoar();
+          _roarCd = 5.0 + (m.id.hashCode % 4);
+        }
+        final speed =
+            m.height *
+            (m.id == 'werewolf' || m.id == 'blind-stalker'
+                ? 1.6
+                : (m.id == 'stone-golem' ? 0.8 : 1.0));
+        m.update(
+          dt,
           moveDir: moving ? m.aim : null,
           moveSpeed: moving ? speed : 0,
           attacking: attacking,
@@ -180,7 +205,8 @@ class _MonsterSpriteViewState extends State<MonsterSpriteView>
     }
 
     if (!widget.alive && !_deathCompletionNotified) {
-      final controllerDone = widget.animation.state == MonsterAnimationState.death
+      final controllerDone =
+          widget.animation.state == MonsterAnimationState.death
           ? widget.animation.isAnimationFinished
           : _deathElapsed > 2.3;
       final modelDone = m == null ? true : (m.isDead && _deathElapsed > 2.3);
@@ -207,14 +233,20 @@ class _MonsterSpriteViewState extends State<MonsterSpriteView>
       height: 4,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(3),
-        child: Stack(children: [
-          const Positioned.fill(child: ColoredBox(color: Color.fromARGB(140, 0, 0, 0))),
-          FractionallySizedBox(
-            key: const ValueKey('monster-health-fill'),
-            widthFactor: fraction,
-            child: ColoredBox(color: widget.healthColor ?? const Color(0xFFB2FF59)),
-          ),
-        ]),
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: ColoredBox(color: Color.fromARGB(140, 0, 0, 0)),
+            ),
+            FractionallySizedBox(
+              key: const ValueKey('monster-health-fill'),
+              widthFactor: fraction,
+              child: ColoredBox(
+                color: widget.healthColor ?? const Color(0xFFB2FF59),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -223,8 +255,13 @@ class _MonsterSpriteViewState extends State<MonsterSpriteView>
   Widget build(BuildContext context) {
     final m = _m3d;
     // track death elapsed
-    if (!widget.alive && !_wasDead) { _wasDead = true; _deathElapsed = 0; }
-    if (_wasDead && !widget.alive) { /* incremented in tick via setState; approximate */ }
+    if (!widget.alive && !_wasDead) {
+      _wasDead = true;
+      _deathElapsed = 0;
+    }
+    if (_wasDead && !widget.alive) {
+      /* incremented in tick via setState; approximate */
+    }
 
     final sprite = SizedBox(
       width: widget.size,
@@ -239,11 +276,10 @@ class _MonsterSpriteViewState extends State<MonsterSpriteView>
     return SizedBox(
       width: widget.size,
       height: widget.size + 7,
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        _buildHealthBar(health),
-        const SizedBox(height: 3),
-        sprite,
-      ]),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [_buildHealthBar(health), const SizedBox(height: 3), sprite],
+      ),
     );
   }
 }
@@ -258,6 +294,7 @@ class _Monster3DPainter extends CustomPainter {
     m.height = size * 0.85;
     m.paint(canvas);
   }
+
   @override
   bool shouldRepaint(covariant _Monster3DPainter old) => true;
 }

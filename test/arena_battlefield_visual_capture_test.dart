@@ -9,8 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('captures the production battlefield painter at 16:9',
-      (tester) async {
+  testWidgets('captures the production battlefield painter at 16:9', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(960, 540);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -79,10 +80,34 @@ void main() {
           {'x': 1240, 'y': 450, 'amount': 20},
         ],
         'mines': [
-          {'id': 'mine-1', 'x': 820, 'y': 350, 'ownerId': 'p1', 'captureFraction': 1.0},
-          {'id': 'mine-2', 'x': 1300, 'y': 350, 'ownerId': 'p2', 'captureFraction': 1.0},
-          {'id': 'mine-3', 'x': 820, 'y': 790, 'ownerId': 'p3', 'captureFraction': 0.7},
-          {'id': 'mine-4', 'x': 1300, 'y': 790, 'ownerId': 'p4', 'captureFraction': 0.45},
+          {
+            'id': 'mine-1',
+            'x': 820,
+            'y': 350,
+            'ownerId': 'p1',
+            'captureFraction': 1.0,
+          },
+          {
+            'id': 'mine-2',
+            'x': 1300,
+            'y': 350,
+            'ownerId': 'p2',
+            'captureFraction': 1.0,
+          },
+          {
+            'id': 'mine-3',
+            'x': 820,
+            'y': 790,
+            'ownerId': 'p3',
+            'captureFraction': 0.7,
+          },
+          {
+            'id': 'mine-4',
+            'x': 1300,
+            'y': 790,
+            'ownerId': 'p4',
+            'captureFraction': 0.45,
+          },
         ],
         'castles': [
           for (var i = 0; i < 4; i++)
@@ -192,8 +217,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(tester.takeException(), isNull);
 
-    final boundary = boundaryKey.currentContext!.findRenderObject()
-        as RenderRepaintBoundary;
+    final boundary =
+        boundaryKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
     final captured = await tester.runAsync(() async {
       final image = await boundary.toImage(pixelRatio: 1);
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -208,7 +233,10 @@ void main() {
       return file.existsSync() && file.lengthSync() > 10000;
     });
 
-    expect(captured, isTrue,
-        reason: 'A non-empty 960x540 arena screenshot must be generated.');
+    expect(
+      captured,
+      isTrue,
+      reason: 'A non-empty 960x540 arena screenshot must be generated.',
+    );
   });
 }

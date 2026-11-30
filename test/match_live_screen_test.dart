@@ -11,10 +11,12 @@ import 'package:flutter_test/flutter_test.dart';
 class _FakeGameClient extends GameClient {
   _FakeGameClient() : super('ws://fake.test');
 
-  final _messageController =
-      StreamController<Map<String, dynamic>>.broadcast(sync: true);
-  final _stateController =
-      StreamController<GameConnectionState>.broadcast(sync: true);
+  final _messageController = StreamController<Map<String, dynamic>>.broadcast(
+    sync: true,
+  );
+  final _stateController = StreamController<GameConnectionState>.broadcast(
+    sync: true,
+  );
   final sent = <Map<String, Object?>>[];
   GameConnectionState _connectionState = GameConnectionState.disconnected;
   bool created = false;
@@ -122,9 +124,7 @@ void main() {
 
       final fakeClient = _FakeGameClient();
       await tester.pumpWidget(
-        MaterialApp(
-          home: MatchLoadoutScreen(clientFactory: (_) => fakeClient),
-        ),
+        MaterialApp(home: MatchLoadoutScreen(clientFactory: (_) => fakeClient)),
       );
       await tester.enterText(
         find.byType(TextField).first,
@@ -138,7 +138,9 @@ void main() {
       expect(find.byType(ArenaBattlefield), findsOneWidget);
       expect(find.byType(VirtualJoystick), findsOneWidget);
       expect(
-        tester.widget<VirtualJoystick>(find.byType(VirtualJoystick)).sensitivity,
+        tester
+            .widget<VirtualJoystick>(find.byType(VirtualJoystick))
+            .sensitivity,
         1.3,
       );
       expect(find.text('هجوم'), findsOneWidget);
@@ -191,11 +193,7 @@ void main() {
         isTrue,
       );
 
-      fakeClient.emit({
-        'type': 'ack',
-        'seq': 999,
-        'error': 'attack_rejected',
-      });
+      fakeClient.emit({'type': 'ack', 'seq': 999, 'error': 'attack_rejected'});
       await tester.pump();
       expect(
         find.text('رفض الخادم الهجوم؛ تحقق من المدى والتبريد'),
@@ -227,7 +225,12 @@ void main() {
         },
         'combat': {
           'heroes': {
-            'p1': {'health': 100, 'maxHealth': 100, 'level': 1, 'isAlive': true},
+            'p1': {
+              'health': 100,
+              'maxHealth': 100,
+              'level': 1,
+              'isAlive': true,
+            },
             'p2': {'health': 0, 'maxHealth': 100, 'level': 1, 'isAlive': false},
           },
           'monsters': [],

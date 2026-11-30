@@ -6,7 +6,7 @@ import 'hero_progress.dart';
 import 'hero_progress_store.dart';
 
 /// Single-node development persistence adapter.
-/// 
+///
 /// The account ID must come from a trusted authenticated session. This class
 /// is not an authentication system and is not a substitute for cloud/database
 /// persistence in production. It adapts atomic JSON-file storage to the
@@ -19,14 +19,17 @@ class FileHeroProgressStore implements HeroProgressStore {
 
   String _keyFor(String accountId) {
     if (accountId.trim().isEmpty || accountId.length > 180) {
-      throw ArgumentError.value(accountId, 'accountId', 'Account ID must be 1 to 180 characters.');
+      throw ArgumentError.value(
+        accountId,
+        'accountId',
+        'Account ID must be 1 to 180 characters.',
+      );
     }
     return base64Url.encode(utf8.encode(accountId)).replaceAll('=', '');
   }
 
-  File _fileFor(String key) => File(
-        '${directory.path}${Platform.pathSeparator}$key.progress.json',
-      );
+  File _fileFor(String key) =>
+      File('${directory.path}${Platform.pathSeparator}$key.progress.json');
 
   @override
   Future<HeroProgress> load(String accountId) async {
@@ -65,10 +68,7 @@ class FileHeroProgressStore implements HeroProgressStore {
       '${destination.path}.${DateTime.now().microsecondsSinceEpoch}.tmp',
     );
     try {
-      await temporary.writeAsString(
-        jsonEncode(progress.toJson()),
-        flush: true,
-      );
+      await temporary.writeAsString(jsonEncode(progress.toJson()), flush: true);
       await temporary.rename(destination.path);
     } finally {
       if (await temporary.exists()) await temporary.delete();

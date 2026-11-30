@@ -33,10 +33,10 @@ class HeroCombatRuntime {
     required Map<String, int> ultimateEnergyCosts,
     this.weaponUpgradeLevel = 0,
     this.weaponUpgradeDamagePerLevel = 0,
-  })  : targetHealth = targetMaxHealth,
-        energy = maxEnergy.toDouble(),
-        _ultimateEnergyCosts = Map.unmodifiable(ultimateEnergyCosts),
-        selectedWeaponIndex = 0 {
+  }) : targetHealth = targetMaxHealth,
+       energy = maxEnergy.toDouble(),
+       _ultimateEnergyCosts = Map.unmodifiable(ultimateEnergyCosts),
+       selectedWeaponIndex = 0 {
     if (level < 1 || level > heroLevelCap) {
       throw RangeError.range(level, 1, heroLevelCap, 'level');
     }
@@ -46,9 +46,11 @@ class HeroCombatRuntime {
     if (comboResetWindowMs <= 0) {
       throw RangeError.value(comboResetWindowMs, 'comboResetWindowMs');
     }
-    if (weaponUpgradeLevel < 0 || weaponUpgradeLevel > heroLevelCap ||
+    if (weaponUpgradeLevel < 0 ||
+        weaponUpgradeLevel > heroLevelCap ||
         !weaponUpgradeDamagePerLevel.isFinite ||
-        weaponUpgradeDamagePerLevel < 0 || weaponUpgradeDamagePerLevel > 0.25) {
+        weaponUpgradeDamagePerLevel < 0 ||
+        weaponUpgradeDamagePerLevel > 0.25) {
       throw ArgumentError('Weapon upgrade damage configuration is invalid.');
     }
     if (maxEnergy <= 0 ||
@@ -57,12 +59,16 @@ class HeroCombatRuntime {
       throw ArgumentError('Hero energy configuration is invalid.');
     }
     final requiredUltimateIds = hero.ultimates.map((item) => item.id).toSet();
-    if (requiredUltimateIds.difference(_ultimateEnergyCosts.keys.toSet()).isNotEmpty ||
+    if (requiredUltimateIds
+            .difference(_ultimateEnergyCosts.keys.toSet())
+            .isNotEmpty ||
         requiredUltimateIds.any((id) {
           final cost = _ultimateEnergyCosts[id];
           return cost == null || cost <= 0 || cost > maxEnergy;
         })) {
-      throw ArgumentError('Every hero Ultimate requires a valid configured energy cost.');
+      throw ArgumentError(
+        'Every hero Ultimate requires a valid configured energy cost.',
+      );
     }
   }
 
@@ -72,8 +78,10 @@ class HeroCombatRuntime {
   final int maxEnergy;
   final double energyRegenerationPerSecond;
   final Map<String, int> _ultimateEnergyCosts;
+
   /// Trusted permanent upgrade level for the selected weapon.
   final int weaponUpgradeLevel;
+
   /// Host-approved damage growth per permanent weapon level.
   final double weaponUpgradeDamagePerLevel;
   double get weaponUpgradeMultiplier =>
@@ -91,8 +99,7 @@ class HeroCombatRuntime {
   int get health => hero.healthAt(level);
   double get moveSpeed => hero.moveSpeed;
   HeroWeapon get selectedWeapon => hero.weapons[selectedWeaponIndex];
-  List<int> get ultimateCooldowns =>
-      List<int>.unmodifiable(_ultimateCooldowns);
+  List<int> get ultimateCooldowns => List<int>.unmodifiable(_ultimateCooldowns);
   int energyCostForUltimate(int index) =>
       _ultimateEnergyCosts[hero.ultimates[index].id]!;
 
@@ -104,19 +111,21 @@ class HeroCombatRuntime {
   void advance(Duration elapsed) {
     final milliseconds = elapsed.inMilliseconds;
     if (milliseconds <= 0) return;
-    attackCooldownRemainingMs =
-        (attackCooldownRemainingMs - milliseconds).clamp(0, 1 << 30).toInt();
-    energy = (energy +
-            energyRegenerationPerSecond * milliseconds / 1000)
+    attackCooldownRemainingMs = (attackCooldownRemainingMs - milliseconds)
+        .clamp(0, 1 << 30)
+        .toInt();
+    energy = (energy + energyRegenerationPerSecond * milliseconds / 1000)
         .clamp(0, maxEnergy.toDouble())
         .toDouble();
     for (var i = 0; i < _ultimateCooldowns.length; i++) {
-      _ultimateCooldowns[i] =
-          (_ultimateCooldowns[i] - milliseconds).clamp(0, 1 << 30).toInt();
+      _ultimateCooldowns[i] = (_ultimateCooldowns[i] - milliseconds)
+          .clamp(0, 1 << 30)
+          .toInt();
     }
     if (_comboResetRemainingMs > 0) {
-      _comboResetRemainingMs =
-          (_comboResetRemainingMs - milliseconds).clamp(0, 1 << 30).toInt();
+      _comboResetRemainingMs = (_comboResetRemainingMs - milliseconds)
+          .clamp(0, 1 << 30)
+          .toInt();
       if (_comboResetRemainingMs == 0) comboIndex = 0;
     }
   }
@@ -151,7 +160,8 @@ class HeroCombatRuntime {
       );
     }
     final currentHit = comboIndex;
-    final raw = hero.damageAt(level) *
+    final raw =
+        hero.damageAt(level) *
         selectedWeapon.damageMultiplier *
         weaponUpgradeMultiplier *
         const [1.0, 1.05, 1.1, 1.2, 1.55][currentHit];
@@ -199,10 +209,11 @@ class HeroCombatRuntime {
         targetHealth: targetHealth,
       );
     }
-    final damage = (hero.damageAt(level) *
-            ultimate.damageMultiplier *
-            weaponUpgradeMultiplier)
-        .round();
+    final damage =
+        (hero.damageAt(level) *
+                ultimate.damageMultiplier *
+                weaponUpgradeMultiplier)
+            .round();
     targetHealth = (targetHealth - damage).clamp(0, targetMaxHealth).toInt();
     energy -= energyCost;
     _ultimateCooldowns[index] = ultimate.cooldownMs;

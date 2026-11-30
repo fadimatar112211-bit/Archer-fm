@@ -6,7 +6,7 @@ import 'inventory_sync.dart';
 /// Shared, lazily loaded inventory for all screens; saves after each change.
 class InventoryController extends ChangeNotifier {
   InventoryController({InventoryStore? store})
-      : _store = store ?? InventoryStore();
+    : _store = store ?? InventoryStore();
 
   static InventoryController instance = InventoryController();
 
@@ -57,13 +57,16 @@ class InventoryController extends ChangeNotifier {
     }
     final sync = _sync;
     if (sync != null) {
-      sync.upload(inv).then((replacement) async {
-        if (replacement != null && !identical(replacement, _inventory)) {
-          _inventory = replacement;
-          await _store.save(replacement);
-          notifyListeners();
-        }
-      }).catchError((Object e) => debugPrint('Inventory upload failed: $e'));
+      sync
+          .upload(inv)
+          .then((replacement) async {
+            if (replacement != null && !identical(replacement, _inventory)) {
+              _inventory = replacement;
+              await _store.save(replacement);
+              notifyListeners();
+            }
+          })
+          .catchError((Object e) => debugPrint('Inventory upload failed: $e'));
     }
     return result;
   }

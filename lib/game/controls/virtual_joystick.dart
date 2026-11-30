@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
@@ -22,9 +23,9 @@ class VirtualJoystick extends StatefulWidget {
     this.deadZone = 0.06,
     this.updateInterval = const Duration(milliseconds: 66),
     this.repeatInterval = const Duration(milliseconds: 500),
-  })  : assert(size > 0),
-        assert(sensitivity >= 0),
-        assert(deadZone >= 0 && deadZone < 1);
+  }) : assert(size > 0),
+       assert(sensitivity >= 0),
+       assert(deadZone >= 0 && deadZone < 1);
 
   final JoystickMoveCallback onMove;
   final double size;
@@ -59,9 +60,11 @@ class _VirtualJoystickState extends State<VirtualJoystick> {
   }
 
   void _flush() {
-    final changed = (_value - _lastSent).distance > 0.04 ||
+    final changed =
+        (_value - _lastSent).distance > 0.04 ||
         (_value == Offset.zero && _lastSent != Offset.zero);
-    final repeat = _value != Offset.zero &&
+    final repeat =
+        _value != Offset.zero &&
         DateTime.now().difference(_lastSentAt) >= widget.repeatInterval;
     if ((changed || repeat) && widget.onMove(_value)) {
       _lastSent = _value;
@@ -121,33 +124,33 @@ class _VirtualJoystickState extends State<VirtualJoystick> {
         _stopMoving: _release,
       },
       child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onPanDown: (details) => _update(details.localPosition),
-      onPanUpdate: (details) => _update(details.localPosition),
-      onPanEnd: (_) => _release(),
-      onPanCancel: _release,
-      child: SizedBox.square(
-        dimension: widget.size,
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            color: Color(0x55000000),
-            shape: BoxShape.circle,
-          ),
-          child: Transform.translate(
-            offset: knobOffset,
-            child: Center(
-              child: Container(
-                width: widget.size * 0.4,
-                height: widget.size * 0.4,
-                decoration: const BoxDecoration(
-                  color: Color(0xDDEEEEEE),
-                  shape: BoxShape.circle,
+        behavior: HitTestBehavior.opaque,
+        onPanDown: (details) => _update(details.localPosition),
+        onPanUpdate: (details) => _update(details.localPosition),
+        onPanEnd: (_) => _release(),
+        onPanCancel: _release,
+        child: SizedBox.square(
+          dimension: widget.size,
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              color: Color(0x55000000),
+              shape: BoxShape.circle,
+            ),
+            child: Transform.translate(
+              offset: knobOffset,
+              child: Center(
+                child: Container(
+                  width: widget.size * 0.4,
+                  height: widget.size * 0.4,
+                  decoration: const BoxDecoration(
+                    color: Color(0xDDEEEEEE),
+                    shape: BoxShape.circle,
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      ),
       ),
     );
   }

@@ -16,7 +16,12 @@ void main() {
   tearDown(ControlLayout.reset);
 
   test('values are clamped and survive save/load', () async {
-    ControlLayout.set(scale: 9, bottomOffset: -5, sideOffset: 40, swapSides: true);
+    ControlLayout.set(
+      scale: 9,
+      bottomOffset: -5,
+      sideOffset: 40,
+      swapSides: true,
+    );
     expect(ControlLayout.scale, ControlLayout.maxScale);
     expect(ControlLayout.bottomOffset, 0);
     await ControlLayout.save();
@@ -35,7 +40,8 @@ void main() {
     // The map is read from the asset bundle with real async I/O.
     for (var i = 0; i < 100; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
       await tester.pump(const Duration(milliseconds: 50));
       if (find.byKey(const ValueKey('arena-attack')).evaluate().isNotEmpty) {
         break;
@@ -43,8 +49,9 @@ void main() {
     }
   }
 
-  testWidgets('joystick on the left and attack on the right by default',
-      (tester) async {
+  testWidgets('joystick on the left and attack on the right by default', (
+    tester,
+  ) async {
     await pumpArena(tester);
     final attack = tester.getCenter(find.byKey(const ValueKey('arena-attack')));
     expect(attack.dx, greaterThan(844 / 2));

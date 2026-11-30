@@ -70,9 +70,9 @@ class MonsterNavigationGrid {
   }
 
   (double, double) cellCenter(MonsterGridCell cell) => (
-        originX + (cell.x + 0.5) * cellSize,
-        originY + (cell.y + 0.5) * cellSize,
-      );
+    originX + (cell.x + 0.5) * cellSize,
+    originY + (cell.y + 0.5) * cellSize,
+  );
 
   Iterable<(MonsterGridCell, double)> neighbors(
     MonsterGridCell cell, {
@@ -160,21 +160,23 @@ class MonsterPathfinder {
     final scores = <MonsterGridCell, double>{start: 0};
     final closed = <MonsterGridCell>{};
     var sequence = 0;
-    open.add(_PathNode(
-      cell: start,
-      cost: 0,
-      estimate: _heuristic(
-        start,
-        goal,
-        grid.cellSize,
-        grid.originX,
-        grid.originY,
-        goalX,
-        goalY,
-        goalRange,
+    open.add(
+      _PathNode(
+        cell: start,
+        cost: 0,
+        estimate: _heuristic(
+          start,
+          goal,
+          grid.cellSize,
+          grid.originX,
+          grid.originY,
+          goalX,
+          goalY,
+          goalRange,
+        ),
+        sequence: sequence++,
       ),
-      sequence: sequence++,
-    ));
+    );
 
     var expanded = 0;
     while (open.isNotEmpty && expanded < maxExpandedNodes) {
@@ -203,21 +205,23 @@ class MonsterPathfinder {
         if (previous != null && tentative >= previous) continue;
         cameFrom[next] = current.cell;
         scores[next] = tentative;
-        open.add(_PathNode(
-          cell: next,
-          cost: tentative,
-          estimate: _heuristic(
-            next,
-            goal,
-            grid.cellSize,
-            grid.originX,
-            grid.originY,
-            goalX,
-            goalY,
-            goalRange,
+        open.add(
+          _PathNode(
+            cell: next,
+            cost: tentative,
+            estimate: _heuristic(
+              next,
+              goal,
+              grid.cellSize,
+              grid.originX,
+              grid.originY,
+              goalX,
+              goalY,
+              goalRange,
+            ),
+            sequence: sequence++,
           ),
-          sequence: sequence++,
-        ));
+        );
       }
     }
     return null;
@@ -248,20 +252,24 @@ class MonsterPathfinder {
     final startCell = grid.worldToCell(unit.positionX, unit.positionY);
     final targetCell = grid.worldToCell(targetX, targetY);
     var route = _routes[unit.id];
-    final targetMoved = route != null &&
+    final targetMoved =
+        route != null &&
         _distanceSquared(route.targetX, route.targetY, targetX, targetY) >
             grid.cellSize * grid.cellSize * 0.25;
-    final deviated = route != null &&
+    final deviated =
+        route != null &&
         startCell != route.lastObservedCell &&
         !route.path.contains(startCell);
     route?.callsSincePlan++;
-    final mustReplan = route == null ||
+    final mustReplan =
+        route == null ||
         route.gridRevision != grid.revision ||
         route.goalRange != goalRange ||
         deviated;
     final targetChanged =
         route != null && (route.targetCell != targetCell || targetMoved);
-    final throttled = !mustReplan &&
+    final throttled =
+        !mustReplan &&
         targetChanged &&
         route.callsSincePlan < minCallsBetweenReplans;
     if (!throttled && (mustReplan || targetChanged)) {

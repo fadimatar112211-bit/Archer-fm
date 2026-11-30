@@ -47,8 +47,10 @@ Future<void> main() async {
     return;
   }
 
-  final port = int.tryParse(Platform.environment['ARCHER_FM_PORT'] ?? '') ?? 8080;
-  final bindAddress = InternetAddress.tryParse(
+  final port =
+      int.tryParse(Platform.environment['ARCHER_FM_PORT'] ?? '') ?? 8080;
+  final bindAddress =
+      InternetAddress.tryParse(
         Platform.environment['ARCHER_FM_BIND_ADDRESS'] ?? '127.0.0.1',
       ) ??
       InternetAddress.loopbackIPv4;
@@ -64,7 +66,9 @@ Future<void> main() async {
   await host.start();
   stdout.writeln('Archer FM development match gateway: ${host.uri}');
   stdout.writeln('Combat configuration loaded from: $configPath');
-  stdout.writeln('WARNING: development transport only; no TLS or account auth.');
+  stdout.writeln(
+    'WARNING: development transport only; no TLS or account auth.',
+  );
 
   await ProcessSignal.sigint.watch().first;
   await host.close();

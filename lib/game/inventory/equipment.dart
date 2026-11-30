@@ -9,26 +9,23 @@ enum EquipmentSlot { weapon, helmet, armor, boots, ring, necklace }
 
 extension EquipmentSlotText on EquipmentSlot {
   String get nameAr => const {
-        EquipmentSlot.weapon: 'سلاح',
-        EquipmentSlot.helmet: 'خوذة',
-        EquipmentSlot.armor: 'درع',
-        EquipmentSlot.boots: 'حذاء',
-        EquipmentSlot.ring: 'خاتم',
-        EquipmentSlot.necklace: 'قلادة',
-      }[this]!;
+    EquipmentSlot.weapon: 'سلاح',
+    EquipmentSlot.helmet: 'خوذة',
+    EquipmentSlot.armor: 'درع',
+    EquipmentSlot.boots: 'حذاء',
+    EquipmentSlot.ring: 'خاتم',
+    EquipmentSlot.necklace: 'قلادة',
+  }[this]!;
 
   /// Each upgrade category has its own material (plan: currency alone is
   /// not enough).
   UpgradeMaterial get material => switch (this) {
-        EquipmentSlot.weapon => UpgradeMaterial.weaponShard,
-        EquipmentSlot.helmet ||
-        EquipmentSlot.armor ||
-        EquipmentSlot.boots =>
-          UpgradeMaterial.armorShard,
-        EquipmentSlot.ring ||
-        EquipmentSlot.necklace =>
-          UpgradeMaterial.jewelShard,
-      };
+    EquipmentSlot.weapon => UpgradeMaterial.weaponShard,
+    EquipmentSlot.helmet ||
+    EquipmentSlot.armor ||
+    EquipmentSlot.boots => UpgradeMaterial.armorShard,
+    EquipmentSlot.ring || EquipmentSlot.necklace => UpgradeMaterial.jewelShard,
+  };
 }
 
 /// Rarities from the plan, weakest first.
@@ -36,20 +33,20 @@ enum Rarity { common, rare, epic, legendary, mythic }
 
 extension RarityInfo on Rarity {
   String get nameAr => const {
-        Rarity.common: 'عادي',
-        Rarity.rare: 'نادر',
-        Rarity.epic: 'ملحمي',
-        Rarity.legendary: 'أسطوري',
-        Rarity.mythic: 'خرافي',
-      }[this]!;
+    Rarity.common: 'عادي',
+    Rarity.rare: 'نادر',
+    Rarity.epic: 'ملحمي',
+    Rarity.legendary: 'أسطوري',
+    Rarity.mythic: 'خرافي',
+  }[this]!;
 
   Color get color => const {
-        Rarity.common: Color(0xFF9AA5A0),
-        Rarity.rare: Color(0xFF4DA3FF),
-        Rarity.epic: Color(0xFFB36BFF),
-        Rarity.legendary: Color(0xFFFFB347),
-        Rarity.mythic: Color(0xFFFF4D6D),
-      }[this]!;
+    Rarity.common: Color(0xFF9AA5A0),
+    Rarity.rare: Color(0xFF4DA3FF),
+    Rarity.epic: Color(0xFFB36BFF),
+    Rarity.legendary: Color(0xFFFFB347),
+    Rarity.mythic: Color(0xFFFF4D6D),
+  }[this]!;
 
   /// Provisional stat multiplier per rarity.
   double get statMultiplier => const [1.0, 1.35, 1.8, 2.4, 3.2][index];
@@ -66,13 +63,13 @@ enum UpgradeMaterial {
 
 extension UpgradeMaterialText on UpgradeMaterial {
   String get nameAr => const {
-        UpgradeMaterial.weaponShard: 'شظايا الأسلحة',
-        UpgradeMaterial.armorShard: 'شظايا الدروع',
-        UpgradeMaterial.jewelShard: 'شظايا المجوهرات',
-        UpgradeMaterial.monsterEssence: 'جوهر الوحوش',
-        UpgradeMaterial.leather: 'جلد الحقائب',
-        UpgradeMaterial.heroEmblem: 'شارات الأبطال',
-      }[this]!;
+    UpgradeMaterial.weaponShard: 'شظايا الأسلحة',
+    UpgradeMaterial.armorShard: 'شظايا الدروع',
+    UpgradeMaterial.jewelShard: 'شظايا المجوهرات',
+    UpgradeMaterial.monsterEssence: 'جوهر الوحوش',
+    UpgradeMaterial.leather: 'جلد الحقائب',
+    UpgradeMaterial.heroEmblem: 'شارات الأبطال',
+  }[this]!;
 }
 
 /// A kind of item. Weapon templates map 1:1 to the twelve hero weapons and
@@ -133,95 +130,110 @@ final List<EquipmentTemplate> equipmentCatalog = List.unmodifiable([
         heroId: hero.id,
       ),
   const EquipmentTemplate(
-      id: 'helm_leather',
-      slot: EquipmentSlot.helmet,
-      nameAr: 'خوذة جلدية',
-      baseHealth: 40,
-      baseAttack: 0),
+    id: 'helm_leather',
+    slot: EquipmentSlot.helmet,
+    nameAr: 'خوذة جلدية',
+    baseHealth: 40,
+    baseAttack: 0,
+  ),
   const EquipmentTemplate(
-      id: 'helm_iron',
-      slot: EquipmentSlot.helmet,
-      nameAr: 'خوذة حديدية',
-      baseHealth: 60,
-      baseAttack: 0),
+    id: 'helm_iron',
+    slot: EquipmentSlot.helmet,
+    nameAr: 'خوذة حديدية',
+    baseHealth: 60,
+    baseAttack: 0,
+  ),
   const EquipmentTemplate(
-      id: 'helm_crown',
-      slot: EquipmentSlot.helmet,
-      nameAr: 'تاج المحارب',
-      baseHealth: 45,
-      baseAttack: 4),
+    id: 'helm_crown',
+    slot: EquipmentSlot.helmet,
+    nameAr: 'تاج المحارب',
+    baseHealth: 45,
+    baseAttack: 4,
+  ),
   const EquipmentTemplate(
-      id: 'armor_cloth',
-      slot: EquipmentSlot.armor,
-      nameAr: 'رداء القماش',
-      baseHealth: 70,
-      baseAttack: 0),
+    id: 'armor_cloth',
+    slot: EquipmentSlot.armor,
+    nameAr: 'رداء القماش',
+    baseHealth: 70,
+    baseAttack: 0,
+  ),
   const EquipmentTemplate(
-      id: 'armor_scale',
-      slot: EquipmentSlot.armor,
-      nameAr: 'درع الحراشف',
-      baseHealth: 100,
-      baseAttack: 0),
+    id: 'armor_scale',
+    slot: EquipmentSlot.armor,
+    nameAr: 'درع الحراشف',
+    baseHealth: 100,
+    baseAttack: 0,
+  ),
   const EquipmentTemplate(
-      id: 'armor_plate',
-      slot: EquipmentSlot.armor,
-      nameAr: 'درع الصفائح',
-      baseHealth: 130,
-      baseAttack: -2),
+    id: 'armor_plate',
+    slot: EquipmentSlot.armor,
+    nameAr: 'درع الصفائح',
+    baseHealth: 130,
+    baseAttack: -2,
+  ),
   const EquipmentTemplate(
-      id: 'boots_swift',
-      slot: EquipmentSlot.boots,
-      nameAr: 'حذاء الرحّالة',
-      baseHealth: 30,
-      baseAttack: 2),
+    id: 'boots_swift',
+    slot: EquipmentSlot.boots,
+    nameAr: 'حذاء الرحّالة',
+    baseHealth: 30,
+    baseAttack: 2,
+  ),
   const EquipmentTemplate(
-      id: 'boots_guard',
-      slot: EquipmentSlot.boots,
-      nameAr: 'حذاء الحارس',
-      baseHealth: 50,
-      baseAttack: 0),
+    id: 'boots_guard',
+    slot: EquipmentSlot.boots,
+    nameAr: 'حذاء الحارس',
+    baseHealth: 50,
+    baseAttack: 0,
+  ),
   const EquipmentTemplate(
-      id: 'boots_ember',
-      slot: EquipmentSlot.boots,
-      nameAr: 'حذاء الجمر',
-      baseHealth: 35,
-      baseAttack: 3),
+    id: 'boots_ember',
+    slot: EquipmentSlot.boots,
+    nameAr: 'حذاء الجمر',
+    baseHealth: 35,
+    baseAttack: 3,
+  ),
   const EquipmentTemplate(
-      id: 'ring_copper',
-      slot: EquipmentSlot.ring,
-      nameAr: 'خاتم نحاسي',
-      baseHealth: 10,
-      baseAttack: 5),
+    id: 'ring_copper',
+    slot: EquipmentSlot.ring,
+    nameAr: 'خاتم نحاسي',
+    baseHealth: 10,
+    baseAttack: 5,
+  ),
   const EquipmentTemplate(
-      id: 'ring_sapphire',
-      slot: EquipmentSlot.ring,
-      nameAr: 'خاتم الياقوت الأزرق',
-      baseHealth: 15,
-      baseAttack: 7),
+    id: 'ring_sapphire',
+    slot: EquipmentSlot.ring,
+    nameAr: 'خاتم الياقوت الأزرق',
+    baseHealth: 15,
+    baseAttack: 7,
+  ),
   const EquipmentTemplate(
-      id: 'ring_shadow',
-      slot: EquipmentSlot.ring,
-      nameAr: 'خاتم الظل',
-      baseHealth: 0,
-      baseAttack: 10),
+    id: 'ring_shadow',
+    slot: EquipmentSlot.ring,
+    nameAr: 'خاتم الظل',
+    baseHealth: 0,
+    baseAttack: 10,
+  ),
   const EquipmentTemplate(
-      id: 'neck_amber',
-      slot: EquipmentSlot.necklace,
-      nameAr: 'قلادة الكهرمان',
-      baseHealth: 25,
-      baseAttack: 4),
+    id: 'neck_amber',
+    slot: EquipmentSlot.necklace,
+    nameAr: 'قلادة الكهرمان',
+    baseHealth: 25,
+    baseAttack: 4,
+  ),
   const EquipmentTemplate(
-      id: 'neck_moon',
-      slot: EquipmentSlot.necklace,
-      nameAr: 'قلادة القمر',
-      baseHealth: 35,
-      baseAttack: 3),
+    id: 'neck_moon',
+    slot: EquipmentSlot.necklace,
+    nameAr: 'قلادة القمر',
+    baseHealth: 35,
+    baseAttack: 3,
+  ),
   const EquipmentTemplate(
-      id: 'neck_storm',
-      slot: EquipmentSlot.necklace,
-      nameAr: 'قلادة العاصفة',
-      baseHealth: 15,
-      baseAttack: 8),
+    id: 'neck_storm',
+    slot: EquipmentSlot.necklace,
+    nameAr: 'قلادة العاصفة',
+    baseHealth: 15,
+    baseAttack: 8,
+  ),
 ]);
 
 final Map<String, EquipmentTemplate> _templatesById = {
@@ -249,11 +261,11 @@ class EquipmentItem {
   }
 
   factory EquipmentItem.fromJson(Map<String, dynamic> json) => EquipmentItem(
-        uid: json['uid'] as String,
-        templateId: json['template'] as String,
-        rarity: Rarity.values.byName(json['rarity'] as String),
-        level: json['level'] as int,
-      );
+    uid: json['uid'] as String,
+    templateId: json['template'] as String,
+    rarity: Rarity.values.byName(json['rarity'] as String),
+    level: json['level'] as int,
+  );
 
   final String uid;
   final String templateId;
@@ -275,9 +287,9 @@ class EquipmentItem {
   int get power => health + attack * 5;
 
   Map<String, dynamic> toJson() => {
-        'uid': uid,
-        'template': templateId,
-        'rarity': rarity.name,
-        'level': level,
-      };
+    'uid': uid,
+    'template': templateId,
+    'rarity': rarity.name,
+    'level': level,
+  };
 }

@@ -103,7 +103,8 @@ class _Arena3DRendererState extends State<Arena3DRenderer>
   }
 
   void _onSyncTick(Duration elapsed) {
-    if (!_rendererReady || elapsed - _lastSync < const Duration(milliseconds: 33)) {
+    if (!_rendererReady ||
+        elapsed - _lastSync < const Duration(milliseconds: 33)) {
       return;
     }
     _lastSync = elapsed;
@@ -123,12 +124,14 @@ class _Arena3DRendererState extends State<Arena3DRenderer>
     _lastCameraZoom = zoom;
     final y = widget.map.heightAtWorld(x, z) + 1.1;
     final distance = (1400 / widget.camera.zoom).clamp(48.0, 155.0).toDouble();
-    _viewport.setCamera(StageCamera.orbit(
-      target: Vector3(x, y, z),
-      yaw: -0.55,
-      pitch: 0.68,
-      distance: distance,
-    ));
+    _viewport.setCamera(
+      StageCamera.orbit(
+        target: Vector3(x, y, z),
+        yaw: -0.55,
+        pitch: 0.68,
+        distance: distance,
+      ),
+    );
   }
 
   Future<void> _onRendererReady() async {
@@ -158,13 +161,15 @@ class _Arena3DRendererState extends State<Arena3DRenderer>
   }
 
   void _registerAsset(String key, String path) {
-    final asset = _models.loadAsset(ModelAsset(
-      assetPath: path,
-      normalizedScale: 1.65,
-      verticalAnchor: ModelVerticalAnchor.bottom,
-      castShadows: true,
-      receiveShadows: true,
-    ));
+    final asset = _models.loadAsset(
+      ModelAsset(
+        assetPath: path,
+        normalizedScale: 1.65,
+        verticalAnchor: ModelVerticalAnchor.bottom,
+        castShadows: true,
+        receiveShadows: true,
+      ),
+    );
     _assets[key] = asset;
   }
 
@@ -216,7 +221,8 @@ class _Arena3DRendererState extends State<Arena3DRenderer>
         z: unit.positionY,
         yaw: yaw,
         animation: _monsterClip(animation),
-        visible: unit.ownerId == widget.match.localHero.ownerId ||
+        visible:
+            unit.ownerId == widget.match.localHero.ownerId ||
             widget.match.visibleToLocal(unit.positionX, unit.positionY),
       );
     }
@@ -363,31 +369,31 @@ class _Arena3DRendererState extends State<Arena3DRenderer>
 
   @override
   Widget build(BuildContext context) => Stack(
-        fit: StackFit.expand,
-        children: [
-          FilamentViewport(
-            cube: const PhysicsTransform(position: Vector3(0, 0, 0)),
-            fallbackCamera: _fallbackCamera,
-            controller: _viewport,
-            environmentController: _environment,
-            lightController: _lights,
-            modelController: _models,
-            meshPrototypes: _meshes,
-            onRendererReady: _onRendererReady,
-          ),
-          if (_error != null)
-            Align(
-              alignment: Alignment.topCenter,
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: Text(
-                  '3D renderer: $_error',
-                  style: const TextStyle(color: Colors.orangeAccent),
-                ),
-              ),
+    fit: StackFit.expand,
+    children: [
+      FilamentViewport(
+        cube: const PhysicsTransform(position: Vector3(0, 0, 0)),
+        fallbackCamera: _fallbackCamera,
+        controller: _viewport,
+        environmentController: _environment,
+        lightController: _lights,
+        modelController: _models,
+        meshPrototypes: _meshes,
+        onRendererReady: _onRendererReady,
+      ),
+      if (_error != null)
+        Align(
+          alignment: Alignment.topCenter,
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: Text(
+              '3D renderer: $_error',
+              style: const TextStyle(color: Colors.orangeAccent),
             ),
-        ],
-      );
+          ),
+        ),
+    ],
+  );
 }
 
 TexturedMeshPrototype _terrainMesh(Arena3DTerrainChunk chunk) {
@@ -413,9 +419,11 @@ TexturedMeshPrototype _terrainMesh(Arena3DTerrainChunk chunk) {
     for (var col = 0; col < side; col++) {
       final current = chunk.vertices[row * side + col];
       final left = chunk.vertices[row * side + (col == 0 ? 0 : col - 1)];
-      final right = chunk.vertices[row * side + (col == cells ? cells : col + 1)];
+      final right =
+          chunk.vertices[row * side + (col == cells ? cells : col + 1)];
       final north = chunk.vertices[(row == 0 ? 0 : row - 1) * side + col];
-      final south = chunk.vertices[(row == cells ? cells : row + 1) * side + col];
+      final south =
+          chunk.vertices[(row == cells ? cells : row + 1) * side + col];
       final dx = right.x - left.x;
       final dz = north.z - south.z;
       final slopeX = dx == 0 ? 0.0 : (right.y - left.y) / dx;
@@ -424,11 +432,13 @@ TexturedMeshPrototype _terrainMesh(Arena3DTerrainChunk chunk) {
       const ny = 1.0;
       final nz = -slopeZ;
       final length = math.sqrt(nx * nx + ny * ny + nz * nz);
-      vertices.add(MeshVertex(
-        position: Vector3(current.x, current.y, current.z),
-        uv: Offset(col / cells, row / cells),
-        normal: Vector3(nx / length, ny / length, nz / length),
-      ));
+      vertices.add(
+        MeshVertex(
+          position: Vector3(current.x, current.y, current.z),
+          uv: Offset(col / cells, row / cells),
+          normal: Vector3(nx / length, ny / length, nz / length),
+        ),
+      );
     }
   }
   return TexturedMeshPrototype(
@@ -450,19 +460,19 @@ TexturedMeshPrototype _featureMesh(Arena3DMeshData mesh) {
     repeatU: 2,
     repeatV: 2,
   );
-  final vertices = mesh.vertices.map((vertex) => MeshVertex(
-    position: Vector3(
-      vertex.position.x,
-      vertex.position.y,
-      vertex.position.z,
-    ),
-    uv: Offset(vertex.u, vertex.v),
-    normal: Vector3(
-      vertex.normal.x,
-      vertex.normal.y,
-      vertex.normal.z,
-    ),
-  )).toList(growable: false);
+  final vertices = mesh.vertices
+      .map(
+        (vertex) => MeshVertex(
+          position: Vector3(
+            vertex.position.x,
+            vertex.position.y,
+            vertex.position.z,
+          ),
+          uv: Offset(vertex.u, vertex.v),
+          normal: Vector3(vertex.normal.x, vertex.normal.y, vertex.normal.z),
+        ),
+      )
+      .toList(growable: false);
   final isWater = mesh.name == 'water';
   final isCrystal = mesh.name == 'crystals';
   return TexturedMeshPrototype(

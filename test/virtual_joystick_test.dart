@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:archer_fm/game/controls/virtual_joystick.dart';
 
 void main() {
-  testWidgets('sends normalized movement and zero when released', (tester) async {
+  testWidgets('sends normalized movement and zero when released', (
+    tester,
+  ) async {
     final sent = <Offset>[];
     await tester.pumpWidget(
       Directionality(
@@ -85,7 +87,6 @@ void main() {
     await gesture.cancel();
   });
 
-
   testWidgets('exposes accessible directional movement and stop actions', (
     tester,
   ) async {
@@ -93,20 +94,20 @@ void main() {
     final semantics = tester.ensureSemantics();
     try {
       await tester.pumpWidget(
-      Directionality(
-        textDirection: TextDirection.rtl,
-        child: VirtualJoystick(
-          onMove: (direction) {
-            sent.add(direction);
-            return true;
-          },
+        Directionality(
+          textDirection: TextDirection.rtl,
+          child: VirtualJoystick(
+            onMove: (direction) {
+              sent.add(direction);
+              return true;
+            },
+          ),
         ),
-      ),
-    );
+      );
 
-    final data = tester
-        .getSemantics(find.byType(VirtualJoystick))
-        .getSemanticsData();
+      final data = tester
+          .getSemantics(find.byType(VirtualJoystick))
+          .getSemanticsData();
       expect(data.customSemanticsActionIds, hasLength(5));
       expect(sent, isEmpty);
     } finally {
@@ -114,34 +115,34 @@ void main() {
     }
   });
 
-  testWidgets('movement sensitivity scales the input vector before normalization', (
-    tester,
-  ) async {
-    final sent = <Offset>[];
-    await tester.pumpWidget(
-      Directionality(
-        textDirection: TextDirection.ltr,
-        child: Center(
-          child: VirtualJoystick(
-            sensitivity: 0.5,
-            onMove: (direction) {
-              sent.add(direction);
-              return true;
-            },
+  testWidgets(
+    'movement sensitivity scales the input vector before normalization',
+    (tester) async {
+      final sent = <Offset>[];
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: VirtualJoystick(
+              sensitivity: 0.5,
+              onMove: (direction) {
+                sent.add(direction);
+                return true;
+              },
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    final center = tester.getCenter(find.byType(VirtualJoystick));
-    final gesture = await tester.startGesture(center);
-    await gesture.moveTo(center + const Offset(50, 0));
-    await tester.pump(const Duration(milliseconds: 80));
+      final center = tester.getCenter(find.byType(VirtualJoystick));
+      final gesture = await tester.startGesture(center);
+      await gesture.moveTo(center + const Offset(50, 0));
+      await tester.pump(const Duration(milliseconds: 80));
 
-    expect(sent, isNotEmpty);
-    expect(sent.last.dx, closeTo(0.4167, 0.02));
-    expect(sent.last.dy, closeTo(0, 0.02));
-    await gesture.up();
-  });
-
+      expect(sent, isNotEmpty);
+      expect(sent.last.dx, closeTo(0.4167, 0.02));
+      expect(sent.last.dy, closeTo(0, 0.02));
+      await gesture.up();
+    },
+  );
 }

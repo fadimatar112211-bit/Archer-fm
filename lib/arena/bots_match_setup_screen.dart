@@ -81,133 +81,241 @@ class _BotsMatchSetupScreenState extends State<BotsMatchSetupScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        appBar: AppBar(backgroundColor: const Color(0xFF172720), foregroundColor: Colors.white, centerTitle: true, title: const Text('تجهيز المباراة')),
-        body: DecoratedBox(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF203A30), Color(0xFF101A18)])), child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), gradient: const LinearGradient(colors: [Color(0xFF344A35), Color(0xFF192923)]), border: Border.all(color: const Color(0xFFFFD477).withValues(alpha: .35))), child: const Row(children: [Icon(Icons.castle, color: Color(0xFFFFD477), size: 38), SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('جهّز فريقك', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900)), Text('اختر بطلك والمدة وتوزيع جيشك قبل دخول الساحة.', style: TextStyle(color: Colors.white70, fontSize: 12))]))])),
-              const SizedBox(height: 14),
-              Container(
-                padding: const EdgeInsets.all(13),
-                decoration: BoxDecoration(color: Colors.black26, borderRadius: BorderRadius.circular(17), border: Border.all(color: Colors.white12)),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('ساحة المعركة · أربع بيئات', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15)),
-                  const SizedBox(height: 9),
-                  Wrap(spacing: 7, runSpacing: 7, children: [
-                    for (final biome in ArenaBiome.values)
-                      Chip(
-                        avatar: CircleAvatar(backgroundColor: Color(biome.ground.$1), radius: 9),
-                        label: Text(biome.nameAr, style: const TextStyle(color: Colors.white)),
-                        backgroundColor: const Color(0xFF24362E),
-                        side: BorderSide(color: Color(biome.ground.$2).withValues(alpha: .5)),
+        appBar: AppBar(
+          backgroundColor: const Color(0xFF172720),
+          foregroundColor: Colors.white,
+          centerTitle: true,
+          title: const Text('تجهيز المباراة'),
+        ),
+        body: DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFF203A30), Color(0xFF101A18)],
+            ),
+          ),
+          child: SafeArea(
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF344A35), Color(0xFF192923)],
+                    ),
+                    border: Border.all(
+                      color: const Color(0xFFFFD477).withValues(alpha: .35),
+                    ),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.castle, color: Color(0xFFFFD477), size: 38),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'جهّز فريقك',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                            Text(
+                              'اختر بطلك والمدة وتوزيع جيشك قبل دخول الساحة.',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                  ]),
-                  const Text('الخريطة تجمع الغابة والصحراء والثلج والمنطقة البركانية ضمن ساحة واحدة.', style: TextStyle(color: Colors.white60, fontSize: 11)),
-                ]),
-              ),
-              const SizedBox(height: 15),
-              const Text('اختر بطلك',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  for (final hero in heroCatalog)
-                    ChoiceChip(
-                      key: ValueKey('bots-hero-${hero.id}'),
-                      selected: _heroId == hero.id,
-                      selectedColor: hero.theme.accentSoft,
-                      avatar: CircleAvatar(backgroundColor: hero.theme.accent),
-                      label: Text('${hero.nameAr} · ${hero.roleAr}'),
-                      onSelected: (_) => setState(() => _heroId = hero.id),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              // Plan: the pre-match screen shows all four heroes and names.
-              Text('اللاعبون في المباراة',
-                  style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 6),
-              Wrap(
-                key: const ValueKey('bots-players'),
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  for (final (i, hero) in [
-                    heroCatalog.firstWhere((h) => h.id == _heroId),
-                    ...heroCatalog.where((h) => h.id != _heroId),
-                  ].indexed)
-                    Chip(
-                      avatar: CircleAvatar(backgroundColor: hero.theme.accent),
-                      label: Text(
-                          '${i == 0 ? 'أنت' : 'بوت ${i + 1}'} · ${hero.nameAr}'),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              const Text('مدة المباراة',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 10,
-                children: [
-                  for (final m in ArenaMatch.allowedDurationsMinutes)
-                    ChoiceChip(
-                      key: ValueKey('bots-duration-$m'),
-                      selected: _minutes == m,
-                      label: Text('$m دقيقة'),
-                      onSelected: (_) => setState(() => _minutes = m),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              Text(
-                  'الجيش المجاني ($_armyTotal / ${ArenaBalance.startingArmySize})',
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w700)),
-              for (final type in MonsterType.values)
-                Row(
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.all(13),
+                  decoration: BoxDecoration(
+                    color: Colors.black26,
+                    borderRadius: BorderRadius.circular(17),
+                    border: Border.all(color: Colors.white12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'ساحة المعركة · أربع بيئات',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 15,
+                        ),
+                      ),
+                      const SizedBox(height: 9),
+                      Wrap(
+                        spacing: 7,
+                        runSpacing: 7,
+                        children: [
+                          for (final biome in ArenaBiome.values)
+                            Chip(
+                              avatar: CircleAvatar(
+                                backgroundColor: Color(biome.ground.$1),
+                                radius: 9,
+                              ),
+                              label: Text(
+                                biome.nameAr,
+                                style: const TextStyle(color: Colors.white),
+                              ),
+                              backgroundColor: const Color(0xFF24362E),
+                              side: BorderSide(
+                                color: Color(biome.ground.$2)
+                                    .withValues(alpha: .5),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const Text(
+                        'الخريطة تجمع الغابة والصحراء والثلج والمنطقة البركانية ضمن ساحة واحدة.',
+                        style: TextStyle(color: Colors.white60, fontSize: 11),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 15),
+                const Text(
+                  'اختر بطلك',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
                   children: [
-                    Expanded(child: Text(ArenaScreen.monsterNamesAr[type]!)),
-                    IconButton(
-                      key: ValueKey('army-minus-${type.name}'),
-                      onPressed: () => _changeArmy(type, -1),
-                      icon: const Icon(Icons.remove_circle_outline),
-                    ),
-                    SizedBox(
-                      width: 28,
-                      child: Text('${_army[type] ?? 0}',
-                          key: ValueKey('army-count-${type.name}'),
-                          textAlign: TextAlign.center),
-                    ),
-                    IconButton(
-                      key: ValueKey('army-plus-${type.name}'),
-                      onPressed: () => _changeArmy(type, 1),
-                      icon: const Icon(Icons.add_circle_outline),
-                    ),
+                    for (final hero in heroCatalog)
+                      ChoiceChip(
+                        key: ValueKey('bots-hero-${hero.id}'),
+                        selected: _heroId == hero.id,
+                        selectedColor: hero.theme.accentSoft,
+                        avatar: CircleAvatar(
+                          backgroundColor: hero.theme.accent,
+                        ),
+                        label: Text('${hero.nameAr} · ${hero.roleAr}'),
+                        onSelected: (_) => setState(() => _heroId = hero.id),
+                      ),
                   ],
                 ),
-              const SizedBox(height: 12),
-              const Text(
-                'الفوز: آخر لاعب يملك بلورات، أو صاحب أعلى نقاط عند انتهاء الوقت '
-                '(وعند التعادل الأكثر بلورات).',
-                style: TextStyle(color: Colors.white70, fontSize: 12),
-              ),
-              const SizedBox(height: 20),
-              FilledButton.icon(
-                key: const ValueKey('bots-start'),
-                style: FilledButton.styleFrom(backgroundColor: const Color(0xFFFFD477), foregroundColor: const Color(0xFF241A08), padding: const EdgeInsets.symmetric(vertical: 15), textStyle: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
-                onPressed:
-                    _armyTotal == ArenaBalance.startingArmySize ? _start : null,
-                icon: const Icon(Icons.play_arrow),
-                label: const Text('ابدأ المباراة'),
-              ),
-            ],
+                const SizedBox(height: 12),
+                // Plan: the pre-match screen shows all four heroes and names.
+                Text(
+                  'اللاعبون في المباراة',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  key: const ValueKey('bots-players'),
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    for (final (i, hero) in [
+                      heroCatalog.firstWhere((h) => h.id == _heroId),
+                      ...heroCatalog.where((h) => h.id != _heroId),
+                    ].indexed)
+                      Chip(
+                        avatar: CircleAvatar(
+                          backgroundColor: hero.theme.accent,
+                        ),
+                        label: Text(
+                          '${i == 0 ? 'أنت' : 'بوت ${i + 1}'} · ${hero.nameAr}',
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                const Text(
+                  'مدة المباراة',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 10,
+                  children: [
+                    for (final m in ArenaMatch.allowedDurationsMinutes)
+                      ChoiceChip(
+                        key: ValueKey('bots-duration-$m'),
+                        selected: _minutes == m,
+                        label: Text('$m دقيقة'),
+                        onSelected: (_) => setState(() => _minutes = m),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  'الجيش المجاني ($_armyTotal / ${ArenaBalance.startingArmySize})',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                for (final type in MonsterType.values)
+                  Row(
+                    children: [
+                      Expanded(child: Text(ArenaScreen.monsterNamesAr[type]!)),
+                      IconButton(
+                        key: ValueKey('army-minus-${type.name}'),
+                        onPressed: () => _changeArmy(type, -1),
+                        icon: const Icon(Icons.remove_circle_outline),
+                      ),
+                      SizedBox(
+                        width: 28,
+                        child: Text(
+                          '${_army[type] ?? 0}',
+                          key: ValueKey('army-count-${type.name}'),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                      IconButton(
+                        key: ValueKey('army-plus-${type.name}'),
+                        onPressed: () => _changeArmy(type, 1),
+                        icon: const Icon(Icons.add_circle_outline),
+                      ),
+                    ],
+                  ),
+                const SizedBox(height: 12),
+                const Text(
+                  'الفوز: آخر لاعب يملك بلورات، أو صاحب أعلى نقاط عند انتهاء الوقت '
+                  '(وعند التعادل الأكثر بلورات).',
+                  style: TextStyle(color: Colors.white70, fontSize: 12),
+                ),
+                const SizedBox(height: 20),
+                FilledButton.icon(
+                  key: const ValueKey('bots-start'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFFFFD477),
+                    foregroundColor: const Color(0xFF241A08),
+                    padding: const EdgeInsets.symmetric(vertical: 15),
+                    textStyle: const TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 16,
+                    ),
+                  ),
+                  onPressed: _armyTotal == ArenaBalance.startingArmySize
+                      ? _start
+                      : null,
+                  icon: const Icon(Icons.play_arrow),
+                  label: const Text('ابدأ المباراة'),
+                ),
+              ],
+            ),
           ),
         ),
       ),
-    ));
+    );
   }
 }

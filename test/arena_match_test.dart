@@ -44,9 +44,17 @@ void main() {
   test('monster navigation adapter follows the map orientation', () {
     final grid = match.navigationGrid;
     final player = map.players.first;
-    expect(grid.worldToCell(player.spawnX, player.spawnY).x, inInclusiveRange(0, 95));
-    expect(grid.worldToCell(player.spawnX, player.spawnY).y, inInclusiveRange(0, 95));
-    final center = grid.cellCenter(grid.worldToCell(player.spawnX, player.spawnY));
+    expect(
+      grid.worldToCell(player.spawnX, player.spawnY).x,
+      inInclusiveRange(0, 95),
+    );
+    expect(
+      grid.worldToCell(player.spawnX, player.spawnY).y,
+      inInclusiveRange(0, 95),
+    );
+    final center = grid.cellCenter(
+      grid.worldToCell(player.spawnX, player.spawnY),
+    );
     expect(center.$1, closeTo(player.spawnX, 0.5));
     expect(center.$2, closeTo(player.spawnY, 0.5));
     final spawnCell = grid.worldToCell(player.spawnX, player.spawnY);
@@ -105,8 +113,9 @@ void main() {
         .where((camp) => camp.camp.type == ArenaCampType.goblin)
         .fold<int>(0, (sum, camp) => sum + camp.aliveCount);
     expect(spawned, 24);
-    final campUnits = match.liveMonsters
-        .where((u) => !match.playerArmies.containsKey(u.ownerId));
+    final campUnits = match.liveMonsters.where(
+      (u) => !match.playerArmies.containsKey(u.ownerId),
+    );
     expect(campUnits.length, 24);
     for (final unit in campUnits) {
       expect(unit.type, MonsterType.blindStalker);
@@ -125,7 +134,8 @@ void main() {
 
   test('camp mapping preserves authored monster stats', () {
     final goblinCamp = match.camps.firstWhere(
-        (camp) => camp.camp.type == ArenaCampType.goblin);
+      (camp) => camp.camp.type == ArenaCampType.goblin,
+    );
     for (var i = 0; i < 30; i++) match.update(const Duration(seconds: 1));
     for (final unit in goblinCamp.army.units) {
       expect(unit.stats.maxHealth, 150);
@@ -137,7 +147,8 @@ void main() {
   test('camp respawn occurs after a camp is wiped', () {
     for (var i = 0; i < 30; i++) match.update(const Duration(seconds: 1));
     final state = match.camps.firstWhere(
-        (camp) => camp.camp.type == ArenaCampType.goblin);
+      (camp) => camp.camp.type == ArenaCampType.goblin,
+    );
     for (final unit in state.army.units.toList()) {
       unit.applyDamage(unit.health);
     }
@@ -154,8 +165,12 @@ void main() {
     crystal.applyDamage(crystal.maxHealth);
     match.update(const Duration(milliseconds: 100));
     expect(crystal.destroyed, isTrue);
-    expect(match.aliveCrystalsCount(crystal.ownerId),
-        lessThan(match.crystals.where((c) => c.ownerId == crystal.ownerId).length));
+    expect(
+      match.aliveCrystalsCount(crystal.ownerId),
+      lessThan(
+        match.crystals.where((c) => c.ownerId == crystal.ownerId).length,
+      ),
+    );
     for (final cell in map.footprintCells(crystal.footprint)) {
       expect(map.walkableCell(cell), isTrue);
     }
@@ -169,15 +184,18 @@ void main() {
       match.update(const Duration(milliseconds: 100));
     }
     expect(map.walkableAt(hero.x, hero.y), isTrue);
-    expect(hero.path.isNotEmpty || (hero.x - 0).abs() + (hero.y - 0).abs() < 2,
-        isTrue);
+    expect(
+      hero.path.isNotEmpty || (hero.x - 0).abs() + (hero.y - 0).abs() < 2,
+      isTrue,
+    );
   });
 
   test('hero attack damages the nearest monster or enemy crystal', () {
     for (var i = 0; i < 30; i++) match.update(const Duration(seconds: 1));
     final hero = match.localHero;
     final camp = match.camps.firstWhere(
-        (c) => c.camp.type == ArenaCampType.goblin);
+      (c) => c.camp.type == ArenaCampType.goblin,
+    );
     final unit = camp.army.units.first;
     hero.x = unit.positionX;
     hero.y = unit.positionY + 1;
@@ -194,22 +212,26 @@ void main() {
     expect(match.damagePopups.contains(firstPopup), isFalse);
   });
 
-  test('fifth combo hit creates highlighted damage popups for its area targets', () {
-    for (var i = 0; i < 30; i++) {
-      match.update(const Duration(seconds: 1));
-    }
-    final hero = match.localHero;
-    final camp = match.camps.firstWhere(
-        (c) => c.camp.type == ArenaCampType.goblin);
-    final unit = camp.army.units.first;
-    hero
-      ..x = unit.positionX
-      ..y = unit.positionY;
-    match.damagePopups.clear();
-    expect(match.attackWithHero(hero, step: 4), isTrue);
-    expect(match.damagePopups, isNotEmpty);
-    expect(match.damagePopups.every((popup) => popup.finisher), isTrue);
-  });
+  test(
+    'fifth combo hit creates highlighted damage popups for its area targets',
+    () {
+      for (var i = 0; i < 30; i++) {
+        match.update(const Duration(seconds: 1));
+      }
+      final hero = match.localHero;
+      final camp = match.camps.firstWhere(
+        (c) => c.camp.type == ArenaCampType.goblin,
+      );
+      final unit = camp.army.units.first;
+      hero
+        ..x = unit.positionX
+        ..y = unit.positionY;
+      match.damagePopups.clear();
+      expect(match.attackWithHero(hero, step: 4), isTrue);
+      expect(match.damagePopups, isNotEmpty);
+      expect(match.damagePopups.every((popup) => popup.finisher), isTrue);
+    },
+  );
 
   test('camp monsters damage a nearby hero', () {
     // Remove player armies so only the camp can reach the hero.
@@ -221,7 +243,8 @@ void main() {
     for (var i = 0; i < 30; i++) match.update(const Duration(seconds: 1));
     final hero = match.localHero;
     final camp = match.camps.firstWhere(
-        (c) => c.camp.type == ArenaCampType.goblin);
+      (c) => c.camp.type == ArenaCampType.goblin,
+    );
     final unit = camp.army.units.first;
     hero.x = unit.positionX;
     hero.y = unit.positionY + 1;
@@ -244,43 +267,56 @@ void main() {
     expect(path, isNull);
   });
 
-  test('four ultimates unlock at levels 1, 10, 20 and 30 independently of combo', () {
-    final hero = match.localHero;
-    hero.comboStep = 3;
+  test(
+    'four ultimates unlock at levels 1, 10, 20 and 30 independently of combo',
+    () {
+      final hero = match.localHero;
+      hero.comboStep = 3;
 
-    for (var slot = 1; slot <= 4; slot++) {
-      final unlockLevel = ArenaMatch.ultUnlockLevels[slot - 1];
-      if (unlockLevel > 1) {
-        hero.level = unlockLevel - 1;
+      for (var slot = 1; slot <= 4; slot++) {
+        final unlockLevel = ArenaMatch.ultUnlockLevels[slot - 1];
+        if (unlockLevel > 1) {
+          hero.level = unlockLevel - 1;
+          expect(
+            match.canUseUltimate(hero, slot),
+            isFalse,
+            reason:
+                'ultimate $slot must remain locked before level $unlockLevel',
+          );
+        }
+        hero
+          ..level = unlockLevel
+          ..energy = 1000;
         expect(
           match.canUseUltimate(hero, slot),
-          isFalse,
-          reason: 'ultimate $slot must remain locked before level $unlockLevel',
+          isTrue,
+          reason: 'ultimate $slot should unlock at level $unlockLevel',
+        );
+        expect(match.ultimateWithHero(hero, slot), isTrue);
+        expect(hero.ultCooldowns[slot - 1], greaterThan(0));
+        expect(
+          hero.comboStep,
+          3,
+          reason:
+              'ultimate abilities must not advance or reset the 5-hit combo',
         );
       }
-      hero
-        ..level = unlockLevel
-        ..energy = 1000;
-      expect(
-        match.canUseUltimate(hero, slot),
-        isTrue,
-        reason: 'ultimate $slot should unlock at level $unlockLevel',
-      );
-      expect(match.ultimateWithHero(hero, slot), isTrue);
-      expect(hero.ultCooldowns[slot - 1], greaterThan(0));
-      expect(hero.comboStep, 3,
-          reason: 'ultimate abilities must not advance or reset the 5-hit combo');
-    }
-  });
+    },
+  );
 
-  test('every hero has four named ultimates and the same unlock milestones', () {
-    expect(ArenaMatch.abilityNamesAr.keys,
-        containsAll(['ranger', 'flame', 'shadow', 'storm']));
-    for (final names in ArenaMatch.abilityNamesAr.values) {
-      expect(names, hasLength(4));
-      expect(names.every((name) => name.isNotEmpty), isTrue);
-    }
-    expect(ArenaMatch.ultUnlockLevels, [1, 10, 20, 30]);
-    expect(ArenaMatch.maxLevel, 40);
-  });
+  test(
+    'every hero has four named ultimates and the same unlock milestones',
+    () {
+      expect(
+        ArenaMatch.abilityNamesAr.keys,
+        containsAll(['ranger', 'flame', 'shadow', 'storm']),
+      );
+      for (final names in ArenaMatch.abilityNamesAr.values) {
+        expect(names, hasLength(4));
+        expect(names.every((name) => name.isNotEmpty), isTrue);
+      }
+      expect(ArenaMatch.ultUnlockLevels, [1, 10, 20, 30]);
+      expect(ArenaMatch.maxLevel, 40);
+    },
+  );
 }

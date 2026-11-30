@@ -36,7 +36,10 @@ class _FakeSession implements GameServerSession {
   @override
   GameServerPlayer? join() {
     if (_players.length >= 4) return null;
-    final player = _FakePlayer('p${_players.length + 1}', 'token-${_players.length + 1}');
+    final player = _FakePlayer(
+      'p${_players.length + 1}',
+      'token-${_players.length + 1}',
+    );
     _players.add(player);
     return player;
   }
@@ -75,10 +78,10 @@ class _FakeSession implements GameServerSession {
 
   @override
   Map<String, Object?> snapshot() => {
-        'type': 'state',
-        'phase': 'lobby',
-        'players': [for (final player in _players) player.id],
-      };
+    'type': 'state',
+    'phase': 'lobby',
+    'players': [for (final player in _players) player.id],
+  };
 }
 
 class _FakeScopedSession extends _FakeSession
@@ -87,13 +90,15 @@ class _FakeScopedSession extends _FakeSession
 
   @override
   Map<String, Object?> snapshotFor(GameServerPlayer player) => {
-        'type': 'state',
-        'recipient': player.id,
-      };
+    'type': 'state',
+    'recipient': player.id,
+  };
 }
 
 class _FakeAccountSession extends _FakeSession
-    implements AccountBoundGameServerSession, AccountProvisioningGameServerSession {
+    implements
+        AccountBoundGameServerSession,
+        AccountProvisioningGameServerSession {
   _FakeAccountSession(super.code);
 
   final Map<String, String> _accounts = {};
@@ -109,10 +114,10 @@ class _FakeAccountSession extends _FakeSession
   }
 
   @override
-  bool ownsResumeToken(String resumeToken, String accountId) =>
-      _players.any((player) =>
-          player.resumeToken == resumeToken &&
-          _accounts[player.id] == accountId);
+  bool ownsResumeToken(String resumeToken, String accountId) => _players.any(
+    (player) =>
+        player.resumeToken == resumeToken && _accounts[player.id] == accountId,
+  );
 
   @override
   Future<void> prepareAccount(GameServerPlayer player, String accountId) async {
@@ -131,26 +136,20 @@ class _FakeFactory {
   bool failProvisioning = false;
 
   GameServerSession create(String code, Map<String, dynamic> message) =>
-      sessions.putIfAbsent(
-        code,
-        () {
-          if (accountBound) {
-            final session = _FakeAccountSession(code)
-              ..failProvisioning = failProvisioning;
-            return session;
-          }
-          return scopedSnapshots
-              ? _FakeScopedSession(code)
-              : _FakeSession(code);
-        },
-      );
+      sessions.putIfAbsent(code, () {
+        if (accountBound) {
+          final session = _FakeAccountSession(code)
+            ..failProvisioning = failProvisioning;
+          return session;
+        }
+        return scopedSnapshots ? _FakeScopedSession(code) : _FakeSession(code);
+      });
 }
 
 Future<Map<String, dynamic>> _nextType(
   Stream<Map<String, dynamic>> messages,
   String type,
-) =>
-    messages.firstWhere((message) => message['type'] == type);
+) => messages.firstWhere((message) => message['type'] == type);
 
 Stream<Map<String, dynamic>> _messages(WebSocket socket) =>
     socket.map((raw) => jsonDecode(raw as String) as Map<String, dynamic>);
@@ -204,74 +203,73 @@ void main() {
     await socket.close();
   });
 
-  test('sends recipient-specific snapshots at handshake and during broadcasts', () async {
-    factory.scopedSnapshots = true;
-    final first = await WebSocket.connect(host.uri.toString());
-    final firstMessages = _messages(first).asBroadcastStream();
-    final firstWelcomeFuture = _nextType(firstMessages, 'welcome');
-    final firstInitialStateFuture = _nextType(firstMessages, 'state');
-    first.add(jsonEncode({'type': 'create'}));
-    final firstWelcome = await firstWelcomeFuture;
-    final firstInitialState = await firstInitialStateFuture;
-    expect(firstWelcome['id'], 'p1');
-    expect(firstInitialState['recipient'], 'p1');
+  test(
+    'sends recipient-specific snapshots at handshake and during broadcasts',
+    () async {
+      factory.scopedSnapshots = true;
+      final first = await WebSocket.connect(host.uri.toString());
+      final firstMessages = _messages(first).asBroadcastStream();
+      final firstWelcomeFuture = _nextType(firstMessages, 'welcome');
+      final firstInitialStateFuture = _nextType(firstMessages, 'state');
+      first.add(jsonEncode({'type': 'create'}));
+      final firstWelcome = await firstWelcomeFuture;
+      final firstInitialState = await firstInitialStateFuture;
+      expect(firstWelcome['id'], 'p1');
+      expect(firstInitialState['recipient'], 'p1');
 
-    final second = await WebSocket.connect(host.uri.toString());
-    final secondMessages = _messages(second).asBroadcastStream();
-    final secondWelcomeFuture = _nextType(secondMessages, 'welcome');
-    final secondInitialStateFuture = _nextType(secondMessages, 'state');
-    second.add(jsonEncode({
-      'type': 'join',
-      'code': firstWelcome['code'],
-    }));
-    final secondWelcome = await secondWelcomeFuture;
-    final secondInitialState = await secondInitialStateFuture;
-    expect(secondWelcome['id'], 'p2');
-    expect(secondInitialState['recipient'], 'p2');
+      final second = await WebSocket.connect(host.uri.toString());
+      final secondMessages = _messages(second).asBroadcastStream();
+      final secondWelcomeFuture = _nextType(secondMessages, 'welcome');
+      final secondInitialStateFuture = _nextType(secondMessages, 'state');
+      second.add(jsonEncode({'type': 'join', 'code': firstWelcome['code']}));
+      final secondWelcome = await secondWelcomeFuture;
+      final secondInitialState = await secondInitialStateFuture;
+      expect(secondWelcome['id'], 'p2');
+      expect(secondInitialState['recipient'], 'p2');
 
-    final firstBroadcastFuture = _nextType(firstMessages, 'state');
-    final secondBroadcastFuture = _nextType(secondMessages, 'state');
-    final states = await Future.wait([
-      firstBroadcastFuture,
-      secondBroadcastFuture,
-    ]);
-    expect(states[0]['recipient'], 'p1');
-    expect(states[1]['recipient'], 'p2');
+      final firstBroadcastFuture = _nextType(firstMessages, 'state');
+      final secondBroadcastFuture = _nextType(secondMessages, 'state');
+      final states = await Future.wait([
+        firstBroadcastFuture,
+        secondBroadcastFuture,
+      ]);
+      expect(states[0]['recipient'], 'p1');
+      expect(states[1]['recipient'], 'p2');
 
-    await first.close();
-    await second.close();
-  });
+      await first.close();
+      await second.close();
+    },
+  );
 
-  test('resumes the same player and returns the last accepted sequence', () async {
-    final first = await WebSocket.connect(host.uri.toString());
-    final firstMessages = _messages(first).asBroadcastStream();
-    final welcomeFuture = _nextType(firstMessages, 'welcome');
-    first.add(jsonEncode({'type': 'create'}));
-    final welcome = await welcomeFuture;
-    final code = welcome['code'] as String;
-    final token = welcome['token'] as String;
+  test(
+    'resumes the same player and returns the last accepted sequence',
+    () async {
+      final first = await WebSocket.connect(host.uri.toString());
+      final firstMessages = _messages(first).asBroadcastStream();
+      final welcomeFuture = _nextType(firstMessages, 'welcome');
+      first.add(jsonEncode({'type': 'create'}));
+      final welcome = await welcomeFuture;
+      final code = welcome['code'] as String;
+      final token = welcome['token'] as String;
 
-    first.add(jsonEncode({'type': 'select', 'seq': 7}));
-    await _nextType(firstMessages, 'ack');
-    await first.close();
-    await Future<void>.delayed(const Duration(milliseconds: 20));
+      first.add(jsonEncode({'type': 'select', 'seq': 7}));
+      await _nextType(firstMessages, 'ack');
+      await first.close();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
 
-    final resumed = await WebSocket.connect(host.uri.toString());
-    final resumedMessages = _messages(resumed).asBroadcastStream();
-    final resumedWelcomeFuture = _nextType(resumedMessages, 'welcome');
-    resumed.add(jsonEncode({
-      'type': 'resume',
-      'code': code,
-      'token': token,
-    }));
+      final resumed = await WebSocket.connect(host.uri.toString());
+      final resumedMessages = _messages(resumed).asBroadcastStream();
+      final resumedWelcomeFuture = _nextType(resumedMessages, 'welcome');
+      resumed.add(jsonEncode({'type': 'resume', 'code': code, 'token': token}));
 
-    final resumedWelcome = await resumedWelcomeFuture;
-    expect(resumedWelcome['id'], welcome['id']);
-    expect(resumedWelcome['lastSeq'], 7);
-    expect(host.connectedPlayerCount, 1);
+      final resumedWelcome = await resumedWelcomeFuture;
+      expect(resumedWelcome['id'], welcome['id']);
+      expect(resumedWelcome['lastSeq'], 7);
+      expect(host.connectedPlayerCount, 1);
 
-    await resumed.close();
-  });
+      await resumed.close();
+    },
+  );
 
   test('rejects non-WebSocket HTTP requests', () async {
     final client = HttpClient();
@@ -296,13 +294,14 @@ void main() {
     final socket = await WebSocket.connect(accountHost.uri.toString());
     final messages = _messages(socket).asBroadcastStream();
     final welcomeFuture = _nextType(messages, 'welcome');
-    socket.add(jsonEncode({
-      'type': 'create',
-      'accessToken': 'valid-token',
-    }));
+    socket.add(jsonEncode({'type': 'create', 'accessToken': 'valid-token'}));
     final welcome = await welcomeFuture;
     expect(welcome['id'], 'p1');
-    expect((factory.sessions.values.single as _FakeAccountSession).provisioningComplete, isTrue);
+    expect(
+      (factory.sessions.values.single as _FakeAccountSession)
+          .provisioningComplete,
+      isTrue,
+    );
     await socket.close();
   });
 
@@ -327,76 +326,95 @@ void main() {
           ],
         };
       },
-      progressionPurchaseHandler: ({
-        required trustedAccountId,
-        required purchaseType,
-        required targetId,
-        required idempotencyKey,
-        required quotedCost,
-      }) async {
-        purchaseCalls++;
-        expect(quotedCost, 120);
-        purchasedAccount = trustedAccountId;
-        expect(purchaseType, 'weapon_unlock');
-        expect(targetId, 'ranger_longbow');
-        expect(idempotencyKey, 'retry-key-1');
-        return {
-          'currency_balance': 880,
-          'hero_revision': 2,
-          'monster_revision': 1,
-          'resulting_level': 0,
-          'already_applied': false,
-        };
-      },
+      progressionPurchaseHandler:
+          ({
+            required trustedAccountId,
+            required purchaseType,
+            required targetId,
+            required idempotencyKey,
+            required quotedCost,
+          }) async {
+            purchaseCalls++;
+            expect(quotedCost, 120);
+            purchasedAccount = trustedAccountId;
+            expect(purchaseType, 'weapon_unlock');
+            expect(targetId, 'ranger_longbow');
+            expect(idempotencyKey, 'retry-key-1');
+            return {
+              'currency_balance': 880,
+              'hero_revision': 2,
+              'monster_revision': 1,
+              'resulting_level': 0,
+              'already_applied': false,
+            };
+          },
     );
     await accountHost.start();
     addTearDown(accountHost.close);
     final client = HttpClient();
 
     final catalogRequest = await client.getUrl(
-      accountHost.uri.replace(scheme: 'http', path: '/v1/account/progression/catalog'),
+      accountHost.uri.replace(
+        scheme: 'http',
+        path: '/v1/account/progression/catalog',
+      ),
     );
-    catalogRequest.headers.set(HttpHeaders.authorizationHeader, 'Bearer valid-token');
+    catalogRequest.headers.set(
+      HttpHeaders.authorizationHeader,
+      'Bearer valid-token',
+    );
     final catalogResponse = await catalogRequest.close();
-    final catalog = jsonDecode(await catalogResponse.transform(utf8.decoder).join())
-        as Map<String, dynamic>;
+    final catalog = jsonDecode(
+      await catalogResponse.transform(utf8.decoder).join(),
+    ) as Map<String, dynamic>;
     expect(catalogResponse.statusCode, HttpStatus.ok);
     expect(catalog['type'], 'progression_catalog');
 
     final purchaseRequest = await client.postUrl(
-      accountHost.uri.replace(scheme: 'http', path: '/v1/account/progression/purchase'),
+      accountHost.uri.replace(
+        scheme: 'http',
+        path: '/v1/account/progression/purchase',
+      ),
     );
     purchaseRequest.headers
       ..set(HttpHeaders.authorizationHeader, 'Bearer valid-token')
       ..contentType = ContentType.json;
-    purchaseRequest.write(jsonEncode({
-      'purchaseType': 'weapon_unlock',
-      'targetId': 'ranger_longbow',
-      'idempotencyKey': 'retry-key-1',
-      'quotedCost': 120,
-    }));
+    purchaseRequest.write(
+      jsonEncode({
+        'purchaseType': 'weapon_unlock',
+        'targetId': 'ranger_longbow',
+        'idempotencyKey': 'retry-key-1',
+        'quotedCost': 120,
+      }),
+    );
     final purchaseResponse = await purchaseRequest.close();
-    final receipt = jsonDecode(await purchaseResponse.transform(utf8.decoder).join())
-        as Map<String, dynamic>;
+    final receipt = jsonDecode(
+      await purchaseResponse.transform(utf8.decoder).join(),
+    ) as Map<String, dynamic>;
     expect(purchaseResponse.statusCode, HttpStatus.ok);
     expect(receipt['currency_balance'], 880);
     expect(purchasedAccount, 'verified-account');
     expect(purchaseCalls, 1);
 
     final spoofRequest = await client.postUrl(
-      accountHost.uri.replace(scheme: 'http', path: '/v1/account/progression/purchase'),
+      accountHost.uri.replace(
+        scheme: 'http',
+        path: '/v1/account/progression/purchase',
+      ),
     );
     spoofRequest.headers
       ..set(HttpHeaders.authorizationHeader, 'Bearer valid-token')
       ..contentType = ContentType.json;
-    spoofRequest.write(jsonEncode({
-      'purchaseType': 'weapon_unlock',
-      'targetId': 'ranger_longbow',
-      'idempotencyKey': 'retry-key-2',
-      'userId': 'attacker-account',
-      'cost': 1,
-      'expectedHeroRevision': 0,
-    }));
+    spoofRequest.write(
+      jsonEncode({
+        'purchaseType': 'weapon_unlock',
+        'targetId': 'ranger_longbow',
+        'idempotencyKey': 'retry-key-2',
+        'userId': 'attacker-account',
+        'cost': 1,
+        'expectedHeroRevision': 0,
+      }),
+    );
     final spoofResponse = await spoofRequest.close();
     expect(spoofResponse.statusCode, HttpStatus.badRequest);
     expect(purchaseCalls, 1);
@@ -421,51 +439,54 @@ void main() {
     addTearDown(accountHost.close);
     final client = HttpClient();
     final request = await client.postUrl(
-      accountHost.uri.replace(scheme: 'http', path: '/v1/account/progression/purchase'),
+      accountHost.uri.replace(
+        scheme: 'http',
+        path: '/v1/account/progression/purchase',
+      ),
     );
     request.headers.contentType = ContentType.json;
-    request.write(jsonEncode({
-      'purchaseType': 'weapon_unlock',
-      'targetId': 'ranger_longbow',
-      'idempotencyKey': 'retry-key',
-    }));
+    request.write(
+      jsonEncode({
+        'purchaseType': 'weapon_unlock',
+        'targetId': 'ranger_longbow',
+        'idempotencyKey': 'retry-key',
+      }),
+    );
     final response = await request.close();
     expect(response.statusCode, HttpStatus.unauthorized);
     client.close(force: true);
   });
 
-  test('disconnects an authenticated socket when its token is revoked', () async {
-    factory.accountBound = true;
-    var tokenRevoked = false;
-    final accountHost = WebSocketGameHost(
-      sessionFactory: factory.create,
-      address: InternetAddress.loopbackIPv4,
-      port: 0,
-      authenticationRecheckInterval: const Duration(milliseconds: 20),
-      accessTokenVerifier: (token) async =>
-          token == 'valid-token' && !tokenRevoked
-              ? 'verified-account'
-              : null,
-    );
-    await accountHost.start();
-    addTearDown(accountHost.close);
+  test(
+    'disconnects an authenticated socket when its token is revoked',
+    () async {
+      factory.accountBound = true;
+      var tokenRevoked = false;
+      final accountHost = WebSocketGameHost(
+        sessionFactory: factory.create,
+        address: InternetAddress.loopbackIPv4,
+        port: 0,
+        authenticationRecheckInterval: const Duration(milliseconds: 20),
+        accessTokenVerifier: (token) async =>
+            token == 'valid-token' && !tokenRevoked ? 'verified-account' : null,
+      );
+      await accountHost.start();
+      addTearDown(accountHost.close);
 
-    final socket = await WebSocket.connect(accountHost.uri.toString());
-    final messages = _messages(socket).asBroadcastStream();
-    final welcomeFuture = _nextType(messages, 'welcome');
-    socket.add(jsonEncode({
-      'type': 'create',
-      'accessToken': 'valid-token',
-    }));
-    await welcomeFuture;
-    expect(accountHost.connectedPlayerCount, 1);
+      final socket = await WebSocket.connect(accountHost.uri.toString());
+      final messages = _messages(socket).asBroadcastStream();
+      final welcomeFuture = _nextType(messages, 'welcome');
+      socket.add(jsonEncode({'type': 'create', 'accessToken': 'valid-token'}));
+      await welcomeFuture;
+      expect(accountHost.connectedPlayerCount, 1);
 
-    tokenRevoked = true;
-    await socket.done.timeout(const Duration(seconds: 2));
-    await Future<void>.delayed(const Duration(milliseconds: 20));
-    expect(accountHost.connectedPlayerCount, 0);
-    expect((factory.sessions.values.single).handledCommands, 0);
-  });
+      tokenRevoked = true;
+      await socket.done.timeout(const Duration(seconds: 2));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(accountHost.connectedPlayerCount, 0);
+      expect((factory.sessions.values.single).handledCommands, 0);
+    },
+  );
 
   test('cloud restore failure rejects the handshake without welcome', () async {
     factory
@@ -483,14 +504,10 @@ void main() {
     final socket = await WebSocket.connect(accountHost.uri.toString());
     final messages = _messages(socket).asBroadcastStream();
     final errorFuture = _nextType(messages, 'error');
-    socket.add(jsonEncode({
-      'type': 'create',
-      'accessToken': 'valid-token',
-    }));
+    socket.add(jsonEncode({'type': 'create', 'accessToken': 'valid-token'}));
     final error = await errorFuture;
     expect(error['reason'], 'account_restore_failed');
     expect(accountHost.roomCount, 0);
     await socket.close();
   });
-
 }

@@ -27,7 +27,11 @@ void main() {
   test('match reward credits hero XP and category materials', () {
     final inv = Inventory(random: math.Random(1));
     final r = inv.grantMatchReward(
-        score: 300, won: false, heroId: 'flame', heroXpEarned: 60);
+      score: 300,
+      won: false,
+      heroId: 'flame',
+      heroXpEarned: 60,
+    );
     expect(r.heroXp, 60);
     expect(r.levelUp, isTrue, reason: 'level 2 needs 6 XP');
     expect(inv.heroLevel('flame'), greaterThan(1));
@@ -72,8 +76,11 @@ void main() {
 
   test('in a match the level is fixed; XP is only recorded', () async {
     final m = ArenaMatch(map: await ArenaMap.load(), localHeroLevel: 20);
-    expect(m.heroes.every((h) => h.level == 20), isTrue,
-        reason: 'bots match the local level');
+    expect(
+      m.heroes.every((h) => h.level == 20),
+      isTrue,
+      reason: 'bots match the local level',
+    );
     expect(m.canUseUltimate(m.localHero, 3), isTrue);
     expect(m.canUseUltimate(m.localHero, 4), isFalse);
     m.grantXp(m.localHero, 100000);
@@ -87,10 +94,12 @@ void main() {
       localMonsterLevels: {MonsterType.werewolf: 11},
       localCarryBonus: 150,
     );
-    final mine = m.playerArmies['P1']!.units
-        .firstWhere((u) => u.type == MonsterType.werewolf);
-    final theirs = m.playerArmies['P2']!.units
-        .firstWhere((u) => u.type == MonsterType.werewolf);
+    final mine = m.playerArmies['P1']!.units.firstWhere(
+      (u) => u.type == MonsterType.werewolf,
+    );
+    final theirs = m.playerArmies['P2']!.units.firstWhere(
+      (u) => u.type == MonsterType.werewolf,
+    );
     expect(mine.stats.maxHealth, closeTo(theirs.stats.maxHealth * 1.3, 1e-6));
     expect(m.capacityOf('P1'), m.capacityOf('P2') + 150);
   });
@@ -102,7 +111,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-        MaterialApp(home: MonsterRosterScreen(controller: c)));
+      MaterialApp(home: MonsterRosterScreen(controller: c)),
+    );
     await tester.pumpAndSettle();
     await c.mutate((i) {
       i.coins = 5000;
@@ -134,10 +144,11 @@ void main() {
     expect(owns('ranger_longbow'), isTrue);
     expect(owns('ranger_twinshot'), isFalse);
     final r = inv.grantMatchReward(
-        score: 0,
-        won: false,
-        heroId: 'ranger',
-        heroXpEarned: Inventory.xpForLevel(20));
+      score: 0,
+      won: false,
+      heroId: 'ranger',
+      heroXpEarned: Inventory.xpForLevel(20),
+    );
     expect(r.levelUp, isTrue);
     expect(owns('ranger_twinshot'), isTrue);
   });

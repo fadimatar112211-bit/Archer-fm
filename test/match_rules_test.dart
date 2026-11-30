@@ -2,19 +2,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:archer_fm/game/match/match_rules.dart';
 
 List<MatchParticipantSeed> fourPlayers() => const [
-      MatchParticipantSeed(playerId: 'p1'),
-      MatchParticipantSeed(playerId: 'p2'),
-      MatchParticipantSeed(playerId: 'p3'),
-      MatchParticipantSeed(playerId: 'p4'),
-    ];
+  MatchParticipantSeed(playerId: 'p1'),
+  MatchParticipantSeed(playerId: 'p2'),
+  MatchParticipantSeed(playerId: 'p3'),
+  MatchParticipantSeed(playerId: 'p4'),
+];
 
 void main() {
   group('MatchDuration', () {
     test('exposes only the five approved durations', () {
-      expect(
-        MatchDuration.choices.map((choice) => choice.minutes),
-        [10, 20, 30, 45, 60],
-      );
+      expect(MatchDuration.choices.map((choice) => choice.minutes), [
+        10,
+        20,
+        30,
+        45,
+        60,
+      ]);
       expect(MatchDuration.fromMinutes(30), MatchDuration.thirty);
       expect(() => MatchDuration.fromMinutes(15), throwsArgumentError);
     });
@@ -88,21 +91,24 @@ void main() {
       expect(match.remaining, Duration.zero);
     });
 
-    test('a complete tie stays a tie instead of inventing another tiebreaker', () {
-      final match = MatchRulesEngine(
-        duration: MatchDuration.ten,
-        participants: fourPlayers(),
-      )..start();
+    test(
+      'a complete tie stays a tie instead of inventing another tiebreaker',
+      () {
+        final match = MatchRulesEngine(
+          duration: MatchDuration.ten,
+          participants: fourPlayers(),
+        )..start();
 
-      match.addScore('p1', 100);
-      match.addScore('p2', 100);
-      match.setLivingCrystals('p1', 4);
-      match.setLivingCrystals('p2', 4);
+        match.addScore('p1', 100);
+        match.addScore('p2', 100);
+        match.setLivingCrystals('p1', 4);
+        match.setLivingCrystals('p2', 4);
 
-      match.advance(const Duration(minutes: 10));
-      expect(match.result?.winnerId, isNull);
-      expect(match.result?.tiedPlayerIds, containsAll(['p1', 'p2']));
-    });
+        match.advance(const Duration(minutes: 10));
+        expect(match.result?.winnerId, isNull);
+        expect(match.result?.tiedPlayerIds, containsAll(['p1', 'p2']));
+      },
+    );
 
     test('forfeiting during an active match counts as a loss', () {
       final match = MatchRulesEngine(
@@ -111,7 +117,10 @@ void main() {
       )..start();
 
       expect(match.forfeit('p2').accepted, isTrue);
-      expect(match.participants.firstWhere((p) => p.playerId == 'p2').hasForfeited, isTrue);
+      expect(
+        match.participants.firstWhere((p) => p.playerId == 'p2').hasForfeited,
+        isTrue,
+      );
       expect(match.addScore('p2', 20).accepted, isFalse);
     });
 

@@ -7,10 +7,7 @@ import 'supabase_rest_client.dart';
 /// Server-only purchase boundary. The authenticated account ID is supplied by
 /// the token-verifying HTTP gateway; all prices and revisions are read here.
 class ProgressionPurchaseService {
-  ProgressionPurchaseService({
-    required this.client,
-    required this.economy,
-  });
+  ProgressionPurchaseService({required this.client, required this.economy});
 
   final SupabaseRestClient client;
   final ProgressionEconomyConfiguration economy;
@@ -24,7 +21,8 @@ class ProgressionPurchaseService {
       table: 'monster_progress',
       trustedAccountId: trustedAccountId,
     );
-    if (heroRow == null || monsterRow == null ||
+    if (heroRow == null ||
+        monsterRow == null ||
         heroRow['data'] is! Map<String, dynamic> ||
         monsterRow['data'] is! Map) {
       throw const FormatException('account_progress_missing');
@@ -73,8 +71,12 @@ class ProgressionPurchaseService {
         'name': names[type.name],
         'level': level,
         'purchaseType': 'monster_upgrade',
-        'cost': level < 40 ? economy.monsterUpgradeCost(type.name, level + 1) : null,
-        'available': level < 40 && economy.monsterUpgradeCost(type.name, level + 1) != null,
+        'cost': level < 40
+            ? economy.monsterUpgradeCost(type.name, level + 1)
+            : null,
+        'available':
+            level < 40 &&
+            economy.monsterUpgradeCost(type.name, level + 1) != null,
       });
     }
     return {'weapons': weapons, 'monsters': monsters};
@@ -87,12 +89,18 @@ class ProgressionPurchaseService {
     required String idempotencyKey,
     required int quotedCost,
   }) async {
-    if (!const {'weapon_unlock', 'weapon_upgrade', 'monster_upgrade'}
-        .contains(purchaseType)) {
+    if (!const {
+      'weapon_unlock',
+      'weapon_upgrade',
+      'monster_upgrade',
+    }.contains(purchaseType)) {
       throw const FormatException('unsupported_purchase_type');
     }
-    if (targetId.isEmpty || targetId.length > 96 ||
-        idempotencyKey.isEmpty || idempotencyKey.length > 128 || quotedCost <= 0) {
+    if (targetId.isEmpty ||
+        targetId.length > 96 ||
+        idempotencyKey.isEmpty ||
+        idempotencyKey.length > 128 ||
+        quotedCost <= 0) {
       throw const FormatException('invalid_purchase_request');
     }
 
@@ -118,14 +126,16 @@ class ProgressionPurchaseService {
     // Resolve an existing ledger entry before calculating the next-level
     // quote. This also permits a lost-response retry after the final level 40
     // upgrade, where no further level price exists.
-    final existingPurchase = await client.loadProgressionPurchaseByIdempotencyKey(
-      trustedAccountId: trustedAccountId,
-      idempotencyKey: idempotencyKey,
-    );
+    final existingPurchase = await client
+        .loadProgressionPurchaseByIdempotencyKey(
+          trustedAccountId: trustedAccountId,
+          idempotencyKey: idempotencyKey,
+        );
 
     late final int cost;
     if (purchaseType == 'weapon_unlock') {
-      cost = economy.unlockCost(targetId) ??
+      cost =
+          economy.unlockCost(targetId) ??
           (throw const FormatException('unknown_weapon'));
     } else if (purchaseType == 'weapon_upgrade') {
       final progress = HeroProgress.fromJson(heroData);
@@ -139,7 +149,7 @@ class ProgressionPurchaseService {
       cost = existingPurchase != null
           ? 1
           : economy.weaponUpgradeCost(targetId, currentLevel + 1) ??
-              (throw const FormatException('weapon_max_level_or_unknown'));
+                (throw const FormatException('weapon_max_level_or_unknown'));
     } else {
       if (!const {'runner', 'tank', 'stalker', 'ranged'}.contains(targetId)) {
         throw const FormatException('unknown_monster');
@@ -149,21 +159,25 @@ class ProgressionPurchaseService {
         throw const FormatException('invalid_monster_progress');
       }
       final current = rawLevels[targetId];
-      if (current is! int || current < 1 || current > 40 ||
+      if (current is! int ||
+          current < 1 ||
+          current > 40 ||
           (current >= 40 && existingPurchase == null)) {
         throw const FormatException('monster_max_level_or_invalid');
       }
       cost = existingPurchase != null
           ? 1
           : economy.monsterUpgradeCost(targetId, current + 1) ??
-              (throw const FormatException('monster_upgrade_not_configured'));
+                (throw const FormatException('monster_upgrade_not_configured'));
     }
     var rpcCost = cost;
     if (existingPurchase != null) {
       final amount = existingPurchase['amount'];
       if (existingPurchase['reason'] != purchaseType ||
           existingPurchase['reference_id'] != targetId ||
-          amount is! num || amount >= 0 || amount != amount.toInt()) {
+          amount is! num ||
+          amount >= 0 ||
+          amount != amount.toInt()) {
         throw const FormatException('idempotency_conflict');
       }
       // The first request committed before its response was lost. Replay the

@@ -10,10 +10,10 @@ enum ChestType { wooden, silver, golden }
 
 extension ChestInfo on ChestType {
   String get nameAr => const {
-        ChestType.wooden: 'صندوق خشبي',
-        ChestType.silver: 'صندوق فضي',
-        ChestType.golden: 'صندوق ذهبي',
-      }[this]!;
+    ChestType.wooden: 'صندوق خشبي',
+    ChestType.silver: 'صندوق فضي',
+    ChestType.golden: 'صندوق ذهبي',
+  }[this]!;
 
   /// Provisional coin price.
   int get price => const [120, 400, 1200][index];
@@ -22,10 +22,10 @@ extension ChestInfo on ChestType {
 
   /// Relative weights for common..mythic.
   List<int> get rarityWeights => const [
-        [70, 24, 5, 1, 0],
-        [35, 40, 18, 6, 1],
-        [0, 35, 40, 20, 5],
-      ][index];
+    [70, 24, 5, 1, 0],
+    [35, 40, 18, 6, 1],
+    [0, 35, 40, 20, 5],
+  ][index];
 }
 
 enum InventoryResult {
@@ -78,13 +78,13 @@ class Inventory {
     Map<String, int>? heroXp,
     Map<String, int>? monsterLevels,
     this.carryLevel = 0,
-  })  : heroXp = heroXp ?? {},
-        monsterLevels = monsterLevels ?? {},
-        materials = materials ?? {},
-        items = items ?? [],
-        equipped = equipped ?? {},
-        _random = random ?? math.Random(),
-        _nextId = nextId;
+  }) : heroXp = heroXp ?? {},
+       monsterLevels = monsterLevels ?? {},
+       materials = materials ?? {},
+       items = items ?? [],
+       equipped = equipped ?? {},
+       _random = random ?? math.Random(),
+       _nextId = nextId;
 
   factory Inventory.starter({math.Random? random}) {
     final inv = Inventory(coins: 300, random: random);
@@ -247,19 +247,19 @@ class Inventory {
   int _nextId;
 
   Map<String, dynamic> toJson() => {
-        'schemaVersion': 1,
-        'heroXp': heroXp,
-        'monsterLevels': monsterLevels,
-        'carryLevel': carryLevel,
-        'coins': coins,
-        'nextId': _nextId,
-        'materials': {for (final e in materials.entries) e.key.name: e.value},
-        'items': [for (final i in items) i.toJson()],
-        'equipped': {
-          for (final e in equipped.entries)
-            e.key: {for (final s in e.value.entries) s.key.name: s.value},
-        },
-      };
+    'schemaVersion': 1,
+    'heroXp': heroXp,
+    'monsterLevels': monsterLevels,
+    'carryLevel': carryLevel,
+    'coins': coins,
+    'nextId': _nextId,
+    'materials': {for (final e in materials.entries) e.key.name: e.value},
+    'items': [for (final i in items) i.toJson()],
+    'equipped': {
+      for (final e in equipped.entries)
+        e.key: {for (final s in e.value.entries) s.key.name: s.value},
+    },
+  };
 
   int materialOf(UpgradeMaterial m) => materials[m] ?? 0;
 
@@ -279,15 +279,22 @@ class Inventory {
       equipped.values.any((slots) => slots.values.contains(uid));
 
   EquipmentItem _create(String templateId, Rarity rarity) => EquipmentItem(
-      uid: 'it${_nextId++}', templateId: templateId, rarity: rarity);
+    uid: 'it${_nextId++}',
+    templateId: templateId,
+    rarity: rarity,
+  );
 
   /// Adds an item; an exact duplicate (same kind and rarity) becomes
   /// materials instead (plan: duplicates become upgrade materials).
   /// Returns the new item, or null when it was converted.
-  EquipmentItem? addItem(String templateId, Rarity rarity,
-      [Map<UpgradeMaterial, int>? converted]) {
-    final duplicate =
-        items.any((i) => i.templateId == templateId && i.rarity == rarity);
+  EquipmentItem? addItem(
+    String templateId,
+    Rarity rarity, [
+    Map<UpgradeMaterial, int>? converted,
+  ]) {
+    final duplicate = items.any(
+      (i) => i.templateId == templateId && i.rarity == rarity,
+    );
     if (duplicate) {
       final material = templateById(templateId).slot.material;
       final amount = EquipmentBalance.duplicateMaterials(rarity);
@@ -337,8 +344,10 @@ class Inventory {
     if (item == null) return InventoryResult.unknownItem;
     if (item.isMaxLevel) return InventoryResult.maxLevel;
     final coinCost = EquipmentBalance.upgradeCoinCost(item.rarity, item.level);
-    final matCost =
-        EquipmentBalance.upgradeMaterialCost(item.rarity, item.level);
+    final matCost = EquipmentBalance.upgradeMaterialCost(
+      item.rarity,
+      item.level,
+    );
     final material = item.slot.material;
     if (coins < coinCost) return InventoryResult.notEnoughCoins;
     if (materialOf(material) < matCost) {
@@ -395,8 +404,10 @@ class Inventory {
 
   /// Plan: show overall account power. Sum of all heroes' equipped gear.
   int get accountPower =>
-      archerFmHeroes.fold<int>(0,
-          (sum, h) => sum + heroPower(h.id.name) + 25 * heroLevel(h.id.name)) +
+      archerFmHeroes.fold<int>(
+        0,
+        (sum, h) => sum + heroPower(h.id.name) + 25 * heroLevel(h.id.name),
+      ) +
       monsterLevels.values.fold<int>(0, (sum, l) => sum + 15 * l) +
       carryLevel * 20;
 
@@ -436,14 +447,14 @@ class Inventory {
       final opened = openChest(ChestType.wooden);
       chest = chest == null
           ? opened
-          : ChestReward([
-              ...chest.items,
-              ...opened.items
-            ], {
-              ...chest.convertedDuplicates,
-              for (final e in opened.convertedDuplicates.entries)
-                e.key: (chest.convertedDuplicates[e.key] ?? 0) + e.value,
-            });
+          : ChestReward(
+              [...chest.items, ...opened.items],
+              {
+                ...chest.convertedDuplicates,
+                for (final e in opened.convertedDuplicates.entries)
+                  e.key: (chest.convertedDuplicates[e.key] ?? 0) + e.value,
+              },
+            );
     }
     return MatchReward(
       coins: earned,
@@ -468,8 +479,9 @@ class InventoryStore {
     if (raw == null) return Inventory.starter(random: _random);
     try {
       return Inventory.fromJson(
-          (jsonDecode(raw) as Map).cast<String, dynamic>(),
-          random: _random);
+        (jsonDecode(raw) as Map).cast<String, dynamic>(),
+        random: _random,
+      );
     } on Object {
       // A corrupt save must not lock the player out.
       return Inventory.starter(random: _random);

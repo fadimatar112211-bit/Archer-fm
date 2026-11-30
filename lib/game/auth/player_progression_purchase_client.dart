@@ -14,8 +14,8 @@ class PlayerProgressionPurchaseClient {
     required this.accountService,
     String? apiUrl,
     HttpClient? httpClient,
-  })  : _apiUrl = apiUrl ?? const String.fromEnvironment('ARCHER_FM_API_URL'),
-        _httpClient = httpClient ?? HttpClient();
+  }) : _apiUrl = apiUrl ?? const String.fromEnvironment('ARCHER_FM_API_URL'),
+       _httpClient = httpClient ?? HttpClient();
 
   final SupabaseAccountService accountService;
   final String _apiUrl;
@@ -28,14 +28,17 @@ class PlayerProgressionPurchaseClient {
     final token = await _accessToken();
     final base = _baseUri();
     final uri = base.replace(
-      path: '${base.path.replaceFirst(RegExp(r'/+$'), '')}/v1/account/progression/catalog',
+      path:
+          '${base.path.replaceFirst(RegExp(r'/+$'), '')}/v1/account/progression/catalog',
     );
     final request = await _httpClient.getUrl(uri);
     request.headers
       ..set(HttpHeaders.authorizationHeader, 'Bearer $token')
       ..set(HttpHeaders.acceptHeader, 'application/json');
     final response = await request.close().timeout(const Duration(seconds: 12));
-    final body = await response.transform(utf8.decoder).join()
+    final body = await response
+        .transform(utf8.decoder)
+        .join()
         .timeout(const Duration(seconds: 12));
     final decoded = _decodeResponse(body);
     if (response.statusCode != HttpStatus.ok) {
@@ -49,31 +52,42 @@ class PlayerProgressionPurchaseClient {
     required String targetId,
     required int quotedCost,
   }) async {
-    if (!const {'weapon_unlock', 'weapon_upgrade', 'monster_upgrade'}
-        .contains(purchaseType) ||
-        targetId.isEmpty || targetId.length > 96 || quotedCost <= 0) {
+    if (!const {
+          'weapon_unlock',
+          'weapon_upgrade',
+          'monster_upgrade',
+        }.contains(purchaseType) ||
+        targetId.isEmpty ||
+        targetId.length > 96 ||
+        quotedCost <= 0) {
       throw ArgumentError('Invalid progression purchase.');
     }
     final token = await _accessToken();
     final base = _baseUri();
     final uri = base.replace(
-      path: '${base.path.replaceFirst(RegExp(r'/+$'), '')}/v1/account/progression/purchase',
+      path:
+          '${base.path.replaceFirst(RegExp(r'/+$'), '')}/v1/account/progression/purchase',
     );
-    final operationKey = '${accountService.currentUser?.id ?? 'signed-out'}:$purchaseType:$targetId';
+    final operationKey =
+        '${accountService.currentUser?.id ?? 'signed-out'}:$purchaseType:$targetId';
     final idempotencyKey = await _idempotencyKeyFor(operationKey);
     final request = await _httpClient.postUrl(uri);
     request.headers
       ..set(HttpHeaders.authorizationHeader, 'Bearer $token')
       ..set(HttpHeaders.acceptHeader, 'application/json')
       ..contentType = ContentType.json;
-    request.write(jsonEncode({
-      'purchaseType': purchaseType,
-      'targetId': targetId,
-      'idempotencyKey': idempotencyKey,
-      'quotedCost': quotedCost,
-    }));
+    request.write(
+      jsonEncode({
+        'purchaseType': purchaseType,
+        'targetId': targetId,
+        'idempotencyKey': idempotencyKey,
+        'quotedCost': quotedCost,
+      }),
+    );
     final response = await request.close().timeout(const Duration(seconds: 12));
-    final body = await response.transform(utf8.decoder).join()
+    final body = await response
+        .transform(utf8.decoder)
+        .join()
         .timeout(const Duration(seconds: 12));
     final decoded = _decodeResponse(body);
     if (response.statusCode != HttpStatus.ok) {
@@ -125,9 +139,15 @@ class PlayerProgressionPurchaseClient {
 
   Uri _baseUri() {
     final base = Uri.tryParse(_apiUrl);
-    if (base == null || base.scheme != 'https' || base.host.isEmpty ||
-        base.userInfo.isNotEmpty || base.hasQuery || base.hasFragment) {
-      throw const ProgressionPurchaseException('purchase_service_not_configured');
+    if (base == null ||
+        base.scheme != 'https' ||
+        base.host.isEmpty ||
+        base.userInfo.isNotEmpty ||
+        base.hasQuery ||
+        base.hasFragment) {
+      throw const ProgressionPurchaseException(
+        'purchase_service_not_configured',
+      );
     }
     return base;
   }
@@ -149,8 +169,10 @@ class PlayerProgressionPurchaseClient {
 
   String _newIdempotencyKey() {
     final random = Random.secure();
-    return List<int>.generate(32, (_) => random.nextInt(16))
-        .map((value) => value.toRadixString(16)).join();
+    return List<int>.generate(
+      32,
+      (_) => random.nextInt(16),
+    ).map((value) => value.toRadixString(16)).join();
   }
 
   void close() => _httpClient.close(force: true);
@@ -179,6 +201,7 @@ class ProgressionPurchaseReceipt {
       }
       return value.toInt();
     }
+
     final alreadyApplied = json['already_applied'];
     if (json['type'] != 'purchase_result' || alreadyApplied is! bool) {
       throw const FormatException('Invalid progression purchase receipt.');
@@ -204,14 +227,17 @@ class ProgressionPurchaseCatalog {
 
   factory ProgressionPurchaseCatalog.fromJson(Map<String, dynamic> json) {
     if (json['type'] != 'progression_catalog' ||
-        json['weapons'] is! List || json['monsters'] is! List) {
+        json['weapons'] is! List ||
+        json['monsters'] is! List) {
       throw const FormatException('Invalid progression catalog.');
     }
-    List<Map<String, dynamic>> rows(Object? value) =>
-        (value as List).map((item) {
-          if (item is! Map) throw const FormatException('Invalid catalog item.');
+    List<Map<String, dynamic>> rows(Object? value) => (value as List)
+        .map((item) {
+          if (item is! Map)
+            throw const FormatException('Invalid catalog item.');
           return Map<String, dynamic>.from(item);
-        }).toList(growable: false);
+        })
+        .toList(growable: false);
     return ProgressionPurchaseCatalog(
       weapons: rows(json['weapons']),
       monsters: rows(json['monsters']),
