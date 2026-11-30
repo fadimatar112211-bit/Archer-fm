@@ -7,7 +7,7 @@ const MONSTER_CONFIG := {
 		"speed": 2.0,
 		"health": 120.0,
 		"attack_impact": 0.62,
-		"engage_offset": Vector3(-1.35, 0.0, 1.15)
+		"engage_offset": Vector3(-2.05, 0.0, 1.85)
 	},
 	"werewolf": {
 		"path": "res://assets/monsters/werewolf.glb",
@@ -15,7 +15,7 @@ const MONSTER_CONFIG := {
 		"speed": 3.6,
 		"health": 90.0,
 		"attack_impact": 0.62,
-		"engage_offset": Vector3(1.35, 0.0, 1.15)
+		"engage_offset": Vector3(2.05, 0.0, 1.85)
 	},
 	"stone-golem": {
 		"path": "res://assets/monsters/stone-golem.glb",
@@ -23,7 +23,7 @@ const MONSTER_CONFIG := {
 		"speed": 1.35,
 		"health": 220.0,
 		"attack_impact": 0.78,
-		"engage_offset": Vector3(-1.35, 0.0, -1.15)
+		"engage_offset": Vector3(-2.05, 0.0, -1.85)
 	},
 	"blind-stalker": {
 		"path": "res://assets/monsters/blind-stalker.glb",
@@ -31,7 +31,7 @@ const MONSTER_CONFIG := {
 		"speed": 4.0,
 		"health": 85.0,
 		"attack_impact": 0.64,
-		"engage_offset": Vector3(1.35, 0.0, -1.15)
+		"engage_offset": Vector3(2.05, 0.0, -1.85)
 	}
 }
 
@@ -188,7 +188,7 @@ func _physics_process(delta: float) -> void:
 			velocity = Vector3.ZERO
 			attack_windup = -1.0
 			_attack_telegraph.visible = false
-		elif offset.length() > 0.72:
+		elif offset.length() > 0.95:
 			velocity = offset.normalized() * move_speed
 			attack_windup = -1.0
 			_attack_telegraph.visible = false
