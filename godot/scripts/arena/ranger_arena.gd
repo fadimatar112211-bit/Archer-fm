@@ -4,11 +4,15 @@ const ARENA_SIZE := 44.0
 
 func _process(delta: float) -> void:
 	# Subtle river current: move the surface glints downstream and recycle them.
+	var elapsed := Time.get_ticks_msec() * 0.001
 	for streak in get_tree().get_nodes_in_group("river_current_glints"):
 		streak.position.x += delta * 1.35
 		if streak.position.x > 21.0:
 			streak.position.x = -21.0
-		streak.position.z += sin(Time.get_ticks_msec() * 0.0007 + streak.position.x) * delta * 0.025
+		streak.position.z += sin(elapsed * 0.7 + streak.position.x) * delta * 0.025
+	for crystal in get_tree().get_nodes_in_group("arena_objective_crystal"):
+		crystal.rotation.y += delta * 0.32
+		crystal.scale.y = 1.0 + sin(elapsed * 1.8) * 0.035
 
 func _ready() -> void:
 	_build_ground()
@@ -266,6 +270,7 @@ func _build_crystal(at: Vector3) -> void:
 	var mesh := PrismMesh.new()
 	mesh.size = Vector3(1.8, 3.4, 1.8)
 	crystal.mesh = mesh
+	crystal.add_to_group("arena_objective_crystal")
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(0.15, 0.78, 1.0)
 	material.emission_enabled = true
