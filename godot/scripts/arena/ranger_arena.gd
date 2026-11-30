@@ -294,8 +294,8 @@ func _build_trees() -> void:
 func _build_biome_landmarks() -> void:
 	# VOLCANO — basalt spires and glowing lava fissures in the north-west.
 	for point in [Vector2(-15, -14), Vector2(-8, -18), Vector2(-18, -6), Vector2(-6, -9)]:
-		var x := point.x
-		var z := point.y
+		var x: float = point.x
+		var z: float = point.y
 		var y := _terrain_height(x, z)
 		_box("VolcanicBasalt", Vector3(x, y + 0.75, z), Vector3(1.8, 1.5, 1.6), Color(0.12, 0.105, 0.1), false)
 		var lava := MeshInstance3D.new()
@@ -312,8 +312,8 @@ func _build_biome_landmarks() -> void:
 		lava.position = Vector3(x, y + 1.1, z + 0.82)
 	# SNOW — ice monoliths and frosted pines in the north-east.
 	for point in [Vector2(8, -13), Vector2(15, -17), Vector2(18, -7), Vector2(7, -19)]:
-		var x := point.x
-		var z := point.y
+		var x: float = point.x
+		var z: float = point.y
 		var y := _terrain_height(x, z)
 		var ice := MeshInstance3D.new()
 		var ice_mesh := PrismMesh.new()
@@ -330,8 +330,8 @@ func _build_biome_landmarks() -> void:
 		ice.position = Vector3(x, y + 1.5, z)
 	# DESERT — dunes, sandstone ruins and sparse cactus silhouettes in the south-east.
 	for point in [Vector2(8, 7), Vector2(15, 13), Vector2(18, 5), Vector2(10, 18)]:
-		var x := point.x
-		var z := point.y
+		var x: float = point.x
+		var z: float = point.y
 		var y := _terrain_height(x, z)
 		_box("DesertRuins", Vector3(x, y + 0.65, z), Vector3(1.7, 1.3, 0.65), Color(0.58, 0.39, 0.2), false)
 		var cactus := MeshInstance3D.new()
