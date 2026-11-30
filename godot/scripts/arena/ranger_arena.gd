@@ -150,9 +150,9 @@ func _terrain_height(x: float, z: float) -> float:
 		# Their crests run diagonally across the south-east quadrant and vary with x,
 		# producing readable rolling sand even when small props are hidden by the camera.
 		var dune_phase := (z - sin(x * 0.17) * 2.4 + cos(x * 0.11) * 1.1) * 0.72
-		var dune_bands := sin(dune_phase) * 0.42 + sin(dune_phase * 0.52 + x * 0.08) * 0.19
-		var cross_wind := sin(x * 0.31 + z * 0.16) * 0.12
-		rolling_ground += dune_bands + cross_wind + sin(x * 0.24 + z * 0.12) * 0.16 + cos(z * 0.31) * 0.08
+		var dune_bands := sin(dune_phase) * 0.88 + sin(dune_phase * 0.52 + x * 0.08) * 0.32
+		var cross_wind := sin(x * 0.31 + z * 0.16) * 0.16
+		rolling_ground += dune_bands + cross_wind + sin(x * 0.24 + z * 0.12) * 0.12 + cos(z * 0.31) * 0.06
 	# Carve a shallow, sloped river channel into the terrain instead of laying
 	# the water plane over the unmodified ground.
 	var river_profile := clampf(1.0 - absf(z + 3.0) / 3.5, 0.0, 1.0)
@@ -805,7 +805,7 @@ func _dune_point(center_x: float, center_z: float, width: float, along: float, a
 	var x := center_x - 7.5 + along * 15.0
 	var z := center_z + across * width + sin(along * PI * 1.8) * 0.55
 	var crest := pow(maxf(sin(along * PI), 0.0), 0.72) * pow(maxf(cos(across * PI * 0.5), 0.0), 1.35)
-	var y := _terrain_height(x, z) + maxf(crest, 0.0) * 2.0
+	var y := _terrain_height(x, z) + maxf(crest, 0.0) * 3.15
 	return Vector3(x, y + 0.035, z)
 
 func _spawn_enemies() -> void:
