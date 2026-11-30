@@ -92,7 +92,7 @@ func _run() -> void:
 		push_error("MATAR_TEST_FAIL: Ranger face mesh missing")
 		quit(1)
 		return
-	var face_material := face_mesh.get_active_material(0) as StandardMaterial3D
+	var face_material := face_mesh.get_surface_override_material(0) as StandardMaterial3D
 	if face_material == null or face_material.albedo_color.r < 0.7 or face_material.emission_enabled:
 		push_error("MATAR_TEST_FAIL: Ranger face palette was not restored correctly")
 		quit(1)
