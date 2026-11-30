@@ -49,6 +49,7 @@ func _build_ui() -> void:
 
 	var title := Label.new()
 	title.text = "ماتار  |  رينجر"
+	title.text_direction = Control.TEXT_DIRECTION_RTL
 	title.position = Vector2(22, 16)
 	title.size = Vector2(250, 30)
 	title.add_theme_color_override("font_color", Color(1.0, 0.96, 0.82))
@@ -56,6 +57,7 @@ func _build_ui() -> void:
 	root_control.add_child(title)
 
 	level_label = Label.new()
+	level_label.text_direction = Control.TEXT_DIRECTION_RTL
 	level_label.position = Vector2(22, 49)
 	level_label.size = Vector2(250, 24)
 	level_label.add_theme_color_override("font_color", Color(0.91, 0.95, 0.91))
@@ -63,6 +65,7 @@ func _build_ui() -> void:
 	root_control.add_child(level_label)
 
 	health_label = Label.new()
+	health_label.text_direction = Control.TEXT_DIRECTION_RTL
 	health_label.position = Vector2(22, 75)
 	health_label.size = Vector2(250, 20)
 	health_label.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
@@ -83,6 +86,7 @@ func _build_ui() -> void:
 	root_control.add_child(health_bar)
 
 	combo_label = Label.new()
+	combo_label.text_direction = Control.TEXT_DIRECTION_RTL
 	combo_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	combo_label.position = Vector2(-150, 22)
 	combo_label.size = Vector2(300, 42)
