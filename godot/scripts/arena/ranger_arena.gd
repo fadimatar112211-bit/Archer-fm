@@ -236,14 +236,39 @@ func _build_river_and_bridge() -> void:
 		reed_material.albedo_color = Color(0.35, 0.43, 0.2)
 		reed.material_override = reed_material
 		add_child(reed)
-	_box("BridgeDeck", Vector3(0, 0.18, -3.0), Vector3(6.8, 0.42, 5.6), Color(0.48, 0.44, 0.37), true)
-	for plank in range(8):
-		_box("BridgePlank", Vector3(0, 0.405, -5.3 + float(plank) * 0.66), Vector3(6.4, 0.07, 0.12), Color(0.34, 0.29, 0.23), false)
+	# Dark stone foundation remains the collision deck; visible timber is built
+	# from separate boards with natural spacing and varied warm wood tones.
+	_box("BridgeDeck", Vector3(0, 0.18, -3.0), Vector3(6.8, 0.42, 5.6), Color(0.19, 0.22, 0.22), true)
+	var timber_tones := [
+		Color(0.30, 0.19, 0.105), Color(0.36, 0.23, 0.125),
+		Color(0.27, 0.17, 0.095), Color(0.40, 0.27, 0.15)
+	]
+	for plank in range(18):
+		var plank_z := -5.62 + float(plank) * 0.31
+		var plank_y := 0.405 + randf_range(-0.012, 0.012)
+		_box("BridgePlank", Vector3(randf_range(-0.025, 0.025), plank_y, plank_z), Vector3(randf_range(6.22, 6.38), 0.085, 0.265), timber_tones[plank % timber_tones.size()], false)
+	# Heavy cross-beams and iron fasteners give the bridge a readable built structure.
+	for beam_z in [-5.45, -3.0, -0.55]:
+		_box("BridgeCrossBeam", Vector3(0, 0.30, beam_z), Vector3(7.05, 0.22, 0.30), Color(0.20, 0.15, 0.10), false)
+	for x in [-2.85, 2.85]:
+		for plank in range(18):
+			var bolt := MeshInstance3D.new()
+			var bolt_mesh := SphereMesh.new()
+			bolt_mesh.radius = 0.055
+			bolt_mesh.height = 0.035
+			bolt.mesh = bolt_mesh
+			var iron := StandardMaterial3D.new()
+			iron.albedo_color = Color(0.13, 0.16, 0.17)
+			iron.metallic = 0.72
+			iron.roughness = 0.38
+			bolt.material_override = iron
+			add_child(bolt)
+			bolt.position = Vector3(x, 0.46, -5.62 + float(plank) * 0.31)
 	for x in [-3.3, 3.3]:
-		_box("BridgeRail", Vector3(x, 0.68, -3.0), Vector3(0.25, 0.7, 5.5), Color(0.3, 0.31, 0.3), true)
+		_box("BridgeRail", Vector3(x, 0.68, -3.0), Vector3(0.25, 0.7, 5.5), Color(0.20, 0.23, 0.23), true)
 		for z in [-5.35, -3.0, -0.65]:
-			_box("BridgeRailPost", Vector3(x, 0.92, z), Vector3(0.34, 1.15, 0.34), Color(0.35, 0.28, 0.2), true)
-		_box("BridgeHandrail", Vector3(x, 1.42, -3.0), Vector3(0.34, 0.18, 5.8), Color(0.42, 0.32, 0.22), true)
+			_box("BridgeRailPost", Vector3(x, 0.92, z), Vector3(0.34, 1.15, 0.34), Color(0.28, 0.19, 0.11), true)
+		_box("BridgeHandrail", Vector3(x, 1.42, -3.0), Vector3(0.34, 0.18, 5.8), Color(0.38, 0.24, 0.12), true)
 	for x in [-3.15, 3.15]:
 		for z in [-6.0, 0.0]:
 			_box("BridgeStoneFooting", Vector3(x, -0.05, z), Vector3(1.0, 0.65, 0.9), Color(0.35, 0.37, 0.34), true)
