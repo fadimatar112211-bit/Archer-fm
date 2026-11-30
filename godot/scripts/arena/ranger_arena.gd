@@ -12,17 +12,57 @@ func _ready() -> void:
 	call_deferred("_assign_enemy_targets")
 
 func _build_ground() -> void:
-	_box("GrassField", Vector3(0, -0.35, 0), Vector3(ARENA_SIZE, 0.7, ARENA_SIZE), Color(0.19, 0.34, 0.22), true)
-	_box("CentralStoneLane", Vector3(0, 0.015, 0), Vector3(5.2, 0.12, 31), Color(0.37, 0.39, 0.36), false)
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var segments := 36
+	var step := ARENA_SIZE / float(segments)
+	for z in range(segments):
+		for x in range(segments):
+			var x0 := -ARENA_SIZE * 0.5 + float(x) * step
+			var x1 := x0 + step
+			var z0 := -ARENA_SIZE * 0.5 + float(z) * step
+			var z1 := z0 + step
+			var p00 := Vector3(x0, _terrain_height(x0, z0), z0)
+			var p10 := Vector3(x1, _terrain_height(x1, z0), z0)
+			var p01 := Vector3(x0, _terrain_height(x0, z1), z1)
+			var p11 := Vector3(x1, _terrain_height(x1, z1), z1)
+			surface.add_vertex(p00)
+			surface.add_vertex(p01)
+			surface.add_vertex(p10)
+			surface.add_vertex(p10)
+			surface.add_vertex(p01)
+			surface.add_vertex(p11)
+	surface.generate_normals()
+	var terrain_mesh := surface.commit()
+	var terrain := MeshInstance3D.new()
+	terrain.name = "SculptedGrassTerrain"
+	terrain.mesh = terrain_mesh
+	var grass_material := StandardMaterial3D.new()
+	grass_material.albedo_color = Color(0.19, 0.34, 0.22)
+	grass_material.roughness = 1.0
+	terrain.material_override = grass_material
+	add_child(terrain)
+	var terrain_body := StaticBody3D.new()
+	terrain_body.name = "TerrainCollision"
+	add_child(terrain_body)
+	var terrain_collision := CollisionShape3D.new()
+	var terrain_shape := ConcavePolygonShape3D.new()
+	terrain_shape.set_faces(terrain_mesh.get_faces())
+	terrain_collision.shape = terrain_shape
+	terrain_body.add_child(terrain_collision)
+	_box("CentralStoneLane", Vector3(0, 0.16, 0), Vector3(5.2, 0.12, 31), Color(0.37, 0.39, 0.36), false)
 	for x in [-2.0, 2.0]:
 		for z in range(-14, 15, 4):
-			_box("PathEdge", Vector3(x, 0.09, z), Vector3(0.12, 0.12, 3.6), Color(0.52, 0.49, 0.4), false)
+			_box("PathEdge", Vector3(x, 0.23, z), Vector3(0.12, 0.12, 3.6), Color(0.52, 0.49, 0.4), false)
 	for i in range(34):
 		var x := randf_range(-19.0, 19.0)
 		var z := randf_range(-19.0, 19.0)
 		if absf(x) < 4.0 or absf(z) < 3.0:
 			continue
-		_box("GrassPatch", Vector3(x, 0.018, z), Vector3(randf_range(0.5, 1.8), 0.025, randf_range(0.5, 1.8)), Color(0.23, randf_range(0.36, 0.43), 0.2), false)
+		_box("GrassPatch", Vector3(x, _terrain_height(x, z) + 0.035, z), Vector3(randf_range(0.5, 1.8), 0.025, randf_range(0.5, 1.8)), Color(0.23, randf_range(0.36, 0.43), 0.2), false)
+
+func _terrain_height(x: float, z: float) -> float:
+	return sin(x * 0.19) * 0.16 + cos(z * 0.17) * 0.13 + sin((x + z) * 0.11) * 0.08
 
 func _build_paths() -> void:
 	for side in [-1.0, 1.0]:
@@ -53,6 +93,34 @@ func _build_boundaries() -> void:
 		if absf(x) < 5.0 and absf(z) < 5.0:
 			continue
 		_box("MossyRock", Vector3(x, 0.65, z), Vector3(randf_range(0.8, 2.0), randf_range(0.7, 1.5), randf_range(0.8, 1.8)), Color(0.29, 0.32, 0.27), true)
+	_build_trees()
+
+
+func _build_trees() -> void:
+	for point in [Vector3(-17, 0, -15), Vector3(17, 0, -14), Vector3(-18, 0, -5), Vector3(18, 0, -4), Vector3(-17, 0, 15), Vector3(17, 0, 16), Vector3(-10, 0, 18), Vector3(10, 0, 18), Vector3(-19, 0, 8), Vector3(19, 0, 8)]:
+		var ground_y := _terrain_height(point.x, point.z)
+		var trunk := MeshInstance3D.new()
+		var trunk_mesh := CylinderMesh.new()
+		trunk_mesh.top_radius = 0.18
+		trunk_mesh.bottom_radius = 0.3
+		trunk_mesh.height = 2.8
+		trunk.mesh = trunk_mesh
+		var bark := StandardMaterial3D.new()
+		bark.albedo_color = Color(0.25, 0.16, 0.1)
+		trunk.material_override = bark
+		add_child(trunk)
+		trunk.position = Vector3(point.x, ground_y + 1.4, point.z)
+		var crown := MeshInstance3D.new()
+		var crown_mesh := SphereMesh.new()
+		crown_mesh.radius = 1.35
+		crown_mesh.height = 2.5
+		crown.mesh = crown_mesh
+		var leaves := StandardMaterial3D.new()
+		leaves.albedo_color = Color(0.12, 0.29, 0.16)
+		leaves.roughness = 1.0
+		crown.material_override = leaves
+		add_child(crown)
+		crown.position = Vector3(point.x, ground_y + 3.0, point.z)
 
 func _build_crystal(at: Vector3) -> void:
 	var crystal := MeshInstance3D.new()
