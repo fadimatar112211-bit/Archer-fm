@@ -136,10 +136,10 @@ func cast_ultimate(slot: int) -> void:
 	match slot:
 		0:
 			# Ultimate 1: a high-damage piercing shot at the nearest enemy.
-			var target := _find_nearest_enemy(42.0)
+			var primary_target := _find_nearest_enemy(42.0)
 			var aim := facing
-			if target != null:
-				aim = (target.global_position + Vector3.UP - origin).normalized()
+			if primary_target != null:
+				aim = (primary_target.global_position + Vector3.UP - origin).normalized()
 			var arrow := ARROW_SCENE.instantiate() as Area3D
 			get_tree().current_scene.add_child(arrow)
 			arrow.global_position = origin + aim * 0.65
@@ -150,8 +150,8 @@ func cast_ultimate(slot: int) -> void:
 			var hit_count := 0
 			for enemy in enemies:
 				if enemy is Node3D and global_position.distance_to(enemy.global_position) <= 8.0 and hit_count < 5:
-					var target_point: Vector3 = enemy.global_position + Vector3.UP * 0.9
-					_spawn_ultimate_beam(origin, target_point, Color(0.25, 0.78, 1.0), 0.12)
+					var chain_point: Vector3 = enemy.global_position + Vector3.UP * 0.9
+					_spawn_ultimate_beam(origin, chain_point, Color(0.25, 0.78, 1.0), 0.12)
 					if enemy.has_method("take_damage"):
 						enemy.take_damage(attack_damage * 2.2)
 						grant_experience(5)
