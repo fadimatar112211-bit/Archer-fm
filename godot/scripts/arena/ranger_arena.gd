@@ -711,10 +711,25 @@ func _build_grass_tufts() -> void:
 	var grass := MeshInstance3D.new()
 	grass.name = "ForestGrassTufts"
 	grass.mesh = surface.commit()
-	var grass_material := StandardMaterial3D.new()
-	grass_material.vertex_color_use_as_albedo = true
-	grass_material.roughness = 1.0
-	grass_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var grass_shader := Shader.new()
+	grass_shader.code = """
+shader_type spatial;
+render_mode cull_disabled;
+void vertex() {
+	float wind = sin(TIME * 1.65 + VERTEX.x * 1.8 + VERTEX.z * 2.4);
+	float gust = sin(TIME * 0.72 + VERTEX.x * 0.42 - VERTEX.z * 0.31);
+	float sway = (wind * 0.035 + gust * 0.045) * clamp(VERTEX.y * 2.8, 0.0, 1.0);
+	VERTEX.x += sway;
+	VERTEX.z += sway * 0.62;
+}
+void fragment() {
+	ALBEDO = COLOR.rgb;
+	ROUGHNESS = 0.96;
+	SPECULAR = 0.04;
+}
+"""
+	var grass_material := ShaderMaterial.new()
+	grass_material.shader = grass_shader
 	grass.material_override = grass_material
 	add_child(grass)
 	_build_snow_drifts()
