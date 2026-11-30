@@ -103,6 +103,30 @@ func _run() -> void:
 		return
 	print("MATAR_COMBAT_TEST: training enemy limb locomotion passed")
 
+	# Exercise the complete enemy attack telegraph -> hit -> slash sequence deterministically.
+	locomotion_enemy.set_physics_process(false)
+	locomotion_enemy.global_position = player.global_position + Vector3(1.0, 0.0, 0.0)
+	locomotion_enemy.set("attack_cooldown", 0.0)
+	locomotion_enemy.set("attack_windup", -1.0)
+	player.invulnerable_timer = 0.0
+	var player_health_before: float = player.health
+	locomotion_enemy.call("_physics_process", 0.1)
+	var attack_warning := locomotion_enemy.get_node_or_null("AttackTelegraph") as MeshInstance3D
+	if attack_warning == null or not attack_warning.visible or not is_equal_approx(player.health, player_health_before):
+		push_error("MATAR_TEST_FAIL: enemy attack did not telegraph before damage")
+		quit(1)
+		return
+	locomotion_enemy.call("_physics_process", 0.3)
+	if player.health > player_health_before - 4.9 or attack_warning.visible:
+		push_error("MATAR_TEST_FAIL: enemy attack wind-up did not resolve into damage")
+		quit(1)
+		return
+	if get_nodes_in_group("enemy_attack_vfx").is_empty():
+		push_error("MATAR_TEST_FAIL: resolved enemy attack slash VFX missing")
+		quit(1)
+	locomotion_enemy.set_physics_process(true)
+	print("MATAR_COMBAT_TEST: enemy telegraph, damage timing, and slash sequence passed")
+
 	var impact_arrow := (load("res://scenes/combat/ranger_arrow.tscn") as PackedScene).instantiate() as Area3D
 	game.add_child(impact_arrow)
 	impact_arrow.global_position = player.global_position + Vector3.UP
