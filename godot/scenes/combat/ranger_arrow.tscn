@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/combat/ranger_arrow.gd" id="1_arrow"]
 
@@ -21,6 +21,13 @@ emission_enabled = true
 emission_energy_multiplier = 1.6
 emission = Color(0.18, 0.85, 0.08, 1.0)
 
+[sub_resource type="BoxMesh" id="BoxMesh_fletching"]
+size = Vector3(0.24, 0.035, 0.22)
+
+[sub_resource type="StandardMaterial3D" id="Material_fletching"]
+albedo_color = Color(0.12, 0.34, 0.16, 1.0)
+roughness = 0.72
+
 [node name="RangerArrow" type="Area3D"]
 script = ExtResource("1_arrow")
 collision_layer = 0
@@ -41,3 +48,15 @@ position = Vector3(0, 0, -0.4)
 rotation_degrees = Vector3(-90, 0, 0)
 mesh = SubResource("CylinderMesh_head")
 material_override = SubResource("Material_arrow")
+
+[node name="FletchingLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.075, 0.0, 0.61)
+rotation_degrees = Vector3(0, 0, -18)
+mesh = SubResource("BoxMesh_fletching")
+material_override = SubResource("Material_fletching")
+
+[node name="FletchingRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.075, 0.0, 0.61)
+rotation_degrees = Vector3(0, 0, 18)
+mesh = SubResource("BoxMesh_fletching")
+material_override = SubResource("Material_fletching")
