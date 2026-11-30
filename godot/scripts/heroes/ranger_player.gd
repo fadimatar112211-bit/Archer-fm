@@ -225,10 +225,22 @@ func perform_attack() -> void:
 	get_tree().create_timer(release_delay).timeout.connect(_fire_combo_arrow.bind(damage), CONNECT_ONE_SHOT)
 	print("MATAR_COMBAT: ranger_combo_hit=", combo_step, " damage=", damage)
 
+func _get_bow_release_origin() -> Vector3:
+	# The production Ranger rig has a dedicated animated bow control bone.
+	# Spawn shots from that world-space bone so arrows visibly leave the bow,
+	# not the centre of the character's chest.
+	var skeleton := _find_skeleton(model)
+	if skeleton != null:
+		var bow_bone_index := skeleton.find_bone("bow")
+		if bow_bone_index >= 0:
+			var bow_world_transform := skeleton.global_transform * skeleton.get_bone_global_pose(bow_bone_index)
+			return bow_world_transform.origin + facing * 0.22 + Vector3.UP * 0.08
+	return global_position + Vector3.UP * 1.05 + facing * 0.35
+
 func _fire_combo_arrow(damage: float) -> void:
 	if not is_inside_tree() or _is_dead:
 		return
-	var origin := global_position + Vector3.UP * 1.05
+	var origin := _get_bow_release_origin()
 	var target := _find_nearest_enemy(18.0)
 	var aim_direction := facing
 	if target != null:
