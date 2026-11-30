@@ -116,6 +116,7 @@ func _build_ui() -> void:
 
 	root_control.resized.connect(_layout_controls)
 	_layout_controls()
+	call_deferred("_layout_controls")
 
 func _make_button(caption: String, dimensions: Vector2, font_size: int) -> Button:
 	var button := Button.new()
