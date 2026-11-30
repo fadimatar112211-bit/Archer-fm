@@ -91,7 +91,7 @@ func _terrain_color(point: Vector3) -> Color:
 		1.0
 	)
 
-func _terrain_height(x: float, z: float):
+func _terrain_height(x: float, z: float) -> float:
 	var rolling_ground := sin(x * 0.19) * 0.16 + cos(z * 0.17) * 0.13 + sin((x + z) * 0.11) * 0.08
 	# Carve a shallow, sloped river channel into the terrain instead of laying
 	# the water plane over the unmodified ground.
