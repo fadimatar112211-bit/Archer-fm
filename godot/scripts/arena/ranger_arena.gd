@@ -293,7 +293,7 @@ func _build_boundaries() -> void:
 
 func _build_trees() -> void:
 	# Dense trees belong only to the forest quadrant, not the entire arena.
-	for point in [Vector3(-12, 0, 5), Vector3(-17, 0, 15), Vector3(-10, 0, 18), Vector3(-19, 0, 8), Vector3(-7, 0, 13), Vector3(-15, 0, -1), Vector3(-5.5, 0, 17), Vector3(-19, 0, 18), Vector3(-9, 0, 9), Vector3(-16, 0, 3)]:
+	for point in [Vector3(-12, 0, 5), Vector3(-17, 0, 15), Vector3(-10, 0, 18), Vector3(-19, 0, 8), Vector3(-7, 0, 13), Vector3(-15, 0, -1), Vector3(-5.5, 0, 17), Vector3(-19, 0, 18), Vector3(-9, 0, 9), Vector3(-16, 0, 3), Vector3(-6.5, 0, 6), Vector3(-18, 0, 12), Vector3(-11, 0, 20), Vector3(-4.8, 0, 19)]:
 		var ground_y := _terrain_height(point.x, point.z)
 		var trunk := MeshInstance3D.new()
 		var trunk_mesh := CylinderMesh.new()
@@ -308,16 +308,28 @@ func _build_trees() -> void:
 		trunk.position = Vector3(point.x, ground_y + 1.4, point.z)
 		var crown := MeshInstance3D.new()
 		var crown_mesh := SphereMesh.new()
-		crown_mesh.radius = 1.35
+		crown_mesh.radius = 1.5
 		crown_mesh.height = 2.5
 		crown.mesh = crown_mesh
 		crown.add_to_group("biome_forest")
 		var leaves := StandardMaterial3D.new()
-		leaves.albedo_color = Color(0.12, 0.29, 0.16)
+		leaves.albedo_color = Color(0.16, 0.36, 0.19)
 		leaves.roughness = 1.0
 		crown.material_override = leaves
 		add_child(crown)
 		crown.position = Vector3(point.x, ground_y + 3.0, point.z)
+		var upper_crown := MeshInstance3D.new()
+		var upper_mesh := SphereMesh.new()
+		upper_mesh.radius = 0.98
+		upper_mesh.height = 1.9
+		upper_crown.mesh = upper_mesh
+		upper_crown.add_to_group("biome_forest")
+		var upper_leaves := StandardMaterial3D.new()
+		upper_leaves.albedo_color = Color(0.20, 0.42, 0.22)
+		upper_leaves.roughness = 1.0
+		upper_crown.material_override = upper_leaves
+		add_child(upper_crown)
+		upper_crown.position = Vector3(point.x + 0.22, ground_y + 3.75, point.z - 0.12)
 
 func _build_biome_landmarks() -> void:
 	# VOLCANO — basalt spires and glowing lava fissures in the north-west.
@@ -594,7 +606,7 @@ func _build_grass_tufts() -> void:
 
 func _build_snow_drifts() -> void:
 	# Wind-shaped snow mounds, kept inside the north-east biome.
-	for index in range(18):
+	for index in range(34):
 		var x := randf_range(4.5, 20.0)
 		var z := randf_range(-20.0, -4.5)
 		var mound := MeshInstance3D.new()
@@ -613,8 +625,8 @@ func _build_snow_drifts() -> void:
 
 func _build_desert_dune_ridges() -> void:
 	# Continuous sculpted dune crests replace the old round mound blobs.
-	for ridge_index in range(6):
-		var center_z := 6.5 + float(ridge_index) * 2.25
+	for ridge_index in range(8):
+		var center_z := 5.5 + float(ridge_index) * 2.05
 		var center_x := 11.5 + sin(float(ridge_index) * 0.9) * 2.8
 		var ridge_width := 1.35 + float(ridge_index % 3) * 0.32
 		var surface := SurfaceTool.new()
@@ -661,7 +673,7 @@ func _dune_point(center_x: float, center_z: float, width: float, along: float, a
 	var x := center_x - 7.5 + along * 15.0
 	var z := center_z + across * width + sin(along * PI * 1.8) * 0.55
 	var crest := sin(along * PI) * cos(across * PI * 0.5)
-	var y := _terrain_height(x, z) + maxf(crest, 0.0) * 0.42
+	var y := _terrain_height(x, z) + maxf(crest, 0.0) * 0.58
 	return Vector3(x, y + 0.035, z)
 
 func _spawn_enemies() -> void:
