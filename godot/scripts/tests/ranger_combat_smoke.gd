@@ -25,6 +25,22 @@ func _run() -> void:
 		quit(1)
 		return
 
+	var arena: Node = game.get_node_or_null("Arena")
+	if arena == null or arena.get_node_or_null("SculptedGrassTerrain") == null or arena.get_node_or_null("RiverWater") == null or arena.get_node_or_null("BridgeDeck") == null:
+		push_error("MATAR_TEST_FAIL: 3D arena terrain, river, or bridge is missing")
+		quit(1)
+		return
+	for enemy in enemies:
+		if enemy.get_node_or_null("Head") == null:
+			push_error("MATAR_TEST_FAIL: training enemy head mesh missing")
+			quit(1)
+			return
+		if enemy.get_child_count() < 8:
+			push_error("MATAR_TEST_FAIL: training enemy detail meshes missing")
+			quit(1)
+			return
+	print("MATAR_COMBAT_TEST: arena and enemy visual structure passed")
+
 	for i in range(5):
 		player.perform_attack()
 		await create_timer(0.31).timeout
