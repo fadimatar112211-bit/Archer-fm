@@ -42,8 +42,13 @@ func _run() -> void:
 	print("MATAR_COMBAT_TEST: arena and enemy visual structure passed")
 
 	for i in range(5):
+		if i > 0:
+			while player.attack_lock > 0.0:
+				await process_frame
+			await create_timer(0.02).timeout
 		player.perform_attack()
-		await create_timer(0.31).timeout
+		if i < 4:
+			await create_timer(0.31).timeout
 	if player.combo_step != 5:
 		push_error("MATAR_TEST_FAIL: five-hit combo did not reach stage 5")
 		quit(1)
