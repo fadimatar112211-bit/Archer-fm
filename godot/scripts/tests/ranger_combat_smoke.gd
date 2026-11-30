@@ -83,13 +83,13 @@ func _run() -> void:
 			quit(1)
 			return
 		var engage_offset: Vector3 = enemy.get("_engage_offset")
-		if engage_offset.length() < 1.7:
+		if engage_offset.length() < 2.6:
 			push_error("MATAR_TEST_FAIL: monster has no separated combat approach slot")
 			quit(1)
 			return
 		for prior_index in range(index):
 			var prior_offset: Vector3 = enemies[prior_index].get("_engage_offset")
-			if engage_offset.distance_to(prior_offset) < 1.0:
+			if engage_offset.distance_to(prior_offset) < 2.0:
 				push_error("MATAR_TEST_FAIL: monster approach slots overlap")
 				quit(1)
 				return
