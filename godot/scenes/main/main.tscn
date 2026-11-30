@@ -20,18 +20,19 @@ sky_material = SubResource("SkyMaterial_arena")
 [sub_resource type="Environment" id="Environment_arena"]
 background_mode = 2
 background_sky = SubResource("Sky_arena")
-background_energy_multiplier = 0.82
+background_energy_multiplier = 0.92
 ambient_light_source = 2
-ambient_light_color = Color(0.52, 0.59, 0.62, 1)
-ambient_light_energy = 0.62
+ambient_light_color = Color(0.78, 0.70, 0.57, 1)
+ambient_light_energy = 0.78
+ambient_light_sky_contribution = 0.55
 tonemap_mode = 3
 glow_enabled = true
-glow_intensity = 0.38
-glow_strength = 0.82
-glow_bloom = 0.055
+glow_intensity = 0.30
+glow_strength = 0.78
+glow_bloom = 0.035
 fog_enabled = true
-fog_light_color = Color(0.42, 0.52, 0.56, 1)
-fog_density = 0.0022
+fog_light_color = Color(0.58, 0.53, 0.43, 1)
+fog_density = 0.0016
 
 [node name="MATAR" type="Node3D"]
 script = ExtResource("1_game")
@@ -40,11 +41,20 @@ script = ExtResource("1_game")
 environment = SubResource("Environment_arena")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-52, -28, 0)
-light_energy = 1.12
+rotation_degrees = Vector3(-48, -32, 0)
+light_color = Color(1, 0.88, 0.72, 1)
+light_energy = 1.32
 shadow_enabled = true
 shadow_bias = 0.035
-shadow_normal_bias = 1.2
+shadow_normal_bias = 1.0
+shadow_blur = 1.0
+light_angular_distance = 0.65
+directional_shadow_mode = 2
+directional_shadow_max_distance = 40.0
+directional_shadow_fade_start = 0.86
+directional_shadow_split_1 = 0.08
+directional_shadow_split_2 = 0.22
+directional_shadow_split_3 = 0.50
 
 [node name="Arena" type="Node3D" parent="."]
 script = ExtResource("2_arena")
