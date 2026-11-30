@@ -190,6 +190,12 @@ func _run() -> void:
 		push_error("MATAR_TEST_FAIL: Ranger run animation did not activate")
 		quit(1)
 		return
+	for frame in range(150):
+		await physics_frame
+	if not ranger_animation.is_playing() or not ranger_animation.current_animation.to_lower().contains("run"):
+		push_error("MATAR_TEST_FAIL: Ranger run animation did not loop continuously")
+		quit(1)
+		return
 	player.call("_play_animation", "idle", true)
 	player.set_joystick(Vector2.RIGHT)
 	player.perform_attack()
@@ -390,7 +396,7 @@ func _run() -> void:
 	player.combo_timer = 0.0
 	for i in range(5):
 		if i > 0:
-			await create_timer(0.34).timeout
+			await create_timer(0.48).timeout
 		player.perform_attack()
 		if player.combo_step != i + 1:
 			push_error("MATAR_TEST_FAIL: combo stage %d expected %d (attack_lock=%f combo_timer=%f)" % [player.combo_step, i + 1, player.attack_lock, player.combo_timer])
