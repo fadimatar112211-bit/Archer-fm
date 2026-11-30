@@ -204,6 +204,31 @@ func _run() -> void:
 		push_error("MATAR_TEST_FAIL: screen touch was not converted into joystick-local coordinates")
 		quit(1)
 		return
+	if not joystick.call("_touch_rect").has_point(local_down):
+		push_error("MATAR_TEST_FAIL: expanded joystick touch target does not cover the thumb area")
+		quit(1)
+		return
+	touch.pressed = true
+	touch.index = 7
+	joystick.call("_input", touch)
+	if player.joystick_vector.y < 0.75:
+		push_error("MATAR_TEST_FAIL: real screen-touch press did not reach Ranger movement input")
+		quit(1)
+		return
+	var drag := InputEventScreenDrag.new()
+	drag.index = 7
+	drag.position = joystick.get_global_transform_with_canvas() * (joystick.size * 0.5 + Vector2(0.0, -40.0))
+	joystick.call("_input", drag)
+	if player.joystick_vector.y > -0.75:
+		push_error("MATAR_TEST_FAIL: real screen-touch drag did not update joystick direction")
+		quit(1)
+		return
+	touch.pressed = false
+	joystick.call("_input", touch)
+	if player.joystick_vector.length() > 0.01:
+		push_error("MATAR_TEST_FAIL: touch release did not reset joystick movement")
+		quit(1)
+		return
 	joystick.call("_set_vector", Vector2.ZERO)
 	print("MATAR_INPUT_TEST: HUD joystick drag-to-player and viewport coordinate conversion passed")
 
