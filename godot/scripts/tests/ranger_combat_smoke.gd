@@ -63,18 +63,26 @@ func _run() -> void:
 		push_error("MATAR_TEST_FAIL: terrain detail mesh or vertex-color variation is missing")
 		quit(1)
 		return
-	var smooth_tint_variation := false
-	for color_index in range(1, mini(terrain_colors.size(), 128)):
-		if terrain_colors[color_index] != terrain_colors[0]:
-			smooth_tint_variation = true
-			break
-	if not smooth_tint_variation:
-		push_error("MATAR_TEST_FAIL: terrain per-vertex color blending is missing")
+	# Sample the complete terrain vertex-color splat map, not only its first
+	# northwest cells. Require all four biomes and at least one blended seam.
+	var biome_channels := [false, false, false, false]
+	var blended_seam_found := false
+	for color in terrain_colors:
+		var channel_values := [color.r, color.g, color.b, color.a]
+		var active_channels := 0
+		for channel_index in range(4):
+			if channel_values[channel_index] > 0.08:
+				biome_channels[channel_index] = true
+				active_channels += 1
+		if active_channels >= 2:
+			blended_seam_found = true
+	if not biome_channels.all(func(present: bool) -> bool: return present) or not blended_seam_found:
+		push_error("MATAR_TEST_FAIL: four-biome vertex splat map or smooth transition is missing; channels=%s seam=%s" % [str(biome_channels), str(blended_seam_found)])
 		quit(1)
 		return
 	var camera := game.get_node_or_null("Camera3D") as Camera3D
-	if camera == null or camera.follow_offset.y > 7.0 or camera.follow_offset.z > 8.0:
-		push_error("MATAR_TEST_FAIL: Ranger combat camera is not framed close enough")
+	if camera == null or absf(camera.follow_offset.y - 14.0) > 0.1 or absf(camera.follow_offset.z - 10.0) > 0.1:
+		push_error("MATAR_TEST_FAIL: Ranger camera must use the requested 14m height and 10m follow distance")
 		quit(1)
 		return
 	var bridge_mesh := (arena.get_node("BridgeDeck") as MeshInstance3D).mesh as BoxMesh
