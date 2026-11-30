@@ -136,3 +136,17 @@ Verified by the automated Godot 4.4.1 headless run:
 The combo input window was tuned to 1.6 seconds so five taps can be chained reliably. The virtual joystick bottom-left anchor order was also corrected.
 
 This is a technical/headless validation pass, not a visual sign-off. Face likeness, camera framing, animation deformation, touch feel, device performance, and Android export still require rendered/mobile testing.
+
+
+## Arena and camera refinement — validated
+
+The latest validation [run 46416256744](https://github.com/fadimatar112211-bit/Archer-fm/actions/runs/46416256744) passed on commit `99b2230a9ff9604ad41c1d3704092e0d73fad68b`.
+
+- The river is now carved into the procedural terrain profile rather than being a flat water sheet laid over unmodified ground.
+- River water is lowered into the channel, bank slabs follow local terrain height, and the bridge deck has individual plank details.
+- The follow camera was brought closer and its field of view tightened for better Ranger/combat readability.
+- Training enemies now have a more readable low-poly creature silhouette with a head, glowing eyes, horns, and shoulder forms. These remain temporary procedural training enemies, not final animated enemy assets.
+- Combat smoke validation now also checks that the terrain, river, bridge, and enemy visual structure exist.
+- Godot import, Ranger arena startup, combat/progression smoke test, and all four hero GLB audits passed in the latest run.
+
+Still not visually signed off: rendered face likeness, detailed model/material quality, deformation, actual mobile touch ergonomics, Android export, and device performance require a rendered build/device review.
