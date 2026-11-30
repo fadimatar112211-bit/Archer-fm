@@ -2,6 +2,13 @@ name: MATAR Android test build
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "godot/**"
+      - "tools/godot/**"
+      - "assets/heroes/**"
+      - "assets/monsters/**"
+      - ".github/workflows/matar-android-build.yml"
   push:
     branches:
       - migration/godot4
