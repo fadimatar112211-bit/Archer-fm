@@ -91,11 +91,16 @@ func _build_ui() -> void:
 	root.add_child(health_bar)
 
 	combo_label = Label.new()
-	combo_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	combo_label.position = Vector2(-110, -126)
-	combo_label.size = Vector2(220, 42)
+	combo_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	combo_label.position = Vector2(-110, 16)
+	combo_label.size = Vector2(220, 38)
 	combo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	combo_label.add_theme_font_size_override("font_size", 24)
+	combo_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	combo_label.add_theme_color_override("font_color", Color(1.0, 0.94, 0.72))
+	combo_label.add_theme_color_override("font_shadow_color", Color(0.02, 0.025, 0.03, 0.95))
+	combo_label.add_theme_constant_override("shadow_offset_x", 2)
+	combo_label.add_theme_constant_override("shadow_offset_y", 2)
+	combo_label.add_theme_font_size_override("font_size", 19)
 	combo_label.text = "الكومبو ٠ من ٥"
 	root.add_child(combo_label)
 
@@ -126,6 +131,23 @@ func _make_button(parent: Control, caption: String, offset: Vector2, dimensions:
 	button.set_anchors_preset(preset)
 	button.position = offset
 	button.size = dimensions
+	button.add_theme_font_size_override("font_size", 18)
+	button.add_theme_color_override("font_color", Color(1.0, 0.96, 0.84))
+	button.add_theme_color_override("font_disabled_color", Color(0.78, 0.79, 0.75, 0.88))
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.055, 0.09, 0.095, 0.84)
+	normal.border_color = Color(0.62, 0.72, 0.58, 0.72)
+	normal.set_border_width_all(1)
+	normal.set_corner_radius_all(10)
+	var disabled := StyleBoxFlat.new()
+	disabled.bg_color = Color(0.10, 0.12, 0.12, 0.72)
+	disabled.border_color = Color(0.38, 0.42, 0.39, 0.55)
+	disabled.set_border_width_all(1)
+	disabled.set_corner_radius_all(10)
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", normal)
+	button.add_theme_stylebox_override("pressed", normal)
+	button.add_theme_stylebox_override("disabled", disabled)
 	parent.add_child(button)
 	return button
 
