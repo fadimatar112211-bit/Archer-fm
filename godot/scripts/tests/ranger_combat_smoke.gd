@@ -77,6 +77,15 @@ func _run() -> void:
 		return
 	print("MATAR_COMBAT_TEST: green arrow impact VFX passed")
 
+	var first_enemy: Node = enemies[0]
+	first_enemy.set("target", player)
+	first_enemy.call("_spawn_attack_slash")
+	if get_nodes_in_group("enemy_attack_vfx").is_empty():
+		push_error("MATAR_TEST_FAIL: enemy melee slash VFX was not created")
+		quit(1)
+		return
+	print("MATAR_COMBAT_TEST: enemy melee slash VFX passed")
+
 	for i in range(5):
 		if i > 0:
 			while player.attack_lock > 0.0:
