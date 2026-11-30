@@ -19,7 +19,16 @@ func _capture_preview() -> void:
 		push_error("MATAR_RENDER_FAIL: arena follow camera missing")
 		quit(1)
 		return
-	arena_camera.make_current()
+	arena_camera.current = true
+	arena_camera.far = 250.0
+	arena_camera.near = 0.05
+	arena_camera.cull_mask = 0xFFFF
+	var arena := game.get_node_or_null("Arena") as Node3D
+	if arena == null:
+		push_error("MATAR_RENDER_FAIL: arena node missing")
+		quit(1)
+		return
+	print("MATAR_RENDER_DIAGNOSTIC: arena_children=", arena.get_child_count(), " camera=", arena_camera.global_position, " target=", arena_camera.target_path)
 	var ranger_model := game.get_node("RangerPlayer/RangerModel") as Node3D
 	var model_meshes := ranger_model.find_children("*", "MeshInstance3D", true, false)
 	var combined_bounds := AABB()
@@ -35,6 +44,8 @@ func _capture_preview() -> void:
 	print("MATAR_MODEL_BOUNDS: scale=", ranger_model.scale, " mesh_count=", model_meshes.size(), " bounds=", combined_bounds)
 	for frame in range(90):
 		await process_frame
+	arena_camera.current = true
+	arena_camera.look_at(game.get_node("RangerPlayer").global_position + Vector3.UP * 1.25, Vector3.UP)
 	await RenderingServer.frame_post_draw
 	var viewport_image := root.get_viewport().get_texture().get_image()
 	if viewport_image.is_empty():
