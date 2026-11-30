@@ -82,7 +82,7 @@ void fragment() {
 	float grain = value_noise(world_position.xz * 3.8);
 	float fine = value_noise(world_position.xz * 12.0);
 	float detail = broad * 0.48 + grain * 0.37 + fine * 0.15;
-	ALBEDO = COLOR.rgb * (0.78 + detail * 0.34);
+	ALBEDO = COLOR.rgb * (0.62 + detail * 0.62);\n\tfloat micro_roughness = value_noise(world_position.xz * 18.0);\n\tROUGHNESS = 0.82 + micro_roughness * 0.16;
 	ROUGHNESS = 0.96;
 	SPECULAR = 0.12;
 }
@@ -150,9 +150,9 @@ func _terrain_height(x: float, z: float) -> float:
 		# Their crests run diagonally across the south-east quadrant and vary with x,
 		# producing readable rolling sand even when small props are hidden by the camera.
 		var dune_phase := (z - sin(x * 0.17) * 2.4 + cos(x * 0.11) * 1.1) * 0.72
-		var dune_bands := sin(dune_phase) * 0.88 + sin(dune_phase * 0.52 + x * 0.08) * 0.32
-		var cross_wind := sin(x * 0.31 + z * 0.16) * 0.16
-		rolling_ground += dune_bands + cross_wind + sin(x * 0.24 + z * 0.12) * 0.12 + cos(z * 0.31) * 0.06
+		var dune_bands := sin(dune_phase) * 1.42 + sin(dune_phase * 0.52 + x * 0.08) * 0.48
+		var cross_wind := sin(x * 0.31 + z * 0.16) * 0.24
+		rolling_ground += dune_bands + cross_wind + sin(x * 0.24 + z * 0.12) * 0.18 + cos(z * 0.31) * 0.12
 	# Carve a shallow, sloped river channel into the terrain instead of laying
 	# the water plane over the unmodified ground.
 	var river_profile := clampf(1.0 - absf(z + 3.0) / 3.5, 0.0, 1.0)
