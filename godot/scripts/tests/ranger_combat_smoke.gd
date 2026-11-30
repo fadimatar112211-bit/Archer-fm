@@ -30,7 +30,7 @@ func _run() -> void:
 		push_error("MATAR_TEST_FAIL: 3D arena terrain, river, or bridge is missing")
 		quit(1)
 		return
-	var paving_stones := arena.find_children("CentralStonePaver*", "MeshInstance3D", true, false)
+	var paving_stones := get_nodes_in_group("arena_central_pavers")
 	if paving_stones.size() < 20:
 		push_error("MATAR_TEST_FAIL: segmented central stone lane is missing")
 		quit(1)
