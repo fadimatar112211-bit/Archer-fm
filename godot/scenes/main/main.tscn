@@ -1,4 +1,4 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_arena"]
 size = Vector2(20, 20)
@@ -7,9 +7,10 @@ size = Vector2(20, 20)
 albedo_color = Color(0.16, 0.24, 0.19, 1)
 roughness = 1.0
 
-[node name="MATAR" type="Node3D"]
+[sub_resource type="BoxMesh" id="BoxMesh_placeholder"]
+size = Vector3(0.8, 1.6, 0.6)
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="MATAR" type="Node3D"]
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-55, -25, 0)
@@ -28,4 +29,4 @@ material_override = SubResource("StandardMaterial3D_ground")
 
 [node name="TestHeroPlaceholder" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.8, 0)
-mesh = BoxMesh.new()
+mesh = SubResource("BoxMesh_placeholder")
