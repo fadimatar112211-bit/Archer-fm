@@ -41,7 +41,7 @@ jobs:
       - name: Print Godot version
         run: '"$GODOT_BIN" --version'
 
-      - name: Stage all four animated hero GLBs
+      - name: Stage four hero and four rigged monster GLBs
         run: bash tools/godot/prepare_assets.sh
 
       - name: Import project and validate resources
