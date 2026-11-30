@@ -1,0 +1,54 @@
+extends SceneTree
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	var packed := load("res://scenes/main/main.tscn") as PackedScene
+	if packed == null:
+		push_error("MATAR_TEST: main scene failed to load")
+		quit(1)
+		return
+	var game := packed.instantiate()
+	root.add_child(game)
+	await process_frame
+	await process_frame
+	var player := game.get_node_or_null("RangerPlayer")
+	if player == null:
+		push_error("MATAR_TEST: RangerPlayer missing")
+		quit(1)
+		return
+	var enemies := get_nodes_in_group("enemies")
+	if enemies.size() != 3:
+		push_error("MATAR_TEST: expected 3 training enemies, got %d" % enemies.size())
+		quit(1)
+		return
+
+	for i in range(5):
+		player.perform_attack()
+		await create_timer(0.31).timeout
+	if player.combo_step != 5:
+		push_error("MATAR_TEST: five-hit combo did not reach stage 5")
+		quit(1)
+		return
+	print("MATAR_TEST: five-hit combo passed")
+
+	var expected_unlocks := [1, 2, 3, 4]
+	for level in [1, 10, 20, 30]:
+		player.hero_level = level
+		var unlocked := player.get_unlocked_ultimates()
+		var expected: int = expected_unlocks[[1, 10, 20, 30].find(level)]
+		if unlocked.size() != expected:
+			push_error("MATAR_TEST: ultimate unlock mismatch at level %d" % level)
+			quit(1)
+			return
+	print("MATAR_TEST: ultimate unlock thresholds passed")
+
+	player.hero_level = 30
+	for slot in range(4):
+		player.ultimate_cooldown = 0.0
+		player.cast_ultimate(slot)
+		await process_frame
+	print("MATAR_TEST: four ultimate casts passed")
+	print("MATAR_COMBAT_SMOKE: PASS")
+	quit(0)
