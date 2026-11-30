@@ -91,10 +91,10 @@ func _run() -> void:
 
 	# Four fixed diagnostic views of the exact imported production GLB.
 	var views := [
-		{"name": "01_front", "offset": Vector3(0.0, height * 0.20, -distance), "target": focus},
-		{"name": "02_three_quarter", "offset": Vector3(-distance * 0.62, height * 0.20, -distance * 0.78), "target": focus},
-		{"name": "03_side", "offset": Vector3(-distance, height * 0.18, 0.0), "target": focus},
-		{"name": "04_back", "offset": Vector3(0.0, height * 0.20, distance), "target": focus}
+		{"name": "01_front", "offset": Vector3(0.0, height * 0.72, -distance), "target": focus},
+		{"name": "02_three_quarter", "offset": Vector3(-distance * 0.62, height * 0.72, -distance * 0.78), "target": focus},
+		{"name": "03_side", "offset": Vector3(-distance, height * 0.68, 0.0), "target": focus},
+		{"name": "04_back", "offset": Vector3(0.0, height * 0.72, distance), "target": focus}
 	]
 	for view in views:
 		_camera.global_position = center + view["offset"]
@@ -106,7 +106,7 @@ func _run() -> void:
 	# A face portrait is framed from the measured model bounds, not a guessed GLB scale.
 	var face_focus := Vector3(center.x, bounds.position.y + height * 0.77, center.z)
 	_camera.fov = 27.0
-	_camera.global_position = face_focus + Vector3(0.0, height * 0.035, -height * 0.47)
+	_camera.global_position = face_focus + Vector3(0.0, height * 0.28, -height * 0.95)
 	_camera.look_at(face_focus, Vector3.UP)
 	await _settle_frames(3)
 	if not await _save_capture(output_path, "05_face_closeup"):
@@ -114,7 +114,7 @@ func _run() -> void:
 
 	# Capture representative real imported animation clips from the same GLB.
 	_camera.fov = 40.0
-	_camera.global_position = center + Vector3(-distance * 0.45, height * 0.18, -distance * 0.92)
+	_camera.global_position = center + Vector3(-distance * 0.45, height * 0.68, -distance * 0.92)
 	_camera.look_at(focus, Vector3.UP)
 	for clip_key in ["idle", "run", "attack", "dodge"]:
 		var clip_name := _find_clip(clips, clip_key)
