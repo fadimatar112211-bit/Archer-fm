@@ -305,6 +305,7 @@ func _build_trees() -> void:
 		trunk_mesh.bottom_radius = 0.3
 		trunk_mesh.height = 2.8
 		trunk.mesh = trunk_mesh
+		trunk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var bark := StandardMaterial3D.new()
 		bark.albedo_color = Color(0.25, 0.16, 0.1)
 		trunk.material_override = bark
@@ -315,9 +316,10 @@ func _build_trees() -> void:
 		crown_mesh.radius = 1.5
 		crown_mesh.height = 2.5
 		crown.mesh = crown_mesh
+		crown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		crown.add_to_group("biome_forest")
 		var leaves := StandardMaterial3D.new()
-		leaves.albedo_color = Color(0.16, 0.36, 0.19)
+		leaves.albedo_color = Color(0.22, 0.43, 0.22)
 		leaves.roughness = 1.0
 		crown.material_override = leaves
 		add_child(crown)
@@ -327,9 +329,10 @@ func _build_trees() -> void:
 		upper_mesh.radius = 0.98
 		upper_mesh.height = 1.9
 		upper_crown.mesh = upper_mesh
+		upper_crown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		upper_crown.add_to_group("biome_forest")
 		var upper_leaves := StandardMaterial3D.new()
-		upper_leaves.albedo_color = Color(0.20, 0.42, 0.22)
+		upper_leaves.albedo_color = Color(0.28, 0.50, 0.25)
 		upper_leaves.roughness = 1.0
 		upper_crown.material_override = upper_leaves
 		add_child(upper_crown)
