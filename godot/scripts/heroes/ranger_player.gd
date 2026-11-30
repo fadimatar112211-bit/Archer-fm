@@ -30,7 +30,7 @@ var joystick_vector := Vector2.ZERO
 var _hit_ids: Dictionary = {}
 var _is_dead := false
 
-const COMBO_WINDOW := 1.05
+const COMBO_WINDOW := 1.6
 const COMBO_DAMAGE := [1.0, 1.12, 1.28, 1.5, 2.15]
 const DODGE_DURATION := 0.34
 const DODGE_SPEED := 12.0
