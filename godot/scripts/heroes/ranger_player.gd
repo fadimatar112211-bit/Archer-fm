@@ -446,6 +446,10 @@ func _animation_duration(fragment: String) -> float:
 func _play_animation(fragment: String, force_restart: bool = false) -> void:
 	if animation_player == null:
 		return
+	if fragment != "idle" and fragment != "walk" and fragment != "run":
+		# An action temporarily overrides locomotion. Clear the cached locomotion
+		# state so the correct walk/run/idle clip is restored after recovery.
+		_locomotion_fragment = ""
 	var names := animation_player.get_animation_list()
 	for animation_name in names:
 		if String(animation_name).to_lower().contains(fragment):
