@@ -82,6 +82,16 @@ func _run() -> void:
 		push_error("MATAR_TEST_FAIL: bridge is too narrow for the enemy crossing")
 		quit(1)
 		return
+	var bridge_planks := arena.find_children("BridgePlank", "MeshInstance3D", true, false)
+	if bridge_planks.size() < 18:
+		push_error("MATAR_TEST_FAIL: detailed timber bridge decking is missing")
+		quit(1)
+		return
+	var crystal_fx := get_nodes_in_group("crystal_fx")
+	if crystal_fx.size() < 5:
+		push_error("MATAR_TEST_FAIL: objective crystal shards and animated halo are missing")
+		quit(1)
+		return
 	var ranger_model := player.get_node("RangerModel") as Node3D
 	if ranger_model.scale.y < 0.38 or ranger_model.scale.y > 0.43:
 		push_error("MATAR_TEST_FAIL: Ranger visual scale is outside the accepted range")
@@ -185,6 +195,13 @@ func _run() -> void:
 		push_error("MATAR_TEST_FAIL: attack button overlaps the phone screen edge")
 		quit(1)
 		return
+	var dodge_button: Button = hud.get("dodge_button")
+	var ultimate_buttons: Array = hud.get("ultimate_buttons")
+	for control_button in [attack_button, dodge_button] + ultimate_buttons:
+		if control_button.position.x < 28.0 or control_button.position.y < 28.0 or control_button.position.x + control_button.size.x > hud_root.size.x - 28.0 or control_button.position.y + control_button.size.y > hud_root.size.y - 28.0:
+			push_error("MATAR_TEST_FAIL: a combat button is outside the mobile safe-area layout")
+			quit(1)
+			return
 	joystick.call("_update_from_position", joystick.size * 0.5 + Vector2(0.0, 40.0))
 	if player.joystick_vector.y < 0.75:
 		push_error("MATAR_TEST_FAIL: downward joystick drag did not produce positive screen-Y movement")
