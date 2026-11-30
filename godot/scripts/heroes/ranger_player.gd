@@ -450,7 +450,12 @@ func _update_locomotion_animation(input_strength: float, force_restart: bool = f
 	var playback_stopped := animation_player == null or not animation_player.is_playing()
 	if next_fragment != _locomotion_fragment or force_restart or playback_stopped or not current_matches:
 		_locomotion_fragment = next_fragment
-		_play_animation(next_fragment, force_restart)
+		var locomotion_speed := 1.0
+		if next_fragment == "walk":
+			locomotion_speed = 2.1
+		elif next_fragment == "run":
+			locomotion_speed = 3.2
+		_play_animation(next_fragment, force_restart, locomotion_speed)
 
 func _log_ranger_model_diagnostics() -> void:
 	var skeleton := _find_skeleton(model)
