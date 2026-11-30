@@ -37,8 +37,8 @@ func _build_ui() -> void:
 	add_child(root_control)
 
 	var info_panel := Panel.new()
-	info_panel.position = Vector2(24, 22)
-	info_panel.size = Vector2(320, 142)
+	info_panel.position = Vector2(0, 0)
+	info_panel.size = Vector2(292, 126)
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color = Color(0.025, 0.045, 0.05, 0.80)
 	panel_style.set_corner_radius_all(16)
@@ -49,28 +49,28 @@ func _build_ui() -> void:
 
 	var title := Label.new()
 	title.text = "ماتار  |  رينجر"
-	title.position = Vector2(42, 30)
-	title.size = Vector2(280, 34)
+	title.position = Vector2(22, 16)
+	title.size = Vector2(250, 30)
 	title.add_theme_color_override("font_color", Color(1.0, 0.96, 0.82))
 	title.add_theme_font_size_override("font_size", 25)
 	root_control.add_child(title)
 
 	level_label = Label.new()
-	level_label.position = Vector2(42, 67)
-	level_label.size = Vector2(286, 28)
+	level_label.position = Vector2(22, 49)
+	level_label.size = Vector2(250, 24)
 	level_label.add_theme_color_override("font_color", Color(0.91, 0.95, 0.91))
 	level_label.add_theme_font_size_override("font_size", 18)
 	root_control.add_child(level_label)
 
 	health_label = Label.new()
-	health_label.position = Vector2(42, 96)
-	health_label.size = Vector2(286, 24)
+	health_label.position = Vector2(22, 75)
+	health_label.size = Vector2(250, 20)
 	health_label.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
 	root_control.add_child(health_label)
 
 	health_bar = ProgressBar.new()
-	health_bar.position = Vector2(42, 126)
-	health_bar.size = Vector2(280, 12)
+	health_bar.position = Vector2(22, 101)
+	health_bar.size = Vector2(250, 10)
 	health_bar.show_percentage = false
 	var health_fill := StyleBoxFlat.new()
 	health_fill.bg_color = Color(0.20, 0.78, 0.40)
@@ -98,19 +98,20 @@ func _build_ui() -> void:
 
 	joystick = Control.new()
 	joystick.set_script(load("res://scripts/ui/virtual_joystick.gd"))
-	joystick.custom_minimum_size = Vector2(228, 228)
-	joystick.size = Vector2(228, 228)
+	joystick.custom_minimum_size = Vector2(188, 188)
+	joystick.size = Vector2(188, 188)
 	joystick.connect("vector_changed", _on_joystick_changed)
 	root_control.add_child(joystick)
 
-	attack_button = _make_button("هجوم", Vector2(160, 90), 25)
+	attack_button = _make_button("هجوم", Vector2(118, 104), 24)
 	attack_button.pressed.connect(_on_attack_pressed)
-	dodge_button = _make_button("مراوغة", Vector2(160, 78), 21)
+	dodge_button = _make_button("مراوغة", Vector2(96, 88), 17)
 	dodge_button.pressed.connect(_on_dodge_pressed)
 
 	var ultimate_names := ["السهم الخارق", "وابل الصواعق", "قنّاص الظلال", "عاصفة السهام"]
 	for slot in range(4):
-		var button := _make_button(ultimate_names[slot], Vector2(160, 58), 15)
+		var short_names := ["سهم خارق", "صواعق", "قنّاص الظل", "عاصفة"]
+		var button := _make_button(short_names[slot], Vector2(84, 84), 14)
 		button.pressed.connect(_on_ultimate_pressed.bind(slot))
 		ultimate_buttons.append(button)
 
@@ -127,6 +128,8 @@ func _make_button(caption: String, dimensions: Vector2, font_size: int) -> Butto
 	button.add_theme_color_override("font_color", Color(1.0, 0.96, 0.84))
 	button.add_theme_color_override("font_disabled_color", Color(0.78, 0.79, 0.75, 0.92))
 	button.clip_text = true
+	button.text_direction = Control.TEXT_DIRECTION_RTL
+	button.layout_direction = Control.LAYOUT_DIRECTION_RTL
 	var normal := StyleBoxFlat.new()
 	normal.bg_color = Color(0.045, 0.105, 0.095, 0.94)
 	normal.border_color = Color(0.66, 0.82, 0.66, 0.88)
@@ -150,18 +153,44 @@ func _layout_controls() -> void:
 	if root_control == null or joystick == null or attack_button == null or dodge_button == null:
 		return
 	var viewport_size := root_control.size
-	var safe_margin := 42.0
-	joystick.position = Vector2(safe_margin, viewport_size.y - safe_margin - joystick.size.y)
-	var right_x := viewport_size.x - safe_margin - attack_button.size.x
-	var bottom_y := viewport_size.y - safe_margin - attack_button.size.y
-	attack_button.position = Vector2(right_x, bottom_y)
-	dodge_button.position = Vector2(right_x - dodge_button.size.x - 16.0, viewport_size.y - safe_margin - dodge_button.size.y)
-	var top_row_y := bottom_y - 68.0
-	var second_row_y := top_row_y - 66.0
-	ultimate_buttons[0].position = Vector2(right_x - 176.0, second_row_y)
-	ultimate_buttons[1].position = Vector2(right_x, second_row_y)
-	ultimate_buttons[2].position = Vector2(right_x - 176.0, top_row_y)
-	ultimate_buttons[3].position = Vector2(right_x, top_row_y)
+	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+		return
+
+	# Generous adaptive margins keep touch controls away from rounded corners
+	# and most landscape camera cutouts on phones and tablets.
+	var safe_x := clampf(viewport_size.x * 0.055, 30.0, 76.0)
+	var safe_y := clampf(viewport_size.y * 0.055, 24.0, 58.0)
+	var left_info := Vector2(safe_x, safe_y)
+	for child in root_control.get_children():
+		if child is Panel:
+			child.position = left_info
+
+	joystick.position = Vector2(safe_x, viewport_size.y - safe_y - joystick.size.y)
+
+	var attack_x := viewport_size.x - safe_x - attack_button.size.x
+	var attack_y := viewport_size.y - safe_y - attack_button.size.y
+	attack_button.position = Vector2(attack_x, attack_y)
+	dodge_button.position = Vector2(
+		attack_x - dodge_button.size.x - 12.0,
+		viewport_size.y - safe_y - dodge_button.size.y
+	)
+
+	# Four large, square Ultimate touch targets in a compact 2x2 cluster.
+	var slot_size := 84.0
+	var gap := 8.0
+	var ultimate_x := viewport_size.x - safe_x - (slot_size * 2.0 + gap)
+	var ultimate_y := safe_y
+	for i in range(ultimate_buttons.size()):
+		var column := i % 2
+		var row := int(i / 2)
+		ultimate_buttons[i].position = Vector2(
+			ultimate_x + column * (slot_size + gap),
+			ultimate_y + row * (slot_size + gap)
+		)
+
+	# Keep the combo callout centered without competing with the top HUD.
+	if combo_label != null:
+		combo_label.position = Vector2(-150.0, safe_y)
 
 func _arabic_number(value: int) -> String:
 	var result := str(value)
@@ -198,11 +227,11 @@ func _refresh_ultimate_buttons() -> void:
 		var is_unlocked := ultimate_unlocked.has(i)
 		ultimate_buttons[i].disabled = not is_unlocked or seconds_left > 0
 		if not is_unlocked:
-			ultimate_buttons[i].text = "%s  |  مستوى %s" % [names[i], _arabic_number(levels[i])]
+			ultimate_buttons[i].text = "%s\\nمستوى %s" % [[ "سهم خارق", "صواعق", "قنّاص الظل", "عاصفة" ][i], _arabic_number(levels[i])]
 		elif seconds_left > 0:
-			ultimate_buttons[i].text = "%s  (%s ث)" % [names[i], _arabic_number(seconds_left)]
+			ultimate_buttons[i].text = "%s\\n%s ث" % [[ "سهم خارق", "صواعق", "قنّاص الظل", "عاصفة" ][i], _arabic_number(seconds_left)]
 		else:
-			ultimate_buttons[i].text = names[i]
+			ultimate_buttons[i].text = [ "سهم خارق", "صواعق", "قنّاص الظل", "عاصفة" ][i]
 
 func _on_joystick_changed(value: Vector2) -> void:
 	if player != null:
