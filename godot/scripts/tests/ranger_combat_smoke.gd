@@ -200,16 +200,12 @@ func _run() -> void:
 
 	for i in range(5):
 		if i > 0:
-			while player.attack_lock > 0.0:
-				await process_frame
-			await create_timer(0.02).timeout
+			await create_timer(0.34).timeout
 		player.perform_attack()
-		if i < 4:
-			await create_timer(0.31).timeout
-	if player.combo_step != 5:
-		push_error("MATAR_TEST_FAIL: five-hit combo did not reach stage 5")
-		quit(1)
-		return
+		if player.combo_step != i + 1:
+			push_error("MATAR_TEST_FAIL: combo stage %d expected %d (attack_lock=%f combo_timer=%f)" % [player.combo_step, i + 1, player.attack_lock, player.combo_timer])
+			quit(1)
+			return
 	print("MATAR_COMBAT_TEST: five-hit combo passed")
 
 	var expected_unlocks := [1, 2, 3, 4]
