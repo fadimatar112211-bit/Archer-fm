@@ -264,6 +264,33 @@ func _build_trees() -> void:
 		crown.material_override = leaves
 		add_child(crown)
 		crown.position = Vector3(point.x, ground_y + 3.0, point.z)
+		# Two offset canopy clusters break the single-sphere silhouette.
+		for cluster_index in range(2):
+			var cluster := MeshInstance3D.new()
+			var cluster_mesh := SphereMesh.new()
+			cluster_mesh.radius = 0.92
+			cluster_mesh.height = 1.75
+			cluster.mesh = cluster_mesh
+			var cluster_material := StandardMaterial3D.new()
+			var shade := 0.025 * float(cluster_index)
+			cluster_material.albedo_color = Color(0.10 + shade, 0.25 + shade, 0.13 + shade)
+			cluster_material.roughness = 1.0
+			cluster.material_override = cluster_material
+			add_child(cluster)
+			var side := -1.0 if cluster_index == 0 else 1.0
+			cluster.position = Vector3(point.x + side * 0.72, ground_y + 2.75 + float(cluster_index) * 0.12, point.z + side * 0.22)
+		# Small exposed roots visually anchor the trunk to uneven ground.
+		for root_index in range(3):
+			var root := MeshInstance3D.new()
+			var root_mesh := CylinderMesh.new()
+			root_mesh.top_radius = 0.045
+			root_mesh.bottom_radius = 0.13
+			root_mesh.height = 0.8
+			root.mesh = root_mesh
+			root.material_override = bark
+			add_child(root)
+			root.position = Vector3(point.x + cos(float(root_index) * TAU / 3.0) * 0.32, ground_y + 0.12, point.z + sin(float(root_index) * TAU / 3.0) * 0.32)
+			root.rotation.z = 0.7
 
 func _build_crystal(at: Vector3) -> void:
 	var crystal := MeshInstance3D.new()
