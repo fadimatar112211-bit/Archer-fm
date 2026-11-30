@@ -47,8 +47,9 @@ func _run() -> void:
 
 	var clips := _animation_player.get_animation_list()
 	var required_parts := [
-		"Face_Head", "Eye_Iris_L", "Eye_Iris_R", "Hair_Cap", "Hair_Mass",
-		"Cloak_0", "Chest_Plate", "Bow_Frame_0", "Bow_Glow_0", "Quiver"
+		"Face_Head", "Eye_Iris_L", "Eye_Iris_R", "Hair_Cap", "Hair_Fringe",
+		"Hood_Down", "Torso_Upper", "Pauldron_L_0", "Bow_Frame_0",
+		"Bow_Glow_0", "Quiver"
 	]
 	for part_name in required_parts:
 		if _ranger.find_child(part_name, true, false) == null:
