@@ -9,6 +9,14 @@ var attack_cooldown := 0.0
 func _ready() -> void:
 	health = max_health
 	add_to_group("enemies")
+	var hp_text := Label3D.new()
+	hp_text.name = "HealthLabel"
+	hp_text.position = Vector3(0, 2.0, 0)
+	hp_text.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	hp_text.font_size = 32
+	hp_text.outline_size = 8
+	hp_text.text = str(roundi(health))
+	add_child(hp_text)
 
 func _physics_process(delta: float) -> void:
 	if health <= 0.0:
@@ -33,6 +41,9 @@ func take_damage(amount: float) -> void:
 	if health <= 0.0:
 		return
 	health = maxf(0.0, health - amount)
+	var hp_text := get_node_or_null("HealthLabel") as Label3D
+	if hp_text != null:
+		hp_text.text = str(roundi(health))
 	print("MATAR_COMBAT: enemy_hp=", health)
 	if health <= 0.0:
 		queue_free()
