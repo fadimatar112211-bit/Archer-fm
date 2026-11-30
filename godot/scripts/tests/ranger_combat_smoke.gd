@@ -30,6 +30,26 @@ func _run() -> void:
 		push_error("MATAR_TEST_FAIL: 3D arena terrain, river, or bridge is missing")
 		quit(1)
 		return
+	var bridge_mesh := (arena.get_node("BridgeDeck") as MeshInstance3D).mesh as BoxMesh
+	if bridge_mesh == null or bridge_mesh.size.x < 10.5:
+		push_error("MATAR_TEST_FAIL: bridge is too narrow for the enemy crossing")
+		quit(1)
+		return
+	var ranger_model := player.get_node("RangerModel") as Node3D
+	if ranger_model.scale.y < 0.65 or ranger_model.scale.y > 0.75:
+		push_error("MATAR_TEST_FAIL: Ranger visual scale is outside the accepted range")
+		quit(1)
+		return
+	var face_mesh := ranger_model.find_child("Face_Head", true, false) as MeshInstance3D
+	if face_mesh == null:
+		push_error("MATAR_TEST_FAIL: Ranger face mesh missing")
+		quit(1)
+		return
+	var face_material := face_mesh.get_active_material(0) as StandardMaterial3D
+	if face_material == null or face_material.albedo_color.r < 0.7 or face_material.emission_enabled:
+		push_error("MATAR_TEST_FAIL: Ranger face palette was not restored correctly")
+		quit(1)
+		return
 	for enemy in enemies:
 		if enemy.get_node_or_null("Head") == null:
 			push_error("MATAR_TEST_FAIL: training enemy head mesh missing")
