@@ -119,3 +119,20 @@ The eight imported animation categories for each hero are Attack, Death, Dodge, 
 - The four Ranger Ultimates are now distinct gameplay actions: empowered aimed arrow, multi-target chain lightning, long-range shadow execution, and wide-radius arrow storm. The HUD displays each ability's unlock level and shared cooldown state.
 - Training enemies now show floating damage numbers, health labels, a hit flash, and a defeat burst.
 - Added `godot/scripts/tests/ranger_combat_smoke.gd` and wired it into CI to test the five-hit combo, Ultimate unlock thresholds at levels 1/10/20/30, and all four Ultimate casts. This stricter combat smoke test is awaiting its first completed CI result.
+
+
+## Ranger combat smoke test — passed
+
+GitHub Actions run [46415450531](https://github.com/fadimatar112211-bit/Archer-fm/actions/runs/46415450531) completed successfully on commit `d730f9a1c206557c3c2f6a6f896fb86ff9219137`.
+
+Verified by the automated Godot 4.4.1 headless run:
+- Project resource import completed.
+- Ranger arena started and reported exactly three training enemies.
+- Five manual attack calls advanced the combo through all five stages.
+- Ultimate unlock counts matched the thresholds at levels 1, 10, 20, and 30.
+- All four Ultimate actions executed without script errors.
+- Ranger, Flame, Shadow, and Storm GLB audit steps all passed.
+
+The combo input window was tuned to 1.6 seconds so five taps can be chained reliably. The virtual joystick bottom-left anchor order was also corrected.
+
+This is a technical/headless validation pass, not a visual sign-off. Face likeness, camera framing, animation deformation, touch feel, device performance, and Android export still require rendered/mobile testing.
