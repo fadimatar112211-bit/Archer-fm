@@ -53,6 +53,15 @@ func _run() -> void:
 		push_error("MATAR_TEST_FAIL: terrain detail mesh or vertex-color variation is missing")
 		quit(1)
 		return
+	var smooth_tint_variation := false
+	for color_index in range(1, mini(terrain_colors.size(), 128)):
+		if terrain_colors[color_index] != terrain_colors[0]:
+			smooth_tint_variation = true
+			break
+	if not smooth_tint_variation:
+		push_error("MATAR_TEST_FAIL: terrain per-vertex color blending is missing")
+		quit(1)
+		return
 	var camera := game.get_node_or_null("Camera3D") as Camera3D
 	if camera == null or camera.follow_offset.y > 7.0 or camera.follow_offset.z > 8.0:
 		push_error("MATAR_TEST_FAIL: Ranger combat camera is not framed close enough")
