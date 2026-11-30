@@ -156,7 +156,7 @@ func cast_ultimate(slot: int) -> void:
 			var chain_origin := origin
 			for jump in range(5):
 				var nearest_index := -1
-				var nearest_distance := 8.0
+				var nearest_distance := 14.0 if jump == 0 else 8.0
 				for index in range(remaining_targets.size()):
 					var candidate := remaining_targets[index] as Node3D
 					if candidate == null:
@@ -190,7 +190,7 @@ func cast_ultimate(slot: int) -> void:
 		3:
 			# Ultimate 4: arrows visibly rain down around every enemy in range.
 			for enemy in enemies:
-				if enemy is Node3D and global_position.distance_to(enemy.global_position) <= 10.0:
+				if enemy is Node3D and global_position.distance_to(enemy.global_position) <= 15.0:
 					if enemy.has_method("take_damage"):
 						enemy.take_damage(attack_damage * 9.0)
 						grant_experience(8)
