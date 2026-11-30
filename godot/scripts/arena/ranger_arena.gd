@@ -230,8 +230,8 @@ void fragment() {
 	float ripple = long_wave * 0.5 + cross_wave * 0.22;
 	float shimmer = smoothstep(0.48, 0.94, ripple + 0.5);
 	vec3 deep_water = vec3(0.012, 0.075, 0.13);
-	vec3 reflected_sky = vec3(0.055, 0.25, 0.32);
-	ALBEDO = mix(deep_water, reflected_sky, shimmer * 0.72);
+	vec3 reflected_sky = vec3(0.045, 0.19, 0.27);
+	ALBEDO = mix(deep_water, reflected_sky, shimmer * 0.42);
 	METALLIC = 0.24;
 	ROUGHNESS = 0.2;
 	SPECULAR = 0.72;
@@ -468,7 +468,7 @@ func _build_biome_landmarks() -> void:
 			root.position = Vector3(point.x + side * 0.48, root_y + 0.22, point.z + 0.18)
 			root.rotation_degrees.z = side * 62.0
 	# Desert oasis palms and sandstone pillars add a distinct landmark silhouette.
-	for point in [Vector2(10, 8), Vector2(18, 17)]:
+	for point in [Vector2(8.5, 7.5), Vector2(18, 17)]:
 		var palm_x: float = point.x
 		var palm_z: float = point.y
 		var palm_y := _terrain_height(palm_x, palm_z)
@@ -509,8 +509,8 @@ func _build_biome_landmarks() -> void:
 		add_child(pillar)
 		pillar.position = Vector3(point.x, pillar_y + 1.3, point.y)
 	# Small oasis pool gives the desert quadrant a clear cool-water landmark.
-	var oasis_x := 10.0
-	var oasis_z := 8.0
+	var oasis_x := 8.5
+	var oasis_z := 7.5
 	var oasis := MeshInstance3D.new()
 	var oasis_mesh := CylinderMesh.new()
 	oasis_mesh.top_radius = 1.45
