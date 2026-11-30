@@ -63,12 +63,44 @@ func _run() -> void:
 	print("MATAR_COMBAT_TEST: ultimate unlock thresholds passed")
 
 	player.hero_level = 30
-	for slot in range(4):
-		player.ultimate_cooldown = 0.0
-		player.cast_ultimate(slot)
-		await process_frame
-	print("MATAR_COMBAT_TEST: four ultimate casts passed")
+	player.ultimate_cooldown = 0.0
+	player.cast_ultimate(0)
+	await process_frame
+	if get_nodes_in_group("ranger_projectiles").is_empty():
+		push_error("MATAR_TEST_FAIL: empowered arrow projectile was not spawned")
+		quit(1)
+		return
+
+	var health_before_chain := _sum_enemy_health(enemies)
+	player.ultimate_cooldown = 0.0
+	player.cast_ultimate(1)
+	await process_frame
+	if _sum_enemy_health(enemies) >= health_before_chain:
+		push_error("MATAR_TEST_FAIL: chain lightning did not damage arena targets")
+		quit(1)
+		return
+
+	player.ultimate_cooldown = 0.0
+	player.cast_ultimate(2)
+	await process_frame
+	var arrows_before_storm := get_nodes_in_group("ranger_projectiles").size()
+	player.ultimate_cooldown = 0.0
+	player.cast_ultimate(3)
+	await process_frame
+	var arrows_after_storm := get_nodes_in_group("ranger_projectiles").size()
+	if arrows_after_storm < arrows_before_storm + 3:
+		push_error("MATAR_TEST_FAIL: arrow storm did not spawn visible rain projectiles")
+		quit(1)
+		return
+	print("MATAR_COMBAT_TEST: all four Ultimates and their combat effects passed")
 	print("MATAR_COMBAT_SMOKE: PASS")
 	game.queue_free()
 	await process_frame
 	quit(0)
+
+func _sum_enemy_health(enemies: Array) -> float:
+	var total := 0.0
+	for enemy in enemies:
+		if is_instance_valid(enemy) and enemy.get("health") != null:
+			total += float(enemy.get("health"))
+	return total
