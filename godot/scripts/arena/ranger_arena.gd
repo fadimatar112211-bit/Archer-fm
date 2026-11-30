@@ -1,0 +1,119 @@
+extends Node3D
+
+const ARENA_SIZE := 44.0
+
+func _ready() -> void:
+	_build_ground()
+	_build_paths()
+	_build_river_and_bridge()
+	_build_boundaries()
+	_build_crystal(Vector3(0, 0, -15))
+	_spawn_enemies()
+
+func _build_ground() -> void:
+	_box("GrassField", Vector3(0, -0.35, 0), Vector3(ARENA_SIZE, 0.7, ARENA_SIZE), Color(0.19, 0.34, 0.22), true)
+	_box("CentralStoneLane", Vector3(0, 0.015, 0), Vector3(5.2, 0.12, 31), Vector3(0.37, 0.39, 0.36), false)
+	for x in [-2.0, 2.0]:
+		for z in range(-14, 15, 4):
+			_box("PathEdge", Vector3(x, 0.09, z), Vector3(0.12, 0.12, 3.6), Color(0.52, 0.49, 0.4), false)
+	for i in range(34):
+		var x := randf_range(-19.0, 19.0)
+		var z := randf_range(-19.0, 19.0)
+		if absf(x) < 4.0 or absf(z) < 3.0:
+			continue
+		_box("GrassPatch", Vector3(x, 0.018, z), Vector3(randf_range(0.5, 1.8), 0.025, randf_range(0.5, 1.8)), Color(0.23, randf_range(0.36, 0.43), 0.2), false)
+
+func _build_paths() -> void:
+	for side in [-1.0, 1.0]:
+		for i in range(5):
+			var z := -12.0 + float(i) * 6.0
+			_box("StoneSlab", Vector3(side * 8.0, 0.04, z), Vector3(4.0, 0.18, 3.8), Color(0.39, 0.41, 0.4), true)
+		for i in range(4):
+			var z := -10.0 + float(i) * 7.0
+			_box("LowCover", Vector3(side * 13.0, 0.75, z), Vector3(2.8, 1.5, 1.1), Color(0.31, 0.34, 0.31), true)
+
+func _build_river_and_bridge() -> void:
+	_box("RiverWater", Vector3(0, -0.12, 8.0), Vector3(ARENA_SIZE, 0.08, 5.0), Color(0.08, 0.34, 0.48, 0.88), false, true)
+	for x in range(-20, 21, 4):
+		_box("RiverBank", Vector3(float(x), 0.03, 5.3), Vector3(3.7, 0.2, 0.45), Color(0.45, 0.42, 0.31), false)
+		_box("RiverBank", Vector3(float(x), 0.03, 10.7), Vector3(3.7, 0.2, 0.45), Color(0.45, 0.42, 0.31), false)
+	_box("BridgeDeck", Vector3(0, 0.22, 8.0), Vector3(7.0, 0.42, 5.6), Color(0.48, 0.44, 0.37), true)
+	for x in [-3.1, 3.1]:
+		_box("BridgeRail", Vector3(x, 0.68, 8.0), Vector3(0.25, 0.7, 5.5), Color(0.3, 0.31, 0.3), true)
+
+func _build_boundaries() -> void:
+	for x in [-22.0, 22.0]:
+		_box("ArenaWall", Vector3(x, 1.0, 0), Vector3(1.0, 2.0, 44.0), Color(0.26, 0.29, 0.27), true)
+	for z in [-22.0, 22.0]:
+		_box("ArenaWall", Vector3(0, 1.0, z), Vector3(44.0, 2.0, 1.0), Color(0.26, 0.29, 0.27), true)
+	for i in range(18):
+		var x := randf_range(-19.0, 19.0)
+		var z := randf_range(-19.0, 19.0)
+		if absf(x) < 5.0 and absf(z) < 5.0:
+			continue
+		_box("MossyRock", Vector3(x, 0.65, z), Vector3(randf_range(0.8, 2.0), randf_range(0.7, 1.5), randf_range(0.8, 1.8)), Color(0.29, 0.32, 0.27), true)
+
+func _build_crystal(at: Vector3) -> void:
+	var crystal := MeshInstance3D.new()
+	var mesh := PrismMesh.new()
+	mesh.size = Vector3(1.8, 3.4, 1.8)
+	crystal.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.15, 0.78, 1.0)
+	material.emission_enabled = true
+	material.emission = Color(0.05, 0.42, 0.85)
+	crystal.material_override = material
+	add_child(crystal)
+	crystal.position = at + Vector3.UP * 1.8
+	_box("CrystalPedestal", at + Vector3.UP * 0.35, Vector3(3.2, 0.7, 3.2), Color(0.28, 0.31, 0.35), true)
+
+func _spawn_enemies() -> void:
+	var enemy_script: Script = load("res://scripts/combat/training_enemy.gd")
+	for point in [Vector3(-5, 0, -7), Vector3(5, 0, -8), Vector3(0, 0, -12)]:
+		var enemy := CharacterBody3D.new()
+		enemy.set_script(enemy_script)
+		enemy.name = "TrainingEnemy"
+		add_child(enemy)
+		enemy.position = point
+		enemy.add_to_group("enemies")
+		var shape := CollisionShape3D.new()
+		var capsule := CapsuleShape3D.new()
+		capsule.radius = 0.48
+		capsule.height = 1.7
+		shape.shape = capsule
+		enemy.add_child(shape)
+		var visual := MeshInstance3D.new()
+		var mesh := CapsuleMesh.new()
+		mesh.radius = 0.48
+		mesh.height = 1.7
+		visual.mesh = mesh
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.58, 0.19, 0.17)
+		visual.material_override = mat
+		enemy.add_child(visual)
+
+func _box(label: String, at: Vector3, dimensions: Vector3, tint: Color, collision: bool, transparent: bool = false) -> void:
+	var mesh_instance := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
+	mesh_instance.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	material.roughness = 0.92
+	if transparent:
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		material.metallic = 0.15
+	mesh_instance.material_override = material
+	mesh_instance.name = label
+	add_child(mesh_instance)
+	mesh_instance.position = at
+	if collision:
+		var body := StaticBody3D.new()
+		body.name = label + "Collision"
+		add_child(body)
+		body.position = at
+		var shape := CollisionShape3D.new()
+		var box_shape := BoxShape3D.new()
+		box_shape.size = dimensions
+		shape.shape = box_shape
+		body.add_child(shape)
