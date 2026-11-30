@@ -26,6 +26,7 @@
 - `scripts/arena/matar_game.gd`: main game startup and target registration.
 - `scripts/arena/ranger_arena.gd`: procedural arena, four-biome terrain, river/bridge, landmarks, crystal, monster spawns.
 - `scripts/arena/follow_camera.gd`: smooth elevated gameplay camera.
+- `scripts/arena/follow_directional_light.gd`: keeps the directional light aligned with the Ranger for stable local shadow coverage.
 - `scripts/heroes/ranger_player.gd`: Ranger movement, combat, combo, dodge, progression and ultimates.
 - `scripts/heroes/ranger_preview.gd`: Ranger import/animation audit and preview capture.
 - `scripts/combat/training_enemy.gd`: monster model loading, movement, attacks, health bars and death.
