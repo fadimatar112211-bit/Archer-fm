@@ -6,28 +6,32 @@ const MONSTER_CONFIG := {
 		"height": 1.51,
 		"speed": 2.0,
 		"health": 120.0,
-		"attack_impact": 0.62
+		"attack_impact": 0.62,
+		"engage_offset": Vector3(-1.35, 0.0, 1.15)
 	},
 	"werewolf": {
 		"path": "res://assets/monsters/werewolf.glb",
 		"height": 1.4,
 		"speed": 3.6,
 		"health": 90.0,
-		"attack_impact": 0.62
+		"attack_impact": 0.62,
+		"engage_offset": Vector3(1.35, 0.0, 1.15)
 	},
 	"stone-golem": {
 		"path": "res://assets/monsters/stone-golem.glb",
 		"height": 1.9,
 		"speed": 1.35,
 		"health": 220.0,
-		"attack_impact": 0.78
+		"attack_impact": 0.78,
+		"engage_offset": Vector3(-1.35, 0.0, -1.15)
 	},
 	"blind-stalker": {
 		"path": "res://assets/monsters/blind-stalker.glb",
 		"height": 1.3,
 		"speed": 4.0,
 		"health": 85.0,
-		"attack_impact": 0.64
+		"attack_impact": 0.64,
+		"engage_offset": Vector3(1.35, 0.0, -1.15)
 	}
 }
 
@@ -40,6 +44,7 @@ var target: Node3D
 var attack_cooldown := 0.0
 var attack_windup := -1.0
 var _attack_impact_time := 0.62
+var _engage_offset := Vector3.ZERO
 var _model_height := 1.5
 var _attack_telegraph: MeshInstance3D
 var monster_model: Node3D
@@ -52,6 +57,7 @@ func _ready() -> void:
 	move_speed = float(config["speed"])
 	_model_height = float(config["height"])
 	_attack_impact_time = float(config["attack_impact"])
+	_engage_offset = config["engage_offset"]
 	health = max_health
 	add_to_group("enemies")
 	_load_monster_model(String(config["path"]))
@@ -170,13 +176,15 @@ func _physics_process(delta: float) -> void:
 		return
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
 	if is_instance_valid(target):
-		var offset := target.global_position - global_position
+		# Each monster claims a distinct point around the Ranger instead of stacking at one point.
+		var desired_position := target.global_position + target.global_transform.basis * _engage_offset
+		var offset := desired_position - global_position
 		offset.y = 0.0
-		if offset.length() > 2.0:
+		look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
+		if offset.length() > 0.72:
 			velocity = offset.normalized() * move_speed
 			attack_windup = -1.0
 			_attack_telegraph.visible = false
-			look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
 			var locomotion := "Run" if move_speed >= 3.0 else "Walk"
 			_play_model_animation(locomotion)
 		else:

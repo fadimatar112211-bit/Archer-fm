@@ -65,6 +65,17 @@ func _run() -> void:
 			push_error("MATAR_TEST_FAIL: required skeletal animations missing for " + expected_monsters[index])
 			quit(1)
 			return
+		var engage_offset: Vector3 = enemy.get("_engage_offset")
+		if engage_offset.length() < 1.7:
+			push_error("MATAR_TEST_FAIL: monster has no separated combat approach slot")
+			quit(1)
+			return
+		for prior_index in range(index):
+			var prior_offset: Vector3 = enemies[prior_index].get("_engage_offset")
+			if engage_offset.distance_to(prior_offset) < 1.0:
+				push_error("MATAR_TEST_FAIL: monster approach slots overlap")
+				quit(1)
+				return
 		var telegraph := enemy.get_node_or_null("AttackTelegraph") as MeshInstance3D
 		if telegraph == null or not (telegraph.mesh is TorusMesh) or telegraph.visible:
 			push_error("MATAR_TEST_FAIL: enemy attack warning telegraph missing or active while idle")
@@ -75,7 +86,8 @@ func _run() -> void:
 	# Exercise the complete enemy attack telegraph -> hit -> slash sequence.
 	var locomotion_enemy: Node3D = enemies[0] as Node3D
 	locomotion_enemy.set_physics_process(false)
-	locomotion_enemy.global_position = player.global_position + Vector3(1.0, 0.0, 0.0)
+	var engage_offset: Vector3 = locomotion_enemy.get("_engage_offset")
+	locomotion_enemy.global_position = player.global_position + player.global_transform.basis * engage_offset
 	locomotion_enemy.set_target(player)
 	locomotion_enemy.set("attack_cooldown", 0.0)
 	locomotion_enemy.set("attack_windup", -1.0)

@@ -79,7 +79,7 @@ Passed steps:
 
 The preview is an automated software-rendered CI capture. It is useful for checking camera framing, material palette, scale, arena layout, and HUD composition, but it is not a device capture or final art approval.
 
-The four licensed monster GLBs are staged into the Godot project by the asset preparation script and instantiated directly in the arena. Their skeleton animations replace the earlier procedural capsule-brute placeholders. Each model is fitted to its intended gameplay height, and the enemy controller selects Walk/Run/Idle, Attack, Hit, and Die clips based on combat state. The smoke test verifies every monster model loads and exposes all seven required clips, then checks the complete attack warning → timed damage → slash VFX sequence.
+The four licensed monster GLBs are staged into the Godot project by the asset preparation script and instantiated directly in the arena. Their skeleton animations replace the earlier procedural capsule-brute placeholders. Each model is fitted to its intended gameplay height, and the enemy controller selects Walk/Run/Idle, Attack, Hit, and Die clips based on combat state. Four distinct approach slots keep the monsters spread around Ranger instead of converging into one stack. The smoke test verifies every monster model loads and exposes all seven required clips, then checks the complete attack warning → timed damage → slash VFX sequence.
 
 ## Visual review and known limitations
 
