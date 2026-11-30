@@ -189,7 +189,7 @@ func perform_attack() -> void:
 		combo_step = 0
 	combo_step = mini(combo_step + 1, 5)
 	combo_timer = COMBO_WINDOW
-	attack_lock = 0.28
+	attack_lock = maxf(0.28, _animation_duration("attack") * 0.72)
 	combo_changed.emit(combo_step)
 	_play_animation("attack", true)
 	var multiplier: float = COMBO_DAMAGE[combo_step - 1]
@@ -208,6 +208,7 @@ func perform_dodge() -> void:
 	if _is_dead or dodge_timer > 0.0 or attack_lock > 0.18:
 		return
 	dodge_timer = DODGE_DURATION
+	attack_lock = DODGE_DURATION
 	invulnerable_timer = DODGE_DURATION
 	_play_animation("dodge", true)
 
@@ -219,7 +220,7 @@ func cast_ultimate(slot: int) -> void:
 		return
 	ultimate_cooldown = 8.0
 	ultimate_cooldown_changed.emit(ultimate_cooldown)
-	attack_lock = 0.72
+	attack_lock = maxf(0.72, _animation_duration("skill") * 0.78)
 	_play_animation("skill", true)
 	var origin := global_position + Vector3.UP * 1.05
 	var enemies := get_tree().get_nodes_in_group("enemies")
@@ -380,6 +381,14 @@ func _get_move_input() -> Vector2:
 	var keyboard := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var selected := keyboard if keyboard.length_squared() > 0.01 else joystick_vector
 	return selected.limit_length(1.0) if selected.length() >= 0.12 else Vector2.ZERO
+
+func _animation_duration(fragment: String) -> float:
+	if animation_player == null:
+		return 0.0
+	for animation_name in animation_player.get_animation_list():
+		if String(animation_name).to_lower().contains(fragment):
+			return animation_player.get_animation(String(animation_name)).length
+	return 0.0
 
 func _play_animation(fragment: String, force_restart: bool = false) -> void:
 	if animation_player == null:
