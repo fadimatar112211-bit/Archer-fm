@@ -53,7 +53,6 @@ light_angular_distance = 0.65
 directional_shadow_mode = 2
 directional_shadow_max_distance = 40.0
 directional_shadow_fade_start = 0.86
-use_contact_shadows = true
 script = ExtResource("6_light_follow")
 target_path = NodePath("../RangerPlayer")
 directional_shadow_split_1 = 0.08
