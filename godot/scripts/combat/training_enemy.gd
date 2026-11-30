@@ -50,6 +50,7 @@ var _attack_telegraph: MeshInstance3D
 var monster_model: Node3D
 var monster_animation_player: AnimationPlayer
 var _last_model_animation := ""
+var _hit_reaction_timer := 0.0
 
 func _ready() -> void:
 	var config: Dictionary = MONSTER_CONFIG.get(monster_id, MONSTER_CONFIG["bog-monster"])
@@ -175,13 +176,19 @@ func _physics_process(delta: float) -> void:
 	if health <= 0.0:
 		return
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
+	_hit_reaction_timer = maxf(0.0, _hit_reaction_timer - delta)
 	if is_instance_valid(target):
 		# Each monster claims a distinct point around the Ranger instead of stacking at one point.
 		var desired_position := target.global_position + target.global_transform.basis * _engage_offset
 		var offset := desired_position - global_position
 		offset.y = 0.0
 		look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
-		if offset.length() > 0.72:
+		if _hit_reaction_timer > 0.0:
+			_play_model_animation("Hit")
+			velocity = Vector3.ZERO
+			attack_windup = -1.0
+			_attack_telegraph.visible = false
+		elif offset.length() > 0.72:
 			velocity = offset.normalized() * move_speed
 			attack_windup = -1.0
 			_attack_telegraph.visible = false
@@ -189,7 +196,9 @@ func _physics_process(delta: float) -> void:
 			_play_model_animation(locomotion)
 		else:
 			velocity = Vector3.ZERO
-			if attack_cooldown <= 0.0 and target.has_method("receive_damage"):
+			if attack_cooldown > 0.0:
+				_play_model_animation("Idle")
+			elif target.has_method("receive_damage"):
 				if attack_windup < 0.0:
 					attack_windup = _attack_impact_time
 					_attack_telegraph.visible = true
@@ -215,6 +224,7 @@ func take_damage(amount: float) -> void:
 	if health <= 0.0:
 		return
 	health = maxf(0.0, health - amount)
+	_hit_reaction_timer = 0.32
 	var hp_text := get_node_or_null("HealthLabel") as Label3D
 	if hp_text != null:
 		hp_text.text = str(roundi(health))
