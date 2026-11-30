@@ -86,14 +86,22 @@ func _apply_ranger_material_palette() -> void:
 			var source_material := mesh_instance.get_active_material(surface_index)
 			var material := StandardMaterial3D.new()
 			if source_material is StandardMaterial3D:
+				# Keep imported PBR textures; a full-strength tint flattened the model.
 				material = (source_material as StandardMaterial3D).duplicate() as StandardMaterial3D
-			var alpha := material.albedo_color.a
-			material.albedo_color = Color(tint.r, tint.g, tint.b, alpha)
-			material.roughness = 0.62
-			material.metallic = 0.48 if _is_ranger_metal_part(part_name) else 0.08
-			material.emission_enabled = glow_part
-			material.emission = tint
-			material.emission_energy_multiplier = 1.8 if glow_part else 0.0
+			var tint_strength := 0.12 if part_name.contains("face") or part_name.contains("hair") else 0.20
+			if glow_part:
+				tint_strength = 0.42
+			material.albedo_color = material.albedo_color.lerp(tint, tint_strength)
+			if _is_ranger_metal_part(part_name):
+				material.metallic = maxf(material.metallic, 0.28)
+				material.roughness = minf(material.roughness, 0.58)
+			else:
+				material.metallic = minf(material.metallic, 0.12)
+				material.roughness = maxf(material.roughness, 0.48)
+			if glow_part:
+				material.emission_enabled = true
+				material.emission = tint
+				material.emission_energy_multiplier = 1.15
 			mesh_instance.set_surface_override_material(surface_index, material)
 
 func _ranger_part_color(part_name: String) -> Color:
