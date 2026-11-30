@@ -8,6 +8,8 @@ var health_label: Label
 var combo_label: Label
 var level_label: Label
 var ultimate_buttons: Array[Button] = []
+var ultimate_unlocked: Array[int] = []
+var ultimate_cooldown_remaining := 0.0
 
 func _ready() -> void:
 	_build_ui()
@@ -18,6 +20,7 @@ func _ready() -> void:
 		player.combo_changed.connect(_on_combo_changed)
 		player.level_changed.connect(_on_level_changed)
 		player.ultimate_changed.connect(_on_ultimate_changed)
+		player.ultimate_cooldown_changed.connect(_on_ultimate_cooldown_changed)
 		_on_health_changed(player.health, player.max_health)
 		_on_level_changed(player.hero_level, player.experience)
 		_on_ultimate_changed(player.get_unlocked_ultimates(), -1)
@@ -100,10 +103,26 @@ func _on_level_changed(level: int, experience: int) -> void:
 	level_label.text = "المستوى %d   |   الخبرة %d" % [level, experience]
 
 func _on_ultimate_changed(unlocked: Array[int], _active_slot: int) -> void:
+	ultimate_unlocked = unlocked.duplicate()
+	_refresh_ultimate_buttons()
+
+func _on_ultimate_cooldown_changed(remaining: float) -> void:
+	ultimate_cooldown_remaining = remaining
+	_refresh_ultimate_buttons()
+
+func _refresh_ultimate_buttons() -> void:
+	var names := ["السهم الخارق", "وابل الصواعق", "قنّاص الظلال", "عاصفة السهام"]
+	var levels := [1, 10, 20, 30]
+	var seconds_left := ceili(ultimate_cooldown_remaining)
 	for i in range(ultimate_buttons.size()):
-		var is_unlocked := unlocked.has(i)
-		ultimate_buttons[i].disabled = not is_unlocked
-		ultimate_buttons[i].text = ["السهم الخارق", "وابل الصواعق", "قنّاص الظلال", "عاصفة السهام"][i] if is_unlocked else "مقفلة - مستوى %d" % [1, 10, 20, 30][i]
+		var is_unlocked := ultimate_unlocked.has(i)
+		ultimate_buttons[i].disabled = not is_unlocked or seconds_left > 0
+		if not is_unlocked:
+			ultimate_buttons[i].text = "مقفلة - مستوى %d" % levels[i]
+		elif seconds_left > 0:
+			ultimate_buttons[i].text = "%s (%dث)" % [names[i], seconds_left]
+		else:
+			ultimate_buttons[i].text = names[i]
 
 func _on_joystick_changed(value: Vector2) -> void:
 	if player != null:
