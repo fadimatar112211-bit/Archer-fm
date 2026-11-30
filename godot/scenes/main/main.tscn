@@ -37,7 +37,7 @@ position = Vector3(0, 0.22, 1)
 position = Vector3(0, 8.5, 11.5)
 rotation_degrees = Vector3(-35, 0, 0)
 current = true
-fov = 52.0
+fov = 48.0
 script = ExtResource("4_camera")
 target_path = NodePath("../RangerPlayer")
 
