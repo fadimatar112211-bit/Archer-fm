@@ -47,3 +47,6 @@ The automated checks verify project loading and scripted behavior. They do not r
 - Continue development on `migration/godot4`.
 - Keep PR #35 in Draft until the user approves promotion.
 - Never merge this work into `main` without explicit user approval.
+## Android test APK
+
+The `MATAR Godot 4 validation` GitHub Actions workflow also exports a debug APK for ARM64 Android devices and uploads it as the `MATAR-Android-debug-APK` artifact when the export step succeeds. This is a development build signed with the Android debug key, not a Play Store release.
