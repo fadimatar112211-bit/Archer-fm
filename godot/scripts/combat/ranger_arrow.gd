@@ -31,4 +31,48 @@ func _on_body_entered(body: Node3D) -> void:
 			body.take_damage(damage)
 			if award_experience and is_instance_valid(shooter) and shooter.has_method("grant_experience"):
 				shooter.grant_experience(8)
+		_spawn_impact_effect()
 		queue_free()
+
+func _spawn_impact_effect() -> void:
+	var effect := Node3D.new()
+	effect.name = "ArrowImpactEffect"
+	get_tree().current_scene.add_child(effect)
+	effect.global_position = global_position
+	effect.add_to_group("combat_vfx")
+
+	var flash := MeshInstance3D.new()
+	var flash_mesh := SphereMesh.new()
+	flash_mesh.radius = 0.13
+	flash_mesh.height = 0.26
+	flash.mesh = flash_mesh
+	var flash_material := StandardMaterial3D.new()
+	flash_material.albedo_color = Color(0.48, 1.0, 0.3, 0.95)
+	flash_material.emission_enabled = true
+	flash_material.emission = Color(0.25, 1.0, 0.12)
+	flash_material.emission_energy_multiplier = 2.4
+	flash_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	flash.material_override = flash_material
+	effect.add_child(flash)
+
+	var ring := MeshInstance3D.new()
+	var ring_mesh := TorusMesh.new()
+	ring_mesh.inner_radius = 0.18
+	ring_mesh.outer_radius = 0.3
+	ring.mesh = ring_mesh
+	var ring_material := StandardMaterial3D.new()
+	ring_material.albedo_color = Color(0.42, 1.0, 0.2, 0.85)
+	ring_material.emission_enabled = true
+	ring_material.emission = Color(0.2, 1.0, 0.08)
+	ring_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ring.material_override = ring_material
+	ring.position.y = -0.12
+	effect.add_child(ring)
+
+	var tween := effect.create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(flash, "scale", Vector3.ONE * 2.0, 0.2)
+	tween.tween_property(flash_material, "albedo_color:a", 0.0, 0.2)
+	tween.tween_property(ring, "scale", Vector3.ONE * 1.8, 0.24)
+	tween.tween_property(ring_material, "albedo_color:a", 0.0, 0.24)
+	tween.chain().tween_callback(effect.queue_free)
