@@ -44,22 +44,54 @@ jobs:
         run: bash tools/godot/prepare_assets.sh
 
       - name: Import project and validate resources
-        run: '"$GODOT_BIN" --headless --path godot --editor --quit'
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path godot --editor --quit 2>&1 | tee "$RUNNER_TEMP/import.log"
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script" "$RUNNER_TEMP/import.log"; then
+            echo "Godot import reported script errors."
+            exit 1
+          fi
 
-      - name: Run startup scene headlessly
-        run: '"$GODOT_BIN" --headless --path godot --quit-after 3'
+      - name: Run playable Ranger arena and validate startup
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path godot --quit-after 10 2>&1 | tee "$RUNNER_TEMP/ranger_arena.log"
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script" "$RUNNER_TEMP/ranger_arena.log"; then
+            echo "Ranger arena reported script errors."
+            exit 1
+          fi
+          grep -q "MATAR_VERTICAL_SLICE: Ranger arena ready" "$RUNNER_TEMP/ranger_arena.log"
+          grep -q "MATAR_VERTICAL_SLICE: enemies=3" "$RUNNER_TEMP/ranger_arena.log"
 
       - name: Audit Ranger GLB
-        run: '"$GODOT_BIN" --headless --path godot res://scenes/heroes/ranger_preview.tscn --quit-after 3'
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path godot res://scenes/heroes/ranger_preview.tscn --quit-after 5 2>&1 | tee "$RUNNER_TEMP/ranger.log"
+          ! grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script" "$RUNNER_TEMP/ranger.log"
 
       - name: Audit Flame GLB
-        run: '"$GODOT_BIN" --headless --path godot res://scenes/heroes/flame_preview.tscn --quit-after 3'
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path godot res://scenes/heroes/flame_preview.tscn --quit-after 5 2>&1 | tee "$RUNNER_TEMP/flame.log"
+          ! grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script" "$RUNNER_TEMP/flame.log"
 
       - name: Audit Shadow GLB
-        run: '"$GODOT_BIN" --headless --path godot res://scenes/heroes/shadow_preview.tscn --quit-after 3'
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path godot res://scenes/heroes/shadow_preview.tscn --quit-after 5 2>&1 | tee "$RUNNER_TEMP/shadow.log"
+          ! grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script" "$RUNNER_TEMP/shadow.log"
 
       - name: Audit Storm GLB
-        run: '"$GODOT_BIN" --headless --path godot res://scenes/heroes/storm_preview.tscn --quit-after 3'
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path godot res://scenes/heroes/storm_preview.tscn --quit-after 5 2>&1 | tee "$RUNNER_TEMP/storm.log"
+          ! grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script" "$RUNNER_TEMP/storm.log"
 
       - name: Upload all hero audit reports
         if: always()
