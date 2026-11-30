@@ -56,13 +56,13 @@ func _build_ground() -> void:
 	terrain_collision.shape = terrain_shape
 	terrain_body.add_child(terrain_collision)
 	# Split the stone lane so the river crossing is a real bridge over open water.
-	_box("CentralStoneLaneNear", Vector3(0, 0.16, 7.0), Vector3(5.2, 0.12, 13.0), Color(0.37, 0.39, 0.36), false)
+	_box("CentralStoneLaneNear", Vector3(0, 0.16, 7.0), Vector3(5.2, 0.12, 13.0), Color(0.31, 0.33, 0.31), false)
 	_box("CentralStoneLaneFar", Vector3(0, 0.16, -11.0), Vector3(5.2, 0.12, 9.0), Color(0.37, 0.39, 0.36), false)
 	for x in [-2.0, 2.0]:
 		for z in range(-14, 15, 4):
 			if z >= -7 and z <= 1:
 				continue
-			_box("PathEdge", Vector3(x, 0.23, z), Vector3(0.12, 0.12, 3.6), Color(0.52, 0.49, 0.4), false)
+			_box("PathEdge", Vector3(x, 0.23, z), Vector3(0.12, 0.12, 3.6), Color(0.42, 0.39, 0.32), false)
 	for i in range(76):
 		var x := randf_range(-19.0, 19.0)
 		var z := randf_range(-19.0, 19.0)
@@ -112,7 +112,7 @@ func _build_paths() -> void:
 			_box("LowCover", Vector3(cover_x, cover_y + 0.75, z), Vector3(2.4, 1.5, 0.9), Color(0.31, 0.34, 0.31), true)
 
 func _build_river_and_bridge() -> void:
-	_box("RiverWater", Vector3(0, -0.24, -3.0), Vector3(ARENA_SIZE, 0.07, 4.7), Color(0.06, 0.31, 0.48, 0.92), false, true)
+	_box("RiverWater", Vector3(0, -0.24, -3.0), Vector3(ARENA_SIZE, 0.07, 4.7), Color(0.035, 0.22, 0.38, 0.96), false, true)
 	for x in range(-20, 21, 4):
 		_box("RiverBank", Vector3(float(x), _terrain_height(float(x), -6.3) + 0.05, -6.3), Vector3(3.7, 0.2, 0.45), Color(0.45, 0.42, 0.31), false)
 		_box("RiverBank", Vector3(float(x), _terrain_height(float(x), 0.3) + 0.05, 0.3), Vector3(3.7, 0.2, 0.45), Color(0.45, 0.42, 0.31), false)
