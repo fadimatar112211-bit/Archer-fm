@@ -76,11 +76,11 @@ func _build_ground() -> void:
 	for lane_z in [7.0, -11.0]:
 		for row in range(4):
 			for column in range(3):
-				var tile_x := -1.72 + float(column) * 1.72 + (0.18 if row % 2 == 1 else 0.0)
+				var tile_x := -1.58 + float(column) * 1.58 + (0.14 if row % 2 == 1 else 0.0)
 				var tile_z: float = float(lane_z) - 4.2 + float(row) * 2.75
 				var tile_y := _terrain_height(tile_x, tile_z)
-				var tile_color := Color(0.34, 0.36, 0.34) if (row + column) % 2 == 0 else Color(0.40, 0.41, 0.37)
-				_box("CentralStonePaver", Vector3(tile_x, tile_y + 0.09, tile_z), Vector3(1.18, 0.11, 1.82), tile_color, true)
+				var tile_color := Color(0.27, 0.30, 0.29) if (row + column) % 2 == 0 else Color(0.32, 0.34, 0.31)
+				_box("CentralStonePaver", Vector3(tile_x, tile_y + 0.035, tile_z), Vector3(0.98, 0.055, 1.35), tile_color, true)
 	for x in [-2.0, 2.0]:
 		for z in range(-14, 15, 4):
 			if z >= -7 and z <= 1:
@@ -190,9 +190,9 @@ func _build_water_surface() -> void:
 	water.name = "RiverWaterSurface"
 	water.position = Vector3(0, -0.19, -3.0)
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.035, 0.24, 0.39, 0.94)
-	material.metallic = 0.12
-	material.roughness = 0.34
+	material.albedo_color = Color(0.035, 0.19, 0.31, 0.78)
+	material.metallic = 0.22
+	material.roughness = 0.24
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.emission_enabled = true
@@ -209,7 +209,7 @@ func _build_water_surface() -> void:
 		streak.position = Vector3(randf_range(-19.0, 19.0), -0.145, randf_range(-5.0, -1.0))
 		streak.rotation.y = randf_range(-0.12, 0.12)
 		var streak_material := StandardMaterial3D.new()
-		streak_material.albedo_color = Color(0.42, 0.76, 0.82, 0.46)
+		streak_material.albedo_color = Color(0.62, 0.84, 0.88, 0.34)
 		streak_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		streak_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		streak.material_override = streak_material
@@ -541,8 +541,9 @@ func _build_snow_drifts() -> void:
 		mound.mesh = mound_mesh
 		mound.scale = Vector3(randf_range(1.0, 1.8), 0.30, randf_range(0.8, 1.5))
 		var snow := StandardMaterial3D.new()
-		snow.albedo_color = Color(0.48, 0.61, 0.69)
+		snow.albedo_color = Color(0.39, 0.51, 0.59)
 		snow.roughness = 0.94
+		snow.metallic = 0.04
 		mound.material_override = snow
 		add_child(mound)
 		mound.position = Vector3(x, _terrain_height(x, z) + 0.06, z)
