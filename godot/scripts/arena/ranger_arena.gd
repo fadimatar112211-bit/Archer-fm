@@ -67,9 +67,15 @@ func _build_ground() -> void:
 	terrain_shape.set_faces(terrain_mesh.get_faces())
 	terrain_collision.shape = terrain_shape
 	terrain_body.add_child(terrain_collision)
-	# Split the stone lane so the river crossing is a real bridge over open water.
-	_box("CentralStoneLaneNear", Vector3(0, 0.16, 7.0), Vector3(5.2, 0.12, 13.0), Color(0.31, 0.33, 0.31), false)
-	_box("CentralStoneLaneFar", Vector3(0, 0.16, -11.0), Vector3(5.2, 0.12, 9.0), Color(0.37, 0.39, 0.36), false)
+	# Individual paving stones replace the oversized flat slabs and leave grass seams.
+	for lane_z in [7.0, -11.0]:
+		for row in range(4):
+			for column in range(3):
+				var tile_x := -1.72 + float(column) * 1.72 + (0.18 if row % 2 == 1 else 0.0)
+				var tile_z := lane_z - 4.2 + float(row) * 2.75
+				var tile_y := _terrain_height(tile_x, tile_z)
+				var tile_color := Color(0.34, 0.36, 0.34) if (row + column) % 2 == 0 else Color(0.40, 0.41, 0.37)
+				_box("CentralStonePaver", Vector3(tile_x, tile_y + 0.09, tile_z), Vector3(1.58, 0.16, 2.48), tile_color, true)
 	for x in [-2.0, 2.0]:
 		for z in range(-14, 15, 4):
 			if z >= -7 and z <= 1:
@@ -212,7 +218,8 @@ func _build_boundaries() -> void:
 	for i in range(18):
 		var x := randf_range(-19.0, 19.0)
 		var z := randf_range(-19.0, 19.0)
-		if absf(x) < 5.0 and absf(z) < 5.0:
+		# Keep the playable combat lane and immediate camera foreground clear.
+		if absf(x) < 8.0 and absf(z) < 13.0:
 			continue
 		var rock_size := Vector3(randf_range(0.7, 1.35), randf_range(0.5, 0.95), randf_range(0.7, 1.3))
 		var rock := MeshInstance3D.new()
