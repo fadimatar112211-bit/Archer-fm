@@ -36,6 +36,8 @@ const ULTIMATE_LEVELS := [1, 10, 20, 30]
 const ULTIMATE_NAMES := ["السهم الخارق", "وابل الصواعق", "قنّاص الظلال", "عاصفة السهام"]
 
 func _ready() -> void:
+	_setup_input_actions()
+	add_to_group("ranger_player")
 	health = max_health
 	hit_area.monitoring = true
 	hit_area.monitorable = false
@@ -171,6 +173,27 @@ func _gain_experience(amount: int) -> void:
 func _emit_progression() -> void:
 	ultimate_changed.emit(get_unlocked_ultimates(), -1)
 	level_changed.emit(hero_level, experience)
+
+func _setup_input_actions() -> void:
+	_add_key_action("move_left", [KEY_A, KEY_LEFT])
+	_add_key_action("move_right", [KEY_D, KEY_RIGHT])
+	_add_key_action("move_up", [KEY_W, KEY_UP])
+	_add_key_action("move_down", [KEY_S, KEY_DOWN])
+	_add_key_action("ranger_dodge", [KEY_SPACE])
+	_add_key_action("ranger_ultimate", [KEY_Q])
+	if not InputMap.has_action("ranger_attack"):
+		InputMap.add_action("ranger_attack")
+		var mouse_event := InputEventMouseButton.new()
+		mouse_event.button_index = MOUSE_BUTTON_LEFT
+		InputMap.action_add_event("ranger_attack", mouse_event)
+
+func _add_key_action(action_name: String, keys: Array) -> void:
+	if not InputMap.has_action(action_name):
+		InputMap.add_action(action_name)
+	for key in keys:
+		var event := InputEventKey.new()
+		event.physical_keycode = key
+		InputMap.action_add_event(action_name, event)
 
 func _get_move_input() -> Vector2:
 	var keyboard := Input.get_vector("move_left", "move_right", "move_up", "move_down")
