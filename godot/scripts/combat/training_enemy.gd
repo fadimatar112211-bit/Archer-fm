@@ -52,6 +52,8 @@ func _physics_process(delta: float) -> void:
 		offset.y = 0.0
 		if offset.length() > 2.0:
 			velocity = offset.normalized() * move_speed
+			attack_windup = -1.0
+			_attack_telegraph.visible = false
 			look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
 		else:
 			velocity = Vector3.ZERO
@@ -60,19 +62,17 @@ func _physics_process(delta: float) -> void:
 					attack_windup = 0.38
 					_attack_telegraph.visible = true
 				attack_windup -= delta
-				if _attack_telegraph.visible:
-					var pulse := 1.0 + sin(Time.get_ticks_msec() * 0.025) * 0.12
-					_attack_telegraph.scale = Vector3.ONE * pulse
+				var pulse := 1.0 + sin(Time.get_ticks_msec() * 0.025) * 0.12
+				_attack_telegraph.scale = Vector3.ONE * pulse
 				if attack_windup <= 0.0:
 					target.receive_damage(5.0)
 					attack_cooldown = 1.4
 					attack_windup = -1.0
 					_attack_telegraph.visible = false
-		else:
-			attack_windup = -1.0
-			_attack_telegraph.visible = false
 	else:
 		velocity = Vector3.ZERO
+		attack_windup = -1.0
+		_attack_telegraph.visible = false
 	move_and_slide()
 
 func take_damage(amount: float) -> void:
