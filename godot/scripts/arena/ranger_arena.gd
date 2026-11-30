@@ -165,6 +165,7 @@ func _spawn_enemies() -> void:
 		mesh.radius = 0.48
 		mesh.height = 1.7
 		visual.mesh = mesh
+		visual.name = "Visual"
 		visual.position.y = 0.85
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = Color(0.58, 0.19, 0.17)
