@@ -30,6 +30,16 @@ func _run() -> void:
 		push_error("MATAR_TEST_FAIL: 3D arena terrain, river, or bridge is missing")
 		quit(1)
 		return
+	# Guard the four-quadrant map contract: each biome must own visible landmark geometry.
+	var volcano_landmarks := get_nodes_in_group("biome_volcano")
+	var snow_landmarks := get_nodes_in_group("biome_snow")
+	var forest_landmarks := get_nodes_in_group("biome_forest")
+	var desert_landmarks := get_nodes_in_group("biome_desert")
+	if volcano_landmarks.size() < 4 or snow_landmarks.size() < 8 or forest_landmarks.size() < 4 or desert_landmarks.size() < 4:
+		push_error("MATAR_TEST_FAIL: all four distinct biome landmark groups must be present")
+		quit(1)
+		return
+	print("MATAR_MAP_TEST: volcano, snow, forest, and desert quadrants passed")
 	var paving_stones := get_nodes_in_group("arena_central_pavers")
 	if paving_stones.size() < 20:
 		push_error("MATAR_TEST_FAIL: segmented central stone lane is missing")
