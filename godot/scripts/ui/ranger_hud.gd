@@ -63,6 +63,7 @@ func _build_ui() -> void:
 	joystick.position = Vector2(28, -198)
 	joystick.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	joystick.custom_minimum_size = Vector2(172, 172)
+	joystick.size = Vector2(172, 172)
 	joystick.connect("vector_changed", _on_joystick_changed)
 	root.add_child(joystick)
 
