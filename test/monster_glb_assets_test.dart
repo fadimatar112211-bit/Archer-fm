@@ -99,9 +99,9 @@ void main() {
         final chunkLength = data.getUint32(12, Endian.little);
         expect(data.getUint32(16, Endian.little), 0x4E4F534A);
         expect(20 + chunkLength, lessThanOrEqualTo(bytes.length));
-        final document = jsonDecode(
-          utf8.decode(bytes.sublist(20, 20 + chunkLength)),
-        ) as Map<String, dynamic>;
+        final document =
+            jsonDecode(utf8.decode(bytes.sublist(20, 20 + chunkLength)))
+                as Map<String, dynamic>;
 
         final animations = document['animations'] as List? ?? const [];
         final names = animations.map((entry) => (entry as Map)['name']).toSet();
@@ -135,16 +135,17 @@ void main() {
         expect(file.existsSync(), isTrue, reason: '$path missing');
         final bytes = file.readAsBytesSync();
         expect(bytes.length, greaterThan(32), reason: '$path is empty');
-        final headerLength = ByteData.sublistView(Uint8List.fromList(bytes))
-            .getUint32(0, Endian.little);
+        final headerLength = ByteData.sublistView(
+          Uint8List.fromList(bytes),
+        ).getUint32(0, Endian.little);
         expect(
           4 + headerLength,
           lessThanOrEqualTo(bytes.length),
           reason: '$path header exceeds file length',
         );
-        final header = jsonDecode(
-          utf8.decode(bytes.sublist(4, 4 + headerLength)),
-        ) as Map<String, dynamic>;
+        final header =
+            jsonDecode(utf8.decode(bytes.sublist(4, 4 + headerLength)))
+                as Map<String, dynamic>;
         expect(header['n'], greaterThan(0));
         expect(header['t'], greaterThan(0));
         expect(header['bc'], greaterThan(10));

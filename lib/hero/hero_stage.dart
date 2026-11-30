@@ -152,13 +152,14 @@ class HeroStagePainter extends CustomPainter {
 
     final glow = Paint()
       ..shader =
-          RadialGradient(colors: [_accent.withAlpha(46), _accent.withAlpha(0)])
-              .createShader(
-                Rect.fromCircle(
-                  center: Offset(size.width / 2, size.height * 0.46),
-                  radius: size.width * 0.55,
-                ),
-              );
+          RadialGradient(
+            colors: [_accent.withAlpha(46), _accent.withAlpha(0)],
+          ).createShader(
+            Rect.fromCircle(
+              center: Offset(size.width / 2, size.height * 0.46),
+              radius: size.width * 0.55,
+            ),
+          );
     canvas.drawRect(bounds, glow);
 
     final groundY = size.height * 0.84;

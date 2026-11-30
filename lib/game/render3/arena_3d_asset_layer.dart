@@ -280,9 +280,9 @@ class _Arena3DAssetLayerState extends State<Arena3DAssetLayer>
       if (combo != previousCombo && combo > 0) model.attack();
       _lastCombo[id] = combo;
 
-      final cooldowns = _asList(state['ultimateCooldowns'])
-          .map((value) => _asDouble(value) ?? 0)
-          .toList(growable: false);
+      final cooldowns = _asList(
+        state['ultimateCooldowns'],
+      ).map((value) => _asDouble(value) ?? 0).toList(growable: false);
       final previousCooldowns = _lastUltimateCooldowns[id];
       if (previousCooldowns != null) {
         for (var i = 0; i < cooldowns.length && i < 4; i++) {

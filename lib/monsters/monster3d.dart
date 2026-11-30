@@ -77,9 +77,9 @@ class Monster3D {
       base,
       bytes.lengthInBytes,
     ).getUint32(0, Endian.little);
-    final head = jsonDecode(
-      utf8.decode(bytes.sublist(4, 4 + headLength)),
-    ) as Map<String, dynamic>;
+    final head =
+        jsonDecode(utf8.decode(bytes.sublist(4, 4 + headLength)))
+            as Map<String, dynamic>;
     final n = head['n'] as int;
     final t = head['t'] as int;
     _bc = (head['bc'] as int?) ?? 12;

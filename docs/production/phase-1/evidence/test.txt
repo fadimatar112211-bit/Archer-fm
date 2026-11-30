@@ -1,0 +1,489 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /tmp/opencode/wt-phase1/test/arena_3d_asset_layer_test.dart
+00:00 +0: /tmp/opencode/wt-phase1/test/arena_3d_terrain_data_test.dart: (setUpAll)
+00:00 +0: /tmp/opencode/wt-phase1/test/arena_3d_asset_layer_test.dart: live battlefield loads 3D heroes and the four monster models
+00:00 +1: /tmp/opencode/wt-phase1/test/arena_3d_asset_layer_test.dart: live battlefield loads 3D heroes and the four monster models
+00:00 +2: /tmp/opencode/wt-phase1/test/arena_3d_asset_layer_test.dart: live battlefield loads 3D heroes and the four monster models
+00:00 +3: /tmp/opencode/wt-phase1/test/arena_3d_asset_layer_test.dart: live battlefield loads 3D heroes and the four monster models
+00:00 +4: /tmp/opencode/wt-phase1/test/arena_3d_asset_layer_test.dart: live battlefield loads 3D heroes and the four monster models
+00:00 +5: /tmp/opencode/wt-phase1/test/arena_3d_asset_layer_test.dart: live battlefield loads 3D heroes and the four monster models
+00:00 +6: /tmp/opencode/wt-phase1/test/arena_3d_asset_layer_test.dart: live battlefield loads 3D heroes and the four monster models
+00:00 +7: /tmp/opencode/wt-phase1/test/arena_3d_asset_layer_test.dart: live battlefield loads 3D heroes and the four monster models
+00:00 +8: /tmp/opencode/wt-phase1/test/arena_3d_asset_layer_test.dart: live battlefield loads 3D heroes and the four monster models
+00:00 +9: /tmp/opencode/wt-phase1/test/arena_3d_asset_layer_test.dart: live battlefield loads 3D heroes and the four monster models
+00:00 +10: /tmp/opencode/wt-phase1/test/arena_3d_asset_layer_test.dart: live battlefield loads 3D heroes and the four monster models
+00:00 +11: /tmp/opencode/wt-phase1/test/arena_3d_asset_layer_test.dart: live battlefield loads 3D heroes and the four monster models
+00:00 +12: /tmp/opencode/wt-phase1/test/arena_3d_asset_layer_test.dart: live battlefield loads 3D heroes and the four monster models
+00:00 +13: /tmp/opencode/wt-phase1/test/arena_3d_asset_layer_test.dart: live battlefield loads 3D heroes and the four monster models
+00:01 +14: /tmp/opencode/wt-phase1/test/arena_3d_asset_layer_test.dart: live battlefield loads 3D heroes and the four monster models
+00:02 +15: /tmp/opencode/wt-phase1/test/arena_3d_asset_layer_test.dart: live battlefield loads 3D heroes and the four monster models
+00:02 +16: /tmp/opencode/wt-phase1/test/arena_3d_asset_layer_test.dart: live battlefield loads 3D heroes and the four monster models
+00:02 +17: /tmp/opencode/wt-phase1/test/arena_3d_asset_layer_test.dart: live battlefield loads 3D heroes and the four monster models
+00:03 +18: /tmp/opencode/wt-phase1/test/arena_3d_asset_layer_test.dart: live battlefield loads 3D heroes and the four monster models
+00:03 +19: /tmp/opencode/wt-phase1/test/arena_3d_asset_layer_test.dart: live battlefield loads 3D heroes and the four monster models
+00:04 +20: /tmp/opencode/wt-phase1/test/arena_3d_asset_layer_test.dart: live battlefield loads 3D heroes and the four monster models
+00:04 +21: /tmp/opencode/wt-phase1/test/arena_3d_asset_layer_test.dart: live battlefield loads 3D heroes and the four monster models
+00:04 +22: /tmp/opencode/wt-phase1/test/arena_battlefield_visual_capture_test.dart: captures the production battlefield painter at 16:9
+00:04 +23: /tmp/opencode/wt-phase1/test/arena_battlefield_visual_capture_test.dart: captures the production battlefield painter at 16:9
+00:06 +24: /tmp/opencode/wt-phase1/test/arena_battlefield_visual_capture_test.dart: captures the production battlefield painter at 16:9
+00:06 +25: /tmp/opencode/wt-phase1/test/arena_battlefield_visual_capture_test.dart: captures the production battlefield painter at 16:9
+00:06 +26: /tmp/opencode/wt-phase1/test/arena_battlefield_visual_capture_test.dart: captures the production battlefield painter at 16:9
+00:06 +27: /tmp/opencode/wt-phase1/test/arena_battlefield_visual_capture_test.dart: captures the production battlefield painter at 16:9
+00:06 +28: /tmp/opencode/wt-phase1/test/arena_battlefield_visual_capture_test.dart: captures the production battlefield painter at 16:9
+00:07 +29: /tmp/opencode/wt-phase1/test/arena_battlefield_visual_capture_test.dart: captures the production battlefield painter at 16:9
+00:07 +30: /tmp/opencode/wt-phase1/test/arena_battlefield_visual_capture_test.dart: captures the production battlefield painter at 16:9
+00:07 +31: /tmp/opencode/wt-phase1/test/arena_battlefield_visual_capture_test.dart: captures the production battlefield painter at 16:9
+00:07 +32: /tmp/opencode/wt-phase1/test/arena_battlefield_visual_capture_test.dart: captures the production battlefield painter at 16:9
+00:07 +33: /tmp/opencode/wt-phase1/test/arena_battlefield_visual_capture_test.dart: captures the production battlefield painter at 16:9
+00:07 +34: /tmp/opencode/wt-phase1/test/arena_battlefield_visual_capture_test.dart: captures the production battlefield painter at 16:9
+00:07 +35: /tmp/opencode/wt-phase1/test/arena_battlefield_visual_capture_test.dart: captures the production battlefield painter at 16:9
+00:07 +36: /tmp/opencode/wt-phase1/test/arena_battlefield_visual_capture_test.dart: captures the production battlefield painter at 16:9
+00:07 +37: /tmp/opencode/wt-phase1/test/arena_battlefield_visual_capture_test.dart: captures the production battlefield painter at 16:9
+00:07 +38: /tmp/opencode/wt-phase1/test/arena_battlefield_visual_capture_test.dart: captures the production battlefield painter at 16:9
+00:07 +39: /tmp/opencode/wt-phase1/test/arena_battlefield_visual_capture_test.dart: captures the production battlefield painter at 16:9
+00:07 +40: /tmp/opencode/wt-phase1/test/arena_battlefield_visual_capture_test.dart: captures the production battlefield painter at 16:9
+00:07 +41: /tmp/opencode/wt-phase1/test/arena_battlefield_visual_capture_test.dart: captures the production battlefield painter at 16:9
+00:07 +42: /tmp/opencode/wt-phase1/test/arena_battlefield_visual_capture_test.dart: captures the production battlefield painter at 16:9
+00:07 +43: /tmp/opencode/wt-phase1/test/arena_economy_test.dart: a dead hero loses 20% of current resources
+00:07 +44: /tmp/opencode/wt-phase1/test/arena_fog_test.dart: minimap tap sends the hero there
+00:08 +45: /tmp/opencode/wt-phase1/test/arena_fog_test.dart: minimap tap sends the hero there
+00:08 +46: /tmp/opencode/wt-phase1/test/arena_fog_test.dart: minimap tap sends the hero there
+00:08 +47: /tmp/opencode/wt-phase1/test/arena_fog_test.dart: minimap tap sends the hero there
+00:09 +48: /tmp/opencode/wt-phase1/test/arena_economy_test.dart: army units do not attack their own hero or crystals
+00:09 +49: /tmp/opencode/wt-phase1/test/arena_economy_test.dart: a 30-second match with four armies simulates quickly
+00:09 +50: /tmp/opencode/wt-phase1/test/arena_economy_test.dart: a 30-second match with four armies simulates quickly
+00:09 +51: /tmp/opencode/wt-phase1/test/arena_economy_test.dart: a 30-second match with four armies simulates quickly
+00:10 +52: /tmp/opencode/wt-phase1/test/arena_economy_test.dart: a 30-second match with four armies simulates quickly
+00:10 +53: /tmp/opencode/wt-phase1/test/arena_economy_test.dart: a 30-second match with four armies simulates quickly
+00:10 +54: /tmp/opencode/wt-phase1/test/arena_economy_test.dart: a 30-second match with four armies simulates quickly
+00:10 +55: /tmp/opencode/wt-phase1/test/arena_economy_test.dart: a 30-second match with four armies simulates quickly
+00:10 +56: /tmp/opencode/wt-phase1/test/arena_economy_test.dart: a 30-second match with four armies simulates quickly
+00:10 +57: /tmp/opencode/wt-phase1/test/arena_economy_test.dart: a 30-second match with four armies simulates quickly
+00:10 +58: /tmp/opencode/wt-phase1/test/arena_economy_test.dart: a 30-second match with four armies simulates quickly
+00:10 +59: /tmp/opencode/wt-phase1/test/arena_economy_test.dart: a 30-second match with four armies simulates quickly
+00:10 +60: /tmp/opencode/wt-phase1/test/arena_economy_test.dart: a 30-second match with four armies simulates quickly
+00:11 +61: /tmp/opencode/wt-phase1/test/arena_economy_test.dart: a 30-second match with four armies simulates quickly
+00:11 +62: /tmp/opencode/wt-phase1/test/arena_economy_test.dart: a 30-second match with four armies simulates quickly
+00:12 +63: /tmp/opencode/wt-phase1/test/arena_economy_test.dart: a 30-second match with four armies simulates quickly
+00:12 +64: /tmp/opencode/wt-phase1/test/arena_economy_test.dart: a 30-second match with four armies simulates quickly
+00:12 +65: /tmp/opencode/wt-phase1/test/arena_economy_test.dart: a 30-second match with four armies simulates quickly
+00:12 +66: /tmp/opencode/wt-phase1/test/arena_economy_test.dart: a 30-second match with four armies simulates quickly
+00:12 +67: /tmp/opencode/wt-phase1/test/arena_economy_test.dart: a 30-second match with four armies simulates quickly
+00:14 +68: /tmp/opencode/wt-phase1/test/arena_economy_test.dart: a 30-second match with four armies simulates quickly
+00:14 +69: /tmp/opencode/wt-phase1/test/arena_economy_test.dart: a 30-second match with four armies simulates quickly
+00:14 +70: /tmp/opencode/wt-phase1/test/arena_economy_test.dart: a 30-second match with four armies simulates quickly
+00:14 +71: /tmp/opencode/wt-phase1/test/arena_economy_test.dart: a 30-second match with four armies simulates quickly
+00:15 +72: /tmp/opencode/wt-phase1/test/arena_economy_test.dart: a 30-second match with four armies simulates quickly
+00:16 +73: /tmp/opencode/wt-phase1/test/arena_screen_test.dart: arena screen loads the packaged map
+00:16 +74: /tmp/opencode/wt-phase1/test/arena_screen_test.dart: arena screen loads the packaged map
+00:17 +75: /tmp/opencode/wt-phase1/test/arena_screen_test.dart: arena screen loads the packaged map
+00:17 +76: /tmp/opencode/wt-phase1/test/arena_screen_test.dart: arena screen loads the packaged map
+00:17 +77: /tmp/opencode/wt-phase1/test/arena_screen_test.dart: arena screen loads the packaged map
+00:17 +78: /tmp/opencode/wt-phase1/test/arena_screen_test.dart: arena screen loads the packaged map
+00:18 +79: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:18 +80: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:18 +81: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:18 +82: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:18 +83: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:18 +84: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:19 +85: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:19 +86: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:19 +87: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:19 +88: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:19 +89: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:19 +90: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:19 +91: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:19 +92: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:19 +93: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:19 +94: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:19 +95: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:20 +96: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:20 +97: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:20 +98: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:20 +99: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:20 +100: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:20 +101: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:20 +102: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:20 +103: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:20 +104: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:20 +105: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:20 +106: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:20 +107: /tmp/opencode/wt-phase1/test/arena_match_test.dart: wolf camps spawn after 60 seconds
+00:20 +108: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:20 +109: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:20 +110: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:20 +111: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:20 +112: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:20 +113: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:20 +114: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:20 +115: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:20 +116: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:21 +117: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:21 +118: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:21 +119: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:21 +120: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:21 +121: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:21 +122: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:21 +123: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:22 +124: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:24 +125: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:25 +126: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:25 +127: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:28 +128: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:29 +129: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:29 +130: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:29 +131: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:29 +132: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:30 +133: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:30 +134: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:30 +135: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:30 +136: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:30 +137: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:31 +138: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:31 +139: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:31 +140: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:31 +141: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:31 +142: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:31 +143: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:31 +144: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:32 +145: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:32 +146: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:32 +147: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:32 +148: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:32 +149: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:32 +150: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:32 +151: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:32 +152: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:32 +153: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:33 +154: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:33 +155: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:33 +156: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:33 +157: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:34 +158: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:34 +159: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:34 +160: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:35 +161: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:35 +162: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:35 +163: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:36 +164: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:36 +165: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:36 +166: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:36 +167: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:36 +168: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:36 +169: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:36 +170: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:37 +171: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:37 +172: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:37 +173: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:37 +174: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:37 +175: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:37 +176: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:37 +177: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:37 +178: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:37 +179: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:37 +180: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:37 +181: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:37 +182: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:37 +183: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:37 +184: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:37 +185: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:38 +186: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:38 +187: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:38 +188: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:38 +189: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:38 +190: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:39 +191: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:39 +192: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:39 +193: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:39 +194: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:39 +195: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:39 +196: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:39 +197: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:39 +198: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:39 +199: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:39 +200: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:39 +201: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:39 +202: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:39 +203: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:39 +204: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:39 +205: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:40 +206: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:40 +207: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:40 +208: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:40 +209: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:40 +210: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:40 +211: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:40 +212: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:40 +213: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:41 +214: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:41 +215: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:41 +216: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:41 +216: /tmp/opencode/wt-phase1/test/inventory_sync_test.dart: offline progress is kept and uploaded when back online
+Inventory upload deferred: Exception: SocketException: offline
+00:41 +217: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:41 +217: /tmp/opencode/wt-phase1/test/inventory_sync_test.dart: both devices changed: the stronger progress wins
+Inventory upload deferred: Exception: SocketException: offline
+00:41 +218: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:42 +219: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:42 +220: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:42 +221: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:42 +222: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:42 +223: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:42 +224: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:42 +225: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:42 +226: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:42 +227: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:42 +228: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:43 +229: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:43 +230: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:43 +231: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:44 +232: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:44 +233: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:48 +234: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:49 +235: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:49 +236: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:49 +237: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:49 +238: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:49 +239: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:49 +240: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:49 +241: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:49 +242: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:49 +243: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:49 +244: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:49 +245: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:53 +246: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:53 +247: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:53 +248: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:54 +249: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:55 +250: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:55 +251: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:55 +252: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:55 +253: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:55 +254: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:55 +255: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:55 +256: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:55 +257: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:55 +258: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:56 +259: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:57 +260: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:57 +261: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:57 +262: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:57 +263: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:57 +264: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:57 +265: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:57 +266: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:58 +267: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:59 +268: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:59 +269: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:59 +270: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+00:59 +271: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+01:00 +272: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+01:00 +273: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+01:00 +274: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+01:00 +275: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+01:00 +276: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+01:00 +277: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+01:00 +278: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+01:00 +279: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+01:02 +280: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+01:02 +281: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+01:02 +282: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+01:02 +283: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+01:02 +284: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+01:02 +285: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+01:02 +286: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+01:02 +287: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+01:02 +288: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+01:02 +289: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+01:02 +290: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+01:02 +291: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+01:02 +292: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: random resources and chests appear and can be picked up
+01:03 +293: /tmp/opencode/wt-phase1/test/arena_weapons_extras_test.dart: chests found on the map are opened after the match
+01:04 +294: /tmp/opencode/wt-phase1/test/monster_army_test.dart: Monster army creates exactly twenty units from the selected composition
+01:04 +295: /tmp/opencode/wt-phase1/test/monster_army_test.dart: Monster army level scaling rejects finite growth that overflows derived stats
+01:04 +296: /tmp/opencode/wt-phase1/test/monster_army_test.dart: Monster army catalog rejects non-finite or invalid monster statistics
+01:04 +297: /tmp/opencode/wt-phase1/test/monster_army_test.dart: Monster army rejects invalid starting compositions
+01:04 +298: /tmp/opencode/wt-phase1/test/monster_army_test.dart: Monster army direct unit construction rejects invalid stats
+01:04 +299: /tmp/opencode/wt-phase1/test/monster_army_test.dart: Monster army purchase returns exact debit and spawned unit
+01:04 +300: /tmp/opencode/wt-phase1/test/monster_army_test.dart: Monster army dead units are removed permanently and not respawned
+01:04 +301: /tmp/opencode/wt-phase1/test/monster_army_test.dart: Monster army group movement advances units without exceeding individual speed
+01:04 +302: /tmp/opencode/wt-phase1/test/monster_glb_assets_test.dart: monster GLBs contain valid materials, rigs and required animations
+01:04 +303: /tmp/opencode/wt-phase1/test/monster_glb_assets_test.dart: monster GLBs contain valid materials, rigs and required animations
+01:04 +304: /tmp/opencode/wt-phase1/test/monster_glb_assets_test.dart: monster GLBs contain valid materials, rigs and required animations
+01:04 +305: /tmp/opencode/wt-phase1/test/monster_glb_assets_test.dart: monster GLBs contain valid materials, rigs and required animations
+01:04 +306: /tmp/opencode/wt-phase1/test/monster_glb_assets_test.dart: monster GLBs contain valid materials, rigs and required animations
+01:04 +307: /tmp/opencode/wt-phase1/test/monster_glb_assets_test.dart: monster GLBs contain valid materials, rigs and required animations
+01:04 +308: /tmp/opencode/wt-phase1/test/monster_glb_assets_test.dart: monster GLBs contain valid materials, rigs and required animations
+01:04 +309: /tmp/opencode/wt-phase1/test/monster_glb_assets_test.dart: monster GLBs contain valid materials, rigs and required animations
+01:04 +310: /tmp/opencode/wt-phase1/test/monster_glb_assets_test.dart: monster GLBs contain valid materials, rigs and required animations
+01:04 +311: /tmp/opencode/wt-phase1/test/monster_glb_assets_test.dart: monster GLBs contain valid materials, rigs and required animations
+01:04 +312: /tmp/opencode/wt-phase1/test/monster_glb_assets_test.dart: monster GLBs contain valid materials, rigs and required animations
+01:04 +313: /tmp/opencode/wt-phase1/test/monster_glb_assets_test.dart: monster GLBs contain valid materials, rigs and required animations
+01:04 +314: /tmp/opencode/wt-phase1/test/monster_glb_assets_test.dart: monster GLBs contain valid materials, rigs and required animations
+01:04 +315: /tmp/opencode/wt-phase1/test/monster_glb_assets_test.dart: monster GLBs contain valid materials, rigs and required animations
+01:04 +316: /tmp/opencode/wt-phase1/test/monster_glb_assets_test.dart: monster GLBs contain valid materials, rigs and required animations
+01:04 +317: /tmp/opencode/wt-phase1/test/monster_glb_assets_test.dart: monster GLBs contain valid materials, rigs and required animations
+01:04 +318: /tmp/opencode/wt-phase1/test/monster_glb_assets_test.dart: monster GLBs contain valid materials, rigs and required animations
+01:04 +319: /tmp/opencode/wt-phase1/test/monster_glb_assets_test.dart: monster GLBs contain valid materials, rigs and required animations
+01:04 +320: /tmp/opencode/wt-phase1/test/monster_glb_assets_test.dart: monster GLBs contain valid materials, rigs and required animations
+01:04 +321: /tmp/opencode/wt-phase1/test/monster_glb_assets_test.dart: monster GLBs contain valid materials, rigs and required animations
+01:04 +322: /tmp/opencode/wt-phase1/test/monster_glb_assets_test.dart: monster GLBs contain valid materials, rigs and required animations
+01:04 +323: /tmp/opencode/wt-phase1/test/monster_glb_assets_test.dart: monster GLBs contain valid materials, rigs and required animations
+01:04 +324: /tmp/opencode/wt-phase1/test/monster_glb_assets_test.dart: monster GLBs contain valid materials, rigs and required animations
+01:04 +325: /tmp/opencode/wt-phase1/test/monster_glb_assets_test.dart: monster GLBs contain valid materials, rigs and required animations
+01:04 +326: /tmp/opencode/wt-phase1/test/monster_battle_layer_test.dart: Monster battle layer renders live monsters and active projectile positions
+01:04 +327: /tmp/opencode/wt-phase1/test/monster_battle_layer_test.dart: Monster battle layer renders live monsters and active projectile positions
+01:04 +328: /tmp/opencode/wt-phase1/test/monster_battle_layer_test.dart: Monster battle layer renders live monsters and active projectile positions
+01:04 +329: /tmp/opencode/wt-phase1/test/monster_battle_layer_test.dart: Monster battle layer renders live monsters and active projectile positions
+01:04 +330: /tmp/opencode/wt-phase1/test/monster_battle_layer_test.dart: Monster battle layer renders live monsters and active projectile positions
+01:04 +331: /tmp/opencode/wt-phase1/test/monster_battle_layer_test.dart: Monster battle layer renders live monsters and active projectile positions
+01:04 +332: /tmp/opencode/wt-phase1/test/monster_battle_layer_test.dart: Monster battle layer renders live monsters and active projectile positions
+01:05 +333: /tmp/opencode/wt-phase1/test/monster_battle_layer_test.dart: Monster battle layer detects movement only when the simulation tick advances
+01:05 +334: /tmp/opencode/wt-phase1/test/monster_battle_layer_test.dart: Monster battle layer dead monsters remain rendered for their death animation
+01:06 +335: /tmp/opencode/wt-phase1/test/monster_match_health_integration_test.dart: Monster combat health integration contracts melee attack applies damage to an enemy hero health adapter
+01:06 +336: /tmp/opencode/wt-phase1/test/monster_match_runtime_test.dart: MonsterMatchRuntime owns live armies, removes defeated units, and retains death visuals
+01:06 +337: /tmp/opencode/wt-phase1/test/monster_match_runtime_test.dart: MonsterMatchRuntime owns live armies, removes defeated units, and retains death visuals
+01:06 +338: /tmp/opencode/wt-phase1/test/monster_match_runtime_test.dart: MonsterMatchRuntime owns live armies, removes defeated units, and retains death visuals
+01:06 +339: /tmp/opencode/wt-phase1/test/monster_match_runtime_test.dart: MonsterMatchRuntime owns live armies, removes defeated units, and retains death visuals
+01:06 +340: /tmp/opencode/wt-phase1/test/monster_match_runtime_test.dart: MonsterMatchRuntime owns live armies, removes defeated units, and retains death visuals
+01:06 +341: /tmp/opencode/wt-phase1/test/monster_match_runtime_test.dart: MonsterMatchRuntime owns live armies, removes defeated units, and retains death visuals
+01:06 +342: /tmp/opencode/wt-phase1/test/monster_match_world_test.dart: Monster match world adapter builds candidates and resolves melee damage against live entities
+01:06 +343: /tmp/opencode/wt-phase1/test/monster_match_world_test.dart: Monster match world adapter builds candidates and resolves melee damage against live entities
+01:06 +344: /tmp/opencode/wt-phase1/test/monster_match_world_test.dart: Monster match world adapter builds candidates and resolves melee damage against live entities
+01:06 +345: /tmp/opencode/wt-phase1/test/monster_match_world_test.dart: Monster match world adapter resolves damage between enemy monster units through the same world index
+01:06 +346: /tmp/opencode/wt-phase1/test/monster_match_world_test.dart: Monster match world adapter live health prevents later attackers from overkilling a defeated target
+01:06 +347: /tmp/opencode/wt-phase1/test/monster_match_world_test.dart: Monster match world adapter resolves homing ranged projectiles against fresh world snapshots
+01:06 +348: /tmp/opencode/wt-phase1/test/monster_match_world_test.dart: Monster match world adapter includes allied crystals for defense but excludes the source itself
+01:06 +349: /tmp/opencode/wt-phase1/test/monster_match_world_test.dart: Monster match world adapter rejects duplicate IDs and invalid external coordinates
+01:07 +350: /tmp/opencode/wt-phase1/test/monster_navigation_and_formation_test.dart: Monster A* navigation routes around a wall instead of crossing blocked cells
+01:07 +351: /tmp/opencode/wt-phase1/test/monster_navigation_and_formation_test.dart: Monster A* navigation does not cut diagonally between two blocked corners
+01:07 +352: /tmp/opencode/wt-phase1/test/monster_navigation_and_formation_test.dart: Monster A* navigation cached routes are invalidated when map revision changes
+01:07 +353: /tmp/opencode/wt-phase1/test/monster_navigation_and_formation_test.dart: Monster A* navigation uses world-space coordinates when the grid has a non-zero origin
+01:07 +354: /tmp/opencode/wt-phase1/test/monster_navigation_and_formation_test.dart: Monster A* navigation replans when a unit is displaced away from its cached route
+01:08 +355: /tmp/opencode/wt-phase1/test/monster_navigation_and_formation_test.dart: Monster A* navigation respects the configured A* expansion budget
+01:08 +356: /tmp/opencode/wt-phase1/test/monster_navigation_and_formation_test.dart: Monster A* navigation rejects invalid grid and pathfinder settings
+01:08 +357: /tmp/opencode/wt-phase1/test/monster_navigation_and_formation_test.dart: Automatic attack slot reservations assigns stable unique approach points and prunes dead units
+01:08 +358: /tmp/opencode/wt-phase1/test/monster_navigation_and_formation_test.dart: Automatic attack slot reservations releases reservations when a unit changes target
+01:08 +359: /tmp/opencode/wt-phase1/test/monster_navigation_and_formation_test.dart: Automatic crystal defense auto order prioritizes an enemy threatening an owned crystal
+01:08 +360: /tmp/opencode/wt-phase1/test/monster_navigation_and_formation_test.dart: Automatic crystal defense auto defense reacts to threats when a unit is already guarding home
+01:08 +361: /tmp/opencode/wt-phase1/test/monster_navigation_and_formation_test.dart: Automatic crystal defense defend order returns to its owned crystal after a threat clears
+01:08 +362: /tmp/opencode/wt-phase1/test/monster_navigation_and_formation_test.dart: Automatic crystal defense defend order stays home when there is no active threat
+01:08 +363: /tmp/opencode/wt-phase1/test/monster_navigation_and_formation_test.dart: Hard movement collision resolution a large movement step cannot tunnel through a circular obstacle
+01:08 +364: /tmp/opencode/wt-phase1/test/monster_navigation_and_formation_test.dart: Terrain-aware movement speed surface multiplier scales per-unit travel without changing base stats
+01:08 +365: /tmp/opencode/wt-phase1/test/monster_navigation_and_formation_test.dart: Terrain-aware movement speed match host can apply a terrain multiplier per monster
+01:08 +366: /tmp/opencode/wt-phase1/test/monster_navigation_and_formation_test.dart: Monster match navigation integration match loop accepts revised map grids on later ticks
+01:08 +367: /tmp/opencode/wt-phase1/test/monster_navigation_and_formation_test.dart: Monster match navigation integration combat follows A* waypoints around blocked map cells
+01:08 +368: /tmp/opencode/wt-phase1/test/monster_navigation_and_formation_test.dart: Owner-group cohesion match loop keeps units cohesive while they pursue separate targets
+01:08 +369: /tmp/opencode/wt-phase1/test/monster_navigation_and_formation_test.dart: Runtime army safety budget optional technical capacity blocks purchases without debiting
+01:08 +370: /tmp/opencode/wt-phase1/test/monster_progression_test.dart: Monster permanent progression upgrades each monster type independently
+01:08 +371: /tmp/opencode/wt-phase1/test/monster_projectiles_test.dart: Ranged monster projectiles travels toward a live enemy and applies damage on arrival
+01:08 +372: /tmp/opencode/wt-phase1/test/monster_projectiles_test.dart: Ranged monster projectiles travels toward a live enemy and applies damage on arrival
+01:08 +373: /tmp/opencode/wt-phase1/test/monster_projectiles_test.dart: Ranged monster projectiles travels toward a live enemy and applies damage on arrival
+01:08 +374: /tmp/opencode/wt-phase1/test/monster_projectiles_test.dart: Ranged monster projectiles travels toward a live enemy and applies damage on arrival
+01:08 +375: /tmp/opencode/wt-phase1/test/monster_progression_test.dart: Monster permanent progression serializes and restores all independent levels
+01:08 +376: /tmp/opencode/wt-phase1/test/monster_projectiles_test.dart: Ranged monster projectiles cancels when target disappears, dies, or becomes friendly
+01:08 +377: /tmp/opencode/wt-phase1/test/monster_progression_test.dart: Monster permanent progression versioned player save envelope restores permanent levels
+01:08 +378: /tmp/opencode/wt-phase1/test/monster_projectiles_test.dart: Ranged monster projectiles cancels a projectile when target identity is malformed
+01:08 +379: /tmp/opencode/wt-phase1/test/monster_projectiles_test.dart: Ranged monster projectiles cancels a projectile when target identity is malformed
+01:08 +380: /tmp/opencode/wt-phase1/test/monster_projectiles_test.dart: Ranged monster projectiles cancels when a positioned target has non-finite coordinates
+01:08 +381: /tmp/opencode/wt-phase1/test/monster_progression_test.dart: Monster permanent progression new match armies spawn with permanent upgraded stats
+01:08 +382: /tmp/opencode/wt-phase1/test/monster_projectiles_test.dart: Ranged monster projectiles cancels targets with infinite coordinates before moving
+01:08 +383: /tmp/opencode/wt-phase1/test/monster_projectiles_test.dart: Ranged monster projectiles rejects negative elapsed and requires a ranged living source
+01:08 +384: /tmp/opencode/wt-phase1/test/monster_spatial_index_test.dart: MonsterSpatialIndex returns nearby living allies but excludes enemies and source
+01:08 +385: /tmp/opencode/wt-phase1/test/monster_spatial_index_test.dart: MonsterSpatialIndex returns nearby living allies but excludes enemies and source
+01:08 +386: /tmp/opencode/wt-phase1/test/monster_projectiles_test.dart: Authoritative monster match combat loop routes melee damage and ranged attacks through the projectile manager
+01:08 +387: /tmp/opencode/wt-phase1/test/monster_projectiles_test.dart: Authoritative monster match combat loop routes melee damage and ranged attacks through the projectile manager
+01:08 +388: /tmp/opencode/wt-phase1/test/monster_projectiles_test.dart: Authoritative monster match combat loop routes melee damage and ranged attacks through the projectile manager
+01:08 +389: /tmp/opencode/wt-phase1/test/monster_projectiles_test.dart: Authoritative monster match combat loop rejects negative tick duration without advancing projectiles
+01:08 +390: /tmp/opencode/wt-phase1/test/monster_projectiles_test.dart: Ranged attack intent integration turns a valid ranged intent into a projectile at source position
+01:08 +391: /tmp/opencode/wt-phase1/test/monster_projectiles_test.dart: Ranged attack intent integration rejects mismatched source, owner intent, and invalid targets
+01:08 +392: /tmp/opencode/wt-phase1/test/monster_projectiles_test.dart: Ranged attack intent integration rejects ranged sources with non-finite launch coordinates
+01:08 +393: /tmp/opencode/wt-phase1/test/monster_projectiles_test.dart: Ranged attack intent integration rejects non-ranged and defeated sources
+01:08 +394: /tmp/opencode/wt-phase1/test/monster_projectiles_test.dart: Monster projectile manager enforces configured capacity and unique IDs
+01:08 +395: /tmp/opencode/wt-phase1/test/monster_projectiles_test.dart: Monster projectile manager removes resolved projectiles and supports clearing
+01:08 +396: /tmp/opencode/wt-phase1/test/monster_projectiles_test.dart: Monster projectile manager retains travelling projectiles and rejects invalid capacity
+01:10 +397: /tmp/opencode/wt-phase1/test/player_account_data_service_test.dart: PlayerAccountDataService validation accepts a valid Arabic display name
+01:10 +398: /tmp/opencode/wt-phase1/test/player_account_data_service_test.dart: PlayerAccountDataService validation rejects blank, oversized and direction-override names
+01:10 +399: /tmp/opencode/wt-phase1/test/persistent_monster_progression_service_test.dart: debits and persists a successful upgrade before accepting it
+01:10 +400: /tmp/opencode/wt-phase1/test/persistent_monster_progression_service_test.dart: debits and persists a successful upgrade before accepting it
+01:10 +401: /tmp/opencode/wt-phase1/test/persistent_monster_progression_service_test.dart: debits and persists a successful upgrade before accepting it
+01:10 +402: /tmp/opencode/wt-phase1/test/persistent_monster_progression_service_test.dart: debits and persists a successful upgrade before accepting it
+01:10 +403: /tmp/opencode/wt-phase1/test/persistent_monster_progression_service_test.dart: debits and persists a successful upgrade before accepting it
+01:10 +404: /tmp/opencode/wt-phase1/test/persistent_monster_progression_service_test.dart: debits and persists a successful upgrade before accepting it
+01:10 +405: /tmp/opencode/wt-phase1/test/persistent_monster_progression_service_test.dart: debits and persists a successful upgrade before accepting it
+01:10 +406: /tmp/opencode/wt-phase1/test/persistent_monster_progression_service_test.dart: debits and persists a successful upgrade before accepting it
+01:10 +407: /tmp/opencode/wt-phase1/test/persistent_monster_progression_service_test.dart: debits and persists a successful upgrade before accepting it
+01:10 +408: /tmp/opencode/wt-phase1/test/persistent_monster_progression_service_test.dart: debits and persists a successful upgrade before accepting it
+01:10 +409: /tmp/opencode/wt-phase1/test/persistent_monster_progression_service_test.dart: debits and persists a successful upgrade before accepting it
+01:10 +410: /tmp/opencode/wt-phase1/test/monster_sprite_view_test.dart: Monster sprite view walk frames advance from Flutter ticker time
+01:10 +411: /tmp/opencode/wt-phase1/test/monster_sprite_view_test.dart: Monster sprite view walk frames advance from Flutter ticker time
+01:10 +412: /tmp/opencode/wt-phase1/test/monster_sprite_view_test.dart: Monster sprite view walk frames advance from Flutter ticker time
+01:10 +413: /tmp/opencode/wt-phase1/test/monster_sprite_view_test.dart: Monster sprite view walk frames advance from Flutter ticker time
+01:10 +414: /tmp/opencode/wt-phase1/test/monster_sprite_view_test.dart: Monster sprite view walk frames advance from Flutter ticker time
+01:10 +415: /tmp/opencode/wt-phase1/test/monster_sprite_view_test.dart: Monster sprite view walk frames advance from Flutter ticker time
+01:10 +416: /tmp/opencode/wt-phase1/test/monster_sprite_view_test.dart: Monster sprite view walk frames advance from Flutter ticker time
+01:10 +417: /tmp/opencode/wt-phase1/test/monster_sprite_view_test.dart: Monster sprite view walk frames advance from Flutter ticker time
+01:10 +418: /tmp/opencode/wt-phase1/test/monster_sprite_view_test.dart: Monster sprite view walk frames advance from Flutter ticker time
+01:10 +419: /tmp/opencode/wt-phase1/test/monster_sprite_view_test.dart: Monster sprite view walk frames advance from Flutter ticker time
+01:11 +420: /tmp/opencode/wt-phase1/test/monster_sprite_view_test.dart: Monster sprite view idle remains on its stable frame without a running ticker
+01:11 +421: /tmp/opencode/wt-phase1/test/monster_sprite_view_test.dart: Monster sprite view death animation plays once and stops on its final frame
+01:12 +422: /tmp/opencode/wt-phase1/test/monster_sprite_view_test.dart: Monster sprite view non-looping attack stops on its final frame
+01:12 +423: /tmp/opencode/wt-phase1/test/monster_sprite_view_test.dart: Monster sprite view optional health bar reflects supplied health fraction
+01:12 +424: /tmp/opencode/wt-phase1/test/progression_economy_configuration_test.dart: checked-in launch templates contain the approved matching economy
+01:13 +425: /tmp/opencode/wt-phase1/test/room_kick_test.dart: only the room owner can remove a player before the match
+01:13 +426: /tmp/opencode/wt-phase1/test/room_kick_test.dart: only the room owner can remove a player before the match
+01:13 +427: /tmp/opencode/wt-phase1/test/room_kick_test.dart: only the room owner can remove a player before the match
+01:13 +428: /tmp/opencode/wt-phase1/test/room_kick_test.dart: only the room owner can remove a player before the match
+01:13 +429: /tmp/opencode/wt-phase1/test/room_kick_test.dart: only the room owner can remove a player before the match
+01:13 +430: /tmp/opencode/wt-phase1/test/room_kick_test.dart: only the room owner can remove a player before the match
+01:13 +431: /tmp/opencode/wt-phase1/test/room_kick_test.dart: only the room owner can remove a player before the match
+01:13 +432: /tmp/opencode/wt-phase1/test/room_kick_test.dart: only the room owner can remove a player before the match
+01:13 +433: /tmp/opencode/wt-phase1/test/room_kick_test.dart: only the room owner can remove a player before the match
+01:13 +434: /tmp/opencode/wt-phase1/test/room_kick_test.dart: only the room owner can remove a player before the match
+01:13 +435: /tmp/opencode/wt-phase1/test/room_kick_test.dart: only the room owner can remove a player before the match
+01:13 +436: /tmp/opencode/wt-phase1/test/room_kick_test.dart: only the room owner can remove a player before the match
+01:13 +437: /tmp/opencode/wt-phase1/test/progression_local_test.dart: in a match the level is fixed; XP is only recorded
+01:14 +438: /tmp/opencode/wt-phase1/test/progression_local_test.dart: permanent monster levels and carry bonus reach the match
+01:14 +439: /tmp/opencode/wt-phase1/test/progression_local_test.dart: monster roster upgrades a type
+01:16 +440: /tmp/opencode/wt-phase1/test/progression_local_test.dart: monster roster upgrades a type
+01:17 +441: /tmp/opencode/wt-phase1/test/progression_local_test.dart: monster roster upgrades a type
+01:18 +442: /tmp/opencode/wt-phase1/test/progression_local_test.dart: monster roster upgrades a type
+01:18 +443: /tmp/opencode/wt-phase1/test/progression_local_test.dart: monster roster upgrades a type
+01:18 +444: /tmp/opencode/wt-phase1/test/progression_local_test.dart: monster roster upgrades a type
+01:18 +445: /tmp/opencode/wt-phase1/test/progression_local_test.dart: monster roster upgrades a type
+01:18 +446: /tmp/opencode/wt-phase1/test/progression_local_test.dart: monster roster upgrades a type
+01:19 +447: /tmp/opencode/wt-phase1/test/progression_local_test.dart: monster roster upgrades a type
+01:19 +448: /tmp/opencode/wt-phase1/test/progression_local_test.dart: monster roster upgrades a type
+01:19 +449: /tmp/opencode/wt-phase1/test/progression_local_test.dart: monster roster upgrades a type
+01:19 +450: /tmp/opencode/wt-phase1/test/social_screens_test.dart: search a username and send a friend request
+01:19 +451: /tmp/opencode/wt-phase1/test/social_screens_test.dart: search a username and send a friend request
+01:19 +452: /tmp/opencode/wt-phase1/test/social_screens_test.dart: search a username and send a friend request
+01:21 +453: /tmp/opencode/wt-phase1/test/social_screens_test.dart: search a username and send a friend request
+01:21 +454: /tmp/opencode/wt-phase1/test/social_screens_test.dart: search a username and send a friend request
+01:21 +455: /tmp/opencode/wt-phase1/test/social_screens_test.dart: search a username and send a friend request
+01:21 +456: /tmp/opencode/wt-phase1/test/social_screens_test.dart: search a username and send a friend request
+01:21 +457: /tmp/opencode/wt-phase1/test/social_screens_test.dart: search a username and send a friend request
+01:21 +458: /tmp/opencode/wt-phase1/test/social_screens_test.dart: search a username and send a friend request
+01:21 +459: /tmp/opencode/wt-phase1/test/social_screens_test.dart: search a username and send a friend request
+01:21 +460: /tmp/opencode/wt-phase1/test/social_screens_test.dart: search a username and send a friend request
+01:21 +461: /tmp/opencode/wt-phase1/test/social_screens_test.dart: search a username and send a friend request
+01:21 +462: /tmp/opencode/wt-phase1/test/social_screens_test.dart: search a username and send a friend request
+01:21 +463: /tmp/opencode/wt-phase1/test/social_screens_test.dart: search a username and send a friend request
+01:21 +464: /tmp/opencode/wt-phase1/test/social_screens_test.dart: search a username and send a friend request
+01:21 +465: /tmp/opencode/wt-phase1/test/widget_test.dart: app starts on the Ranger idle animation with all controls
+01:21 +466: /tmp/opencode/wt-phase1/test/widget_test.dart: app starts on the Ranger idle animation with all controls
+01:22 +467: /tmp/opencode/wt-phase1/test/widget_test.dart: app starts on the Ranger idle animation with all controls
+01:22 +468: /tmp/opencode/wt-phase1/test/widget_test.dart: app starts on the Ranger idle animation with all controls
+01:22 +469: /tmp/opencode/wt-phase1/test/widget_test.dart: app starts on the Ranger idle animation with all controls
+01:23 +470: /tmp/opencode/wt-phase1/test/widget_test.dart: app starts on the Ranger idle animation with all controls
+01:24 +471: /tmp/opencode/wt-phase1/test/widget_test.dart: app starts on the Ranger idle animation with all controls
+01:24 +472: /tmp/opencode/wt-phase1/test/widget_test.dart: app starts on the Ranger idle animation with all controls
+01:24 +473: /tmp/opencode/wt-phase1/test/social_screens_test.dart: matchmaking waits, then a member joins the published room
+01:25 +474: /tmp/opencode/wt-phase1/test/widget_test.dart: switching state and direction swaps the active clip
+01:25 +475: /tmp/opencode/wt-phase1/test/widget_test.dart: switching state and direction swaps the active clip
+01:26 +476: /tmp/opencode/wt-phase1/test/widget_test.dart: the hero picker switches to another hero and reloads it
+01:27 +477: /tmp/opencode/wt-phase1/test/widget_test.dart: the production Ranger atlas is loaded and painted
+01:28 +478: All tests passed!

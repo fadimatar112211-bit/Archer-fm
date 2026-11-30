@@ -213,7 +213,8 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
       if (!mounted || !identical(_client, client) || _room != null) return;
       setState(() {
         _busy = false;
-        _lastError = 'لم يصل رد الغرفة خلال المهلة؛ تحقق من عنوان الخادم ثم أعد المحاولة';
+        _lastError =
+            'لم يصل رد الغرفة خلال المهلة؛ تحقق من عنوان الخادم ثم أعد المحاولة';
       });
     });
     if (create) {
@@ -1036,7 +1037,8 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
                                           button: true,
                                           enabled: canAct && attackReady,
                                           label: 'هجوم',
-                                          hint: 'كل لمسة تنفذ ضربة واحدة وتستهدف الهدف المحدد أو أقرب عدو تلقائياً',
+                                          hint:
+                                              'كل لمسة تنفذ ضربة واحدة وتستهدف الهدف المحدد أو أقرب عدو تلقائياً',
                                           child: FilledButton(
                                             style: FilledButton.styleFrom(
                                               minimumSize: const Size(120, 56),
@@ -1051,7 +1053,8 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
                                           button: true,
                                           enabled: canAct && targetsAvailable,
                                           label: 'تغيير الهدف',
-                                          hint: 'ينتقل إلى العدو التالي؛ اضغط للتنقل بين الأهداف المتاحة',
+                                          hint:
+                                              'ينتقل إلى العدو التالي؛ اضغط للتنقل بين الأهداف المتاحة',
                                           child: OutlinedButton.icon(
                                             style: OutlinedButton.styleFrom(
                                               minimumSize: const Size(120, 48),
@@ -1326,7 +1329,8 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
                         canAct &&
                         (attackCooldown is! num || attackCooldown <= 0),
                     label: 'هجوم',
-                    hint: 'كل لمسة تنفذ ضربة واحدة وتستهدف الهدف المحدد أو أقرب عدو تلقائياً',
+                    hint:
+                        'كل لمسة تنفذ ضربة واحدة وتستهدف الهدف المحدد أو أقرب عدو تلقائياً',
                     child: FilledButton(
                       style: FilledButton.styleFrom(
                         minimumSize: const Size(120, 56),
@@ -1344,7 +1348,8 @@ class _MatchLoadoutScreenState extends State<MatchLoadoutScreen> {
                     button: true,
                     enabled: canAct && _availableEnemyTargets().isNotEmpty,
                     label: 'تغيير الهدف',
-                    hint: 'ينتقل إلى العدو التالي؛ اضغط عدة مرات للتنقل بين الأهداف المتاحة',
+                    hint:
+                        'ينتقل إلى العدو التالي؛ اضغط عدة مرات للتنقل بين الأهداف المتاحة',
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(120, 48),

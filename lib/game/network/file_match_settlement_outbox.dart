@@ -2,9 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-typedef MatchSettlementDelivery = Future<void> Function(
-  Map<String, dynamic> settlement,
-);
+typedef MatchSettlementDelivery =
+    Future<void> Function(Map<String, dynamic> settlement);
 
 /// Disk-backed retry queue for finalized match settlements.
 ///

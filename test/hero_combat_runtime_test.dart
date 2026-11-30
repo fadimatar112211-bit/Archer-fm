@@ -69,32 +69,36 @@ void main() {
       expect(heavy.cooldownRemainingMs, 820);
     });
 
-    test('all four Ultimates unlock at levels 1, 10, 20 and 30 for every hero', () {
-      for (final hero in archerFmHeroes) {
-        expect(
-          hero.ultimates.map((ultimate) => ultimate.unlockLevel).toList(),
-          [1, 10, 20, 30],
-          reason: '${hero.nameAr} must keep the four agreed unlock milestones.',
-        );
-        for (var index = 0; index < hero.ultimates.length; index++) {
-          final unlockLevel = hero.ultimates[index].unlockLevel;
-          final runtime = HeroCombatRuntime(
-            hero: heroCombatById(hero.id),
-            level: unlockLevel,
-            comboResetWindowMs: 1200,
-            maxEnergy: 100,
-            energyRegenerationPerSecond: 1,
-            ultimateEnergyCosts: _energyCosts(cost: 1),
-          );
+    test(
+      'all four Ultimates unlock at levels 1, 10, 20 and 30 for every hero',
+      () {
+        for (final hero in archerFmHeroes) {
           expect(
-            runtime.useUltimate(index).accepted,
-            isTrue,
+            hero.ultimates.map((ultimate) => ultimate.unlockLevel).toList(),
+            [1, 10, 20, 30],
             reason:
-                '${hero.nameAr} Ultimate $index should unlock at level $unlockLevel.',
+                '${hero.nameAr} must keep the four agreed unlock milestones.',
           );
+          for (var index = 0; index < hero.ultimates.length; index++) {
+            final unlockLevel = hero.ultimates[index].unlockLevel;
+            final runtime = HeroCombatRuntime(
+              hero: heroCombatById(hero.id),
+              level: unlockLevel,
+              comboResetWindowMs: 1200,
+              maxEnergy: 100,
+              energyRegenerationPerSecond: 1,
+              ultimateEnergyCosts: _energyCosts(cost: 1),
+            );
+            expect(
+              runtime.useUltimate(index).accepted,
+              isTrue,
+              reason:
+                  '${hero.nameAr} Ultimate $index should unlock at level $unlockLevel.',
+            );
+          }
         }
-      }
-    });
+      },
+    );
 
     test('Ultimate buttons enforce unlock level and independent cooldowns', () {
       final runtime = HeroCombatRuntime(
@@ -113,27 +117,30 @@ void main() {
       expect(runtime.useUltimate(0).accepted, isTrue);
     });
 
-    test('Ultimates spend configured energy and regenerate independently of cooldowns', () {
-      final runtime = HeroCombatRuntime(
-        hero: heroCombatById(HeroId.ranger),
-        level: 10,
-        comboResetWindowMs: 1200,
-        maxEnergy: 50,
-        energyRegenerationPerSecond: 10,
-        ultimateEnergyCosts: _energyCosts(cost: 40),
-      );
-      expect(runtime.energy, 50);
-      expect(runtime.useUltimate(0).accepted, isTrue);
-      expect(runtime.energy, 10);
-      expect(runtime.useUltimate(1).accepted, isFalse);
-      expect(runtime.energy, 10);
-      runtime.advance(const Duration(seconds: 2));
-      expect(runtime.energy, 30);
-      runtime.advance(const Duration(seconds: 2));
-      expect(runtime.energy, 50);
-      expect(runtime.useUltimate(1).accepted, isTrue);
-      expect(runtime.energy, 10);
-    });
+    test(
+      'Ultimates spend configured energy and regenerate independently of cooldowns',
+      () {
+        final runtime = HeroCombatRuntime(
+          hero: heroCombatById(HeroId.ranger),
+          level: 10,
+          comboResetWindowMs: 1200,
+          maxEnergy: 50,
+          energyRegenerationPerSecond: 10,
+          ultimateEnergyCosts: _energyCosts(cost: 40),
+        );
+        expect(runtime.energy, 50);
+        expect(runtime.useUltimate(0).accepted, isTrue);
+        expect(runtime.energy, 10);
+        expect(runtime.useUltimate(1).accepted, isFalse);
+        expect(runtime.energy, 10);
+        runtime.advance(const Duration(seconds: 2));
+        expect(runtime.energy, 30);
+        runtime.advance(const Duration(seconds: 2));
+        expect(runtime.energy, 50);
+        expect(runtime.useUltimate(1).accepted, isTrue);
+        expect(runtime.energy, 10);
+      },
+    );
 
     test('Ultimate is independent and does not consume the five-hit combo', () {
       final runtime = HeroCombatRuntime(

@@ -1,0 +1,5 @@
+pub get + format + analyze + test	Assert stage_3d is locked	2026-11-30T09:35:53.3044008Z   stage_3d:
+pub get + format + analyze + test	Assert stage_3d is locked	2026-11-30T09:35:53.3044258Z     dependency: "direct main"
+pub get + format + analyze + test	Assert stage_3d is locked	2026-11-30T09:35:53.3044553Z     description:
+pub get + format + analyze + test	Assert stage_3d is locked	2026-11-30T09:35:53.3044735Z       name: stage_3d
+pub get + format + analyze + test	Assert stage_3d is locked	2026-11-30T09:35:53.3044999Z       sha256: c940ead9dd5953c813f054d4dce1f56362fd91078b525763d6b942ea1e9db814

@@ -115,7 +115,8 @@ class _VirtualJoystickState extends State<VirtualJoystick> {
     final knobOffset = _value * (widget.size * 0.32);
     return Semantics(
       label: 'عصا الحركة',
-      hint: 'اسحب العصا لتوجيه البطل، أو استخدم إجراءات الاتجاه، واتركها لإيقاف الحركة',
+      hint:
+          'اسحب العصا لتوجيه البطل، أو استخدم إجراءات الاتجاه، واتركها لإيقاف الحركة',
       customSemanticsActions: {
         _moveUp: () => _sendAccessibleDirection(const Offset(0, -1)),
         _moveDown: () => _sendAccessibleDirection(const Offset(0, 1)),

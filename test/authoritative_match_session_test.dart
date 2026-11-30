@@ -104,20 +104,23 @@ AuthoritativeMatchSession _combatReadySession({
 }
 
 void main() {
-  test('authoritative monster AI receives navigation built from match obstacles', () {
-    final session = _combatReadySession();
-    final grid = session.combat!.monsters.combatLoop.navigationGrid;
+  test(
+    'authoritative monster AI receives navigation built from match obstacles',
+    () {
+      final session = _combatReadySession();
+      final grid = session.combat!.monsters.combatLoop.navigationGrid;
 
-    expect(grid, isA<MonsterNavigationGrid>());
-    final navigationGrid = grid!;
-    expect(navigationGrid.columns, greaterThan(0));
-    expect(navigationGrid.rows, greaterThan(0));
-    expect(navigationGrid.cellSize, 48);
-    // The generated arena contains trees and rocks; the runtime grid must
-    // include their collision footprints instead of relying on steering alone.
-    expect(navigationGrid.blockedCells, isNotEmpty);
-    expect(navigationGrid.revision, 1);
-  });
+      expect(grid, isA<MonsterNavigationGrid>());
+      final navigationGrid = grid!;
+      expect(navigationGrid.columns, greaterThan(0));
+      expect(navigationGrid.rows, greaterThan(0));
+      expect(navigationGrid.cellSize, 48);
+      // The generated arena contains trees and rocks; the runtime grid must
+      // include their collision footprints instead of relying on steering alone.
+      expect(navigationGrid.blockedCells, isNotEmpty);
+      expect(navigationGrid.revision, 1);
+    },
+  );
 
   test(
     'snapshot publishes deterministic static arena geometry for clients',
@@ -198,9 +201,9 @@ void main() {
       combatConfiguration: _combatConfiguration(),
       mapFactory: () => ArenaMap.generate(Random(777)),
     );
-    final session = factory('configured1', {
-      'durationMinutes': 10,
-    }) as AuthoritativeMatchSession;
+    final session =
+        factory('configured1', {'durationMinutes': 10})
+            as AuthoritativeMatchSession;
     final players = [for (var i = 0; i < 4; i++) session.join()!];
     for (var i = 0; i < players.length; i++) {
       final hero = archerFmHeroes[i];
@@ -324,67 +327,70 @@ void main() {
     );
   });
 
-  test('loads trusted permanent hero levels and resets combo on damage interruption', () {
-    final session = AuthoritativeMatchSession(
-      code: 'levels1',
-      mapFactory: () => ArenaMap.generate(Random(765)),
-      combatConfiguration: _combatConfiguration(),
-      heroLevelForPlayer: (playerId, heroId) => switch (playerId) {
-        'p1' => 10,
-        'p2' => 20,
-        'p3' => 30,
-        _ => 1,
-      },
-    );
-    final players = [for (var i = 0; i < 4; i++) session.join()!];
-    for (var i = 0; i < players.length; i++) {
-      final hero = archerFmHeroes[i];
+  test(
+    'loads trusted permanent hero levels and resets combo on damage interruption',
+    () {
+      final session = AuthoritativeMatchSession(
+        code: 'levels1',
+        mapFactory: () => ArenaMap.generate(Random(765)),
+        combatConfiguration: _combatConfiguration(),
+        heroLevelForPlayer: (playerId, heroId) => switch (playerId) {
+          'p1' => 10,
+          'p2' => 20,
+          'p3' => 30,
+          _ => 1,
+        },
+      );
+      final players = [for (var i = 0; i < 4; i++) session.join()!];
+      for (var i = 0; i < players.length; i++) {
+        final hero = archerFmHeroes[i];
+        expect(
+          session.handle(players[i], {
+            'type': 'select',
+            'heroId': hero.id.name,
+            'weaponId': hero.weapons.first.id,
+          }),
+          isNull,
+        );
+        expect(
+          session.handle(players[i], {
+            'type': 'army_select',
+            'counts': {'werewolf': 20},
+          }),
+          isNull,
+        );
+      }
+      expect(session.handle(players.first, {'type': 'start'}), isNull);
+
+      final p1 = session.combat!.heroes['p1']!;
+      final p2 = session.combat!.heroes['p2']!;
+      final p3 = session.combat!.heroes['p3']!;
+      expect(p1.level, 10);
+      expect(p1.maxHealth, 762);
+      expect(p2.level, 20);
+      expect(p3.level, 30);
+      expect(p1.combat.useUltimate(1).accepted, isTrue);
+      expect(p1.combat.useUltimate(2).accepted, isFalse);
+      p1.combat.energy = 0;
+      expect(p1.combat.useUltimate(0).accepted, isFalse);
+      expect(p1.combat.ultimateCooldowns[0], 0);
+
+      final enemy = session.combat!.armies
+          .firstWhere((army) => army.ownerId == 'p2')
+          .units
+          .first;
+      final p1Position = session.world!.playerPositions['p1']!;
+      enemy.positionX = p1Position.dx;
+      enemy.positionY = p1Position.dy;
       expect(
-        session.handle(players[i], {
-          'type': 'select',
-          'heroId': hero.id.name,
-          'weaponId': hero.weapons.first.id,
-        }),
+        session.handle(players.first, {'type': 'attack', 'targetId': enemy.id}),
         isNull,
       );
-      expect(
-        session.handle(players[i], {
-          'type': 'army_select',
-          'counts': {'werewolf': 20},
-        }),
-        isNull,
-      );
-    }
-    expect(session.handle(players.first, {'type': 'start'}), isNull);
-
-    final p1 = session.combat!.heroes['p1']!;
-    final p2 = session.combat!.heroes['p2']!;
-    final p3 = session.combat!.heroes['p3']!;
-    expect(p1.level, 10);
-    expect(p1.maxHealth, 762);
-    expect(p2.level, 20);
-    expect(p3.level, 30);
-    expect(p1.combat.useUltimate(1).accepted, isTrue);
-    expect(p1.combat.useUltimate(2).accepted, isFalse);
-    p1.combat.energy = 0;
-    expect(p1.combat.useUltimate(0).accepted, isFalse);
-    expect(p1.combat.ultimateCooldowns[0], 0);
-
-    final enemy = session.combat!.armies
-        .firstWhere((army) => army.ownerId == 'p2')
-        .units
-        .first;
-    final p1Position = session.world!.playerPositions['p1']!;
-    enemy.positionX = p1Position.dx;
-    enemy.positionY = p1Position.dy;
-    expect(
-      session.handle(players.first, {'type': 'attack', 'targetId': enemy.id}),
-      isNull,
-    );
-    expect(p1.combat.comboIndex, 1);
-    p1.applyDamage(1);
-    expect(p1.combat.comboIndex, 0);
-  });
+      expect(p1.combat.comboIndex, 1);
+      p1.applyDamage(1);
+      expect(p1.combat.comboIndex, 0);
+    },
+  );
 
   test(
     'selected weapon upgrades are loaded only from trusted server context',
@@ -579,35 +585,38 @@ void main() {
     },
   );
 
-  test('Shadow basic attacks apply live poison ticks and preserve kill attribution', () {
-    final session = _combatReadySession();
-    final authority = session.combat!;
-    final shadow = session.players.elementAt(2);
-    final target = authority.armies
-        .firstWhere((army) => army.ownerId == 'p1')
-        .units
-        .first;
-    final shadowPosition = session.world!.playerPositions[shadow.id]!;
-    target.positionX = shadowPosition.dx;
-    target.positionY = shadowPosition.dy;
-    for (final army in authority.armies) {
-      for (final unit in army.units) {
-        if (unit.id != target.id) {
-          unit.positionX += 3000;
-          unit.positionY += 3000;
+  test(
+    'Shadow basic attacks apply live poison ticks and preserve kill attribution',
+    () {
+      final session = _combatReadySession();
+      final authority = session.combat!;
+      final shadow = session.players.elementAt(2);
+      final target = authority.armies
+          .firstWhere((army) => army.ownerId == 'p1')
+          .units
+          .first;
+      final shadowPosition = session.world!.playerPositions[shadow.id]!;
+      target.positionX = shadowPosition.dx;
+      target.positionY = shadowPosition.dy;
+      for (final army in authority.armies) {
+        for (final unit in army.units) {
+          if (unit.id != target.id) {
+            unit.positionX += 3000;
+            unit.positionY += 3000;
+          }
         }
       }
-    }
-    final before = target.health;
-    expect(
-      session.handle(shadow, {'type': 'attack', 'targetId': target.id}),
-      isNull,
-    );
-    final afterHit = target.health;
-    expect(afterHit, lessThan(before));
-    authority.tick(const Duration(seconds: 1));
-    expect(target.health, afterHit - 3);
-  });
+      final before = target.health;
+      expect(
+        session.handle(shadow, {'type': 'attack', 'targetId': target.id}),
+        isNull,
+      );
+      final afterHit = target.health;
+      expect(afterHit, lessThan(before));
+      authority.tick(const Duration(seconds: 1));
+      expect(target.health, afterHit - 3);
+    },
+  );
 
   test(
     'Storm level-30 freeze Ultimate disables enemy actions until expiry',
@@ -840,114 +849,124 @@ void main() {
     },
   );
 
-  test('routes crystal rebuild requests through server-owned player identity and wallet', () {
-    final session = _combatReadySession();
-    final p1 = session.players.first;
-    final castle = session.world!.castles.castleOf('p1')!;
-    final crystal = castle.crystals.first;
-    expect(
-      session
-          .damageCrystal(
-            attackerId: 'p2',
-            crystalId: crystal.id,
-            amount: crystal.maxHp + 1,
-          )
-          .destroyedNow,
-      isTrue,
-    );
+  test(
+    'routes crystal rebuild requests through server-owned player identity and wallet',
+    () {
+      final session = _combatReadySession();
+      final p1 = session.players.first;
+      final castle = session.world!.castles.castleOf('p1')!;
+      final crystal = castle.crystals.first;
+      expect(
+        session
+            .damageCrystal(
+              attackerId: 'p2',
+              crystalId: crystal.id,
+              amount: crystal.maxHp + 1,
+            )
+            .destroyedNow,
+        isTrue,
+      );
 
-    final cost = session.world!.castles.rebuildCost(castle);
-    Offset? validPosition;
-    for (
-      var radius = 40.0;
-      radius <= 280 && validPosition == null;
-      radius += 20
-    ) {
-      for (var step = 0; step < 24; step++) {
-        final angle = step * 2 * pi / 24;
-        final candidate =
-            castle.anchor + Offset(cos(angle) * radius, sin(angle) * radius);
-        if (session.world!.castles.validateRebuild(
-              castle,
-              candidate,
-              resources: cost,
-            ) ==
-            CrystalRebuildResult.ok) {
-          validPosition = candidate;
-          break;
+      final cost = session.world!.castles.rebuildCost(castle);
+      Offset? validPosition;
+      for (
+        var radius = 40.0;
+        radius <= 280 && validPosition == null;
+        radius += 20
+      ) {
+        for (var step = 0; step < 24; step++) {
+          final angle = step * 2 * pi / 24;
+          final candidate =
+              castle.anchor + Offset(cos(angle) * radius, sin(angle) * radius);
+          if (session.world!.castles.validateRebuild(
+                castle,
+                candidate,
+                resources: cost,
+              ) ==
+              CrystalRebuildResult.ok) {
+            validPosition = candidate;
+            break;
+          }
         }
       }
-    }
-    expect(validPosition, isNotNull);
-    session.world!.creditResources('p1', cost);
+      expect(validPosition, isNotNull);
+      session.world!.creditResources('p1', cost);
 
-    expect(
-      session.handle(p1, {
-        'type': 'rebuild_crystal',
-        'ownerId': 'p2',
-        'x': validPosition!.dx,
-        'y': validPosition.dy,
-      }),
-      isNull,
-    );
-    expect(session.world!.livingCrystals('p1'), 7);
-    expect(session.world!.livingCrystals('p2'), 7);
-    expect(session.world!.resources['p1'], 0);
-    expect(
-      (session.snapshot()['players'] as List).cast<Map>().firstWhere(
-        (player) => player['id'] == 'p1',
-      )['lastRebuild'],
-      isA<Map>(),
-    );
+      expect(
+        session.handle(p1, {
+          'type': 'rebuild_crystal',
+          'ownerId': 'p2',
+          'x': validPosition!.dx,
+          'y': validPosition.dy,
+        }),
+        isNull,
+      );
+      expect(session.world!.livingCrystals('p1'), 7);
+      expect(session.world!.livingCrystals('p2'), 7);
+      expect(session.world!.resources['p1'], 0);
+      expect(
+        (session.snapshot()['players'] as List).cast<Map>().firstWhere(
+          (player) => player['id'] == 'p1',
+        )['lastRebuild'],
+        isA<Map>(),
+      );
 
-    expect(
-      session.handle(p1, {'type': 'rebuild_crystal', 'x': double.nan, 'y': 0}),
-      'invalid_rebuild_position',
-    );
-  });
+      expect(
+        session.handle(p1, {
+          'type': 'rebuild_crystal',
+          'x': double.nan,
+          'y': 0,
+        }),
+        'invalid_rebuild_position',
+      );
+    },
+  );
 
-  test('requires a valid individual twenty-unit army before a configured match starts', () {
-    final session = AuthoritativeMatchSession(
-      code: 'army01',
-      combatConfiguration: _combatConfiguration(),
-      mapFactory: () => ArenaMap.generate(Random(321)),
-    );
-    final players = [for (var i = 0; i < 4; i++) session.join()!];
-    for (var i = 0; i < players.length; i++) {
-      final hero = archerFmHeroes[i];
-      session.handle(players[i], {
-        'type': 'select',
-        'heroId': hero.id.name,
-        'weaponId': hero.weapons.first.id,
-      });
-    }
-    expect(
-      session.handle(players.first, {
-        'type': 'army_select',
-        'counts': {'werewolf': 19},
-      }),
-      'invalid_army_selection',
-    );
-    expect(
-      session.handle(players.first, {
-        'type': 'army_select',
-        'counts': {'unknown': 20},
-      }),
-      'invalid_army_selection',
-    );
-    expect(
-      session.handle(players.first, {
-        'type': 'army_select',
-        'counts': {'werewolf': 20},
-      }),
-      isNull,
-    );
-    expect(
-      session.handle(players.first, {'type': 'start'}),
-      'all_players_must_select_army',
-    );
-    expect(session.combat, isNull);
-  });
+  test(
+    'requires a valid individual twenty-unit army before a configured match starts',
+    () {
+      final session = AuthoritativeMatchSession(
+        code: 'army01',
+        combatConfiguration: _combatConfiguration(),
+        mapFactory: () => ArenaMap.generate(Random(321)),
+      );
+      final players = [for (var i = 0; i < 4; i++) session.join()!];
+      for (var i = 0; i < players.length; i++) {
+        final hero = archerFmHeroes[i];
+        session.handle(players[i], {
+          'type': 'select',
+          'heroId': hero.id.name,
+          'weaponId': hero.weapons.first.id,
+        });
+      }
+      expect(
+        session.handle(players.first, {
+          'type': 'army_select',
+          'counts': {'werewolf': 19},
+        }),
+        'invalid_army_selection',
+      );
+      expect(
+        session.handle(players.first, {
+          'type': 'army_select',
+          'counts': {'unknown': 20},
+        }),
+        'invalid_army_selection',
+      );
+      expect(
+        session.handle(players.first, {
+          'type': 'army_select',
+          'counts': {'werewolf': 20},
+        }),
+        isNull,
+      );
+      expect(
+        session.handle(players.first, {'type': 'start'}),
+        'all_players_must_select_army',
+      );
+      expect(session.combat, isNull);
+    },
+  );
 
   test(
     'enforces four-player lobby, canonical loadouts and selected duration',
@@ -1009,9 +1028,9 @@ void main() {
       );
       expect(result.destroyedNow, isTrue);
       final standings = session.snapshot()['participants'] as List;
-      final p2 = standings.firstWhere(
-        (item) => (item as Map)['playerId'] == 'p2',
-      ) as Map;
+      final p2 =
+          standings.firstWhere((item) => (item as Map)['playerId'] == 'p2')
+              as Map;
       expect(p2['livingCrystals'], 6);
       final worldSnapshot = session.snapshot()['world'] as Map;
       expect(worldSnapshot['livingCrystals']['p2'], 6);

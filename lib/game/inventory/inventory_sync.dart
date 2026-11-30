@@ -29,10 +29,13 @@ class InventorySync {
     );
   }
 
-  Future<int> _push(Inventory inv, int expectedRevision) async => ((await _rpc(
-    'save_inventory',
-    {'p_data': inv.toJson(), 'p_expected_revision': expectedRevision},
-  )) as num).toInt();
+  Future<int> _push(Inventory inv, int expectedRevision) async =>
+      ((await _rpc('save_inventory', {
+                'p_data': inv.toJson(),
+                'p_expected_revision': expectedRevision,
+              }))
+              as num)
+          .toInt();
 
   /// Marks local changes that still need uploading.
   static Future<void> markDirty() async {

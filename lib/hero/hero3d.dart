@@ -59,8 +59,9 @@ class Hero3D {
       'shadow': [0x9b3cff, 0xf0c8ff],
       'storm': [0x2896ff, 0xdff6ff],
     }[id]![light ? 1 : 0];
-    return ui.Color(0xff000000 | c)
-        .withValues(alpha: a.clamp(0.0, 1.0).toDouble());
+    return ui.Color(
+      0xff000000 | c,
+    ).withValues(alpha: a.clamp(0.0, 1.0).toDouble());
   }
 
   double height;
@@ -112,9 +113,9 @@ class Hero3D {
       base,
       bytes.lengthInBytes,
     ).getUint32(0, Endian.little);
-    final head = jsonDecode(
-      utf8.decode(bytes.sublist(4, 4 + headLength)),
-    ) as Map<String, dynamic>;
+    final head =
+        jsonDecode(utf8.decode(bytes.sublist(4, 4 + headLength)))
+            as Map<String, dynamic>;
     final n = head['n'] as int, t = head['t'] as int;
     _anims = head['clips'] as Map<String, dynamic>;
     var at = (4 + headLength + 3) & ~3;

@@ -9,20 +9,16 @@ import 'monster_navigation.dart';
 import 'monster_attack_slots.dart';
 import 'monster_spatial_index.dart';
 
-typedef MonsterTargetCandidates = Iterable<MonsterTarget> Function(
-  MonsterUnit source,
-);
+typedef MonsterTargetCandidates =
+    Iterable<MonsterTarget> Function(MonsterUnit source);
 typedef MonsterDamageLookup = MonsterDamageTarget? Function(String targetId);
-typedef MonsterPositionedLookup = MonsterPositionedDamageTarget? Function(
-  String targetId,
-);
+typedef MonsterPositionedLookup =
+    MonsterPositionedDamageTarget? Function(String targetId);
 typedef MonsterProjectileIdFactory = String Function(MonsterUnit source);
-typedef MonsterAlliesLookup = Iterable<MonsterUnit> Function(
-  MonsterUnit source,
-);
-typedef MonsterObstaclesLookup = Iterable<MonsterMovementObstacle> Function(
-  MonsterUnit source,
-);
+typedef MonsterAlliesLookup =
+    Iterable<MonsterUnit> Function(MonsterUnit source);
+typedef MonsterObstaclesLookup =
+    Iterable<MonsterMovementObstacle> Function(MonsterUnit source);
 typedef MonsterMovementSpeedMultiplier = double Function(MonsterUnit source);
 
 double _normalMonsterMovementSpeed(MonsterUnit _) => 1;

@@ -1,0 +1,6 @@
+624:  stage_3d:
+625-    dependency: "direct main"
+626-    description:
+627-      name: stage_3d
+628-      sha256: c940ead9dd5953c813f054d4dce1f56362fd91078b525763d6b942ea1e9db814
+629-      url: "https://pub.dev"

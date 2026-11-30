@@ -37,22 +37,27 @@ Map<String, Object?> _validConfiguration() => {
 };
 
 void main() {
-  test('committed development balance file decodes through the strict server schema', () {
-    final json = jsonDecode(
-      File('config/match-combat.example.json').readAsStringSync(),
-    ) as Map<String, dynamic>;
-    final config = decodeMatchCombatConfiguration(json);
-    expect(config.monsterCatalog.all, hasLength(4));
-    expect(config.ultimateEnergyCosts, hasLength(16));
-    expect(config.weaponUpgradeDamagePerLevel, 0.04);
-    expect(config.monsterKillScore, 5);
-    expect(config.monsterKillResources, 3);
-    expect(config.heroKillScore, 15);
-    expect(config.heroKillResources, 10);
-    expect(config.maxHeroEnergy, 100);
-    expect(config.energyRegenerationPerSecond, 8);
-    expect(config.weaponUpgradeDamagePerLevel, 0.04);
-  });
+  test(
+    'committed development balance file decodes through the strict server schema',
+    () {
+      final json =
+          jsonDecode(
+                File('config/match-combat.example.json').readAsStringSync(),
+              )
+              as Map<String, dynamic>;
+      final config = decodeMatchCombatConfiguration(json);
+      expect(config.monsterCatalog.all, hasLength(4));
+      expect(config.ultimateEnergyCosts, hasLength(16));
+      expect(config.weaponUpgradeDamagePerLevel, 0.04);
+      expect(config.monsterKillScore, 5);
+      expect(config.monsterKillResources, 3);
+      expect(config.heroKillScore, 15);
+      expect(config.heroKillResources, 10);
+      expect(config.maxHeroEnergy, 100);
+      expect(config.energyRegenerationPerSecond, 8);
+      expect(config.weaponUpgradeDamagePerLevel, 0.04);
+    },
+  );
 
   test('decodes all four explicit monster definitions and runtime limits', () {
     final config = decodeMatchCombatConfiguration(_validConfiguration());
@@ -89,27 +94,32 @@ void main() {
     },
   };
 
-  test('loads cloud monster levels only when a complete approved policy is supplied', () {
-    final withoutPolicy = decodeMatchCombatConfiguration(_validConfiguration());
-    expect(withoutPolicy.monsterProgressionPolicy, isNull);
+  test(
+    'loads cloud monster levels only when a complete approved policy is supplied',
+    () {
+      final withoutPolicy = decodeMatchCombatConfiguration(
+        _validConfiguration(),
+      );
+      expect(withoutPolicy.monsterProgressionPolicy, isNull);
 
-    final json = _validConfiguration()
-      ..['monsterProgressionPolicy'] = _monsterProgressionPolicy();
-    final config = decodeMatchCombatConfiguration(json);
-    final progression = config.monsterProgressionPolicy!.restore(
-      catalog: config.monsterCatalog,
-      saveData: {
-        'version': 1,
-        'levels': {
-          for (final type in MonsterType.values)
-            type.name: type == MonsterType.werewolf ? 3 : 1,
+      final json = _validConfiguration()
+        ..['monsterProgressionPolicy'] = _monsterProgressionPolicy();
+      final config = decodeMatchCombatConfiguration(json);
+      final progression = config.monsterProgressionPolicy!.restore(
+        catalog: config.monsterCatalog,
+        saveData: {
+          'version': 1,
+          'levels': {
+            for (final type in MonsterType.values)
+              type.name: type == MonsterType.werewolf ? 3 : 1,
+          },
         },
-      },
-    );
-    expect(progression.statsFor(MonsterType.werewolf).maxHealth, 1200);
-    expect(progression.statsFor(MonsterType.stoneGolem).maxHealth, 1000);
-    expect(progression.costForNextLevel(MonsterType.werewolf), 40);
-  });
+      );
+      expect(progression.statsFor(MonsterType.werewolf).maxHealth, 1200);
+      expect(progression.statsFor(MonsterType.stoneGolem).maxHealth, 1000);
+      expect(progression.costForNextLevel(MonsterType.werewolf), 40);
+    },
+  );
 
   test('rejects incomplete monster growth and upgrade cost policies', () {
     final missingCost = _monsterProgressionPolicy();

@@ -121,9 +121,9 @@ void main() {
           lessThanOrEqualTo(bytes.length),
           reason: '$path JSON chunk exceeds the file length',
         );
-        final document = jsonDecode(
-          utf8.decode(bytes.sublist(20, 20 + jsonLength)),
-        ) as Map<String, dynamic>;
+        final document =
+            jsonDecode(utf8.decode(bytes.sublist(20, 20 + jsonLength)))
+                as Map<String, dynamic>;
 
         final meshes = document['meshes'] as List? ?? const [];
         final skins = document['skins'] as List? ?? const [];

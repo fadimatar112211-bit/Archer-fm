@@ -175,8 +175,9 @@ void main() {
 
     test('respects the configured A* expansion budget', () {
       final grid = MonsterNavigationGrid(columns: 30, rows: 30, cellSize: 10);
-      final path = MonsterPathfinder(maxExpandedNodes: 1)
-          .findPath(grid: grid, startX: 5, startY: 5, goalX: 285, goalY: 285);
+      final path = MonsterPathfinder(
+        maxExpandedNodes: 1,
+      ).findPath(grid: grid, startX: 5, startY: 5, goalX: 285, goalY: 285);
       expect(path, isNull);
     });
 

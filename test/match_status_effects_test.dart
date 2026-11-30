@@ -88,31 +88,34 @@ void main() {
       expect(effects.isActionDisabled, isFalse);
     });
 
-    test('refreshes duration without allowing weaker slow to overwrite stronger slow', () {
-      final effects = MatchStatusEffectRuntime()
-        ..apply(
-          sourcePlayerId: 'p1',
-          spec: const MatchStatusEffectSpec(
-            type: MatchStatusEffectType.slow,
-            duration: Duration(seconds: 2),
-            movementMultiplier: 0.5,
-          ),
-        )
-        ..advance(const Duration(seconds: 1))
-        ..apply(
-          sourcePlayerId: 'p2',
-          spec: const MatchStatusEffectSpec(
-            type: MatchStatusEffectType.slow,
-            duration: Duration(seconds: 2),
-            movementMultiplier: 0.8,
-          ),
-        );
-      expect(effects.movementMultiplier, 0.5);
-      effects.advance(const Duration(milliseconds: 1500));
-      expect(effects.movementMultiplier, 0.5);
-      effects.advance(const Duration(milliseconds: 500));
-      expect(effects.movementMultiplier, 1);
-    });
+    test(
+      'refreshes duration without allowing weaker slow to overwrite stronger slow',
+      () {
+        final effects = MatchStatusEffectRuntime()
+          ..apply(
+            sourcePlayerId: 'p1',
+            spec: const MatchStatusEffectSpec(
+              type: MatchStatusEffectType.slow,
+              duration: Duration(seconds: 2),
+              movementMultiplier: 0.5,
+            ),
+          )
+          ..advance(const Duration(seconds: 1))
+          ..apply(
+            sourcePlayerId: 'p2',
+            spec: const MatchStatusEffectSpec(
+              type: MatchStatusEffectType.slow,
+              duration: Duration(seconds: 2),
+              movementMultiplier: 0.8,
+            ),
+          );
+        expect(effects.movementMultiplier, 0.5);
+        effects.advance(const Duration(milliseconds: 1500));
+        expect(effects.movementMultiplier, 0.5);
+        effects.advance(const Duration(milliseconds: 500));
+        expect(effects.movementMultiplier, 1);
+      },
+    );
 
     test(
       'rejects malformed effect specifications and negative elapsed time',

@@ -175,8 +175,9 @@ class _BotsMatchSetupScreenState extends State<BotsMatchSetupScreen> {
                               ),
                               backgroundColor: const Color(0xFF24362E),
                               side: BorderSide(
-                                color: Color(biome.ground.$2)
-                                    .withValues(alpha: .5),
+                                color: Color(
+                                  biome.ground.$2,
+                                ).withValues(alpha: .5),
                               ),
                             ),
                         ],

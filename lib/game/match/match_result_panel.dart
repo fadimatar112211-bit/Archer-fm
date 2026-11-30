@@ -79,8 +79,9 @@ class MatchResultPanel extends StatelessWidget {
                     Text(
                       winnerLabel,
                       textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.titleLarge
-                          ?.copyWith(fontWeight: FontWeight.w900),
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                   ],
                 ),

@@ -15,7 +15,8 @@ void main() {
     'crystalsRemaining': 3,
     'finishReason': 'timeExpired',
     'rewardAmount': 0,
-    'idempotencyKey': 'match:room-unique-match-1:user:123e4567-e89b-42d3-a456-426614174000:reward:v1',
+    'idempotencyKey':
+        'match:room-unique-match-1:user:123e4567-e89b-42d3-a456-426614174000:reward:v1',
   };
 
   setUp(() async {

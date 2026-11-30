@@ -1,0 +1,6 @@
+package: stage_3d
+version: 0.1.0-beta.2
+sha256: c940ead9dd5953c813f054d4dce1f56362fd91078b525763d6b942ea1e9db814
+sdk constraint: ^3.12.0
+flutter constraint: >=3.44.0
+archive_url: https://pub.dev/api/archives/stage_3d-0.1.0-beta.2.tar.gz

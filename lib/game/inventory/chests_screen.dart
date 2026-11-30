@@ -95,8 +95,9 @@ class _ChestsScreenState extends State<ChestsScreen> {
                             colors: [Color(0xFF344A35), Color(0xFF1A2B25)],
                           ),
                           border: Border.all(
-                            color: const Color(0xFFFFD477)
-                                .withValues(alpha: .35),
+                            color: const Color(
+                              0xFFFFD477,
+                            ).withValues(alpha: .35),
                           ),
                         ),
                         child: Row(

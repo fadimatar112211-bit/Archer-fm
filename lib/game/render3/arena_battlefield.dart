@@ -756,10 +756,9 @@ class _ArenaPainter extends CustomPainter {
     for (final raw in _list(world['rivers'])) {
       final river = _map(raw);
       if (river == null) continue;
-      final points = _list(river['points'])
-          .map(_point)
-          .whereType<Offset>()
-          .toList();
+      final points = _list(
+        river['points'],
+      ).map(_point).whereType<Offset>().toList();
       if (points.length < 2) continue;
       final path = Path()
         ..moveTo(project(points.first).dx, project(points.first).dy);
@@ -1689,10 +1688,9 @@ class _ArenaPainter extends CustomPainter {
     for (final raw in _list(world['rivers'])) {
       final river = _map(raw);
       if (river == null) continue;
-      final points = _list(river['points'])
-          .map(_point)
-          .whereType<Offset>()
-          .toList();
+      final points = _list(
+        river['points'],
+      ).map(_point).whereType<Offset>().toList();
       if (points.length < 2) continue;
       final path = Path()
         ..moveTo(miniPoint(points.first).dx, miniPoint(points.first).dy);

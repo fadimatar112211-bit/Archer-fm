@@ -57,20 +57,23 @@ void main() {
       expect(match.start().accepted, isFalse);
     });
 
-    test('finishes immediately when exactly one non-forfeited player owns crystals', () {
-      final match = MatchRulesEngine(
-        duration: MatchDuration.ten,
-        participants: fourPlayers(),
-      )..start();
+    test(
+      'finishes immediately when exactly one non-forfeited player owns crystals',
+      () {
+        final match = MatchRulesEngine(
+          duration: MatchDuration.ten,
+          participants: fourPlayers(),
+        )..start();
 
-      expect(match.setLivingCrystals('p2', 0).accepted, isTrue);
-      expect(match.setLivingCrystals('p3', 0).accepted, isTrue);
-      expect(match.setLivingCrystals('p4', 0).accepted, isTrue);
+        expect(match.setLivingCrystals('p2', 0).accepted, isTrue);
+        expect(match.setLivingCrystals('p3', 0).accepted, isTrue);
+        expect(match.setLivingCrystals('p4', 0).accepted, isTrue);
 
-      expect(match.phase, MatchPhase.finished);
-      expect(match.result?.winnerId, 'p1');
-      expect(match.result?.reason, MatchFinishReason.lastCrystalHolder);
-    });
+        expect(match.phase, MatchPhase.finished);
+        expect(match.result?.winnerId, 'p1');
+        expect(match.result?.reason, MatchFinishReason.lastCrystalHolder);
+      },
+    );
 
     test('time expiry ranks by score then by remaining crystals', () {
       final match = MatchRulesEngine(

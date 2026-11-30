@@ -30,20 +30,26 @@ void main() {
     },
   );
 
-  test('each of four castles starts with seven crystals: four exposed and three sheltered', () {
-    final map = ArenaMap.generate(math.Random(29));
-    final castles = CastleController(map: map);
-    expect(castles.castles, hasLength(4));
-    for (final castle in castles.castles) {
-      expect(castle.crystals, hasLength(castleCrystalCount));
-      expect(castle.crystals.where((crystal) => crystal.exposed), hasLength(4));
-      expect(
-        castle.crystals.where((crystal) => !crystal.exposed),
-        hasLength(3),
-      );
-      expect(castle.aliveCount, 7);
-    }
-  });
+  test(
+    'each of four castles starts with seven crystals: four exposed and three sheltered',
+    () {
+      final map = ArenaMap.generate(math.Random(29));
+      final castles = CastleController(map: map);
+      expect(castles.castles, hasLength(4));
+      for (final castle in castles.castles) {
+        expect(castle.crystals, hasLength(castleCrystalCount));
+        expect(
+          castle.crystals.where((crystal) => crystal.exposed),
+          hasLength(4),
+        );
+        expect(
+          castle.crystals.where((crystal) => !crystal.exposed),
+          hasLength(3),
+        );
+        expect(castle.aliveCount, 7);
+      }
+    },
+  );
 
   test(
     'mine capture is uninterrupted and contested players pause progress',

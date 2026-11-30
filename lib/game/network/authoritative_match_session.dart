@@ -14,19 +14,18 @@ import '../../monsters/monster_army.dart';
 import '../../monsters/monster_progression.dart';
 import 'websocket_game_host.dart';
 
-typedef AccountHeroProgressLoader = Future<HeroProgress> Function(
-  String accountId,
-);
-typedef AccountMonsterProgressionLoader = Future<MonsterProgression> Function(
-  String accountId,
-);
+typedef AccountHeroProgressLoader =
+    Future<HeroProgress> Function(String accountId);
+typedef AccountMonsterProgressionLoader =
+    Future<MonsterProgression> Function(String accountId);
 
-typedef MatchSettlementHandler = Future<void> Function({
-  required String matchId,
-  required String accountId,
-  required MatchStanding standing,
-  required MatchFinishReason finishReason,
-});
+typedef MatchSettlementHandler =
+    Future<void> Function({
+      required String matchId,
+      required String accountId,
+      required MatchStanding standing,
+      required MatchFinishReason finishReason,
+    });
 
 /// Concrete four-player match session used by [WebSocketGameHost].
 ///

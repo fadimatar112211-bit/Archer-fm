@@ -33,12 +33,18 @@ void main() {
   test(
     'checked-in launch templates contain the approved matching economy',
     () async {
-      final economyJson = jsonDecode(
-        await File('config/progression-economy.example.json').readAsString(),
-      ) as Map<String, dynamic>;
-      final combatJson = jsonDecode(
-        await File('config/match-combat.example.json').readAsString(),
-      ) as Map<String, dynamic>;
+      final economyJson =
+          jsonDecode(
+                await File(
+                  'config/progression-economy.example.json',
+                ).readAsString(),
+              )
+              as Map<String, dynamic>;
+      final combatJson =
+          jsonDecode(
+                await File('config/match-combat.example.json').readAsString(),
+              )
+              as Map<String, dynamic>;
       final economy = ProgressionEconomyConfiguration.fromJson(economyJson);
       final combat = decodeMatchCombatConfiguration(combatJson);
       final policy = combat.monsterProgressionPolicy!;

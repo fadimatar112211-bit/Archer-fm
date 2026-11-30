@@ -1,9 +1,7 @@
 import 'monster_models.dart';
 
-typedef MonsterUpgradeCostForLevel = int Function(
-  MonsterType type,
-  int targetLevel,
-);
+typedef MonsterUpgradeCostForLevel =
+    int Function(MonsterType type, int targetLevel);
 
 enum MonsterUpgradeResult {
   upgraded,

@@ -113,8 +113,9 @@ class _PlayerAccountScreenState extends State<PlayerAccountScreen> {
       final profile = await _data.updateDisplayName(name);
       if (!mounted) return;
       setState(() => _profile = profile);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('تم تحديث اسم اللاعب')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('تم تحديث اسم اللاعب')));
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -203,8 +204,9 @@ class _PlayerAccountScreenState extends State<PlayerAccountScreen> {
         'unauthorized' => 'انتهت جلسة الحساب؛ سجّل الدخول مجدداً',
         _ => 'تعذرت العملية. تحقق من الاتصال وحاول مجدداً.',
       };
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
       try {
         await _load();
       } catch (_) {}

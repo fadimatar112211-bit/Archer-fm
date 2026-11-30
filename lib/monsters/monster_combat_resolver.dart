@@ -25,10 +25,8 @@ enum MonsterDamageResult {
   invalidIntent,
 }
 
-typedef MonsterKillCallback = void Function(
-  String attackerOwnerId,
-  MonsterTargetKind targetKind,
-);
+typedef MonsterKillCallback =
+    void Function(String attackerOwnerId, MonsterTargetKind targetKind);
 
 /// Resolves an AI intent against a fresh authoritative target.
 ///

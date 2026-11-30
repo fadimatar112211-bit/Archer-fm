@@ -142,50 +142,53 @@ void main() {
       );
     }
   });
-  test('the real Ranger bundle decodes every atlas and covers every frame', () async {
-    final hero = heroById('ranger');
-    final manifestLoader = BundleHeroAssetLoader(hero);
-    late final HeroManifest loaded;
-    try {
-      loaded = await manifestLoader.loadManifest();
-    } finally {
-      manifestLoader.dispose();
-    }
-
-    expect(loaded.heroId, 'ranger');
-    expect(loaded.atlases.length, 64);
-    expect(loaded.clips.length, 64);
-
-    // Decode one atlas at a time so all production images are verified without
-    // retaining every decoded bitmap in memory simultaneously.
-    for (final entry in loaded.atlases) {
-      final loader = BundleHeroAssetLoader(hero);
+  test(
+    'the real Ranger bundle decodes every atlas and covers every frame',
+    () async {
+      final hero = heroById('ranger');
+      final manifestLoader = BundleHeroAssetLoader(hero);
+      late final HeroManifest loaded;
       try {
-        final sheet = await loader.loadSheet(loaded, entry.animation);
-        final clip = loaded.clips[entry.animation]!;
-        expect(sheet.width, greaterThan(0), reason: entry.animation);
-        expect(sheet.height, greaterThan(0), reason: entry.animation);
-        for (final frameId in clip.frames) {
-          final rect = sheet.rectFor(frameId);
-          expect(rect, isNotNull, reason: '${entry.animation}: $frameId');
-          expect(rect!.width, loaded.frameWidth.toDouble(), reason: frameId);
-          expect(rect.height, loaded.frameHeight.toDouble(), reason: frameId);
-          expect(rect.left, greaterThanOrEqualTo(0), reason: frameId);
-          expect(rect.top, greaterThanOrEqualTo(0), reason: frameId);
-          expect(
-            rect.right,
-            lessThanOrEqualTo(sheet.width.toDouble()),
-            reason: frameId,
-          );
-          expect(
-            rect.bottom,
-            lessThanOrEqualTo(sheet.height.toDouble()),
-            reason: frameId,
-          );
-        }
+        loaded = await manifestLoader.loadManifest();
       } finally {
-        loader.dispose();
+        manifestLoader.dispose();
       }
-    }
-  });
+
+      expect(loaded.heroId, 'ranger');
+      expect(loaded.atlases.length, 64);
+      expect(loaded.clips.length, 64);
+
+      // Decode one atlas at a time so all production images are verified without
+      // retaining every decoded bitmap in memory simultaneously.
+      for (final entry in loaded.atlases) {
+        final loader = BundleHeroAssetLoader(hero);
+        try {
+          final sheet = await loader.loadSheet(loaded, entry.animation);
+          final clip = loaded.clips[entry.animation]!;
+          expect(sheet.width, greaterThan(0), reason: entry.animation);
+          expect(sheet.height, greaterThan(0), reason: entry.animation);
+          for (final frameId in clip.frames) {
+            final rect = sheet.rectFor(frameId);
+            expect(rect, isNotNull, reason: '${entry.animation}: $frameId');
+            expect(rect!.width, loaded.frameWidth.toDouble(), reason: frameId);
+            expect(rect.height, loaded.frameHeight.toDouble(), reason: frameId);
+            expect(rect.left, greaterThanOrEqualTo(0), reason: frameId);
+            expect(rect.top, greaterThanOrEqualTo(0), reason: frameId);
+            expect(
+              rect.right,
+              lessThanOrEqualTo(sheet.width.toDouble()),
+              reason: frameId,
+            );
+            expect(
+              rect.bottom,
+              lessThanOrEqualTo(sheet.height.toDouble()),
+              reason: frameId,
+            );
+          }
+        } finally {
+          loader.dispose();
+        }
+      }
+    },
+  );
 }

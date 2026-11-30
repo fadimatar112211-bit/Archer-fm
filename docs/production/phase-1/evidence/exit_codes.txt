@@ -1,0 +1,7 @@
+flutter_version EXIT=0
+dart_version EXIT=0
+pub_get EXIT=0
+lock_stage3d EXIT=0
+format EXIT=0
+analyze EXIT=0
+test EXIT=0

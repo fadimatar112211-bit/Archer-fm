@@ -1,0 +1,41 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Formatted lib/arena/bots_match_setup_screen.dart
+Formatted lib/game/auth/player_account_screen.dart
+Formatted lib/game/controls/virtual_joystick.dart
+Formatted lib/game/inventory/chests_screen.dart
+Formatted lib/game/inventory/inventory_sync.dart
+Formatted lib/game/match/match_loadout_screen.dart
+Formatted lib/game/match/match_result_panel.dart
+Formatted lib/game/network/authoritative_match_session.dart
+Formatted lib/game/network/file_match_settlement_outbox.dart
+Formatted lib/game/network/websocket_game_host.dart
+Formatted lib/game/render3/arena_3d_asset_layer.dart
+Formatted lib/game/render3/arena_battlefield.dart
+Formatted lib/game/social/social_service.dart
+Formatted lib/hero/hero3d.dart
+Formatted lib/hero/hero_stage.dart
+Formatted lib/monsters/monster3d.dart
+Formatted lib/monsters/monster_combat_resolver.dart
+Formatted lib/monsters/monster_match_combat_loop.dart
+Formatted lib/monsters/monster_progression.dart
+Formatted test/arena_world_foundation_test.dart
+Formatted test/authoritative_match_session_test.dart
+Formatted test/file_match_settlement_outbox_test.dart
+Formatted test/hero3d_test.dart
+Formatted test/hero_combat_runtime_test.dart
+Formatted test/hero_glb_assets_test.dart
+Formatted test/hero_manifest_test.dart
+Formatted test/lan_match_test.dart
+Formatted test/match_combat_configuration_test.dart
+Formatted test/match_rules_test.dart
+Formatted test/match_status_effects_test.dart
+Formatted test/monster_glb_assets_test.dart
+Formatted test/monster_match_world_test.dart
+Formatted test/monster_navigation_and_formation_test.dart
+Formatted test/progression_economy_configuration_test.dart
+Formatted test/room_kick_test.dart
+Formatted test/websocket_game_host_test.dart
+Formatted 186 files (36 changed) in 2.89 seconds.

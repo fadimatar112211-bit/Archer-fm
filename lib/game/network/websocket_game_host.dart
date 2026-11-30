@@ -38,10 +38,11 @@ abstract interface class GameServerSession {
   Map<String, Object?> snapshot();
 }
 
-typedef GameServerSessionFactory = GameServerSession Function(
-  String roomCode,
-  Map<String, dynamic> createMessage,
-);
+typedef GameServerSessionFactory =
+    GameServerSession Function(
+      String roomCode,
+      Map<String, dynamic> createMessage,
+    );
 
 abstract interface class AccountBoundGameServerSession
     implements GameServerSession {
@@ -172,11 +173,11 @@ class WebSocketGameHost {
       unawaited(request.response.close());
       return;
     }
-    WebSocketTransformer.upgrade(request)
-        .then(_serve)
-        .catchError((Object error) {
-          stderr.writeln('WebSocket upgrade failed: $error');
-        });
+    WebSocketTransformer.upgrade(request).then(_serve).catchError((
+      Object error,
+    ) {
+      stderr.writeln('WebSocket upgrade failed: $error');
+    });
   }
 
   Future<void> _handleProgressionCatalogRequest(HttpRequest request) async {

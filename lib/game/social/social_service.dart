@@ -1,10 +1,8 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Calls one of the social SQL functions; swapped for a fake in tests.
-typedef SocialRpc = Future<dynamic> Function(
-  String function,
-  Map<String, dynamic> params,
-);
+typedef SocialRpc =
+    Future<dynamic> Function(String function, Map<String, dynamic> params);
 
 enum FriendRelation { friend, incoming, outgoing }
 
@@ -121,9 +119,9 @@ class SocialService {
 
   Future<List<PlayerSummary>> search(String query) async {
     if (query.trim().length < 2) return const [];
-    return _rows(await _rpc('search_players', {'p_query': query}))
-        .map(PlayerSummary.fromRow)
-        .toList();
+    return _rows(
+      await _rpc('search_players', {'p_query': query}),
+    ).map(PlayerSummary.fromRow).toList();
   }
 
   /// Returns 'sent', 'already_sent' or 'accepted'.

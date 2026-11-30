@@ -10,9 +10,9 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   final config = decodeMatchCombatConfiguration(
-    (jsonDecode(
-      File('config/match-combat.example.json').readAsStringSync(),
-    ) as Map).cast<String, dynamic>(),
+    (jsonDecode(File('config/match-combat.example.json').readAsStringSync())
+            as Map)
+        .cast<String, dynamic>(),
   );
 
   test('beacon round-trips and rejects foreign packets', () {
