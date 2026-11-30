@@ -86,22 +86,7 @@ func _build_ground() -> void:
 			if z >= -7 and z <= 1:
 				continue
 			_box("PathEdge", Vector3(x, 0.23, z), Vector3(0.12, 0.12, 3.6), Color(0.42, 0.39, 0.32), false)
-	for i in range(76):
-		var x := randf_range(-19.0, 19.0)
-		var z := randf_range(-19.0, 19.0)
-		if absf(x) < 4.0 or absf(z) < 3.0:
-			continue
-		var patch := MeshInstance3D.new()
-		var patch_mesh := BoxMesh.new()
-		patch_mesh.size = Vector3(randf_range(0.45, 1.65), 0.035, randf_range(0.45, 1.65))
-		patch.mesh = patch_mesh
-		patch.position = Vector3(x, _terrain_height(x, z) + 0.025, z)
-		patch.rotation.y = randf_range(0.0, TAU)
-		var patch_material := StandardMaterial3D.new()
-		patch_material.albedo_color = Color(0.19, randf_range(0.31, 0.39), 0.16)
-		patch_material.roughness = 1.0
-		patch.material_override = patch_material
-		add_child(patch)
+	_build_grass_tufts()
 
 func _terrain_color(point: Vector3) -> Color:
 	var variation := sin(point.x * 0.73 + point.z * 0.31) * 0.025 + cos(point.z * 0.61 - point.x * 0.22) * 0.018 + sin(point.x * 3.1 + point.z * 1.7) * 0.009 + cos(point.z * 3.7 - point.x * 1.3) * 0.008
@@ -336,6 +321,49 @@ func _assign_enemy_targets() -> void:
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		if enemy.has_method("set_target"):
 			enemy.set_target(ranger)
+
+
+func _build_grass_tufts() -> void:
+	# One lightweight combined mesh replaces the square green ground patches.
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for index in range(230):
+		var x := randf_range(-20.0, 20.0)
+		var z := randf_range(-20.0, 20.0)
+		if absf(x) < 5.0 and absf(z) < 13.0:
+			continue
+		if absf(z + 3.0) < 3.8:
+			continue
+		var base := Vector3(x, _terrain_height(x, z) + 0.025, z)
+		var height := randf_range(0.16, 0.34)
+		var width := randf_range(0.055, 0.11)
+		var tint := Color(randf_range(0.16, 0.25), randf_range(0.34, 0.48), randf_range(0.12, 0.2))
+		var angle := randf_range(0.0, TAU)
+		for blade in range(3):
+			var direction := angle + float(blade) * TAU / 3.0
+			var side := Vector3(cos(direction), 0.0, sin(direction)) * width
+			var lean := Vector3(cos(direction + 0.8), 0.0, sin(direction + 0.8)) * height * 0.28
+			var root_left := base - side
+			var root_right := base + side
+			var tip := base + Vector3(0.0, height, 0.0) + lean
+			surface.set_color(tint.darkened(0.12))
+			surface.add_vertex(root_left)
+			surface.set_color(tint)
+			surface.add_vertex(root_right)
+			surface.set_color(tint.lightened(0.16))
+			surface.add_vertex(tip)
+	surface.generate_normals()
+	var grass_mesh := surface.commit()
+	var grass := MeshInstance3D.new()
+	grass.name = "NaturalGrassTufts"
+	grass.mesh = grass_mesh
+	var grass_material := StandardMaterial3D.new()
+	grass_material.vertex_color_use_as_albedo = true
+	grass_material.roughness = 1.0
+	grass_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	grass.material_override = grass_material
+	add_child(grass)
+
 
 func _spawn_enemies() -> void:
 	var enemy_script: Script = load("res://scripts/combat/training_enemy.gd")
