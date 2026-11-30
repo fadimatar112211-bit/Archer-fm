@@ -65,6 +65,17 @@ jobs:
           grep -q "MATAR_VERTICAL_SLICE: Ranger arena ready" "$RUNNER_TEMP/ranger_arena.log"
           grep -q "MATAR_VERTICAL_SLICE: enemies=3" "$RUNNER_TEMP/ranger_arena.log"
 
+      - name: Run Ranger combat and progression smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path godot --script res://scripts/tests/ranger_combat_smoke.gd 2>&1 | tee "$RUNNER_TEMP/ranger_combat.log"
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script|MATAR_TEST:" "$RUNNER_TEMP/ranger_combat.log" && ! grep -q "MATAR_COMBAT_SMOKE: PASS" "$RUNNER_TEMP/ranger_combat.log"; then
+            echo "Ranger combat smoke test failed."
+            exit 1
+          fi
+          grep -q "MATAR_COMBAT_SMOKE: PASS" "$RUNNER_TEMP/ranger_combat.log"
+
       - name: Audit Ranger GLB
         shell: bash
         run: |
