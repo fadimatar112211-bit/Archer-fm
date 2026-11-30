@@ -63,3 +63,21 @@ The expected reference path `assets/heroes/reference/heroes_reference_sheet.jpg`
 - PR #35 remains a draft and is not merged.
 - Do not merge to `main` without the user's explicit approval.
 \n\n## Next production milestones\n\n1. Get the expanded four-hero Godot CI green and inspect each audit artifact (bone counts, animation names, Idle playback).\n2. Build a single hero selection/preview scene that can load each approved hero from a shared character definition.\n3. Restore the authoritative hero reference sheet and perform visual/face/material review; headless import is not visual acceptance.\n4. Only after all four heroes pass, start the actual 3D arena foundation: modular terrain, navigation/collision, arena camera, and lighting.\n5. Port combat as deterministic Godot systems: manual attack input, five-hit combo, four separate Ultimates at levels 1/10/20/30, and hero-specific weapons.\n6. Add mobile UI and multiplayer/persistence only after the single-player 3D match loop is stable.\n
+
+## Ranger vertical slice — implementation in progress
+
+The main Godot startup scene is now being replaced with a playable Ranger test arena rather than the original flat placeholder. Current committed components:
+
+- `godot/scenes/main/main.tscn` — MATAR game scene with a close elevated follow camera, lighting/environment, arena, Ranger player, and Arabic HUD.
+- `godot/scripts/arena/ranger_arena.gd` — generated 3D grass field, stone lane and side slabs, river crossing with bridge, perimeter walls, cover rocks, and a glowing crystal objective.
+- `godot/scenes/heroes/ranger_player.tscn` and `godot/scripts/heroes/ranger_player.gd` — Ranger GLB player, movement, acceleration, facing, five-tap combo, dodge with brief invulnerability, level/XP progression capped at 40, and four separate Ultimate unlock thresholds at levels 1/10/20/30.
+- `godot/scenes/combat/ranger_arrow.tscn` and `godot/scripts/combat/ranger_arrow.gd` — 3D arrow projectile and enemy hit handling. Each manual attack tap fires one arrow; combo stage scales damage.
+- `godot/scripts/combat/training_enemy.gd` — basic chase/attack target with floating health value.
+- `godot/scripts/arena/follow_camera.gd` — smoothed close elevated camera.
+- `godot/scripts/ui/ranger_hud.gd` and `godot/scripts/ui/virtual_joystick.gd` — Arabic health/level/combo display, touch joystick, attack/dodge buttons, and four level-gated Ultimate buttons.
+
+Desktop test inputs: WASD/arrow keys to move, left mouse to fire one arrow, Space to dodge, Q for Ultimate 1. Mobile movement uses the on-screen joystick and the on-screen action buttons.
+
+### Current acceptance state
+
+These files are committed implementation, not yet a visually accepted production build. The next required gate is a Godot 4.4.1 CI import/startup pass on the new Ranger main scene. Then fix every parser/runtime issue, inspect the actual imported Ranger model orientation/scale and animation transitions, and improve the arena's art assets, enemy model, attack hit timing/VFX, and mobile control layout. Android export and real-device performance remain untested.
