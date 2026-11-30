@@ -31,7 +31,7 @@ The Godot main scene loads:
 - A procedural 3D arena with sculpted grass terrain and collision, stone lanes, river channel, riverbanks, a broad plank bridge, cover, rounded rocks, trees, arena boundaries, and a glowing crystal objective.
 - A Ranger `CharacterBody3D` using the imported animated GLB.
 - A smoothed, elevated follow camera with closer framing.
-- Three temporary training enemies with chase/attack behavior, health labels, damage numbers, hit flash, and defeat burst.
+- Three temporary training enemies with chase/attack behavior, a visible wind-up warning ring, health labels, floating damage numbers, hit flash, defeat burst, and a short emissive melee slash effect when their attack connects.
 - Arabic HUD with health, level/XP, five-hit combo, virtual joystick, attack, dodge, and four Ultimate buttons.
 
 Desktop test controls: WASD/arrow keys move, left mouse fires one arrow, Space dodges, Q casts Ultimate 1. Mobile movement uses the on-screen joystick and action buttons.
@@ -61,7 +61,7 @@ The Ranger model is automatically fitted to a 2.85-unit visual height and ground
 - XP progression is capped at level 40.
 - Ultimates share a cooldown and display unlock/cooldown state on the HUD.
 
-The combat smoke test checks combo progression, unlock thresholds, the empowered projectile, actual chain-lightning damage, and arrow-storm projectile creation.
+The combat smoke test checks enemy silhouette parts and idle-hidden warning rings, green arrow impact VFX, enemy melee slash VFX, combo progression, unlock thresholds, the empowered projectile, actual chain-lightning damage, and arrow-storm projectile creation.
 
 ## Latest verified build — PASS
 
@@ -78,6 +78,8 @@ Passed steps:
 [Download the rendered preview and hero audit reports](https://github.com/fadimatar112211-bit/Archer-fm/actions/runs/46419600271/artifacts/15378745381)
 
 The preview is an automated software-rendered CI capture. It is useful for checking camera framing, material palette, scale, arena layout, and HUD composition, but it is not a device capture or final art approval.
+
+The latest enemy-visual pass adds a horned brute silhouette (head, glowing eyes, mouth, horns, belly armor, arms, claws, and feet) and an emissive slash on enemy attack. The silhouette change passed the full Godot and Flutter CI run on commit `bdd3585dc6c2c310f6b3e91a4561f84c3900b251`. The additional slash-effect smoke test is in the next commit and is awaiting its own full CI result.
 
 ## Visual review and known limitations
 
