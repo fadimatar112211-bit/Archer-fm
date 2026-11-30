@@ -1,9 +1,9 @@
 extends Camera3D
 
 @export var target_path: NodePath
-@export var follow_offset := Vector3(0.0, 8.5, 10.5)
-@export var look_height := 1.0
-@export var follow_smoothing := 7.0
+@export var follow_offset := Vector3(0.0, 7.2, 8.4)
+@export var look_height := 1.15
+@export var follow_smoothing := 8.5
 
 var target: Node3D
 
