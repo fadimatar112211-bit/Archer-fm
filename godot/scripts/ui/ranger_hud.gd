@@ -164,9 +164,9 @@ func _refresh_ultimate_buttons() -> void:
 		var is_unlocked := ultimate_unlocked.has(i)
 		ultimate_buttons[i].disabled = not is_unlocked or seconds_left > 0
 		if not is_unlocked:
-			ultimate_buttons[i].text = "مقفلة %d" % levels[i]
+			ultimate_buttons[i].text = "مقفلة %s" % _arabic_number(levels[i])
 		elif seconds_left > 0:
-			ultimate_buttons[i].text = "%s (%dث)" % [names[i], seconds_left]
+			ultimate_buttons[i].text = "%s (%s ث)" % [names[i], _arabic_number(seconds_left)]
 		else:
 			ultimate_buttons[i].text = names[i]
 
