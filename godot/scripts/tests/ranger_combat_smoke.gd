@@ -24,6 +24,15 @@ func _run() -> void:
 		push_error("MATAR_TEST_FAIL: expected 4 rigged monster types, got %d" % enemies.size())
 		quit(1)
 		return
+	for enemy in enemies:
+		if enemy.get("target") != player:
+			push_error("MATAR_TEST_FAIL: spawned monster was not assigned the live Ranger target")
+			quit(1)
+			return
+		if enemy.get_node_or_null("HealthBar/Fill") == null:
+			push_error("MATAR_TEST_FAIL: monster world-space health bar is missing")
+			quit(1)
+			return
 
 	var arena: Node = game.get_node_or_null("Arena")
 	if arena == null or arena.get_node_or_null("SculptedGrassTerrain") == null or arena.get_node_or_null("RiverWaterSurface") == null or arena.get_node_or_null("BridgeDeck") == null:
@@ -329,6 +338,11 @@ func _run() -> void:
 		return
 	var dodge_button: Button = hud.get("dodge_button")
 	var ultimate_buttons: Array = hud.get("ultimate_buttons")
+	for ultimate_button in ultimate_buttons:
+		if ultimate_button.size.x < 80.0 or ultimate_button.size.y < 80.0:
+			push_error("MATAR_TEST_FAIL: Ultimate touch target is smaller than 80x80")
+			quit(1)
+			return
 	for control_button in [attack_button, dodge_button] + ultimate_buttons:
 		if control_button.position.x < 28.0 or control_button.position.y < 28.0 or control_button.position.x + control_button.size.x > hud_root.size.x - 28.0 or control_button.position.y + control_button.size.y > hud_root.size.y - 28.0:
 			push_error("MATAR_TEST_FAIL: a combat button is outside the mobile safe-area layout")
