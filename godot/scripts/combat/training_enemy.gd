@@ -144,14 +144,64 @@ func has_required_animations() -> bool:
 	return true
 
 func _create_health_label() -> void:
+	# A compact world-space health bar stays readable from the elevated camera.
+	var bar_root := Node3D.new()
+	bar_root.name = "HealthBar"
+	bar_root.position = Vector3(0.0, _model_height + 0.22, 0.0)
+	add_child(bar_root)
+
+	var background := MeshInstance3D.new()
+	background.name = "Background"
+	var background_mesh := BoxMesh.new()
+	background_mesh.size = Vector3(1.22, 0.105, 0.035)
+	background.mesh = background_mesh
+	var background_material := StandardMaterial3D.new()
+	background_material.albedo_color = Color(0.055, 0.045, 0.04, 0.92)
+	background_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	background_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	background_material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	background.material_override = background_material
+	bar_root.add_child(background)
+
+	var fill := MeshInstance3D.new()
+	fill.name = "Fill"
+	var fill_mesh := BoxMesh.new()
+	fill_mesh.size = Vector3(1.12, 0.065, 0.045)
+	fill.mesh = fill_mesh
+	var fill_material := StandardMaterial3D.new()
+	fill_material.albedo_color = Color(0.22, 0.86, 0.31, 1.0)
+	fill_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fill_material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	fill.material_override = fill_material
+	fill.position.z = -0.025
+	bar_root.add_child(fill)
+
 	var hp_text := Label3D.new()
 	hp_text.name = "HealthLabel"
-	hp_text.position.y = _model_height + 0.28
+	hp_text.position.y = 0.16
+	hp_text.position.z = -0.045
 	hp_text.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	hp_text.font_size = 32
-	hp_text.outline_size = 8
+	hp_text.font_size = 25
+	hp_text.outline_size = 7
 	hp_text.text = str(roundi(health))
-	add_child(hp_text)
+	bar_root.add_child(hp_text)
+	_update_health_bar()
+	
+func _update_health_bar() -> void:
+	var bar_root := get_node_or_null("HealthBar")
+	if bar_root == null:
+		return
+	var fill := bar_root.get_node_or_null("Fill") as MeshInstance3D
+	var hp_text := bar_root.get_node_or_null("HealthLabel") as Label3D
+	var ratio := clampf(health / maxf(1.0, max_health), 0.0, 1.0)
+	if fill != null:
+		fill.scale.x = maxf(0.001, ratio)
+		fill.position.x = -0.56 * (1.0 - ratio)
+		var material := fill.material_override as StandardMaterial3D
+		if material != null:
+			material.albedo_color = Color(0.22, 0.86, 0.31) if ratio > 0.55 else (Color(1.0, 0.68, 0.16) if ratio > 0.25 else Color(0.95, 0.20, 0.14))
+	if hp_text != null:
+		hp_text.text = "%d / %d" % [roundi(health), roundi(max_health)]
 
 func _create_attack_telegraph() -> void:
 	_attack_telegraph = MeshInstance3D.new()
@@ -225,9 +275,7 @@ func take_damage(amount: float) -> void:
 		return
 	health = maxf(0.0, health - amount)
 	_hit_reaction_timer = 0.32
-	var hp_text := get_node_or_null("HealthLabel") as Label3D
-	if hp_text != null:
-		hp_text.text = str(roundi(health))
+	_update_health_bar()
 	print("MATAR_COMBAT: enemy_hp=", health)
 	_spawn_damage_number(amount)
 	_play_model_animation("Hit", true)
