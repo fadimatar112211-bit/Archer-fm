@@ -253,11 +253,11 @@ func _fire_combo_arrow(damage: float) -> void:
 func perform_dodge() -> void:
 	if _is_dead or dodge_timer > 0.0 or attack_lock > 0.18:
 		return
-	var dodge_playback := maxf(DODGE_DURATION, _animation_duration("dodge") * 0.72)
+	var dodge_playback := maxf(DODGE_DURATION, _animation_duration("dodge") / DODGE_ANIMATION_SPEED * 0.88)
 	dodge_timer = dodge_playback
 	attack_lock = dodge_playback
 	invulnerable_timer = dodge_playback
-	_play_animation("dodge", true)
+	_play_animation("dodge", true, DODGE_ANIMATION_SPEED)
 
 func cast_ultimate(slot: int) -> void:
 	if _is_dead or ultimate_cooldown > 0.0:
@@ -269,7 +269,7 @@ func cast_ultimate(slot: int) -> void:
 	ultimate_cooldown_changed.emit(ultimate_cooldown)
 	attack_lock = maxf(0.72, _animation_duration("skill") / SKILL_ANIMATION_SPEED * 0.84)
 	_play_animation("skill", true, SKILL_ANIMATION_SPEED)
-	var origin := global_position + Vector3.UP * 1.05
+	var origin := _get_bow_release_origin()
 	var enemies := get_tree().get_nodes_in_group("enemies")
 	match slot:
 		0:
