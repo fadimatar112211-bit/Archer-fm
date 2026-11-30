@@ -107,6 +107,35 @@ func _run() -> void:
 		push_error("MATAR_TEST_FAIL: Ranger face palette was not restored correctly")
 		quit(1)
 		return
+	var ranger_skeleton: Skeleton3D = ranger_model.find_child("*", "Skeleton3D", true, false) as Skeleton3D
+	var ranger_meshes := ranger_model.find_children("*", "MeshInstance3D", true, false)
+	if ranger_skeleton == null or ranger_skeleton.get_bone_count() < 25 or ranger_meshes.size() < 90:
+		push_error("MATAR_TEST_FAIL: Ranger production rig/mesh detail is incomplete; bones=%d meshes=%d" % [ranger_skeleton.get_bone_count() if ranger_skeleton != null else 0, ranger_meshes.size()])
+		quit(1)
+		return
+	var required_ranger_parts := [
+		"Hair_Cap", "Hair_Mass", "Eye_Iris_L", "Eye_Iris_R",
+		"Cloak_0", "Chest_Plate", "Pauldron_L_0", "Pauldron_R_0",
+		"Bracer_L", "Bracer_R", "Bow_Frame_0", "Bow_Glow_0", "Quiver"
+	]
+	for part_name in required_ranger_parts:
+		if ranger_model.find_child(part_name, true, false) == null:
+			push_error("MATAR_TEST_FAIL: Ranger reference-detail part missing: " + part_name)
+			quit(1)
+			return
+	var eye_mesh := ranger_model.find_child("Eye_Iris_L", true, false) as MeshInstance3D
+	var eye_material := eye_mesh.get_surface_override_material(0) as StandardMaterial3D if eye_mesh != null else null
+	if eye_material == null or eye_material.albedo_color.b <= eye_material.albedo_color.r:
+		push_error("MATAR_TEST_FAIL: Ranger blue iris material is missing")
+		quit(1)
+		return
+	var bow_glow_mesh := ranger_model.find_child("Bow_Glow_0", true, false) as MeshInstance3D
+	var bow_glow_material := bow_glow_mesh.get_surface_override_material(0) as StandardMaterial3D if bow_glow_mesh != null else null
+	if bow_glow_material == null or not bow_glow_material.emission_enabled:
+		push_error("MATAR_TEST_FAIL: Ranger energy bow glow material is missing")
+		quit(1)
+		return
+	print("MATAR_RANGER_VISUAL_TEST: face, blue eyes, hair, cloak, armor, bow, quiver, rig and mesh parts passed")
 	# Verify joystick vector is passed through without vertical inversion.
 	var directions := [
 		Vector2(0.0, -1.0), Vector2(0.0, 1.0),
