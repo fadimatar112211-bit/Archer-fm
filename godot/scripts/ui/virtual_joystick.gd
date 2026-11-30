@@ -8,7 +8,7 @@ var _vector := Vector2.ZERO
 var _knob_offset := Vector2.ZERO
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(172, 172)
+	custom_minimum_size = Vector2(148, 148)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	queue_redraw()
 
@@ -16,7 +16,7 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed and _touch_index == -1:
 			_touch_index = event.index
-			_update_from_position(event.position)
+			_update_from_position(_to_local_position(event.position))
 		elif not event.pressed and event.index == _touch_index:
 			_touch_index = -1
 			_set_vector(Vector2.ZERO)
@@ -32,11 +32,11 @@ func _gui_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and _touch_index == 0 and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_update_from_position(event.position)
 
-func _update_from_position(point: Vector2) -> void:
+func _to_local_position(viewport_position: Vector2) -> Vector2:\n\treturn get_global_transform_with_canvas().affine_inverse() * viewport_position\n\nfunc _update_from_position(point: Vector2) -> void:
 	var center := size * 0.5
-	var offset := (point - center).limit_length(58.0)
+	var offset := (point - center).limit_length(50.0)
 	_knob_offset = offset
-	var value := offset / 58.0
+	var value := offset / 50.0
 	if offset.length() < deadzone_radius:
 		value = Vector2.ZERO
 	_set_vector(value)
@@ -51,6 +51,6 @@ func _set_vector(value: Vector2) -> void:
 
 func _draw() -> void:
 	var center := size * 0.5
-	draw_circle(center, 72.0, Color(0.04, 0.07, 0.09, 0.38))
-	draw_arc(center, 72.0, 0.0, TAU, 48, Color(0.68, 0.82, 0.88, 0.62), 3.0)
-	draw_circle(center + _knob_offset, 29.0, Color(0.72, 0.88, 0.96, 0.82))
+	draw_circle(center, 62.0, Color(0.04, 0.07, 0.09, 0.38))
+	draw_arc(center, 62.0, 0.0, TAU, 48, Color(0.68, 0.82, 0.88, 0.62), 2.5)
+	draw_circle(center + _knob_offset, 23.0, Color(0.72, 0.88, 0.96, 0.82))
