@@ -63,7 +63,7 @@ func _build_ui() -> void:
 	joystick.position = Vector2(28, -198)
 	joystick.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	joystick.custom_minimum_size = Vector2(172, 172)
-	joystick.vector_changed.connect(_on_joystick_changed)
+	joystick.connect("vector_changed", _on_joystick_changed)
 	root.add_child(joystick)
 
 	var attack := _make_button(root, "هجوم", Vector2(-148, -116), Vector2(118, 76), Control.PRESET_BOTTOM_RIGHT)
