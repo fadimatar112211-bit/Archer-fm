@@ -369,7 +369,30 @@ func _build_biome_landmarks() -> void:
 		var x: float = point.x
 		var z: float = point.y
 		var y := _terrain_height(x, z)
-		_box("VolcanicBasalt", Vector3(x, y + 0.75, z), Vector3(1.8, 1.5, 1.6), Color(0.12, 0.105, 0.1), false)
+		var basalt_rock := MeshInstance3D.new()
+		var basalt_mesh := SphereMesh.new()
+		basalt_mesh.radius = 1.0
+		basalt_mesh.height = 1.8
+		basalt_rock.mesh = basalt_mesh
+		basalt_rock.scale = Vector3(randf_range(0.9, 1.35), randf_range(0.85, 1.2), randf_range(0.8, 1.25))
+		basalt_rock.name = "VolcanicBasaltRock"
+		basalt_rock.add_to_group("biome_volcano")
+		var basalt_rock_material := StandardMaterial3D.new()
+		basalt_rock_material.albedo_color = Color(0.14, 0.105, 0.095)
+		basalt_rock_material.roughness = 1.0
+		basalt_rock.material_override = basalt_rock_material
+		add_child(basalt_rock)
+		basalt_rock.position = Vector3(x, y + 0.7, z)
+		var basalt_spire := MeshInstance3D.new()
+		var basalt_spire_mesh := CylinderMesh.new()
+		basalt_spire_mesh.top_radius = 0.16
+		basalt_spire_mesh.bottom_radius = 0.58
+		basalt_spire_mesh.height = 1.8
+		basalt_spire.mesh = basalt_spire_mesh
+		basalt_spire.add_to_group("biome_volcano")
+		basalt_spire.material_override = basalt_rock_material
+		add_child(basalt_spire)
+		basalt_spire.position = Vector3(x + 0.35, y + 1.2, z - 0.25)
 		var lava := MeshInstance3D.new()
 		var lava_mesh := BoxMesh.new()
 		lava_mesh.size = Vector3(1.15, 0.035, 0.22)
@@ -418,12 +441,12 @@ func _build_biome_landmarks() -> void:
 		trunk.material_override = bark
 		add_child(trunk)
 		trunk.position = Vector3(px, py + 0.85, pz)
-		for tier in range(3):
+		for tier in range(2):
 			var foliage := MeshInstance3D.new()
 			var foliage_mesh := CylinderMesh.new()
 			foliage_mesh.top_radius = 0.02
-			foliage_mesh.bottom_radius = 0.82 - float(tier) * 0.16
-			foliage_mesh.height = 1.45
+			foliage_mesh.bottom_radius = 1.02 - float(tier) * 0.30
+			foliage_mesh.height = 2.35 - float(tier) * 0.25
 			foliage.mesh = foliage_mesh
 			foliage.add_to_group("biome_snow")
 			var needles := StandardMaterial3D.new()
@@ -431,7 +454,7 @@ func _build_biome_landmarks() -> void:
 			needles.roughness = 0.9
 			foliage.material_override = needles
 			add_child(foliage)
-			foliage.position = Vector3(px, py + 1.25 + float(tier) * 0.62, pz)
+			foliage.position = Vector3(px, py + 1.35 + float(tier) * 0.72, pz)
 	# Volcano vents and a molten crater pool reinforce the volcanic quadrant silhouette.
 	for point in [Vector2(-19, -19), Vector2(-7, -14), Vector2(-18, -4)]:
 		var vx: float = point.x
@@ -759,7 +782,7 @@ func _dune_point(center_x: float, center_z: float, width: float, along: float, a
 	var x := center_x - 7.5 + along * 15.0
 	var z := center_z + across * width + sin(along * PI * 1.8) * 0.55
 	var crest := pow(maxf(sin(along * PI), 0.0), 0.72) * pow(maxf(cos(across * PI * 0.5), 0.0), 1.35)
-	var y := _terrain_height(x, z) + maxf(crest, 0.0) * 1.22
+	var y := _terrain_height(x, z) + maxf(crest, 0.0) * 2.0
 	return Vector3(x, y + 0.035, z)
 
 func _spawn_enemies() -> void:
