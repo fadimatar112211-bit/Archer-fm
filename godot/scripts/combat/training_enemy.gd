@@ -5,6 +5,7 @@ extends CharacterBody3D
 var health: float
 var target: Node3D
 var attack_cooldown := 0.0
+var _base_tint := Color(0.58, 0.19, 0.17)
 
 func _ready() -> void:
 	health = max_health
@@ -45,8 +46,49 @@ func take_damage(amount: float) -> void:
 	if hp_text != null:
 		hp_text.text = str(roundi(health))
 	print("MATAR_COMBAT: enemy_hp=", health)
+	_spawn_damage_number(amount)
+	var visual := get_node_or_null("Visual") as MeshInstance3D
+	if visual != null and visual.material_override is StandardMaterial3D:
+		var material := visual.material_override as StandardMaterial3D
+		material.albedo_color = Color(1.0, 0.55, 0.42)
+		var flash := create_tween()
+		flash.tween_property(material, "albedo_color", _base_tint, 0.18)
 	if health <= 0.0:
-		queue_free()
+		_die()
+
+func _spawn_damage_number(amount: float) -> void:
+	var number := Label3D.new()
+	number.text = "-%d" % roundi(amount)
+	number.font_size = 40
+	number.outline_size = 10
+	number.modulate = Color(1.0, 0.72, 0.32, 1.0)
+	number.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	number.position = Vector3(randf_range(-0.25, 0.25), 2.35, 0)
+	add_child(number)
+	var tween := create_tween()
+	tween.tween_property(number, "position:y", 3.25, 0.55)
+	tween.parallel().tween_property(number, "modulate:a", 0.0, 0.55)
+	tween.tween_callback(number.queue_free)
+
+func _die() -> void:
+	var burst := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.35
+	sphere.height = 0.7
+	burst.mesh = sphere
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(1.0, 0.35, 0.16, 0.8)
+	material.emission_enabled = true
+	material.emission = Color(1.0, 0.22, 0.08)
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	burst.material_override = material
+	get_tree().current_scene.add_child(burst)
+	burst.global_position = global_position + Vector3.UP * 0.85
+	var tween := create_tween()
+	tween.tween_property(burst, "scale", Vector3.ONE * 2.2, 0.28)
+	tween.parallel().tween_property(material, "albedo_color:a", 0.0, 0.28)
+	tween.tween_callback(burst.queue_free)
+	queue_free()
 
 func set_target(value: Node3D) -> void:
 	target = value
