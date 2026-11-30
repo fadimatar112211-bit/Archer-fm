@@ -70,6 +70,15 @@ Deliver a polished, readable 3D mobile arena game with a semi-realistic chibi fa
 - The approved hero reference sheet must be present in the active branch or supplied again before a definitive likeness sign-off.
 - No APK or physical-device performance result is considered verified until a successful current workflow and device test exist.
 
+## Current Ranger implementation status
+
+- A dedicated studio capture runner now exists at `godot/scripts/tests/ranger_studio_capture.gd`.
+- The preview scene at `godot/scenes/heroes/ranger_preview.tscn` now instances the production `RangerPlayer` scene, so captures include the runtime model fit and material palette rather than a raw GLB-only preview.
+- The capture runner checks the face mesh, blue iris material and signature hair/cloak/armor/bow parts, then saves front, three-quarter, side, back, face close-up and idle/run/attack/dodge captures under `godot/reports/ranger_visual/`.
+- The workflow uploads those captures and the report as part of the Ranger validation artifact.
+- This automation is committed, but its latest GitHub Actions run has not yet produced a job result or artifact. Therefore no visual approval or model-edit completion is claimed.
+- The official hero reference sheet is still required in the active branch for likeness comparison and final sign-off.
+
 ## Immediate next deliverable
 
 Create a dedicated Ranger close-up/turntable preview using the exact imported GLB in Godot, with neutral studio lighting and fixed camera framing. Capture front, three-quarter and side views plus idle and attack poses. This is a diagnostic capture of the real model, not a redesigned replacement. Only after visual review should mesh/material/face edits be selected.
