@@ -13,7 +13,7 @@ func _run() -> void:
 	root.add_child(game)
 	await process_frame
 	await process_frame
-	var player := game.get_node_or_null("RangerPlayer")
+	var player: Variant = game.get_node_or_null("RangerPlayer")
 	if player == null:
 		push_error("MATAR_TEST: RangerPlayer missing")
 		quit(1)
@@ -37,7 +37,8 @@ func _run() -> void:
 	for level in [1, 10, 20, 30]:
 		player.hero_level = level
 		var unlocked := player.get_unlocked_ultimates()
-		var expected: int = expected_unlocks[[1, 10, 20, 30].find(level)]
+		var level_index: int = [1, 10, 20, 30].find(level)
+		var expected: int = expected_unlocks[level_index]
 		if unlocked.size() != expected:
 			push_error("MATAR_TEST: ultimate unlock mismatch at level %d" % level)
 			quit(1)
