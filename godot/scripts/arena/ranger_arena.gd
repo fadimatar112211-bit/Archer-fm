@@ -62,7 +62,11 @@ func _build_ground() -> void:
 		_box("GrassPatch", Vector3(x, _terrain_height(x, z) + 0.035, z), Vector3(randf_range(0.5, 1.8), 0.025, randf_range(0.5, 1.8)), Color(0.23, randf_range(0.36, 0.43), 0.2), false)
 
 func _terrain_height(x: float, z: float) -> float:
-	return sin(x * 0.19) * 0.16 + cos(z * 0.17) * 0.13 + sin((x + z) * 0.11) * 0.08
+	var rolling_ground := sin(x * 0.19) * 0.16 + cos(z * 0.17) * 0.13 + sin((x + z) * 0.11) * 0.08
+	# Carve a shallow, sloped river channel into the terrain instead of laying
+	# the water plane over the unmodified ground.
+	var river_profile := clampf(1.0 - absf(z - 8.0) / 3.5, 0.0, 1.0)
+	return rolling_ground - river_profile * 0.78
 
 func _build_paths() -> void:
 	for side in [-1.0, 1.0]:
@@ -74,11 +78,13 @@ func _build_paths() -> void:
 			_box("LowCover", Vector3(side * 13.0, 0.75, z), Vector3(2.8, 1.5, 1.1), Color(0.31, 0.34, 0.31), true)
 
 func _build_river_and_bridge() -> void:
-	_box("RiverWater", Vector3(0, 0.12, 8.0), Vector3(ARENA_SIZE, 0.08, 5.0), Color(0.08, 0.34, 0.48, 0.88), false, true)
+	_box("RiverWater", Vector3(0, -0.24, 8.0), Vector3(ARENA_SIZE, 0.07, 4.7), Color(0.06, 0.31, 0.48, 0.92), false, true)
 	for x in range(-20, 21, 4):
-		_box("RiverBank", Vector3(float(x), 0.03, 5.3), Vector3(3.7, 0.2, 0.45), Color(0.45, 0.42, 0.31), false)
-		_box("RiverBank", Vector3(float(x), 0.03, 10.7), Vector3(3.7, 0.2, 0.45), Color(0.45, 0.42, 0.31), false)
-	_box("BridgeDeck", Vector3(0, 0.22, 8.0), Vector3(7.0, 0.42, 5.6), Color(0.48, 0.44, 0.37), true)
+		_box("RiverBank", Vector3(float(x), _terrain_height(float(x), 5.3) + 0.05, 5.3), Vector3(3.7, 0.2, 0.45), Color(0.45, 0.42, 0.31), false)
+		_box("RiverBank", Vector3(float(x), _terrain_height(float(x), 10.7) + 0.05, 10.7), Vector3(3.7, 0.2, 0.45), Color(0.45, 0.42, 0.31), false)
+	_box("BridgeDeck", Vector3(0, 0.18, 8.0), Vector3(7.0, 0.42, 5.6), Color(0.48, 0.44, 0.37), true)
+	for plank in range(8):
+		_box("BridgePlank", Vector3(0, 0.405, 5.7 + float(plank) * 0.66), Vector3(6.75, 0.07, 0.12), Color(0.34, 0.29, 0.23), false)
 	for x in [-3.1, 3.1]:
 		_box("BridgeRail", Vector3(x, 0.68, 8.0), Vector3(0.25, 0.7, 5.5), Color(0.3, 0.31, 0.3), true)
 
