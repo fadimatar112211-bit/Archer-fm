@@ -26,7 +26,7 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 
-	_ranger = _scene.get_node_or_null("Ranger") as Node3D
+	_ranger = _scene.get_node_or_null("Ranger/RangerModel") as Node3D
 	_camera = _scene.get_node_or_null("Camera3D") as Camera3D
 	if _ranger == null or _camera == null:
 		_fail("Ranger model or studio camera is missing.")
