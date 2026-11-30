@@ -94,4 +94,4 @@ These checks are source-level additions only until a Godot 4 runtime/CI run conf
 
 - Draft PR #35 is open against `main` to expose the migration diff for review.
 - PR is intentionally draft and has not been merged.
-- Latest commit combined status currently shows the existing `Devin Review` status only; a successful Godot Actions run has not yet been confirmed through the available GitHub status response.
+- No successful Godot Actions run or runtime result has been independently confirmed yet; the latest combined-status query returned no checks.
