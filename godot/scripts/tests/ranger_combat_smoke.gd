@@ -6,7 +6,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var packed := load("res://scenes/main/main.tscn") as PackedScene
 	if packed == null:
-		push_error("MATAR_TEST: main scene failed to load")
+		push_error("MATAR_TEST_FAIL: main scene failed to load")
 		quit(1)
 		return
 	var game := packed.instantiate()
@@ -16,12 +16,12 @@ func _run() -> void:
 	await process_frame
 	var player: Variant = game.get_node_or_null("RangerPlayer")
 	if player == null:
-		push_error("MATAR_TEST: RangerPlayer missing")
+		push_error("MATAR_TEST_FAIL: RangerPlayer missing")
 		quit(1)
 		return
 	var enemies := get_nodes_in_group("enemies")
 	if enemies.size() != 3:
-		push_error("MATAR_TEST: expected 3 training enemies, got %d" % enemies.size())
+		push_error("MATAR_TEST_FAIL: expected 3 training enemies, got %d" % enemies.size())
 		quit(1)
 		return
 
@@ -29,10 +29,10 @@ func _run() -> void:
 		player.perform_attack()
 		await create_timer(0.31).timeout
 	if player.combo_step != 5:
-		push_error("MATAR_TEST: five-hit combo did not reach stage 5")
+		push_error("MATAR_TEST_FAIL: five-hit combo did not reach stage 5")
 		quit(1)
 		return
-	print("MATAR_TEST: five-hit combo passed")
+	print("MATAR_COMBAT_TEST: five-hit combo passed")
 
 	var expected_unlocks := [1, 2, 3, 4]
 	for level in [1, 10, 20, 30]:
@@ -41,17 +41,17 @@ func _run() -> void:
 		var level_index: int = [1, 10, 20, 30].find(level)
 		var expected: int = expected_unlocks[level_index]
 		if unlocked.size() != expected:
-			push_error("MATAR_TEST: ultimate unlock mismatch at level %d" % level)
+			push_error("MATAR_TEST_FAIL: ultimate unlock mismatch at level %d" % level)
 			quit(1)
 			return
-	print("MATAR_TEST: ultimate unlock thresholds passed")
+	print("MATAR_COMBAT_TEST: ultimate unlock thresholds passed")
 
 	player.hero_level = 30
 	for slot in range(4):
 		player.ultimate_cooldown = 0.0
 		player.cast_ultimate(slot)
 		await process_frame
-	print("MATAR_TEST: four ultimate casts passed")
+	print("MATAR_COMBAT_TEST: four ultimate casts passed")
 	print("MATAR_COMBAT_SMOKE: PASS")
 	game.queue_free()
 	await process_frame
