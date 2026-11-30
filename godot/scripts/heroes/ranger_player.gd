@@ -8,7 +8,7 @@ signal ultimate_cooldown_changed(remaining: float)
 
 const ARROW_SCENE: PackedScene = preload("res://scenes/combat/ranger_arrow.tscn")
 
-@export var move_speed: float = 5.2
+@export var move_speed: float = 6.0
 @export var acceleration: float = 18.0
 @export var max_health: float = 150.0
 @export var attack_damage: float = 24.0
@@ -48,7 +48,7 @@ func _ready() -> void:
 	combo_changed.emit(combo_step)
 	_emit_progression()
 
-const MODEL_TARGET_HEIGHT := 2.55
+const MODEL_TARGET_HEIGHT := 1.9
 
 func _fit_model_to_height() -> void:
 	var meshes := model.find_children("*", "MeshInstance3D", true, false)
@@ -147,7 +147,7 @@ func _physics_process(delta: float) -> void:
 		combo_changed.emit(combo_step)
 
 	var input_vector := _get_move_input()
-	var move_direction := Vector3(input_vector.x, 0.0, input_vector.y)
+	var move_direction := Vector3(input_vector.x, 0.0, input_vector.y)\n\t# The camera looks from +Z: screen-down maps to world +Z, screen-up to -Z.
 	if move_direction.length_squared() > 0.01:
 		move_direction = move_direction.normalized()
 		facing = move_direction
@@ -378,7 +378,7 @@ func _find_nearest_enemy(max_distance: float) -> Node3D:
 
 func _get_move_input() -> Vector2:
 	var keyboard := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	return keyboard if keyboard.length_squared() > 0.01 else joystick_vector
+	var selected := keyboard if keyboard.length_squared() > 0.01 else joystick_vector\n\t# Normalize dead-zone noise while preserving analog magnitude for fine control.\n\treturn Vector2(selected.x, selected.y).limit_length(1.0) if selected.length() >= 0.12 else Vector2.ZERO
 
 func _play_animation(fragment: String, force_restart: bool = false) -> void:
 	if animation_player == null:
