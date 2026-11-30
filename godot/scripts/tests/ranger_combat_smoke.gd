@@ -98,20 +98,23 @@ func _run() -> void:
 		quit(1)
 		return
 	# Verify joystick vector is passed through without vertical inversion.
-	player.set_joystick(Vector2(0.0, 1.0))
-	var down_input: Vector2 = player.call("_get_move_input")
-	if down_input.y < 0.95:
-		push_error("MATAR_TEST_FAIL: joystick downward input was inverted or lost")
-		quit(1)
-		return
-	player.set_joystick(Vector2(0.0, -1.0))
-	var up_input: Vector2 = player.call("_get_move_input")
-	if up_input.y > -0.95:
-		push_error("MATAR_TEST_FAIL: joystick upward input was inverted or lost")
-		quit(1)
-		return
+	var directions := [
+		Vector2(0.0, -1.0), Vector2(0.0, 1.0),
+		Vector2(-1.0, 0.0), Vector2(1.0, 0.0)
+	]
+	for direction in directions:
+		player.set_joystick(direction)
+		var received: Vector2 = player.call("_get_move_input")
+		if received.distance_to(direction) > 0.02:
+			push_error("MATAR_TEST_FAIL: joystick cardinal direction was inverted or lost: " + str(direction))
+			quit(1)
+			return
 	player.set_joystick(Vector2.ZERO)
-	print("MATAR_INPUT_TEST: joystick vertical directions passed")
+	if (player.call("_get_move_input") as Vector2).length() > 0.01:
+		push_error("MATAR_TEST_FAIL: joystick did not return to neutral")
+		quit(1)
+		return
+	print("MATAR_INPUT_TEST: four joystick directions and neutral state passed")
 
 	var expected_monsters := ["bog-monster", "werewolf", "stone-golem", "blind-stalker"]
 	for index in range(enemies.size()):
