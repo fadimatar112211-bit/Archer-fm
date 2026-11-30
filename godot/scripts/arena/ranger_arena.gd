@@ -15,6 +15,8 @@ func _process(delta: float) -> void:
 	for crystal in get_tree().get_nodes_in_group("arena_objective_crystal"):
 		crystal.rotation.y += delta * 0.32
 		crystal.scale.y = 1.0 + sin(elapsed * 1.8) * 0.035
+	for crystal_fx in get_tree().get_nodes_in_group("crystal_fx"):
+		crystal_fx.rotation.y += delta * 0.22
 
 func _ready() -> void:
 	_build_ground()
@@ -721,19 +723,79 @@ func _build_lava_fissures() -> void:
 			seam.rotation.y = -branch_angle
 
 func _build_crystal(at: Vector3) -> void:
+	# Multi-shard objective crystal with a stepped plinth, animated halo and
+	# local colored light; it should read as a magical objective, not a cyan box.
+	_box("CrystalPedestal", at + Vector3.UP * 0.28, Vector3(3.25, 0.56, 3.25), Color(0.17, 0.21, 0.25), true)
+	var lower_plinth := MeshInstance3D.new()
+	var lower_mesh := CylinderMesh.new()
+	lower_mesh.top_radius = 1.38
+	lower_mesh.bottom_radius = 1.58
+	lower_mesh.height = 0.24
+	lower_mesh.radial_segments = 8
+	lower_plinth.mesh = lower_mesh
+	var plinth_material := StandardMaterial3D.new()
+	plinth_material.albedo_color = Color(0.28, 0.34, 0.38)
+	plinth_material.metallic = 0.42
+	plinth_material.roughness = 0.52
+	lower_plinth.material_override = plinth_material
+	add_child(lower_plinth)
+	lower_plinth.position = at + Vector3.UP * 0.66
+	var halo := MeshInstance3D.new()
+	var halo_mesh := TorusMesh.new()
+	halo_mesh.inner_radius = 1.12
+	halo_mesh.outer_radius = 1.22
+	halo_mesh.rings = 32
+	halo_mesh.ring_segments = 12
+	halo.mesh = halo_mesh
+	var halo_material := StandardMaterial3D.new()
+	halo_material.albedo_color = Color(0.10, 0.72, 1.0)
+	halo_material.emission_enabled = true
+	halo_material.emission = Color(0.025, 0.38, 0.95)
+	halo_material.emission_energy_multiplier = 2.2
+	halo.material_override = halo_material
+	halo.add_to_group("crystal_fx")
+	add_child(halo)
+	halo.position = at + Vector3.UP * 0.83
+
 	var crystal := MeshInstance3D.new()
 	var mesh := PrismMesh.new()
-	mesh.size = Vector3(1.8, 3.4, 1.8)
+	mesh.size = Vector3(1.45, 3.0, 1.45)
 	crystal.mesh = mesh
 	crystal.add_to_group("arena_objective_crystal")
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.15, 0.78, 1.0)
+	material.albedo_color = Color(0.12, 0.67, 0.94)
+	material.metallic = 0.24
+	material.roughness = 0.16
 	material.emission_enabled = true
-	material.emission = Color(0.05, 0.42, 0.85)
+	material.emission = Color(0.025, 0.31, 0.78)
+	material.emission_energy_multiplier = 1.45
 	crystal.material_override = material
 	add_child(crystal)
-	crystal.position = at + Vector3.UP * 1.8
-	_box("CrystalPedestal", at + Vector3.UP * 0.35, Vector3(3.2, 0.7, 3.2), Color(0.28, 0.31, 0.35), true)
+	crystal.position = at + Vector3.UP * 2.55
+
+	for shard_index in range(4):
+		var angle := float(shard_index) * TAU / 4.0 + PI * 0.25
+		var shard := MeshInstance3D.new()
+		var shard_mesh := PrismMesh.new()
+		shard_mesh.size = Vector3(0.46, 1.55 + float(shard_index % 2) * 0.32, 0.46)
+		shard.mesh = shard_mesh
+		var shard_material := material.duplicate() as StandardMaterial3D
+		shard_material.albedo_color = Color(0.28, 0.86, 1.0)
+		shard_material.emission = Color(0.08, 0.46, 1.0)
+		shard_material.emission_energy_multiplier = 1.8
+		shard.material_override = shard_material
+		shard.add_to_group("crystal_fx")
+		add_child(shard)
+		shard.position = at + Vector3(cos(angle) * 1.02, 1.35 + float(shard_index % 2) * 0.18, sin(angle) * 1.02)
+		shard.rotation.z = deg_to_rad(12.0 if shard_index % 2 == 0 else -12.0)
+
+	var crystal_light := OmniLight3D.new()
+	crystal_light.light_color = Color(0.12, 0.56, 1.0)
+	crystal_light.light_energy = 1.25
+	crystal_light.omni_range = 7.5
+	crystal_light.shadow_enabled = false
+	add_child(crystal_light)
+	crystal_light.position = at + Vector3.UP * 2.0
 
 func _assign_enemy_targets() -> void:
 	var ranger := get_tree().get_first_node_in_group("ranger_player")
