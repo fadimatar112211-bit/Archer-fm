@@ -137,8 +137,17 @@ func _run() -> void:
 		push_error("MATAR_TEST_FAIL: upward joystick drag did not produce negative screen-Y movement")
 		quit(1)
 		return
+	# Simulate a real viewport-space touch event at the lower half of the joystick.
+	var local_down := joystick.size * 0.5 + Vector2(0.0, 40.0)
+	var touch := InputEventScreenTouch.new()
+	touch.position = joystick.get_global_transform_with_canvas() * local_down
+	var converted_down: Vector2 = joystick.call("_event_local_position", touch)
+	if converted_down.distance_to(local_down) > 0.5:
+		push_error("MATAR_TEST_FAIL: screen touch was not converted into joystick-local coordinates")
+		quit(1)
+		return
 	joystick.call("_set_vector", Vector2.ZERO)
-	print("MATAR_INPUT_TEST: HUD joystick drag-to-player signal passed")
+	print("MATAR_INPUT_TEST: HUD joystick drag-to-player and viewport coordinate conversion passed")
 
 	var expected_monsters := ["bog-monster", "werewolf", "stone-golem", "blind-stalker"]
 	for index in range(enemies.size()):
