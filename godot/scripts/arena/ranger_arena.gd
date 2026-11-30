@@ -76,7 +76,7 @@ func _build_ground() -> void:
 	for lane_z in [7.0, -11.0]:
 		for row in range(4):
 			for column in range(3):
-				var tile_x := -1.58 + float(column) * 1.58 + (0.14 if row % 2 == 1 else 0.0)
+				var tile_x := -1.58 + float(column) * 1.58 + (0.38 if row % 2 == 1 else 0.0)
 				var tile_z: float = float(lane_z) - 4.2 + float(row) * 2.75
 				var tile_y := _terrain_height(tile_x, tile_z)
 				var tile_color := Color(0.27, 0.30, 0.29) if (row + column) % 2 == 0 else Color(0.32, 0.34, 0.31)
@@ -113,9 +113,9 @@ func _terrain_height(x: float, z: float) -> float:
 	var rolling_ground := sin(x * 0.19) * 0.16 + cos(z * 0.17) * 0.13 + sin((x + z) * 0.11) * 0.08
 	# Biome-specific landforms: rough volcanic shelves and soft desert dunes.
 	if z < -3.0 and x < 0.0:
-		rolling_ground += absf(sin(x * 0.43) * cos(z * 0.37)) * 0.22
+		rolling_ground += absf(sin(x * 0.43) * cos(z * 0.37)) * 0.38 + sin(x * 0.31 + z * 0.17) * 0.12
 	elif z >= -3.0 and x >= 0.0:
-		rolling_ground += sin(x * 0.24 + z * 0.12) * 0.22 + cos(z * 0.31) * 0.12
+		rolling_ground += sin(x * 0.24 + z * 0.12) * 0.34 + cos(z * 0.31) * 0.18 + sin(x * 0.48 - z * 0.16) * 0.08
 	# Carve a shallow, sloped river channel into the terrain instead of laying
 	# the water plane over the unmodified ground.
 	var river_profile := clampf(1.0 - absf(z + 3.0) / 3.5, 0.0, 1.0)
@@ -470,6 +470,42 @@ func _build_biome_landmarks() -> void:
 		add_child(cactus)
 		cactus.position = Vector3(x + 1.1, y + 0.85, z + 0.6)
 
+	_build_lava_fissures()
+
+func _build_lava_fissures() -> void:
+	# Thin branching molten seams sit directly on the ash terrain.
+	var fissures := [
+		[Vector2(-19.0, -10.0), 0.28, 2.8],
+		[Vector2(-16.0, -17.0), -0.62, 2.2],
+		[Vector2(-12.0, -7.0), 0.82, 2.5],
+		[Vector2(-8.0, -15.0), -0.22, 2.0],
+		[Vector2(-20.0, -18.0), 0.48, 2.4],
+		[Vector2(-7.0, -5.0), -0.75, 1.8]
+	]
+	for fissure in fissures:
+		var start: Vector2 = fissure[0]
+		var angle: float = fissure[1]
+		var length: float = fissure[2]
+		for branch in range(3):
+			var seam := MeshInstance3D.new()
+			var seam_mesh := BoxMesh.new()
+			seam_mesh.size = Vector3(length * (1.0 - float(branch) * 0.18), 0.025, 0.075 if branch == 0 else 0.045)
+			seam.mesh = seam_mesh
+			var molten := StandardMaterial3D.new()
+			molten.albedo_color = Color(1.0, 0.16 + float(branch) * 0.08, 0.018)
+			molten.emission_enabled = true
+			molten.emission = Color(1.0, 0.055, 0.004)
+			molten.emission_energy_multiplier = 1.7
+			molten.roughness = 0.5
+			seam.material_override = molten
+			add_child(seam)
+			var branch_angle := angle + (float(branch) - 1.0) * 0.34
+			var offset := Vector2(cos(branch_angle), sin(branch_angle)) * (length * 0.18)
+			var x := start.x + offset.x
+			var z := start.y + offset.y
+			seam.position = Vector3(x, _terrain_height(x, z) + 0.045, z)
+			seam.rotation.y = -branch_angle
+
 func _build_crystal(at: Vector3) -> void:
 	var crystal := MeshInstance3D.new()
 	var mesh := PrismMesh.new()
@@ -496,14 +532,14 @@ func _build_grass_tufts() -> void:
 	# Dense green blades are restricted to the forest quadrant only.
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for index in range(900):
+	for index in range(1400):
 		var x := randf_range(-20.0, -4.2)
 		var z := randf_range(1.0, 20.0)
 		if absf(x) < 5.0 and absf(z) < 13.0:
 			continue
 		var base := Vector3(x, _terrain_height(x, z) + 0.025, z)
-		var height := randf_range(0.20, 0.38)
-		var width := randf_range(0.05, 0.095)
+		var height := randf_range(0.16, 0.31)
+		var width := randf_range(0.04, 0.075)
 		var tint := Color(randf_range(0.13, 0.23), randf_range(0.32, 0.47), randf_range(0.10, 0.18))
 		var angle := randf_range(0.0, TAU)
 		for blade in range(3):
@@ -550,7 +586,7 @@ func _build_snow_drifts() -> void:
 
 func _build_desert_dune_ridges() -> void:
 	# Low curved-looking sand ridges add dune silhouettes without blocking combat.
-	for index in range(28):
+	for index in range(50):
 		var x := randf_range(5.0, 19.0)
 		var z := randf_range(5.0, 19.0)
 		var ridge := MeshInstance3D.new()
