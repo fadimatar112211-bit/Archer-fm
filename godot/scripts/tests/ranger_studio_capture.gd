@@ -78,7 +78,7 @@ func _run() -> void:
 		_camera.global_position = center + view["offset"]
 		_camera.look_at(view["target"], Vector3.UP)
 		await _settle_frames(3)
-		if not _save_capture(output_path, view["name"]):
+		if not await _save_capture(output_path, view["name"]):
 			return
 
 	# A face portrait is framed from the measured model bounds, not a guessed GLB scale.
@@ -87,7 +87,7 @@ func _run() -> void:
 	_camera.global_position = face_focus + Vector3(0.0, height * 0.035, -height * 0.47)
 	_camera.look_at(face_focus, Vector3.UP)
 	await _settle_frames(3)
-	if not _save_capture(output_path, "05_face_closeup"):
+	if not await _save_capture(output_path, "05_face_closeup"):
 		return
 
 	# Capture representative real imported animation clips from the same GLB.
@@ -102,7 +102,7 @@ func _run() -> void:
 		_animation_player.play(clip_name)
 		_animation_player.seek(0.35, true)
 		await _settle_frames(8)
-		if not _save_capture(output_path, "pose_" + clip_key):
+		if not await _save_capture(output_path, "pose_" + clip_key):
 			return
 		_report.append("captured_%s=%s" % [clip_key, clip_name])
 
