@@ -24,6 +24,7 @@ func _ready() -> void:
 		_on_health_changed(player.health, player.max_health)
 		_on_level_changed(player.hero_level, player.experience)
 		_on_ultimate_changed(player.get_unlocked_ultimates(), -1)
+		_on_ultimate_cooldown_changed(player.ultimate_cooldown)
 
 func _build_ui() -> void:
 	var root := Control.new()
