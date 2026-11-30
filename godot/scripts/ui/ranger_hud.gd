@@ -78,7 +78,7 @@ func _build_ui() -> void:
 	dodge.pressed.connect(_on_dodge_pressed)
 
 	for slot in range(4):
-		var button := _make_button(root, "قدرة %d" % (slot + 1), Vector2(-150, -330 + slot * 52), Vector2(126, 46), Control.PRESET_BOTTOM_RIGHT)
+		var button := _make_button(root, "قدرة %d" % (slot + 1), Vector2(-150, -410 + slot * 52), Vector2(126, 46), Control.PRESET_BOTTOM_RIGHT)
 		button.add_theme_font_size_override("font_size", 16)
 		button.pressed.connect(_on_ultimate_pressed.bind(slot))
 		ultimate_buttons.append(button)
