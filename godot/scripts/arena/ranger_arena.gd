@@ -369,46 +369,77 @@ func _assign_enemy_targets() -> void:
 
 
 func _build_grass_tufts() -> void:
-	# One lightweight combined mesh replaces the square green ground patches.
+	# Dense green blades are restricted to the forest quadrant only.
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for index in range(230):
-		var x := randf_range(-20.0, 20.0)
-		var z := randf_range(-20.0, 20.0)
+	for index in range(260):
+		var x := randf_range(-20.0, -4.2)
+		var z := randf_range(1.0, 20.0)
 		if absf(x) < 5.0 and absf(z) < 13.0:
 			continue
-		if absf(z + 3.0) < 3.8:
-			continue
 		var base := Vector3(x, _terrain_height(x, z) + 0.025, z)
-		var height := randf_range(0.16, 0.34)
-		var width := randf_range(0.055, 0.11)
-		var tint := Color(randf_range(0.16, 0.25), randf_range(0.34, 0.48), randf_range(0.12, 0.2))
+		var height := randf_range(0.16, 0.36)
+		var width := randf_range(0.055, 0.12)
+		var tint := Color(randf_range(0.13, 0.23), randf_range(0.32, 0.47), randf_range(0.10, 0.18))
 		var angle := randf_range(0.0, TAU)
 		for blade in range(3):
 			var direction := angle + float(blade) * TAU / 3.0
 			var side := Vector3(cos(direction), 0.0, sin(direction)) * width
 			var lean := Vector3(cos(direction + 0.8), 0.0, sin(direction + 0.8)) * height * 0.28
-			var root_left := base - side
-			var root_right := base + side
-			var tip := base + Vector3(0.0, height, 0.0) + lean
 			surface.set_color(tint.darkened(0.12))
-			surface.add_vertex(root_left)
+			surface.add_vertex(base - side)
 			surface.set_color(tint)
-			surface.add_vertex(root_right)
+			surface.add_vertex(base + side)
 			surface.set_color(tint.lightened(0.16))
-			surface.add_vertex(tip)
+			surface.add_vertex(base + Vector3.UP * height + lean)
 	surface.generate_normals()
-	var grass_mesh := surface.commit()
 	var grass := MeshInstance3D.new()
-	grass.name = "NaturalGrassTufts"
-	grass.mesh = grass_mesh
+	grass.name = "ForestGrassTufts"
+	grass.mesh = surface.commit()
 	var grass_material := StandardMaterial3D.new()
 	grass_material.vertex_color_use_as_albedo = true
 	grass_material.roughness = 1.0
 	grass_material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	grass.material_override = grass_material
 	add_child(grass)
+	_build_snow_drifts()
+	_build_desert_dune_ridges()
 
+func _build_snow_drifts() -> void:
+	# Wind-shaped snow mounds, kept inside the north-east biome.
+	for index in range(22):
+		var x := randf_range(4.5, 20.0)
+		var z := randf_range(-20.0, -4.5)
+		var mound := MeshInstance3D.new()
+		var mound_mesh := SphereMesh.new()
+		mound_mesh.radius = randf_range(0.55, 1.05)
+		mound_mesh.height = randf_range(0.28, 0.55)
+		mound.mesh = mound_mesh
+		mound.scale = Vector3(randf_range(1.0, 1.8), 0.42, randf_range(0.8, 1.5))
+		var snow := StandardMaterial3D.new()
+		snow.albedo_color = Color(0.78, 0.88, 0.93)
+		snow.roughness = 0.94
+		mound.material_override = snow
+		add_child(mound)
+		mound.position = Vector3(x, _terrain_height(x, z) + 0.06, z)
+
+func _build_desert_dune_ridges() -> void:
+	# Low curved-looking sand ridges add dune silhouettes without blocking combat.
+	for index in range(10):
+		var x := randf_range(5.0, 19.0)
+		var z := randf_range(5.0, 19.0)
+		var ridge := MeshInstance3D.new()
+		var ridge_mesh := SphereMesh.new()
+		ridge_mesh.radius = randf_range(1.0, 1.8)
+		ridge_mesh.height = 0.9
+		ridge.mesh = ridge_mesh
+		ridge.scale = Vector3(randf_range(1.6, 2.5), 0.32, randf_range(0.65, 1.1))
+		var sand := StandardMaterial3D.new()
+		sand.albedo_color = Color(0.72, 0.53, 0.29)
+		sand.roughness = 1.0
+		ridge.material_override = sand
+		add_child(ridge)
+		ridge.position = Vector3(x, _terrain_height(x, z) - 0.02, z)
 
 func _spawn_enemies() -> void:
 	var enemy_script: Script = load("res://scripts/combat/training_enemy.gd")
