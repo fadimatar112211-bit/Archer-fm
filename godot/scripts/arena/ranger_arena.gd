@@ -78,12 +78,12 @@ func _build_paths() -> void:
 	for side in [-1.0, 1.0]:
 		for i in range(5):
 			var z := -12.0 + float(i) * 6.0
-			var slab_x := side * 8.0
+			var slab_x: float = float(side) * 8.0
 			var slab_y := _terrain_height(slab_x, z)
 			_box("StoneSlab", Vector3(slab_x, slab_y + 0.09, z), Vector3(3.6, 0.18, 3.2), Color(0.39, 0.41, 0.4), true)
 		for i in range(4):
 			var z := -10.0 + float(i) * 7.0
-			var cover_x := side * 13.0
+			var cover_x: float = float(side) * 13.0
 			var cover_y := _terrain_height(cover_x, z)
 			_box("LowCover", Vector3(cover_x, cover_y + 0.75, z), Vector3(2.4, 1.5, 0.9), Color(0.31, 0.34, 0.31), true)
 
