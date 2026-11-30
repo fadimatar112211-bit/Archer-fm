@@ -56,13 +56,40 @@ func _build_ground() -> void:
 	var terrain := MeshInstance3D.new()
 	terrain.name = "SculptedGrassTerrain"
 	terrain.mesh = terrain_mesh
-	var grass_material := StandardMaterial3D.new()
-	grass_material.albedo_color = Color.WHITE
-	grass_material.vertex_color_use_as_albedo = true
-	grass_material.roughness = 0.96
-	# Keep the terrain visible from either side while validating generated mesh winding.
-	grass_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	terrain.material_override = grass_material
+	var terrain_shader := Shader.new()
+	terrain_shader.code = """
+shader_type spatial;
+render_mode cull_disabled;
+varying vec3 world_position;
+float hash_noise(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+float value_noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	float a = hash_noise(i);
+	float b = hash_noise(i + vec2(1.0, 0.0));
+	float c = hash_noise(i + vec2(0.0, 1.0));
+	float d = hash_noise(i + vec2(1.0, 1.0));
+	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+void vertex() {
+	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+void fragment() {
+	float broad = value_noise(world_position.xz * 0.24);
+	float grain = value_noise(world_position.xz * 3.8);
+	float fine = value_noise(world_position.xz * 12.0);
+	float detail = broad * 0.48 + grain * 0.37 + fine * 0.15;
+	ALBEDO = COLOR.rgb * (0.78 + detail * 0.34);
+	ROUGHNESS = 0.96;
+	SPECULAR = 0.12;
+}
+"""
+	var terrain_material := ShaderMaterial.new()
+	terrain_material.shader = terrain_shader
+	terrain.material_override = terrain_material
 	add_child(terrain)
 	var terrain_body := StaticBody3D.new()
 	terrain_body.name = "TerrainCollision"
