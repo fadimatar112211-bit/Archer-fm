@@ -25,7 +25,7 @@
 - Structural/runtime audit: `godot/scripts/heroes/ranger_preview.gd`
 - Staging script: `tools/godot/prepare_assets.sh`
 
-The Ranger audit checks that the imported GLB contains a `Skeleton3D` with bones, an `AnimationPlayer`, at least one imported animation, and an animation with `idle` in its name. It starts that animation, confirms playback is active, prints the discovered bone/animation data, and writes `godot/reports/ranger_audit.txt` for download as a CI artifact.
+The Ranger audit checks that the imported GLB contains a `Skeleton3D` with bones, an `AnimationPlayer`, at least one imported animation, and an animation with `idle` in its name. It starts that animation, confirms playback is active, prints the discovered bone/animation data, and writes `godot/reports/ranger_audit.txt` for download as a CI artifact.\n\n### Four-hero migration gate (new)\n\n- `tools/godot/prepare_assets.sh` now stages Ranger, Flame, Shadow, and Storm GLBs from their preserved source paths.\n- Ranger retains its dedicated preview/audit scene. Flame, Shadow, and Storm each have a Godot preview scene using `godot/scripts/heroes/hero_preview_audit.gd`.\n- The reusable audit requires a skinned `Skeleton3D`, a non-empty `AnimationPlayer`, an Idle-named clip, and successful playback; it writes one report per hero under `godot/reports/`.\n- GitHub Actions now imports and runs all four hero preview scenes and uploads the four audit reports.\n- This expanded four-hero gate has been committed but is **awaiting its own CI run**; no result is claimed yet.
 
 ## Verified CI result
 
@@ -62,3 +62,4 @@ The expected reference path `assets/heroes/reference/heroes_reference_sheet.jpg`
 - Godot work stays on `migration/godot4`.
 - PR #35 remains a draft and is not merged.
 - Do not merge to `main` without the user's explicit approval.
+\n\n## Next production milestones\n\n1. Get the expanded four-hero Godot CI green and inspect each audit artifact (bone counts, animation names, Idle playback).\n2. Build a single hero selection/preview scene that can load each approved hero from a shared character definition.\n3. Restore the authoritative hero reference sheet and perform visual/face/material review; headless import is not visual acceptance.\n4. Only after all four heroes pass, start the actual 3D arena foundation: modular terrain, navigation/collision, arena camera, and lighting.\n5. Port combat as deterministic Godot systems: manual attack input, five-hit combo, four separate Ultimates at levels 1/10/20/30, and hero-specific weapons.\n6. Add mobile UI and multiplayer/persistence only after the single-player 3D match loop is stable.\n
