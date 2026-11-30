@@ -30,6 +30,23 @@ func _run() -> void:
 		push_error("MATAR_TEST_FAIL: 3D arena terrain, river, or bridge is missing")
 		quit(1)
 		return
+	var terrain_mesh := (arena.get_node("SculptedGrassTerrain") as MeshInstance3D).mesh
+	if terrain_mesh == null or terrain_mesh.get_surface_count() == 0:
+		push_error("MATAR_TEST_FAIL: sculpted terrain mesh is empty")
+		quit(1)
+		return
+	var terrain_arrays := terrain_mesh.surface_get_arrays(0)
+	var terrain_vertices: PackedVector3Array = terrain_arrays[Mesh.ARRAY_VERTEX]
+	var terrain_colors: PackedColorArray = terrain_arrays[Mesh.ARRAY_COLOR]
+	if terrain_vertices.size() < 18000 or terrain_colors.size() != terrain_vertices.size():
+		push_error("MATAR_TEST_FAIL: terrain detail mesh or vertex-color variation is missing")
+		quit(1)
+		return
+	var camera := game.get_node_or_null("Camera3D") as Camera3D
+	if camera == null or camera.follow_offset.y > 7.0 or camera.follow_offset.z > 8.0:
+		push_error("MATAR_TEST_FAIL: Ranger combat camera is not framed close enough")
+		quit(1)
+		return
 	var bridge_mesh := (arena.get_node("BridgeDeck") as MeshInstance3D).mesh as BoxMesh
 	if bridge_mesh == null or bridge_mesh.size.x < 10.5:
 		push_error("MATAR_TEST_FAIL: bridge is too narrow for the enemy crossing")
