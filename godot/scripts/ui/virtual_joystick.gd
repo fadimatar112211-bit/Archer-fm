@@ -6,9 +6,12 @@ signal vector_changed(value: Vector2)
 var _touch_index := -1
 var _vector := Vector2.ZERO
 var _knob_offset := Vector2.ZERO
+var _travel_radius := 50.0
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(148, 148)
+	size = Vector2(148, 148)
+	_travel_radius = minf(size.x, size.y) * 0.34
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	queue_redraw()
 
@@ -34,9 +37,10 @@ func _gui_input(event: InputEvent) -> void:
 
 func _update_from_position(point: Vector2) -> void:
 	var center := size * 0.5
-	var offset := (point - center).limit_length(50.0)
+	# _gui_input positions are local to this Control; use its own center.
+	var offset := (point - center).limit_length(_travel_radius)
 	_knob_offset = offset
-	var value := offset / 50.0
+	var value := offset / maxf(_travel_radius, 1.0)
 	if offset.length() < deadzone_radius:
 		value = Vector2.ZERO
 	_set_vector(value)
@@ -51,6 +55,6 @@ func _set_vector(value: Vector2) -> void:
 
 func _draw() -> void:
 	var center := size * 0.5
-	draw_circle(center, 62.0, Color(0.04, 0.07, 0.09, 0.38))
-	draw_arc(center, 62.0, 0.0, TAU, 48, Color(0.68, 0.82, 0.88, 0.62), 2.5)
+	draw_circle(center, _travel_radius + 12.0, Color(0.04, 0.07, 0.09, 0.38))
+	draw_arc(center, _travel_radius + 12.0, 0.0, TAU, 48, Color(0.68, 0.82, 0.88, 0.62), 2.5)
 	draw_circle(center + _knob_offset, 23.0, Color(0.72, 0.88, 0.96, 0.82))
