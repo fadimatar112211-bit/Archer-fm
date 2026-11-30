@@ -22,6 +22,7 @@
 - `godot/scenes/main/main.tscn`
 - `godot/README.md`
 - `godot/.gitignore`
+- `.github/workflows/matar-godot-validation.yml` (downloads Godot 4.4.1 and runs headless import/startup validation in GitHub Actions)
 
 ## Verification status
 
@@ -30,8 +31,8 @@
 | Migration branch created | PASS | GitHub branch `migration/godot4` |
 | Godot project configuration committed | PASS | `godot/project.godot` |
 | Startup scene committed | PASS | `godot/scenes/main/main.tscn` |
-| Godot editor opens project | NOT RUN | No Godot executable was run in this environment |
-| Startup scene runs in Godot | NOT RUN | Requires Godot 4 runtime |
+| Godot editor opens project | PENDING CI | Workflow added; await GitHub Actions result |
+| Startup scene runs in Godot | PENDING CI | Workflow added; await GitHub Actions result |
 | Android export | NOT RUN | Android export templates/SDK not verified |
 | Ranger import and animation playback | NOT STARTED | Next migration phase |
 
