@@ -29,6 +29,7 @@ var facing := Vector3.FORWARD
 var joystick_vector := Vector2.ZERO
 var _hit_ids: Dictionary = {}
 var _is_dead := false
+var _locomotion_fragment := ""
 
 const COMBO_WINDOW := 1.6
 const COMBO_DAMAGE := [1.0, 1.12, 1.28, 1.5, 2.15]
@@ -43,7 +44,8 @@ func _ready() -> void:
 	health = max_health
 	_apply_ranger_material_palette()
 	_fit_model_to_height()
-	_play_animation("idle")
+	_update_locomotion_animation(0.0, true)
+	_log_ranger_model_diagnostics()
 	health_changed.emit(health, max_health)
 	combo_changed.emit(combo_step)
 	_emit_progression()
@@ -164,8 +166,9 @@ func _physics_process(delta: float) -> void:
 		combo_changed.emit(combo_step)
 
 	var input_vector := _get_move_input()
+	var move_strength := minf(input_vector.length(), 1.0)
 	var move_direction := Vector3(input_vector.x, 0.0, input_vector.y)
-	if move_direction.length_squared() > 0.01:
+	if move_strength > 0.01:
 		move_direction = move_direction.normalized()
 		facing = move_direction
 		rotation.y = atan2(-facing.x, -facing.z)
@@ -174,14 +177,13 @@ func _physics_process(delta: float) -> void:
 		velocity.x = facing.x * DODGE_SPEED
 		velocity.z = facing.z * DODGE_SPEED
 	else:
-		var desired := move_direction * move_speed
+		# Preserve analogue stick magnitude: a slight thumb movement is a walk,
+		# a full deflection is a run. Do not normalize away the player's input.
+		var desired := move_direction * move_speed * move_strength
 		velocity.x = move_toward(velocity.x, desired.x, acceleration * delta)
 		velocity.z = move_toward(velocity.z, desired.z, acceleration * delta)
 		if attack_lock <= 0.0:
-			if move_direction.length_squared() > 0.01:
-				_play_animation("run")
-			else:
-				_play_animation("idle")
+			_update_locomotion_animation(move_strength)
 	if not is_on_floor():
 		velocity.y -= 22.0 * delta
 	else:
@@ -206,7 +208,7 @@ func perform_attack() -> void:
 		combo_step = 0
 	combo_step = mini(combo_step + 1, 5)
 	combo_timer = COMBO_WINDOW
-	attack_lock = 0.28
+	attack_lock = maxf(0.30, _animation_duration("attack") * 0.56)
 	combo_changed.emit(combo_step)
 	_play_animation("attack", true)
 	var multiplier: float = COMBO_DAMAGE[combo_step - 1]
@@ -224,9 +226,10 @@ func perform_attack() -> void:
 func perform_dodge() -> void:
 	if _is_dead or dodge_timer > 0.0 or attack_lock > 0.18:
 		return
-	dodge_timer = DODGE_DURATION
-	attack_lock = DODGE_DURATION
-	invulnerable_timer = DODGE_DURATION
+	var dodge_playback := maxf(DODGE_DURATION, _animation_duration("dodge") * 0.72)
+	dodge_timer = dodge_playback
+	attack_lock = dodge_playback
+	invulnerable_timer = dodge_playback
 	_play_animation("dodge", true)
 
 func cast_ultimate(slot: int) -> void:
@@ -237,7 +240,7 @@ func cast_ultimate(slot: int) -> void:
 		return
 	ultimate_cooldown = 8.0
 	ultimate_cooldown_changed.emit(ultimate_cooldown)
-	attack_lock = maxf(0.72, _animation_duration("skill") * 0.78)
+	attack_lock = maxf(0.72, _animation_duration("skill") * 0.84)
 	_play_animation("skill", true)
 	var origin := global_position + Vector3.UP * 1.05
 	var enemies := get_tree().get_nodes_in_group("enemies")
@@ -335,7 +338,7 @@ func receive_damage(amount: float) -> void:
 		_play_animation("death")
 		print("MATAR_GAME: ranger_defeated")
 	else:
-		attack_lock = maxf(0.22, _animation_duration("hit") * 0.42)
+		attack_lock = maxf(0.28, _animation_duration("hit") * 0.62)
 		_play_animation("hit", true)
 
 func get_unlocked_ultimates() -> Array[int]:
@@ -399,6 +402,38 @@ func _get_move_input() -> Vector2:
 	var keyboard := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var selected := keyboard if keyboard.length_squared() > 0.01 else joystick_vector
 	return selected.limit_length(1.0) if selected.length() >= 0.12 else Vector2.ZERO
+
+func _update_locomotion_animation(input_strength: float, force_restart: bool = false) -> void:
+	var next_fragment := "idle"
+	if input_strength > 0.08:
+		# Blend between the dedicated walk and run clips using real stick input.
+		next_fragment = "walk" if input_strength < 0.72 else "run"
+	if next_fragment != _locomotion_fragment or force_restart:
+		_locomotion_fragment = next_fragment
+		_play_animation(next_fragment, force_restart)
+
+func _log_ranger_model_diagnostics() -> void:
+	var skeleton := _find_skeleton(model)
+	var mesh_nodes := model.find_children("*", "MeshInstance3D", true, false)
+	var animation_names: Array[String] = []
+	if animation_player != null:
+		for animation_name in animation_player.get_animation_list():
+			animation_names.append(String(animation_name))
+	print("MATAR_RANGER_RUNTIME: skeleton_bones=", skeleton.get_bone_count() if skeleton != null else 0,
+		" mesh_parts=", mesh_nodes.size(), " animations=", animation_names)
+	if skeleton == null:
+		push_warning("MATAR_RANGER_RUNTIME: Ranger GLB has no Skeleton3D")
+	if animation_player == null:
+		push_warning("MATAR_RANGER_RUNTIME: Ranger GLB has no AnimationPlayer")
+
+func _find_skeleton(node: Node) -> Skeleton3D:
+	if node is Skeleton3D:
+		return node as Skeleton3D
+	for child in node.get_children():
+		var found := _find_skeleton(child)
+		if found != null:
+			return found
+	return null
 
 func _animation_duration(fragment: String) -> float:
 	if animation_player == null:
