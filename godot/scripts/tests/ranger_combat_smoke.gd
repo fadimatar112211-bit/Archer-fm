@@ -117,6 +117,23 @@ func _run() -> void:
 		return
 	print("MATAR_INPUT_TEST: four joystick directions and neutral state passed")
 
+	# Prove the same joystick input moves the real CharacterBody3D in physics,
+	# rather than only changing the HUD's stored vector.
+	var start_position: Vector3 = player.global_position
+	player.set_joystick(Vector2.RIGHT)
+	for frame in range(20):
+		await physics_frame
+	var moved_distance := player.global_position.distance_to(start_position)
+	if moved_distance < 0.30 or player.velocity.x < 0.1:
+		push_error("MATAR_TEST_FAIL: Ranger did not physically move from joystick input; distance=%f velocity=%s" % [moved_distance, str(player.velocity)])
+		quit(1)
+		return
+	player.set_joystick(Vector2.ZERO)
+	player.velocity = Vector3.ZERO
+	player.global_position = start_position
+	print("MATAR_MOVEMENT_TEST: Ranger CharacterBody3D moved from joystick input")
+
+
 	# Confirm the playable Ranger is using its own imported skeletal clips.
 	var ranger_animation: AnimationPlayer = player.get("animation_player")
 	if ranger_animation == null:
@@ -151,6 +168,21 @@ func _run() -> void:
 			break
 	if joystick == null or joystick.get_script() == null:
 		push_error("MATAR_TEST_FAIL: virtual joystick Control is not mounted in the HUD")
+		quit(1)
+		return
+	if joystick.size.x < 220.0 or joystick.size.y < 220.0:
+		push_error("MATAR_TEST_FAIL: mobile joystick visual/hit area is still too small")
+		quit(1)
+		return
+	var hud: Node = game.get_node("RangerHUD")
+	var hud_root: Control = hud.get("root_control")
+	var attack_button: Button = hud.get("attack_button")
+	if hud_root == null or attack_button == null:
+		push_error("MATAR_TEST_FAIL: responsive safe-area HUD controls are missing")
+		quit(1)
+		return
+	if attack_button.position.x + attack_button.size.x > hud_root.size.x - 30.0 or attack_button.position.y + attack_button.size.y > hud_root.size.y - 30.0:
+		push_error("MATAR_TEST_FAIL: attack button overlaps the phone screen edge")
 		quit(1)
 		return
 	joystick.call("_update_from_position", joystick.size * 0.5 + Vector2(0.0, 40.0))
