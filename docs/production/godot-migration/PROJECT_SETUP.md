@@ -99,3 +99,23 @@ Desktop test inputs: WASD/arrow keys to move, left mouse to fire one arrow, Spac
 ### Current acceptance state
 
 These files are committed implementation, not yet a visually accepted production build. The first Ranger startup CI run exposed two GDScript parse issues (a Vector3 supplied where a Color was required, and inferred numeric types in Ultimate calculations); both have been corrected. The workflow has been hardened to fail on script parse/load errors and to require the Ranger arena-ready and three-enemy markers. The hardened workflow has not yet produced a result for the latest commit, so the current combat/terrain revision remains awaiting strict CI validation. Next: fix any remaining runtime issues, inspect the actual Ranger model orientation/scale and animation transitions, and improve the arena art assets, enemy model, attack hit timing/VFX, and mobile control layout. Android export and real-device performance remain untested.
+
+
+## Verified hero import audit — 30 Nov 2026
+
+GitHub Actions run [46413706734](https://github.com/fadimatar112211-bit/Archer-fm/actions/runs/46413706734) completed successfully. Its uploaded audit artifact confirmed for each imported GLB:
+
+| Hero | Bones | Animations | Idle playback |
+|---|---:|---:|---|
+| Ranger | 30 | 8 | Playing |
+| Flame | 30 | 8 | Playing |
+| Shadow | 30 | 8 | Playing |
+| Storm | 30 | 8 | Playing |
+
+The eight imported animation categories for each hero are Attack, Death, Dodge, Hit, Idle, Run, Skill, and Walk. This verifies skeleton/animation import and Idle playback in Godot; it does not yet verify face fidelity, rig deformation quality, or all animation transitions in an actual rendered mobile session.
+
+## Ranger combat iteration
+
+- The four Ranger Ultimates are now distinct gameplay actions: empowered aimed arrow, multi-target chain lightning, long-range shadow execution, and wide-radius arrow storm. The HUD displays each ability's unlock level and shared cooldown state.
+- Training enemies now show floating damage numbers, health labels, a hit flash, and a defeat burst.
+- Added `godot/scripts/tests/ranger_combat_smoke.gd` and wired it into CI to test the five-hit combo, Ultimate unlock thresholds at levels 1/10/20/30, and all four Ultimate casts. This stricter combat smoke test is awaiting its first completed CI result.
