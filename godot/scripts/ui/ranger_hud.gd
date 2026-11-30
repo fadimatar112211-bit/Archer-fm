@@ -33,7 +33,7 @@ func _build_ui() -> void:
 	add_child(root)
 
 	var title := Label.new()
-	title.text = "MATAR  |  رينجر"
+	title.text = "ماتار  |  رينجر"
 	title.position = Vector2(28, 20)
 	title.add_theme_font_size_override("font_size", 24)
 	root.add_child(title)
