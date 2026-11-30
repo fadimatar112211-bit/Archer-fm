@@ -711,10 +711,10 @@ func _build_snow_drifts() -> void:
 
 func _build_desert_dune_ridges() -> void:
 	# Continuous sculpted dune crests replace the old round mound blobs.
-	for ridge_index in range(8):
-		var center_z := 5.5 + float(ridge_index) * 2.05
+	for ridge_index in range(10):
+		var center_z := 4.8 + float(ridge_index) * 1.9
 		var center_x := 11.5 + sin(float(ridge_index) * 0.9) * 2.8
-		var ridge_width := 1.35 + float(ridge_index % 3) * 0.32
+		var ridge_width := 1.85 + float(ridge_index % 3) * 0.42
 		var surface := SurfaceTool.new()
 		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var longitudinal_segments := 18
@@ -758,8 +758,8 @@ func _build_desert_dune_ridges() -> void:
 func _dune_point(center_x: float, center_z: float, width: float, along: float, across: float) -> Vector3:
 	var x := center_x - 7.5 + along * 15.0
 	var z := center_z + across * width + sin(along * PI * 1.8) * 0.55
-	var crest := sin(along * PI) * cos(across * PI * 0.5)
-	var y := _terrain_height(x, z) + maxf(crest, 0.0) * 0.88
+	var crest := pow(maxf(sin(along * PI), 0.0), 0.72) * pow(maxf(cos(across * PI * 0.5), 0.0), 1.35)
+	var y := _terrain_height(x, z) + maxf(crest, 0.0) * 1.22
 	return Vector3(x, y + 0.035, z)
 
 func _spawn_enemies() -> void:
