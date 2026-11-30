@@ -10,6 +10,7 @@ func _run() -> void:
 		quit(1)
 		return
 	var game := packed.instantiate()
+	current_scene = game
 	root.add_child(game)
 	await process_frame
 	await process_frame
@@ -52,4 +53,6 @@ func _run() -> void:
 		await process_frame
 	print("MATAR_TEST: four ultimate casts passed")
 	print("MATAR_COMBAT_SMOKE: PASS")
+	game.queue_free()
+	await process_frame
 	quit(0)
