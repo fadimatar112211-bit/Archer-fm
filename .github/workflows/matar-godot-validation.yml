@@ -1,6 +1,17 @@
 name: MATAR Godot 4 validation
 
 on:
+  push:
+    branches:
+      - migration/godot4
+    paths:
+      - "godot/**"
+      - ".github/workflows/matar-godot-validation.yml"
+      - "tools/godot/**"
+      - "assets/heroes/ranger/model/**"
+      - "assets/heroes/flame/model/**"
+      - "assets/heroes/shadow/model/**"
+      - "assets/heroes/storm/model/**"
   pull_request:
     paths:
       - "godot/**"
