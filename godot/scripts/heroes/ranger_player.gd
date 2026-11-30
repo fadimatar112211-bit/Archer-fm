@@ -1,0 +1,216 @@
+extends CharacterBody3D
+
+signal health_changed(current: float, maximum: float)
+signal combo_changed(hit_count: int)
+signal level_changed(level: int, experience: int)
+signal ultimate_changed(unlocked: Array[int], active_slot: int)
+
+@export var move_speed: float = 5.2
+@export var acceleration: float = 18.0
+@export var max_health: float = 150.0
+@export var attack_damage: float = 24.0
+@export var hero_level: int = 1
+
+@onready var model: Node3D = $RangerModel
+@onready var hit_area: Area3D = $HitArea
+@onready var animation_player: AnimationPlayer = _find_animation_player(model)
+
+var health: float
+var experience := 0
+var combo_step := 0
+var combo_timer := 0.0
+var attack_lock := 0.0
+var dodge_timer := 0.0
+var invulnerable_timer := 0.0
+var ultimate_cooldown := 0.0
+var facing := Vector3.FORWARD
+var joystick_vector := Vector2.ZERO
+var _hit_ids: Dictionary = {}
+var _is_dead := false
+
+const COMBO_WINDOW := 1.05
+const COMBO_DAMAGE := [1.0, 1.12, 1.28, 1.5, 2.15]
+const DODGE_DURATION := 0.34
+const DODGE_SPEED := 12.0
+const ULTIMATE_LEVELS := [1, 10, 20, 30]
+const ULTIMATE_NAMES := ["السهم الخارق", "وابل الصواعق", "قنّاص الظلال", "عاصفة السهام"]
+
+func _ready() -> void:
+	health = max_health
+	hit_area.monitoring = true
+	hit_area.monitorable = false
+	_play_animation("idle")
+	health_changed.emit(health, max_health)
+	combo_changed.emit(combo_step)
+	_emit_progression()
+
+func _physics_process(delta: float) -> void:
+	if _is_dead:
+		return
+	combo_timer = maxf(0.0, combo_timer - delta)
+	attack_lock = maxf(0.0, attack_lock - delta)
+	dodge_timer = maxf(0.0, dodge_timer - delta)
+	invulnerable_timer = maxf(0.0, invulnerable_timer - delta)
+	ultimate_cooldown = maxf(0.0, ultimate_cooldown - delta)
+	if combo_timer <= 0.0 and combo_step != 0:
+		combo_step = 0
+		combo_changed.emit(combo_step)
+
+	var input_vector := _get_move_input()
+	var move_direction := Vector3(input_vector.x, 0.0, input_vector.y)
+	if move_direction.length_squared() > 0.01:
+		move_direction = move_direction.normalized()
+		facing = move_direction
+		rotation.y = atan2(-facing.x, -facing.z)
+
+	if dodge_timer > 0.0:
+		velocity.x = facing.x * DODGE_SPEED
+		velocity.z = facing.z * DODGE_SPEED
+	else:
+		var desired := move_direction * move_speed
+		velocity.x = move_toward(velocity.x, desired.x, acceleration * delta)
+		velocity.z = move_toward(velocity.z, desired.z, acceleration * delta)
+		if attack_lock <= 0.0:
+			if move_direction.length_squared() > 0.01:
+				_play_animation("run")
+			else:
+				_play_animation("idle")
+	if not is_on_floor():
+		velocity.y -= 22.0 * delta
+	else:
+		velocity.y = 0.0
+	move_and_slide()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ranger_attack"):
+		perform_attack()
+	elif event.is_action_pressed("ranger_dodge"):
+		perform_dodge()
+	elif event.is_action_pressed("ranger_ultimate"):
+		cast_ultimate(0)
+
+func set_joystick(value: Vector2) -> void:
+	joystick_vector = value.limit_length(1.0)
+
+func perform_attack() -> void:
+	if _is_dead or attack_lock > 0.0:
+		return
+	if combo_timer <= 0.0:
+		combo_step = 0
+	combo_step = mini(combo_step + 1, 5)
+	combo_timer = COMBO_WINDOW
+	attack_lock = 0.28
+	_hit_ids.clear()
+	combo_changed.emit(combo_step)
+	_play_animation("attack")
+	var multiplier: float = COMBO_DAMAGE[combo_step - 1]
+	var damage := attack_damage * multiplier
+	for body in hit_area.get_overlapping_bodies():
+		if body.is_in_group("enemies") and body.has_method("take_damage"):
+			var id := body.get_instance_id()
+			if not _hit_ids.has(id):
+				_hit_ids[id] = true
+				body.take_damage(damage)
+				_gain_experience(8)
+	print("MATAR_COMBAT: ranger_combo_hit=", combo_step, " damage=", damage)
+
+func perform_dodge() -> void:
+	if _is_dead or dodge_timer > 0.0 or attack_lock > 0.18:
+		return
+	dodge_timer = DODGE_DURATION
+	invulnerable_timer = DODGE_DURATION
+	_play_animation("dodge")
+
+func cast_ultimate(slot: int) -> void:
+	if _is_dead or ultimate_cooldown > 0.0:
+		return
+	var unlocked := get_unlocked_ultimates()
+	if slot < 0 or slot >= unlocked.size():
+		return
+	ultimate_cooldown = 8.0
+	attack_lock = 0.65
+	_play_animation("skill")
+	var damage := attack_damage * [4.0, 5.2, 6.5, 9.0][slot]
+	var radius := [4.0, 5.0, 6.0, 7.0][slot]
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if enemy is Node3D and global_position.distance_to(enemy.global_position) <= radius:
+			if enemy.has_method("take_damage"):
+				enemy.take_damage(damage)
+	_spawn_ultimate_effect(radius)
+	print("MATAR_ULTIMATE: ", ULTIMATE_NAMES[slot], " damage=", damage)
+
+func receive_damage(amount: float) -> void:
+	if _is_dead or invulnerable_timer > 0.0:
+		return
+	health = maxf(0.0, health - amount)
+	health_changed.emit(health, max_health)
+	if health <= 0.0:
+		_is_dead = true
+		_play_animation("death")
+		print("MATAR_GAME: ranger_defeated")
+	else:
+		_play_animation("hit")
+
+func get_unlocked_ultimates() -> Array[int]:
+	var result: Array[int] = []
+	for i in range(ULTIMATE_LEVELS.size()):
+		if hero_level >= ULTIMATE_LEVELS[i]:
+			result.append(i)
+	return result
+
+func _gain_experience(amount: int) -> void:
+	experience += amount
+	var needed := hero_level * 100
+	while experience >= needed and hero_level < 40:
+		experience -= needed
+		hero_level += 1
+		needed = hero_level * 100
+		level_changed.emit(hero_level, experience)
+	_emit_progression()
+
+func _emit_progression() -> void:
+	ultimate_changed.emit(get_unlocked_ultimates(), -1)
+	level_changed.emit(hero_level, experience)
+
+func _get_move_input() -> Vector2:
+	var keyboard := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	return keyboard if keyboard.length_squared() > 0.01 else joystick_vector
+
+func _play_animation(fragment: String) -> void:
+	if animation_player == null:
+		return
+	var names := animation_player.get_animation_list()
+	for animation_name in names:
+		if String(animation_name).to_lower().contains(fragment):
+			if animation_player.current_animation != String(animation_name) or not animation_player.is_playing():
+				animation_player.play(String(animation_name), 0.08)
+			return
+
+func _find_animation_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node as AnimationPlayer
+	for child in node.get_children():
+		var found := _find_animation_player(child)
+		if found != null:
+			return found
+	return null
+
+func _spawn_ultimate_effect(radius: float) -> void:
+	var ring := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = 0.08
+	ring.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.25, 0.8, 1.0, 0.42)
+	material.emission_enabled = true
+	material.emission = Color(0.12, 0.65, 1.0)
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ring.material_override = material
+	get_tree().current_scene.add_child(ring)
+	ring.global_position = global_position + Vector3.UP * 0.08
+	var tween := create_tween()
+	tween.tween_property(ring, "scale", Vector3(1.35, 1.0, 1.35), 0.35)
+	tween.parallel().tween_property(material, "albedo_color:a", 0.0, 0.35)
+	tween.tween_callback(ring.queue_free)
