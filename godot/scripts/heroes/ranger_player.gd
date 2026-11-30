@@ -82,43 +82,92 @@ func _fit_model_to_height() -> void:
 	print("MATAR_MODEL_FIT: source_height=", combined_bounds.size.y, " scale=", scale_factor, " target_height=", MODEL_TARGET_HEIGHT)
 
 func _apply_ranger_material_palette() -> void:
+	# The Blender source uses Shader-to-RGB toon nodes. Those nodes are not
+	# portable through glTF on every renderer, so the imported materials can
+	# arrive nearly black. Rebuild them as explicit mobile-friendly PBR colors
+	# from the authored material names and Ranger part names.
 	for node in model.find_children("*", "MeshInstance3D", true, false):
 		var mesh_instance := node as MeshInstance3D
 		if mesh_instance.mesh == null:
 			continue
 		var part_name := mesh_instance.name.to_lower()
-		var tint := _ranger_part_color(part_name)
 		var glow_part := _is_ranger_glow_part(part_name)
 		for surface_index in range(mesh_instance.mesh.get_surface_count()):
 			var source_material := mesh_instance.get_active_material(surface_index)
+			var source_name := source_material.resource_name.to_lower() if source_material != null else ""
+			var tint := _ranger_source_material_color(source_name, part_name)
 			var material := StandardMaterial3D.new()
-			if source_material is StandardMaterial3D:
-				# Keep imported PBR textures; a full-strength tint flattened the model.
-				material = (source_material as StandardMaterial3D).duplicate() as StandardMaterial3D
-			if part_name.contains("face") or part_name.contains("ear") or part_name.contains("nose"):
-				# Preserve a readable warm skin base while retaining the imported
-				# albedo texture detail (freckles/shading) as a multiplicative map.
-				material.albedo_color = tint
-			else:
-				var tint_strength := 0.12 if part_name.contains("hair") else 0.20
-				if glow_part:
-					tint_strength = 0.42
-				material.albedo_color = material.albedo_color.lerp(tint, tint_strength)
-			if _is_ranger_metal_part(part_name):
-				material.metallic = maxf(material.metallic, 0.28)
-				material.roughness = minf(material.roughness, 0.58)
-			else:
-				material.metallic = minf(material.metallic, 0.12)
-				material.roughness = maxf(material.roughness, 0.48)
-			if glow_part:
+			material.albedo_color = tint
+			material.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+			material.roughness = 0.76
+			material.metallic = 0.0
+			if source_name.contains("metal plate") or source_name.contains("metal edge") or source_name.contains("brass accent") or _is_ranger_metal_part(part_name):
+				material.metallic = 0.48
+				material.roughness = 0.42
+			elif part_name.contains("eye") or part_name.contains("face") or part_name.contains("hair"):
+				material.roughness = 0.58
+			elif part_name.contains("leather") or part_name.contains("boot") or part_name.contains("bracer"):
+				material.roughness = 0.84
+			if source_name.contains("energy") or source_name.contains("eye sparkle") or glow_part:
 				material.emission_enabled = true
 				material.emission = tint
-				material.emission_energy_multiplier = 1.15
-			else:
-				# Imported face/cloth materials may carry baked emission flags;
-				# keep their PBR maps but reserve emission for named VFX parts.
-				material.emission_enabled = false
+				material.emission_energy_multiplier = 1.35 if source_name.contains("energy") or glow_part else 0.55
+			if source_material is StandardMaterial3D:
+				var source_standard := source_material as StandardMaterial3D
+				# Retain any authored image maps, but never inherit a black toon
+				# base-color value from the unsupported Blender node graph.
+				material.albedo_texture = source_standard.albedo_texture
+				material.normal_enabled = source_standard.normal_enabled
+				material.normal_texture = source_standard.normal_texture
+				material.roughness_texture = source_standard.roughness_texture
 			mesh_instance.set_surface_override_material(surface_index, material)
+
+func _ranger_source_material_color(source_name: String, part_name: String) -> Color:
+	if source_name.contains("cloth primary"):
+		return Color(0.20, 0.50, 0.23)
+	if source_name.contains("cloth lit"):
+		return Color(0.39, 0.68, 0.25)
+	if source_name.contains("cloth deep"):
+		return Color(0.075, 0.27, 0.12)
+	if source_name.contains("cloth accent"):
+		return Color(0.58, 0.83, 0.25)
+	if source_name.contains("cloth trousers"):
+		return Color(0.25, 0.32, 0.15)
+	if source_name.contains("boot leather"):
+		return Color(0.39, 0.22, 0.12)
+	if source_name.contains("leather gear"):
+		return Color(0.47, 0.29, 0.17)
+	if source_name.contains("leather dark"):
+		return Color(0.20, 0.105, 0.065)
+	if source_name.contains("metal plate"):
+		return Color(0.57, 0.34, 0.17)
+	if source_name.contains("metal edge"):
+		return Color(0.83, 0.66, 0.34)
+	if source_name.contains("brass accent"):
+		return Color(0.86, 0.62, 0.20)
+	if source_name.contains("warm skin"):
+		return Color(0.90, 0.62, 0.43)
+	if source_name.contains("skin shadow"):
+		return Color(0.63, 0.34, 0.22)
+	if source_name.contains("hair roots"):
+		return Color(0.20, 0.085, 0.035)
+	if source_name.contains("hair body"):
+		return Color(0.40, 0.19, 0.085)
+	if source_name.contains("hair tips") or source_name.contains("hair highlight"):
+		return Color(0.62, 0.34, 0.13)
+	if source_name.contains("iris glow"):
+		return Color(0.36, 0.72, 1.0)
+	if source_name.contains("iris") and not source_name.contains("rim"):
+		return Color(0.10, 0.52, 0.92)
+	if source_name.contains("pupil") or source_name.contains("iris rim"):
+		return Color(0.035, 0.12, 0.24)
+	if source_name.contains("eye white") or source_name.contains("eye sparkle"):
+		return Color(0.96, 0.98, 1.0)
+	if source_name.contains("energy core"):
+		return Color(0.72, 1.0, 0.30)
+	if source_name.contains("energy streak") or source_name.contains("energy glow") or source_name.contains("energy string"):
+		return Color(0.28, 0.92, 0.20)
+	return _ranger_part_color(part_name)
 
 func _ranger_part_color(part_name: String) -> Color:
 	if part_name.contains("eye_iris_glow"):
