@@ -34,11 +34,36 @@ func _ready() -> void:
 		_fail("No animation containing 'idle' was found in Ranger.")
 		return
 
+	animation_player.play(idle_animation)
+	if not animation_player.is_playing():
+		_fail("Ranger Idle animation did not start playing.")
+		return
+
+	var animation_list := ", ".join(animation_names)
 	print("MATAR_RANGER_AUDIT: bones=", bone_count)
 	print("MATAR_RANGER_AUDIT: animation_count=", animation_names.size())
-	print("MATAR_RANGER_AUDIT: animations=", ", ".join(animation_names))
+	print("MATAR_RANGER_AUDIT: animations=", animation_list)
 	print("MATAR_RANGER_AUDIT: idle=", idle_animation)
-	animation_player.play(idle_animation)
+	print("MATAR_RANGER_AUDIT: playback=playing")
+
+	var report_dir := ProjectSettings.globalize_path("res://reports")
+	var mkdir_error := DirAccess.make_dir_recursive_absolute(report_dir)
+	if mkdir_error != OK:
+		_fail("Could not create Ranger audit report directory.")
+		return
+
+	var report := FileAccess.open("res://reports/ranger_audit.txt", FileAccess.WRITE)
+	if report == null:
+		_fail("Could not write Ranger audit report.")
+		return
+
+	report.store_line("MATAR Ranger Godot import audit")
+	report.store_line("bones=%d" % bone_count)
+	report.store_line("animation_count=%d" % animation_names.size())
+	report.store_line("animations=%s" % animation_list)
+	report.store_line("idle=%s" % idle_animation)
+	report.store_line("playback=playing")
+	report.close()
 
 
 func _fail(message: String) -> void:
