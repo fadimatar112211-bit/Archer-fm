@@ -78,20 +78,24 @@ func _build_paths() -> void:
 	for side in [-1.0, 1.0]:
 		for i in range(5):
 			var z := -12.0 + float(i) * 6.0
-			_box("StoneSlab", Vector3(side * 8.0, 0.04, z), Vector3(4.0, 0.18, 3.8), Color(0.39, 0.41, 0.4), true)
+			var slab_x := side * 8.0
+			var slab_y := _terrain_height(slab_x, z)
+			_box("StoneSlab", Vector3(slab_x, slab_y + 0.09, z), Vector3(3.6, 0.18, 3.2), Color(0.39, 0.41, 0.4), true)
 		for i in range(4):
 			var z := -10.0 + float(i) * 7.0
-			_box("LowCover", Vector3(side * 13.0, 0.75, z), Vector3(2.8, 1.5, 1.1), Color(0.31, 0.34, 0.31), true)
+			var cover_x := side * 13.0
+			var cover_y := _terrain_height(cover_x, z)
+			_box("LowCover", Vector3(cover_x, cover_y + 0.75, z), Vector3(2.4, 1.5, 0.9), Color(0.31, 0.34, 0.31), true)
 
 func _build_river_and_bridge() -> void:
 	_box("RiverWater", Vector3(0, -0.24, -3.0), Vector3(ARENA_SIZE, 0.07, 4.7), Color(0.06, 0.31, 0.48, 0.92), false, true)
 	for x in range(-20, 21, 4):
 		_box("RiverBank", Vector3(float(x), _terrain_height(float(x), -6.3) + 0.05, -6.3), Vector3(3.7, 0.2, 0.45), Color(0.45, 0.42, 0.31), false)
 		_box("RiverBank", Vector3(float(x), _terrain_height(float(x), 0.3) + 0.05, 0.3), Vector3(3.7, 0.2, 0.45), Color(0.45, 0.42, 0.31), false)
-	_box("BridgeDeck", Vector3(0, 0.18, -3.0), Vector3(7.0, 0.42, 5.6), Color(0.48, 0.44, 0.37), true)
+	_box("BridgeDeck", Vector3(0, 0.18, -3.0), Vector3(11.0, 0.42, 5.6), Color(0.48, 0.44, 0.37), true)
 	for plank in range(8):
-		_box("BridgePlank", Vector3(0, 0.405, -5.3 + float(plank) * 0.66), Vector3(6.75, 0.07, 0.12), Color(0.34, 0.29, 0.23), false)
-	for x in [-3.1, 3.1]:
+		_box("BridgePlank", Vector3(0, 0.405, -5.3 + float(plank) * 0.66), Vector3(10.7, 0.07, 0.12), Color(0.34, 0.29, 0.23), false)
+	for x in [-5.2, 5.2]:
 		_box("BridgeRail", Vector3(x, 0.68, -3.0), Vector3(0.25, 0.7, 5.5), Color(0.3, 0.31, 0.3), true)
 
 func _build_boundaries() -> void:
@@ -104,7 +108,28 @@ func _build_boundaries() -> void:
 		var z := randf_range(-19.0, 19.0)
 		if absf(x) < 5.0 and absf(z) < 5.0:
 			continue
-		_box("MossyRock", Vector3(x, 0.65, z), Vector3(randf_range(0.8, 2.0), randf_range(0.7, 1.5), randf_range(0.8, 1.8)), Color(0.29, 0.32, 0.27), true)
+		var rock_size := Vector3(randf_range(0.7, 1.35), randf_range(0.5, 0.95), randf_range(0.7, 1.3))
+		var rock := MeshInstance3D.new()
+		var rock_mesh := SphereMesh.new()
+		rock_mesh.radius = 0.5
+		rock_mesh.height = 1.0
+		rock.mesh = rock_mesh
+		rock.scale = rock_size
+		rock.rotation_degrees = Vector3(randf_range(-12.0, 12.0), randf_range(0.0, 360.0), randf_range(-12.0, 12.0))
+		var rock_material := StandardMaterial3D.new()
+		rock_material.albedo_color = Color(0.29, 0.32, 0.27)
+		rock_material.roughness = 1.0
+		rock.material_override = rock_material
+		rock.position = Vector3(x, _terrain_height(x, z) + rock_size.y * 0.5, z)
+		add_child(rock)
+		var rock_body := StaticBody3D.new()
+		rock_body.position = rock.position
+		add_child(rock_body)
+		var rock_collision := CollisionShape3D.new()
+		var rock_shape := BoxShape3D.new()
+		rock_shape.size = rock_size
+		rock_collision.shape = rock_shape
+		rock_body.add_child(rock_collision)
 	_build_trees()
 
 
