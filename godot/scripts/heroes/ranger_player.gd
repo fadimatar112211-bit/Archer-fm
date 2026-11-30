@@ -171,38 +171,44 @@ func _ranger_source_material_color(source_name: String, part_name: String) -> Co
 
 func _ranger_part_color(part_name: String) -> Color:
 	if part_name.contains("eye_iris_glow"):
-		return Color(0.12, 0.48, 1.0)
-	if part_name.contains("eye_iris") or part_name.contains("eye_pupil"):
-		return Color(0.08, 0.28, 0.72)
+		return Color(0.40, 0.76, 1.0)
+	if part_name.contains("eye_iris"):
+		return Color(0.10, 0.52, 0.92)
+	if part_name.contains("eye_pupil"):
+		return Color(0.025, 0.07, 0.14)
 	if part_name.contains("eye_white") or part_name.contains("eye_glint"):
-		return Color(0.94, 0.96, 0.9)
+		return Color(0.96, 0.98, 1.0)
 	if part_name.contains("face") or part_name.contains("ear") or part_name.contains("nose"):
-		return Color(0.86, 0.57, 0.39)
-	if part_name.contains("mouth") or part_name.contains("lash") or part_name.contains("outline"):
-		return Color(0.16, 0.075, 0.055)
-	if part_name.contains("hair") or part_name.contains("brow"):
-		return Color(0.24, 0.105, 0.055)
-	if part_name.contains("cloak") or part_name.contains("hood") or part_name.contains("cape") or part_name.contains("tabard") or part_name.contains("mantle") or part_name.contains("sleeve") or part_name.contains("forearm_cloth") or part_name.contains("torso_upper"):
-		return Color(0.12, 0.32, 0.17)
-	if part_name.contains("bow_glow") or part_name.contains("bow_gem") or part_name.contains("aura") or part_name.contains("release") or part_name.contains("draw_glow") or part_name.contains("draw_spark") or part_name.contains("string_drawn") or part_name.contains("nocked_arrow") or part_name.contains("arrow_head"):
-		return Color(0.28, 0.95, 0.34)
+		return Color(0.90, 0.62, 0.43)
+	if part_name.contains("mouth") or part_name.contains("lash") or part_name.contains("outline") or part_name.contains("brow"):
+		return Color(0.12, 0.045, 0.025)
+	if part_name.contains("hair"):
+		return Color(0.40, 0.19, 0.085)
+	if part_name.contains("cloak") or part_name.contains("hood") or part_name.contains("cape") or part_name.contains("tabard") or part_name.contains("mantle") or part_name.contains("sleeve") or part_name.contains("forearm_cloth") or part_name.contains("torso_upper") or part_name == "collar":
+		return Color(0.20, 0.50, 0.23)
+	if part_name.contains("bow_frame") or part_name.contains("bow_blade"):
+		return Color(0.78, 0.52, 0.20)
+	if part_name.contains("bow_limb") or part_name.contains("bow_glow") or part_name.contains("bow_gem") or part_name.contains("aura") or part_name.contains("release") or part_name.contains("draw_glow") or part_name.contains("draw_spark") or part_name.contains("string_drawn") or part_name.contains("nocked_arrow") or part_name.contains("arrow_head"):
+		return Color(0.34, 0.96, 0.22)
+	if part_name.contains("bow_grip"):
+		return Color(0.28, 0.15, 0.08)
 	if part_name.contains("bow"):
-		return Color(0.16, 0.29, 0.17)
+		return Color(0.20, 0.42, 0.18)
 	if part_name.contains("gold") or part_name.contains("gem") or part_name.contains("rim") or part_name.contains("buckle") or part_name.contains("stud") or part_name.contains("clasp"):
-		return Color(0.72, 0.49, 0.18)
-	if part_name.contains("plate") or part_name.contains("pauldron") or part_name.contains("bracer") or part_name.contains("shin") or part_name.contains("knee") or part_name.contains("hip") or part_name.contains("collar"):
-		return Color(0.34, 0.39, 0.34)
-	if part_name.contains("arrow") or part_name.contains("fletch") or part_name.contains("quiver") or part_name.contains("boot") or part_name.contains("glove") or part_name.contains("belt") or part_name.contains("baldric") or part_name.contains("strap") or part_name.contains("sole") or part_name.contains("pelvis") or part_name.contains("thigh") or part_name.contains("torso_lower"):
-		return Color(0.29, 0.17, 0.095)
+		return Color(0.86, 0.62, 0.20)
+	if part_name.contains("plate") or part_name.contains("pauldron") or part_name.contains("shin") or part_name.contains("knee") or part_name.contains("hip"):
+		return Color(0.62, 0.38, 0.19)
+	if part_name.contains("bracer") or part_name.contains("arrow") or part_name.contains("fletch") or part_name.contains("quiver") or part_name.contains("boot") or part_name.contains("glove") or part_name.contains("belt") or part_name.contains("baldric") or part_name.contains("strap") or part_name.contains("sole") or part_name.contains("pelvis") or part_name.contains("thigh") or part_name.contains("torso_lower"):
+		return Color(0.39, 0.23, 0.13)
 	if part_name.contains("string"):
-		return Color(0.58, 0.75, 0.39)
-	return Color(0.42, 0.35, 0.24)
+		return Color(0.62, 0.90, 0.42)
+	return Color(0.48, 0.38, 0.25)
 
 func _is_ranger_glow_part(part_name: String) -> bool:
 	return part_name.contains("aura") or part_name.contains("release") or part_name.contains("draw_glow") or part_name.contains("draw_spark") or part_name.contains("bow_glow") or part_name.contains("eye_iris_glow") or part_name.contains("string_drawn") or part_name.contains("nocked_arrow") or part_name.contains("arrow_head")
 
 func _is_ranger_metal_part(part_name: String) -> bool:
-	return part_name.contains("plate") or part_name.contains("pauldron") or part_name.contains("bracer") or part_name.contains("shin") or part_name.contains("knee") or part_name.contains("hip") or part_name.contains("rim") or part_name.contains("gold") or part_name.contains("gem") or part_name.contains("buckle")
+	return part_name.contains("plate") or part_name.contains("pauldron") or part_name.contains("shin") or part_name.contains("knee") or part_name.contains("hip") or part_name.contains("rim") or part_name.contains("gold") or part_name.contains("gem") or part_name.contains("buckle")
 
 func _physics_process(delta: float) -> void:
 	if _is_dead:
