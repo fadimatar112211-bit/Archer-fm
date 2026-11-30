@@ -100,6 +100,20 @@ void fragment() {
 	terrain_shape.set_faces(terrain_mesh.get_faces())
 	terrain_collision.shape = terrain_shape
 	terrain_body.add_child(terrain_collision)
+	# Safety foundation beneath the sculpted mesh. The visual terrain remains the
+	# walkable surface; this prevents a missed triangle/import edge from letting
+	# the player fall indefinitely and dragging the follow camera below the arena.
+	var foundation_body := StaticBody3D.new()
+	foundation_body.name = "ArenaSafetyFoundation"
+	foundation_body.collision_layer = 1
+	foundation_body.collision_mask = 1
+	add_child(foundation_body)
+	var foundation_collision := CollisionShape3D.new()
+	var foundation_shape := BoxShape3D.new()
+	foundation_shape.size = Vector3(ARENA_SIZE, 1.0, ARENA_SIZE)
+	foundation_collision.shape = foundation_shape
+	foundation_body.add_child(foundation_collision)
+	foundation_body.position = Vector3(0.0, -0.48, 0.0)
 	# Individual paving stones replace the oversized flat slabs and leave grass seams.
 	for lane_z in [7.0, -11.0]:
 		for row in range(4):
