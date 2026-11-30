@@ -220,16 +220,27 @@ func _build_water_surface() -> void:
 	water.mesh = water_mesh
 	water.name = "RiverWaterSurface"
 	water.position = Vector3(0, -0.19, -3.0)
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.035, 0.19, 0.31, 0.78)
-	material.metallic = 0.22
-	material.roughness = 0.24
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material.emission_enabled = true
-	material.emission = Color(0.015, 0.075, 0.12)
-	material.emission_energy_multiplier = 0.35
-	water.material_override = material
+	var water_shader := Shader.new()
+	water_shader.code = """
+shader_type spatial;
+render_mode blend_mix, cull_disabled;
+void fragment() {
+	float long_wave = sin(UV.x * 54.0 + TIME * 1.45 + sin(UV.y * 18.0) * 0.7);
+	float cross_wave = sin(UV.x * 91.0 - TIME * 1.9 + UV.y * 31.0);
+	float ripple = long_wave * 0.5 + cross_wave * 0.22;
+	float shimmer = smoothstep(0.48, 0.94, ripple + 0.5);
+	vec3 deep_water = vec3(0.012, 0.075, 0.13);
+	vec3 reflected_sky = vec3(0.055, 0.25, 0.32);
+	ALBEDO = mix(deep_water, reflected_sky, shimmer * 0.72);
+	METALLIC = 0.24;
+	ROUGHNESS = 0.2;
+	SPECULAR = 0.72;
+	ALPHA = 0.9;
+}
+"""
+	var water_material := ShaderMaterial.new()
+	water_material.shader = water_shader
+	water.material_override = water_material
 	add_child(water)
 	for index in range(24):
 		var streak := MeshInstance3D.new()
