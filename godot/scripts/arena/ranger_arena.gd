@@ -2,6 +2,8 @@ extends Node3D
 
 const ARENA_SIZE := 44.0
 
+var _wood_shader: Shader
+
 func _process(delta: float) -> void:
 	# Subtle river current: move the surface glints downstream and recycle them.
 	var elapsed := Time.get_ticks_msec() * 0.001
@@ -78,14 +80,19 @@ void vertex() {
 	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 void fragment() {
-	float broad = value_noise(world_position.xz * 0.24);
-	float grain = value_noise(world_position.xz * 3.8);
-	float fine = value_noise(world_position.xz * 12.0);
-	float detail = broad * 0.48 + grain * 0.37 + fine * 0.15;
-	ALBEDO = COLOR.rgb * (0.62 + detail * 0.62);
+	float broad = value_noise(world_position.xz * 0.22);
+	float grain = value_noise(world_position.xz * 2.6);
+	float fine = value_noise(world_position.xz * 9.5);
+	float micro = value_noise(world_position.xz * 27.0);
+	float detail = broad * 0.46 + grain * 0.30 + fine * 0.18 + micro * 0.06;
+	float patch_contrast = mix(0.72, 1.18, detail);
+	float tiny_grass_flecks = smoothstep(0.77, 0.94, micro) * 0.10;
+	vec3 ground_color = COLOR.rgb * patch_contrast;
+	ground_color = mix(ground_color, ground_color * vec3(1.12, 1.18, 0.94), tiny_grass_flecks);
+	ALBEDO = ground_color;
 	float micro_roughness = value_noise(world_position.xz * 18.0);
-	ROUGHNESS = 0.82 + micro_roughness * 0.16;
-	SPECULAR = 0.08;
+	ROUGHNESS = 0.91 + micro_roughness * 0.08;
+	SPECULAR = 0.035;
 }
 """
 	var terrain_material := ShaderMaterial.new()
@@ -909,13 +916,38 @@ func _box(label: String, at: Vector3, dimensions: Vector3, tint: Color, collisio
 	var mesh := BoxMesh.new()
 	mesh.size = dimensions
 	mesh_instance.mesh = mesh
-	var material := StandardMaterial3D.new()
-	material.albedo_color = tint
-	material.roughness = 0.92
-	if transparent:
-		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		material.metallic = 0.15
-	mesh_instance.material_override = material
+	if label == "BridgePlank" or label == "BridgeCrossBeam" or label == "BridgeHandrail" or label == "BridgeRailPost":
+		if _wood_shader == null:
+			_wood_shader = Shader.new()
+			_wood_shader.code = """
+shader_type spatial;
+uniform vec4 wood_tint : source_color = vec4(0.34, 0.22, 0.12, 1.0);
+varying vec3 local_position;
+void vertex() {
+	local_position = VERTEX;
+}
+void fragment() {
+	float long_grain = sin(local_position.x * 23.0 + sin(local_position.z * 11.0) * 2.0);
+	float ring_grain = sin(local_position.x * 4.2 + local_position.z * 1.7);
+	float grain = 0.86 + long_grain * 0.045 + ring_grain * 0.035;
+	ALBEDO = wood_tint.rgb * grain;
+	ROUGHNESS = 0.88;
+	METALLIC = 0.015;
+	SPECULAR = 0.12;
+}
+"""
+		var wood_material := ShaderMaterial.new()
+		wood_material.shader = _wood_shader
+		wood_material.set_shader_parameter("wood_tint", tint)
+		mesh_instance.material_override = wood_material
+	else:
+		var material := StandardMaterial3D.new()
+		material.albedo_color = tint
+		material.roughness = 0.92
+		if transparent:
+			material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			material.metallic = 0.15
+		mesh_instance.material_override = material
 	mesh_instance.name = label
 	if label == "CentralStonePaver":
 		mesh_instance.add_to_group("arena_central_pavers")
