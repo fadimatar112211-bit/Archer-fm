@@ -110,7 +110,8 @@ func _run() -> void:
 			quit(1)
 			return
 	player.set_joystick(Vector2.ZERO)
-	if (player.call("_get_move_input") as Vector2).length() > 0.01:
+	var neutral_input: Vector2 = player.call("_get_move_input")
+	if neutral_input.length() > 0.01:
 		push_error("MATAR_TEST_FAIL: joystick did not return to neutral")
 		quit(1)
 		return
