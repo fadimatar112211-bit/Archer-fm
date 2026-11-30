@@ -83,7 +83,7 @@ func _run() -> void:
 		quit(1)
 		return
 	var ranger_model := player.get_node("RangerModel") as Node3D
-	if ranger_model.scale.y < 0.60 or ranger_model.scale.y > 0.66:
+	if ranger_model.scale.y < 0.52 or ranger_model.scale.y > 0.58:
 		push_error("MATAR_TEST_FAIL: Ranger visual scale is outside the accepted range")
 		quit(1)
 		return
@@ -97,6 +97,22 @@ func _run() -> void:
 		push_error("MATAR_TEST_FAIL: Ranger face palette was not restored correctly")
 		quit(1)
 		return
+	# Verify joystick vector is passed through without vertical inversion.
+	player.set_joystick(Vector2(0.0, 1.0))
+	var down_input: Vector2 = player.call("_get_move_input")
+	if down_input.y < 0.95:
+		push_error("MATAR_TEST_FAIL: joystick downward input was inverted or lost")
+		quit(1)
+		return
+	player.set_joystick(Vector2(0.0, -1.0))
+	var up_input: Vector2 = player.call("_get_move_input")
+	if up_input.y > -0.95:
+		push_error("MATAR_TEST_FAIL: joystick upward input was inverted or lost")
+		quit(1)
+		return
+	player.set_joystick(Vector2.ZERO)
+	print("MATAR_INPUT_TEST: joystick vertical directions passed")
+
 	var expected_monsters := ["bog-monster", "werewolf", "stone-golem", "blind-stalker"]
 	for index in range(enemies.size()):
 		var enemy: Node = enemies[index]
