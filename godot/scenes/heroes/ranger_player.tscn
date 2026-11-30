@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/heroes/ranger_player.gd" id="1_player"]
+[ext_resource type="PackedScene" path="res://assets/heroes/ranger/ranger_animated.glb" id="2_ranger"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
+radius = 0.42
+height = 1.75
+
+[node name="RangerPlayer" type="CharacterBody3D"]
+script = ExtResource("1_player")
+collision_layer = 1
+collision_mask = 1
+
+[node name="BodyCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.88, 0)
+shape = SubResource("CapsuleShape_player")
+
+[node name="RangerModel" parent="." instance=ExtResource("2_ranger")]

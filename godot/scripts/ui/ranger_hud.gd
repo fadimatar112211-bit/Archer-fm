@@ -1,0 +1,142 @@
+extends CanvasLayer
+
+@export var player_path: NodePath = NodePath("../RangerPlayer")
+@onready var player: CharacterBody3D = get_node_or_null(player_path)
+
+var health_bar: ProgressBar
+var health_label: Label
+var combo_label: Label
+var level_label: Label
+var ultimate_buttons: Array[Button] = []
+var ultimate_unlocked: Array[int] = []
+var ultimate_cooldown_remaining := 0.0
+
+func _ready() -> void:
+	_build_ui()
+	if player == null:
+		player = get_node_or_null("../RangerPlayer")
+	if player != null:
+		player.health_changed.connect(_on_health_changed)
+		player.combo_changed.connect(_on_combo_changed)
+		player.level_changed.connect(_on_level_changed)
+		player.ultimate_changed.connect(_on_ultimate_changed)
+		player.ultimate_cooldown_changed.connect(_on_ultimate_cooldown_changed)
+		_on_health_changed(player.health, player.max_health)
+		_on_level_changed(player.hero_level, player.experience)
+		_on_ultimate_changed(player.get_unlocked_ultimates(), -1)
+		_on_ultimate_cooldown_changed(player.ultimate_cooldown)
+
+func _build_ui() -> void:
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+
+	var title := Label.new()
+	title.text = "ماتار  |  رينجر"
+	title.position = Vector2(28, 20)
+	title.add_theme_font_size_override("font_size", 24)
+	root.add_child(title)
+
+	level_label = Label.new()
+	level_label.position = Vector2(30, 56)
+	level_label.add_theme_font_size_override("font_size", 18)
+	root.add_child(level_label)
+
+	health_label = Label.new()
+	health_label.position = Vector2(30, 88)
+	health_label.text = "الصحة"
+	root.add_child(health_label)
+	health_bar = ProgressBar.new()
+	health_bar.position = Vector2(30, 116)
+	health_bar.size = Vector2(250, 18)
+	health_bar.show_percentage = false
+	root.add_child(health_bar)
+
+	combo_label = Label.new()
+	combo_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	combo_label.position = Vector2(-90, -92)
+	combo_label.size = Vector2(180, 36)
+	combo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	combo_label.add_theme_font_size_override("font_size", 24)
+	combo_label.text = "كومبو 0 / 5"
+	root.add_child(combo_label)
+
+	var joystick := Control.new()
+	joystick.set_script(load("res://scripts/ui/virtual_joystick.gd"))
+	joystick.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	joystick.position = Vector2(28, -198)
+	joystick.custom_minimum_size = Vector2(172, 172)
+	joystick.size = Vector2(172, 172)
+	joystick.connect("vector_changed", _on_joystick_changed)
+	root.add_child(joystick)
+
+	var attack := _make_button(root, "هجوم", Vector2(-148, -116), Vector2(118, 76), Control.PRESET_BOTTOM_RIGHT)
+	attack.add_theme_font_size_override("font_size", 24)
+	attack.pressed.connect(_on_attack_pressed)
+	var dodge := _make_button(root, "مراوغة", Vector2(-280, -76), Vector2(112, 62), Control.PRESET_BOTTOM_RIGHT)
+	dodge.pressed.connect(_on_dodge_pressed)
+
+	for slot in range(4):
+		var button := _make_button(root, "قدرة %d" % (slot + 1), Vector2(-150, -410 + slot * 52), Vector2(126, 46), Control.PRESET_BOTTOM_RIGHT)
+		button.add_theme_font_size_override("font_size", 16)
+		button.pressed.connect(_on_ultimate_pressed.bind(slot))
+		ultimate_buttons.append(button)
+
+func _make_button(parent: Control, caption: String, offset: Vector2, dimensions: Vector2, preset: Control.LayoutPreset) -> Button:
+	var button := Button.new()
+	button.text = caption
+	button.set_anchors_preset(preset)
+	button.position = offset
+	button.size = dimensions
+	parent.add_child(button)
+	return button
+
+func _on_health_changed(current: float, maximum: float) -> void:
+	health_bar.max_value = maximum
+	health_bar.value = current
+	health_label.text = "الصحة  %d / %d" % [roundi(current), roundi(maximum)]
+
+func _on_combo_changed(count: int) -> void:
+	combo_label.text = "كومبو %d / 5" % count
+
+func _on_level_changed(level: int, experience: int) -> void:
+	level_label.text = "المستوى %d   |   الخبرة %d" % [level, experience]
+
+func _on_ultimate_changed(unlocked: Array[int], _active_slot: int) -> void:
+	ultimate_unlocked = unlocked.duplicate()
+	_refresh_ultimate_buttons()
+
+func _on_ultimate_cooldown_changed(remaining: float) -> void:
+	ultimate_cooldown_remaining = remaining
+	_refresh_ultimate_buttons()
+
+func _refresh_ultimate_buttons() -> void:
+	var names := ["السهم الخارق", "وابل الصواعق", "قنّاص الظلال", "عاصفة السهام"]
+	var levels := [1, 10, 20, 30]
+	var seconds_left := ceili(ultimate_cooldown_remaining)
+	for i in range(ultimate_buttons.size()):
+		var is_unlocked := ultimate_unlocked.has(i)
+		ultimate_buttons[i].disabled = not is_unlocked or seconds_left > 0
+		if not is_unlocked:
+			ultimate_buttons[i].text = "مقفلة %d" % levels[i]
+		elif seconds_left > 0:
+			ultimate_buttons[i].text = "%s (%dث)" % [names[i], seconds_left]
+		else:
+			ultimate_buttons[i].text = names[i]
+
+func _on_joystick_changed(value: Vector2) -> void:
+	if player != null:
+		player.set_joystick(value)
+
+func _on_attack_pressed() -> void:
+	if player != null:
+		player.perform_attack()
+
+func _on_dodge_pressed() -> void:
+	if player != null:
+		player.perform_dodge()
+
+func _on_ultimate_pressed(slot: int) -> void:
+	if player != null:
+		player.cast_ultimate(slot)

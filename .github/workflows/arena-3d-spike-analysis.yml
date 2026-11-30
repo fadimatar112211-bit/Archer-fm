@@ -1,0 +1,34 @@
+name: Arena 3D spike static analysis
+
+on:
+  push:
+    branches: [integration/additive-unified-merge]
+    paths:
+      - 'tools/arena_3d_spike/**'
+      - 'lib/arena/arena_3d_terrain_data.dart'
+      - 'lib/arena/arena_map.dart'
+      - '.github/workflows/arena-3d-spike-analysis.yml'
+  pull_request:
+    paths:
+      - 'tools/arena_3d_spike/**'
+      - 'lib/arena/arena_3d_terrain_data.dart'
+      - 'lib/arena/arena_map.dart'
+      - '.github/workflows/arena-3d-spike-analysis.yml'
+
+jobs:
+  spike-analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: tools/arena_3d_spike
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Resolve isolated spike dependencies
+        run: flutter pub get
+      - name: Analyze isolated Filament spike
+        run: flutter analyze --no-fatal-infos

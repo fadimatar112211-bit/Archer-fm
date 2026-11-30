@@ -1,0 +1,420 @@
+extends CharacterBody3D
+
+signal health_changed(current: float, maximum: float)
+signal combo_changed(hit_count: int)
+signal level_changed(level: int, experience: int)
+signal ultimate_changed(unlocked: Array[int], active_slot: int)
+signal ultimate_cooldown_changed(remaining: float)
+
+const ARROW_SCENE: PackedScene = preload("res://scenes/combat/ranger_arrow.tscn")
+
+@export var move_speed: float = 5.2
+@export var acceleration: float = 18.0
+@export var max_health: float = 150.0
+@export var attack_damage: float = 24.0
+@export var hero_level: int = 1
+
+@onready var model: Node3D = $RangerModel
+@onready var animation_player: AnimationPlayer = _find_animation_player(model)
+
+var health: float
+var experience := 0
+var combo_step := 0
+var combo_timer := 0.0
+var attack_lock := 0.0
+var dodge_timer := 0.0
+var invulnerable_timer := 0.0
+var ultimate_cooldown := 0.0
+var facing := Vector3.FORWARD
+var joystick_vector := Vector2.ZERO
+var _hit_ids: Dictionary = {}
+var _is_dead := false
+
+const COMBO_WINDOW := 1.6
+const COMBO_DAMAGE := [1.0, 1.12, 1.28, 1.5, 2.15]
+const DODGE_DURATION := 0.34
+const DODGE_SPEED := 12.0
+const ULTIMATE_LEVELS := [1, 10, 20, 30]
+const ULTIMATE_NAMES := ["السهم الخارق", "وابل الصواعق", "قنّاص الظلال", "عاصفة السهام"]
+
+func _ready() -> void:
+	_setup_input_actions()
+	add_to_group("ranger_player")
+	health = max_health
+	_apply_ranger_material_palette()
+	_fit_model_to_height()
+	_play_animation("idle")
+	health_changed.emit(health, max_health)
+	combo_changed.emit(combo_step)
+	_emit_progression()
+
+const MODEL_TARGET_HEIGHT := 2.85
+
+func _fit_model_to_height() -> void:
+	var meshes := model.find_children("*", "MeshInstance3D", true, false)
+	var combined_bounds := AABB()
+	var has_bounds := false
+	var model_inverse := model.global_transform.affine_inverse()
+	for node in meshes:
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+		var relative_transform := model_inverse * mesh_instance.global_transform
+		var mesh_bounds := mesh_instance.get_aabb() * relative_transform
+		if not has_bounds:
+			combined_bounds = mesh_bounds
+			has_bounds = true
+		else:
+			combined_bounds = combined_bounds.merge(mesh_bounds)
+	if not has_bounds or combined_bounds.size.y <= 0.001:
+		push_warning("MATAR: Ranger model bounds unavailable; keeping imported scale.")
+		return
+	var scale_factor := MODEL_TARGET_HEIGHT / combined_bounds.size.y
+	model.scale = Vector3.ONE * scale_factor
+	model.position.y = -combined_bounds.position.y * scale_factor
+	print("MATAR_MODEL_FIT: source_height=", combined_bounds.size.y, " scale=", scale_factor, " target_height=", MODEL_TARGET_HEIGHT)
+
+func _apply_ranger_material_palette() -> void:
+	for node in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+		var part_name := mesh_instance.name.to_lower()
+		var tint := _ranger_part_color(part_name)
+		var glow_part := _is_ranger_glow_part(part_name)
+		for surface_index in range(mesh_instance.mesh.get_surface_count()):
+			var source_material := mesh_instance.get_active_material(surface_index)
+			var material := StandardMaterial3D.new()
+			if source_material is StandardMaterial3D:
+				material = (source_material as StandardMaterial3D).duplicate() as StandardMaterial3D
+			var alpha := material.albedo_color.a
+			material.albedo_color = Color(tint.r, tint.g, tint.b, alpha)
+			material.roughness = 0.62
+			material.metallic = 0.48 if _is_ranger_metal_part(part_name) else 0.08
+			material.emission_enabled = glow_part
+			material.emission = tint
+			material.emission_energy_multiplier = 1.8 if glow_part else 0.0
+			mesh_instance.set_surface_override_material(surface_index, material)
+
+func _ranger_part_color(part_name: String) -> Color:
+	if part_name.contains("eye_iris_glow"):
+		return Color(0.12, 0.48, 1.0)
+	if part_name.contains("eye_iris") or part_name.contains("eye_pupil"):
+		return Color(0.08, 0.28, 0.72)
+	if part_name.contains("eye_white") or part_name.contains("eye_glint"):
+		return Color(0.94, 0.96, 0.9)
+	if part_name.contains("face") or part_name.contains("ear") or part_name.contains("nose"):
+		return Color(0.86, 0.57, 0.39)
+	if part_name.contains("mouth") or part_name.contains("lash") or part_name.contains("outline"):
+		return Color(0.16, 0.075, 0.055)
+	if part_name.contains("hair") or part_name.contains("brow"):
+		return Color(0.24, 0.105, 0.055)
+	if part_name.contains("cloak") or part_name.contains("hood") or part_name.contains("cape") or part_name.contains("tabard") or part_name.contains("mantle") or part_name.contains("sleeve") or part_name.contains("forearm_cloth") or part_name.contains("torso_upper"):
+		return Color(0.12, 0.32, 0.17)
+	if part_name.contains("bow_glow") or part_name.contains("bow_gem") or part_name.contains("aura") or part_name.contains("release") or part_name.contains("draw_glow") or part_name.contains("draw_spark") or part_name.contains("string_drawn") or part_name.contains("nocked_arrow") or part_name.contains("arrow_head"):
+		return Color(0.28, 0.95, 0.34)
+	if part_name.contains("bow"):
+		return Color(0.16, 0.29, 0.17)
+	if part_name.contains("gold") or part_name.contains("gem") or part_name.contains("rim") or part_name.contains("buckle") or part_name.contains("stud") or part_name.contains("clasp"):
+		return Color(0.72, 0.49, 0.18)
+	if part_name.contains("plate") or part_name.contains("pauldron") or part_name.contains("bracer") or part_name.contains("shin") or part_name.contains("knee") or part_name.contains("hip") or part_name.contains("collar"):
+		return Color(0.34, 0.39, 0.34)
+	if part_name.contains("arrow") or part_name.contains("fletch") or part_name.contains("quiver") or part_name.contains("boot") or part_name.contains("glove") or part_name.contains("belt") or part_name.contains("baldric") or part_name.contains("strap") or part_name.contains("sole") or part_name.contains("pelvis") or part_name.contains("thigh") or part_name.contains("torso_lower"):
+		return Color(0.29, 0.17, 0.095)
+	if part_name.contains("string"):
+		return Color(0.58, 0.75, 0.39)
+	return Color(0.42, 0.35, 0.24)
+
+func _is_ranger_glow_part(part_name: String) -> bool:
+	return part_name.contains("aura") or part_name.contains("release") or part_name.contains("draw_glow") or part_name.contains("draw_spark") or part_name.contains("bow_glow") or part_name.contains("eye_iris_glow") or part_name.contains("string_drawn") or part_name.contains("nocked_arrow") or part_name.contains("arrow_head")
+
+func _is_ranger_metal_part(part_name: String) -> bool:
+	return part_name.contains("plate") or part_name.contains("pauldron") or part_name.contains("bracer") or part_name.contains("shin") or part_name.contains("knee") or part_name.contains("hip") or part_name.contains("rim") or part_name.contains("gold") or part_name.contains("gem") or part_name.contains("buckle")
+
+func _physics_process(delta: float) -> void:
+	if _is_dead:
+		return
+	combo_timer = maxf(0.0, combo_timer - delta)
+	attack_lock = maxf(0.0, attack_lock - delta)
+	dodge_timer = maxf(0.0, dodge_timer - delta)
+	invulnerable_timer = maxf(0.0, invulnerable_timer - delta)
+	var previous_cooldown_second := ceili(ultimate_cooldown)
+	ultimate_cooldown = maxf(0.0, ultimate_cooldown - delta)
+	if ceili(ultimate_cooldown) != previous_cooldown_second:
+		ultimate_cooldown_changed.emit(ultimate_cooldown)
+	if combo_timer <= 0.0 and combo_step != 0:
+		combo_step = 0
+		combo_changed.emit(combo_step)
+
+	var input_vector := _get_move_input()
+	var move_direction := Vector3(input_vector.x, 0.0, input_vector.y)
+	if move_direction.length_squared() > 0.01:
+		move_direction = move_direction.normalized()
+		facing = move_direction
+		rotation.y = atan2(-facing.x, -facing.z)
+
+	if dodge_timer > 0.0:
+		velocity.x = facing.x * DODGE_SPEED
+		velocity.z = facing.z * DODGE_SPEED
+	else:
+		var desired := move_direction * move_speed
+		velocity.x = move_toward(velocity.x, desired.x, acceleration * delta)
+		velocity.z = move_toward(velocity.z, desired.z, acceleration * delta)
+		if attack_lock <= 0.0:
+			if move_direction.length_squared() > 0.01:
+				_play_animation("run")
+			else:
+				_play_animation("idle")
+	if not is_on_floor():
+		velocity.y -= 22.0 * delta
+	else:
+		velocity.y = 0.0
+	move_and_slide()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ranger_attack"):
+		perform_attack()
+	elif event.is_action_pressed("ranger_dodge"):
+		perform_dodge()
+	elif event.is_action_pressed("ranger_ultimate"):
+		cast_ultimate(0)
+
+func set_joystick(value: Vector2) -> void:
+	joystick_vector = value.limit_length(1.0)
+
+func perform_attack() -> void:
+	if _is_dead or attack_lock > 0.0:
+		return
+	if combo_timer <= 0.0:
+		combo_step = 0
+	combo_step = mini(combo_step + 1, 5)
+	combo_timer = COMBO_WINDOW
+	attack_lock = 0.28
+	combo_changed.emit(combo_step)
+	_play_animation("attack", true)
+	var multiplier: float = COMBO_DAMAGE[combo_step - 1]
+	var damage := attack_damage * multiplier
+	var target := _find_nearest_enemy(18.0)
+	var aim_direction := facing
+	if target != null:
+		aim_direction = (target.global_position + Vector3.UP * 0.9 - (global_position + Vector3.UP * 1.05)).normalized()
+	var arrow := ARROW_SCENE.instantiate() as Area3D
+	get_tree().current_scene.add_child(arrow)
+	arrow.global_position = global_position + Vector3.UP * 1.05 + aim_direction * 0.55
+	arrow.call("launch", aim_direction, damage, self)
+	print("MATAR_COMBAT: ranger_combo_hit=", combo_step, " damage=", damage)
+
+func perform_dodge() -> void:
+	if _is_dead or dodge_timer > 0.0 or attack_lock > 0.18:
+		return
+	dodge_timer = DODGE_DURATION
+	invulnerable_timer = DODGE_DURATION
+	_play_animation("dodge", true)
+
+func cast_ultimate(slot: int) -> void:
+	if _is_dead or ultimate_cooldown > 0.0:
+		return
+	var unlocked := get_unlocked_ultimates()
+	if slot < 0 or slot >= unlocked.size():
+		return
+	ultimate_cooldown = 8.0
+	ultimate_cooldown_changed.emit(ultimate_cooldown)
+	attack_lock = 0.72
+	_play_animation("skill", true)
+	var origin := global_position + Vector3.UP * 1.05
+	var enemies := get_tree().get_nodes_in_group("enemies")
+	match slot:
+		0:
+			# Ultimate 1: a high-damage piercing shot at the nearest enemy.
+			var primary_target := _find_nearest_enemy(42.0)
+			var aim := facing
+			if primary_target != null:
+				aim = (primary_target.global_position + Vector3.UP - origin).normalized()
+			var arrow := ARROW_SCENE.instantiate() as Area3D
+			get_tree().current_scene.add_child(arrow)
+			arrow.global_position = origin + aim * 0.65
+			arrow.call("launch", aim, attack_damage * 4.0, self)
+			_spawn_ultimate_effect(1.7, Color(0.15, 0.78, 1.0))
+		1:
+			# Ultimate 2: lightning jumps from one nearby target to the next.
+			var remaining_targets: Array = enemies.duplicate()
+			var chain_origin := origin
+			for jump in range(5):
+				var nearest_index := -1
+				var nearest_distance := 14.0 if jump == 0 else 8.0
+				for index in range(remaining_targets.size()):
+					var candidate := remaining_targets[index] as Node3D
+					if candidate == null:
+						continue
+					var candidate_point := candidate.global_position + Vector3.UP * 0.9
+					var candidate_distance := chain_origin.distance_to(candidate_point)
+					if candidate_distance < nearest_distance:
+						nearest_distance = candidate_distance
+						nearest_index = index
+				if nearest_index < 0:
+					break
+				var chained_enemy := remaining_targets[nearest_index] as Node3D
+				remaining_targets.remove_at(nearest_index)
+				var chain_point := chained_enemy.global_position + Vector3.UP * 0.9
+				_spawn_ultimate_beam(chain_origin, chain_point, Color(0.25, 0.78, 1.0), 0.12)
+				if chained_enemy.has_method("take_damage"):
+					chained_enemy.take_damage(attack_damage * 2.2)
+					grant_experience(5)
+				chain_origin = chain_point
+			_spawn_ultimate_effect(8.0, Color(0.25, 0.78, 1.0))
+		2:
+			# Ultimate 3: shadow execution focuses the closest target at long range.
+			var target := _find_nearest_enemy(45.0)
+			if target != null:
+				var target_point: Vector3 = target.global_position + Vector3.UP * 0.9
+				_spawn_ultimate_beam(origin, target_point, Color(0.55, 0.22, 0.92), 0.2)
+				if target.has_method("take_damage"):
+					target.take_damage(attack_damage * 6.5)
+					grant_experience(10)
+			_spawn_ultimate_effect(3.0, Color(0.55, 0.22, 0.92))
+		3:
+			# Ultimate 4: arrows visibly rain down around every enemy in range.
+			for enemy in enemies:
+				if enemy is Node3D and global_position.distance_to(enemy.global_position) <= 15.0:
+					if enemy.has_method("take_damage"):
+						enemy.take_damage(attack_damage * 9.0)
+						grant_experience(8)
+					for rain_arrow in range(3):
+						var spread := Vector3(randf_range(-0.7, 0.7), 0.0, randf_range(-0.7, 0.7))
+						var rain_direction := Vector3(randf_range(-0.06, 0.06), -1.0, randf_range(-0.06, 0.06)).normalized()
+						var arrow := ARROW_SCENE.instantiate() as Area3D
+						get_tree().current_scene.add_child(arrow)
+						arrow.global_position = enemy.global_position + Vector3.UP * 5.0 + spread
+						arrow.call("launch", rain_direction, 0.0, self, false)
+			_spawn_ultimate_effect(10.0, Color(0.2, 0.85, 1.0))
+	print("MATAR_ULTIMATE: ", ULTIMATE_NAMES[slot])
+
+func _spawn_ultimate_beam(from: Vector3, to: Vector3, tint: Color, width: float) -> void:
+	var beam := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(width, width, maxf(0.1, from.distance_to(to)))
+	beam.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	material.emission_enabled = true
+	material.emission = tint
+	beam.material_override = material
+	get_tree().current_scene.add_child(beam)
+	beam.global_position = (from + to) * 0.5
+	beam.look_at(to, Vector3.UP)
+	var tween := create_tween()
+	tween.tween_property(material, "albedo_color:a", 0.0, 0.24)
+	tween.tween_callback(beam.queue_free)
+
+
+func receive_damage(amount: float) -> void:
+	if _is_dead or invulnerable_timer > 0.0:
+		return
+	health = maxf(0.0, health - amount)
+	health_changed.emit(health, max_health)
+	if health <= 0.0:
+		_is_dead = true
+		_play_animation("death")
+		print("MATAR_GAME: ranger_defeated")
+	else:
+		_play_animation("hit", true)
+
+func get_unlocked_ultimates() -> Array[int]:
+	var result: Array[int] = []
+	for i in range(ULTIMATE_LEVELS.size()):
+		if hero_level >= ULTIMATE_LEVELS[i]:
+			result.append(i)
+	return result
+
+func grant_experience(amount: int) -> void:
+	_gain_experience(amount)
+
+func _gain_experience(amount: int) -> void:
+	experience += amount
+	var needed := hero_level * 100
+	while experience >= needed and hero_level < 40:
+		experience -= needed
+		hero_level += 1
+		needed = hero_level * 100
+		level_changed.emit(hero_level, experience)
+	_emit_progression()
+
+func _emit_progression() -> void:
+	ultimate_changed.emit(get_unlocked_ultimates(), -1)
+	ultimate_cooldown_changed.emit(ultimate_cooldown)
+	level_changed.emit(hero_level, experience)
+
+func _setup_input_actions() -> void:
+	_add_key_action("move_left", [KEY_A, KEY_LEFT])
+	_add_key_action("move_right", [KEY_D, KEY_RIGHT])
+	_add_key_action("move_up", [KEY_W, KEY_UP])
+	_add_key_action("move_down", [KEY_S, KEY_DOWN])
+	_add_key_action("ranger_dodge", [KEY_SPACE])
+	_add_key_action("ranger_ultimate", [KEY_Q])
+	if not InputMap.has_action("ranger_attack"):
+		InputMap.add_action("ranger_attack")
+		var mouse_event := InputEventMouseButton.new()
+		mouse_event.button_index = MOUSE_BUTTON_LEFT
+		InputMap.action_add_event("ranger_attack", mouse_event)
+
+func _add_key_action(action_name: String, keys: Array) -> void:
+	if not InputMap.has_action(action_name):
+		InputMap.add_action(action_name)
+	for key in keys:
+		var event := InputEventKey.new()
+		event.physical_keycode = key
+		InputMap.action_add_event(action_name, event)
+
+func _find_nearest_enemy(max_distance: float) -> Node3D:
+	var nearest: Node3D
+	var nearest_distance := max_distance
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if enemy is Node3D:
+			var distance := global_position.distance_to(enemy.global_position)
+			if distance < nearest_distance:
+				nearest = enemy
+				nearest_distance = distance
+	return nearest
+
+func _get_move_input() -> Vector2:
+	var keyboard := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	return keyboard if keyboard.length_squared() > 0.01 else joystick_vector
+
+func _play_animation(fragment: String, force_restart: bool = false) -> void:
+	if animation_player == null:
+		return
+	var names := animation_player.get_animation_list()
+	for animation_name in names:
+		if String(animation_name).to_lower().contains(fragment):
+			if force_restart or animation_player.current_animation != String(animation_name) or not animation_player.is_playing():
+				animation_player.play(String(animation_name), 0.08)
+			return
+
+func _find_animation_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node as AnimationPlayer
+	for child in node.get_children():
+		var found := _find_animation_player(child)
+		if found != null:
+			return found
+	return null
+
+func _spawn_ultimate_effect(radius: float, tint: Color) -> void:
+	var ring := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = 0.08
+	ring.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(tint.r, tint.g, tint.b, 0.42)
+	material.emission_enabled = true
+	material.emission = tint
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ring.material_override = material
+	get_tree().current_scene.add_child(ring)
+	ring.global_position = global_position + Vector3.UP * 0.08
+	var tween := create_tween()
+	tween.tween_property(ring, "scale", Vector3(1.35, 1.0, 1.35), 0.35)
+	tween.parallel().tween_property(material, "albedo_color:a", 0.0, 0.35)
+	tween.tween_callback(ring.queue_free)

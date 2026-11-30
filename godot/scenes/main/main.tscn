@@ -1,0 +1,46 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/arena/matar_game.gd" id="1_game"]
+[ext_resource type="Script" path="res://scripts/arena/ranger_arena.gd" id="2_arena"]
+[ext_resource type="PackedScene" path="res://scenes/heroes/ranger_player.tscn" id="3_ranger"]
+[ext_resource type="Script" path="res://scripts/arena/follow_camera.gd" id="4_camera"]
+[ext_resource type="Script" path="res://scripts/ui/ranger_hud.gd" id="5_hud"]
+
+[sub_resource type="Environment" id="Environment_arena"]
+background_mode = 1
+background_color = Color(0.055, 0.075, 0.09, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.62, 0.68, 1)
+ambient_light_energy = 0.7
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.35
+
+[node name="MATAR" type="Node3D"]
+script = ExtResource("1_game")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_arena")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-52, -28, 0)
+light_energy = 1.35
+shadow_enabled = true
+
+[node name="Arena" type="Node3D" parent="."]
+script = ExtResource("2_arena")
+
+[node name="RangerPlayer" parent="." instance=ExtResource("3_ranger")]
+position = Vector3(0, 0.22, 1)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 8.5, 11.5)
+rotation_degrees = Vector3(-35, 0, 0)
+current = true
+fov = 48.0
+script = ExtResource("4_camera")
+target_path = NodePath("../RangerPlayer")
+
+[node name="RangerHUD" type="CanvasLayer" parent="."]
+script = ExtResource("5_hud")
+player_path = NodePath("../RangerPlayer")
