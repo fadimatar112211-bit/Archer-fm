@@ -2,6 +2,14 @@ extends Node3D
 
 const ARENA_SIZE := 44.0
 
+func _process(delta: float) -> void:
+	# Subtle river current: move the surface glints downstream and recycle them.
+	for streak in get_tree().get_nodes_in_group("river_current_glints"):
+		streak.position.x += delta * 1.35
+		if streak.position.x > 21.0:
+			streak.position.x = -21.0
+		streak.position.z += sin(Time.get_ticks_msec() * 0.0007 + streak.position.x) * delta * 0.025
+
 func _ready() -> void:
 	_build_ground()
 	_build_paths()
@@ -182,6 +190,7 @@ func _build_water_surface() -> void:
 		var streak_mesh := BoxMesh.new()
 		streak_mesh.size = Vector3(randf_range(0.8, 2.8), 0.012, 0.035)
 		streak.mesh = streak_mesh
+		streak.add_to_group("river_current_glints")
 		streak.position = Vector3(randf_range(-19.0, 19.0), -0.145, randf_range(-5.0, -1.0))
 		streak.rotation.y = randf_range(-0.12, 0.12)
 		var streak_material := StandardMaterial3D.new()
