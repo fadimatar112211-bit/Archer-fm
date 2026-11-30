@@ -65,6 +65,7 @@ func _physics_process(delta: float) -> void:
 				var pulse := 1.0 + sin(Time.get_ticks_msec() * 0.025) * 0.12
 				_attack_telegraph.scale = Vector3.ONE * pulse
 				if attack_windup <= 0.0:
+					_spawn_attack_slash()
 					target.receive_damage(5.0)
 					attack_cooldown = 1.4
 					attack_windup = -1.0
@@ -92,6 +93,33 @@ func take_damage(amount: float) -> void:
 		flash.tween_property(material, "albedo_color", _base_tint, 0.18)
 	if health <= 0.0:
 		_die()
+
+
+func _spawn_attack_slash() -> void:
+	if not is_instance_valid(target):
+		return
+	var slash := MeshInstance3D.new()
+	slash.name = "EnemyAttackSlash"
+	var slash_mesh := BoxMesh.new()
+	slash_mesh.size = Vector3(1.8, 0.055, 0.16)
+	slash.mesh = slash_mesh
+	var slash_material := StandardMaterial3D.new()
+	slash_material.albedo_color = Color(1.0, 0.34, 0.08, 0.9)
+	slash_material.emission_enabled = true
+	slash_material.emission = Color(1.0, 0.12, 0.025)
+	slash_material.emission_energy_multiplier = 2.4
+	slash_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	slash.material_override = slash_material
+	slash.add_to_group("enemy_attack_vfx")
+	get_tree().current_scene.add_child(slash)
+	slash.global_position = global_position + Vector3.UP * 1.05
+	slash.look_at(Vector3(target.global_position.x, slash.global_position.y, target.global_position.z), Vector3.UP)
+	slash.rotate_object_local(Vector3.FORWARD, deg_to_rad(-28.0))
+	slash.scale = Vector3(0.25, 1.0, 1.0)
+	var tween := create_tween()
+	tween.tween_property(slash, "scale", Vector3(1.0, 1.0, 1.0), 0.09)
+	tween.parallel().tween_property(slash_material, "albedo_color:a", 0.0, 0.22)
+	tween.tween_callback(slash.queue_free)
 
 func _spawn_damage_number(amount: float) -> void:
 	var number := Label3D.new()
