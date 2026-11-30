@@ -96,7 +96,7 @@ func _terrain_color(point: Vector3) -> Color:
 	if point.z < -3.0 and point.x < 0.0:
 		base = Color(0.19, 0.105, 0.085) # volcanic ash
 	elif point.z < -3.0 and point.x >= 0.0:
-		base = Color(0.68, 0.78, 0.83) # packed snow
+		base = Color(0.49, 0.64, 0.72) # packed blue-grey snow
 	elif point.z >= -3.0 and point.x < 0.0:
 		base = Color(0.15, 0.27, 0.13) # forest floor
 	else:
@@ -170,15 +170,15 @@ func _build_river_and_bridge() -> void:
 		reed_material.albedo_color = Color(0.35, 0.43, 0.2)
 		reed.material_override = reed_material
 		add_child(reed)
-	_box("BridgeDeck", Vector3(0, 0.18, -3.0), Vector3(11.0, 0.42, 5.6), Color(0.48, 0.44, 0.37), true)
+	_box("BridgeDeck", Vector3(0, 0.18, -3.0), Vector3(7.4, 0.42, 5.6), Color(0.48, 0.44, 0.37), true)
 	for plank in range(8):
-		_box("BridgePlank", Vector3(0, 0.405, -5.3 + float(plank) * 0.66), Vector3(10.7, 0.07, 0.12), Color(0.34, 0.29, 0.23), false)
-	for x in [-5.2, 5.2]:
+		_box("BridgePlank", Vector3(0, 0.405, -5.3 + float(plank) * 0.66), Vector3(7.1, 0.07, 0.12), Color(0.34, 0.29, 0.23), false)
+	for x in [-3.55, 3.55]:
 		_box("BridgeRail", Vector3(x, 0.68, -3.0), Vector3(0.25, 0.7, 5.5), Color(0.3, 0.31, 0.3), true)
 		for z in [-5.35, -3.0, -0.65]:
 			_box("BridgeRailPost", Vector3(x, 0.92, z), Vector3(0.34, 1.15, 0.34), Color(0.35, 0.28, 0.2), true)
 		_box("BridgeHandrail", Vector3(x, 1.42, -3.0), Vector3(0.34, 0.18, 5.8), Color(0.42, 0.32, 0.22), true)
-	for x in [-4.8, 4.8]:
+	for x in [-3.35, 3.35]:
 		for z in [-6.0, 0.0]:
 			_box("BridgeStoneFooting", Vector3(x, -0.05, z), Vector3(1.0, 0.65, 0.9), Color(0.35, 0.37, 0.34), true)
 
@@ -323,11 +323,11 @@ func _build_biome_landmarks() -> void:
 		ice.mesh = ice_mesh
 		ice.add_to_group("biome_snow")
 		var ice_mat := StandardMaterial3D.new()
-		ice_mat.albedo_color = Color(0.42, 0.82, 0.96)
+		ice_mat.albedo_color = Color(0.28, 0.62, 0.78)
 		ice_mat.metallic = 0.12
 		ice_mat.roughness = 0.2
 		ice_mat.emission_enabled = true
-		ice_mat.emission = Color(0.08, 0.3, 0.42)
+		ice_mat.emission = Color(0.035, 0.12, 0.2)
 		ice.material_override = ice_mat
 		add_child(ice)
 		ice.position = Vector3(x, y + 1.5, z)
@@ -356,7 +356,7 @@ func _build_biome_landmarks() -> void:
 			foliage.mesh = foliage_mesh
 			foliage.add_to_group("biome_snow")
 			var needles := StandardMaterial3D.new()
-			needles.albedo_color = Color(0.12, 0.29, 0.31) if tier == 0 else Color(0.72, 0.84, 0.88)
+			needles.albedo_color = Color(0.09, 0.23, 0.27) if tier == 0 else Color(0.48, 0.66, 0.73)
 			needles.roughness = 0.9
 			foliage.material_override = needles
 			add_child(foliage)
@@ -549,7 +549,7 @@ func _build_snow_drifts() -> void:
 
 func _build_desert_dune_ridges() -> void:
 	# Low curved-looking sand ridges add dune silhouettes without blocking combat.
-	for index in range(10):
+	for index in range(18):
 		var x := randf_range(5.0, 19.0)
 		var z := randf_range(5.0, 19.0)
 		var ridge := MeshInstance3D.new()
