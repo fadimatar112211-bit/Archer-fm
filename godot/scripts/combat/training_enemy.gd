@@ -5,7 +5,7 @@ extends CharacterBody3D
 var health: float
 var target: Node3D
 var attack_cooldown := 0.0
-var _base_tint := Color(0.58, 0.19, 0.17)
+var _base_tint := Color(0.58, 0.19, 0.17, 1.0)
 
 func _ready() -> void:
 	health = max_health
@@ -50,7 +50,7 @@ func take_damage(amount: float) -> void:
 	var visual := get_node_or_null("Visual") as MeshInstance3D
 	if visual != null and visual.material_override is StandardMaterial3D:
 		var material := visual.material_override as StandardMaterial3D
-		material.albedo_color = Color(1.0, 0.55, 0.42)
+		material.albedo_color = Color(1.0, 0.55, 0.42, 1.0)
 		var flash := create_tween()
 		flash.tween_property(material, "albedo_color", _base_tint, 0.18)
 	if health <= 0.0:
@@ -79,7 +79,7 @@ func _die() -> void:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(1.0, 0.35, 0.16, 0.8)
 	material.emission_enabled = true
-	material.emission = Color(1.0, 0.22, 0.08)
+	material.emission = Color(1.0, 0.22, 0.08, 1.0)
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	burst.material_override = material
 	get_tree().current_scene.add_child(burst)
