@@ -219,6 +219,7 @@ func _run() -> void:
 			push_error("MATAR_TEST_FAIL: Ranger animation clip missing: " + clip)
 			quit(1)
 			return
+	player.set_joystick(Vector2.RIGHT)
 	player.call("_play_animation", "run", true)
 	if not ranger_animation.is_playing() or not ranger_animation.current_animation.to_lower().contains("run"):
 		push_error("MATAR_TEST_FAIL: Ranger run animation did not activate")
@@ -230,6 +231,7 @@ func _run() -> void:
 		push_error("MATAR_TEST_FAIL: Ranger run animation did not loop continuously")
 		quit(1)
 		return
+	player.set_joystick(Vector2.ZERO)
 	player.call("_play_animation", "idle", true)
 	var bow_release_origin: Vector3 = player.call("_get_bow_release_origin")
 	var chest_origin: Vector3 = player.global_position + Vector3.UP * 1.05
