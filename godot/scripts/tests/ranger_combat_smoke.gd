@@ -140,6 +140,22 @@ func _run() -> void:
 		push_error("MATAR_TEST_FAIL: Ranger energy bow glow material is missing")
 		quit(1)
 		return
+	var cloak_mesh := ranger_model.find_child("Cloak_0", true, false) as MeshInstance3D
+	var cloak_material: StandardMaterial3D = null
+	if cloak_mesh != null:
+		cloak_material = cloak_mesh.get_surface_override_material(0) as StandardMaterial3D
+	if cloak_material == null or cloak_material.albedo_color.g <= cloak_material.albedo_color.r:
+		push_error("MATAR_TEST_FAIL: Ranger cloak did not receive its readable green material")
+		quit(1)
+		return
+	var armour_mesh := ranger_model.find_child("Pauldron_L_0", true, false) as MeshInstance3D
+	var armour_material: StandardMaterial3D = null
+	if armour_mesh != null:
+		armour_material = armour_mesh.get_surface_override_material(0) as StandardMaterial3D
+	if armour_material == null or armour_material.albedo_color.r <= armour_material.albedo_color.g:
+		push_error("MATAR_TEST_FAIL: Ranger shoulder armour did not receive its bronze material")
+		quit(1)
+		return
 	print("MATAR_RANGER_VISUAL_TEST: face, blue eyes, hair, cloak, armor, bow, quiver, rig and mesh parts passed")
 	# Verify joystick vector is passed through without vertical inversion.
 	var directions := [
