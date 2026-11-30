@@ -147,7 +147,7 @@ func _physics_process(delta: float) -> void:
 		combo_changed.emit(combo_step)
 
 	var input_vector := _get_move_input()
-	var move_direction := Vector3(input_vector.x, 0.0, input_vector.y)\n\t# The camera looks from +Z: screen-down maps to world +Z, screen-up to -Z.
+	var move_direction := Vector3(input_vector.x, 0.0, -input_vector.y)\n\t# The camera looks from +Z: screen-down maps to world +Z, screen-up to -Z.
 	if move_direction.length_squared() > 0.01:
 		move_direction = move_direction.normalized()
 		facing = move_direction
