@@ -9,6 +9,7 @@ func _ready() -> void:
 	_build_boundaries()
 	_build_crystal(Vector3(0, 0, -15))
 	_spawn_enemies()
+	call_deferred("_assign_enemy_targets")
 
 func _build_ground() -> void:
 	_box("GrassField", Vector3(0, -0.35, 0), Vector3(ARENA_SIZE, 0.7, ARENA_SIZE), Color(0.19, 0.34, 0.22), true)
@@ -67,6 +68,12 @@ func _build_crystal(at: Vector3) -> void:
 	crystal.position = at + Vector3.UP * 1.8
 	_box("CrystalPedestal", at + Vector3.UP * 0.35, Vector3(3.2, 0.7, 3.2), Color(0.28, 0.31, 0.35), true)
 
+func _assign_enemy_targets() -> void:
+	var ranger := get_tree().get_first_node_in_group("ranger_player")
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if enemy.has_method("set_target"):
+			enemy.set_target(ranger)
+
 func _spawn_enemies() -> void:
 	var enemy_script: Script = load("res://scripts/combat/training_enemy.gd")
 	for point in [Vector3(-5, 0, -7), Vector3(5, 0, -8), Vector3(0, 0, -12)]:
@@ -76,17 +83,21 @@ func _spawn_enemies() -> void:
 		add_child(enemy)
 		enemy.position = point
 		enemy.add_to_group("enemies")
+		enemy.collision_layer = 2
+		enemy.collision_mask = 1
 		var shape := CollisionShape3D.new()
 		var capsule := CapsuleShape3D.new()
 		capsule.radius = 0.48
 		capsule.height = 1.7
 		shape.shape = capsule
+		shape.position.y = 0.85
 		enemy.add_child(shape)
 		var visual := MeshInstance3D.new()
 		var mesh := CapsuleMesh.new()
 		mesh.radius = 0.48
 		mesh.height = 1.7
 		visual.mesh = mesh
+		visual.position.y = 0.85
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = Color(0.58, 0.19, 0.17)
 		visual.material_override = mat
