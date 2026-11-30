@@ -13,7 +13,7 @@ func _ready() -> void:
 
 func _build_ground() -> void:
 	_box("GrassField", Vector3(0, -0.35, 0), Vector3(ARENA_SIZE, 0.7, ARENA_SIZE), Color(0.19, 0.34, 0.22), true)
-	_box("CentralStoneLane", Vector3(0, 0.015, 0), Vector3(5.2, 0.12, 31), Vector3(0.37, 0.39, 0.36), false)
+	_box("CentralStoneLane", Vector3(0, 0.015, 0), Vector3(5.2, 0.12, 31), Color(0.37, 0.39, 0.36), false)
 	for x in [-2.0, 2.0]:
 		for z in range(-14, 15, 4):
 			_box("PathEdge", Vector3(x, 0.09, z), Vector3(0.12, 0.12, 3.6), Color(0.52, 0.49, 0.4), false)
