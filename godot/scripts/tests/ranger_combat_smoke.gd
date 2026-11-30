@@ -256,6 +256,11 @@ func _run() -> void:
 		return
 	print("MATAR_COMBAT_TEST: enemy melee slash VFX passed")
 
+	# Previous enemy-hit and VFX checks intentionally exercise combat locks.
+	# Let that recovery window expire before measuring a fresh five-hit combo.
+	await create_timer(0.4).timeout
+	player.attack_lock = 0.0
+	player.combo_timer = 0.0
 	for i in range(5):
 		if i > 0:
 			await create_timer(0.34).timeout
