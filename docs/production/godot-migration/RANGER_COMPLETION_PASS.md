@@ -21,6 +21,8 @@ The production source is `assets/heroes/ranger/source/ranger_source.blend`; the 
 - Attack, Dodge, Hit and Skill use controlled playback speeds and recovery windows derived from their imported clip lengths.
 - Ranger's arrow is released after a short bow-draw animation delay instead of appearing immediately on the tap.
 - The active GLB is logged at runtime with skeleton bone count, mesh-part count and imported animation names.
+- Replaced unsupported Blender Shader-to-RGB toon material dependence with explicit Godot StandardMaterial3D colors based on the source material/part names. This corrects the nearly-black Ranger appearance seen in the earlier arena capture and restores readable skin, blue eyes, brown hair, green cloak, bronze armour and emissive green bow materials.
+- Reframed the dedicated Ranger studio preview from the front with a tighter camera, dark neutral background, face fill and green cloak rim lighting.
 
 ## Regression coverage added
 
