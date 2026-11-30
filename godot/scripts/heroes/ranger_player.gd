@@ -88,10 +88,15 @@ func _apply_ranger_material_palette() -> void:
 			if source_material is StandardMaterial3D:
 				# Keep imported PBR textures; a full-strength tint flattened the model.
 				material = (source_material as StandardMaterial3D).duplicate() as StandardMaterial3D
-			var tint_strength := 0.12 if part_name.contains("face") or part_name.contains("hair") else 0.20
-			if glow_part:
-				tint_strength = 0.42
-			material.albedo_color = material.albedo_color.lerp(tint, tint_strength)
+			if part_name.contains("face") or part_name.contains("ear") or part_name.contains("nose"):
+				# Preserve a readable warm skin base while retaining the imported
+				# albedo texture detail (freckles/shading) as a multiplicative map.
+				material.albedo_color = tint
+			else:
+				var tint_strength := 0.12 if part_name.contains("hair") else 0.20
+				if glow_part:
+					tint_strength = 0.42
+				material.albedo_color = material.albedo_color.lerp(tint, tint_strength)
 			if _is_ranger_metal_part(part_name):
 				material.metallic = maxf(material.metallic, 0.28)
 				material.roughness = minf(material.roughness, 0.58)
