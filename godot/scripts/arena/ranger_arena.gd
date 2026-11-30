@@ -236,6 +236,18 @@ func _build_boundaries() -> void:
 		rock_shape.size = rock_size
 		rock_collision.shape = rock_shape
 		rock_body.add_child(rock_collision)
+		# Smaller broken fragments make the boulders read as natural rock clusters.
+		for fragment_index in range(2):
+			var fragment := MeshInstance3D.new()
+			var fragment_mesh := SphereMesh.new()
+			fragment_mesh.radius = randf_range(0.22, 0.38)
+			fragment_mesh.height = fragment_mesh.radius * 1.45
+			fragment.mesh = fragment_mesh
+			fragment.scale = Vector3(randf_range(1.0, 1.6), 0.75, randf_range(0.9, 1.4))
+			fragment.material_override = rock_material
+			add_child(fragment)
+			var fragment_side := -1.0 if fragment_index == 0 else 1.0
+			fragment.position = rock.position + Vector3(fragment_side * rock_size.x * 0.48, -rock_size.y * 0.2, randf_range(-0.35, 0.35))
 	_build_trees()
 
 
