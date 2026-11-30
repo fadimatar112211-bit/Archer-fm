@@ -25,7 +25,15 @@
 - Structural/runtime audit: `godot/scripts/heroes/ranger_preview.gd`
 - Staging script: `tools/godot/prepare_assets.sh`
 
-The Ranger audit checks that the imported GLB contains a `Skeleton3D` with bones, an `AnimationPlayer`, at least one imported animation, and an animation with `idle` in its name. It starts that animation, confirms playback is active, prints the discovered bone/animation data, and writes `godot/reports/ranger_audit.txt` for download as a CI artifact.\n\n### Four-hero migration gate (new)\n\n- `tools/godot/prepare_assets.sh` now stages Ranger, Flame, Shadow, and Storm GLBs from their preserved source paths.\n- Ranger retains its dedicated preview/audit scene. Flame, Shadow, and Storm each have a Godot preview scene using `godot/scripts/heroes/hero_preview_audit.gd`.\n- The reusable audit requires a skinned `Skeleton3D`, a non-empty `AnimationPlayer`, an Idle-named clip, and successful playback; it writes one report per hero under `godot/reports/`.\n- GitHub Actions now imports and runs all four hero preview scenes and uploads the four audit reports.\n- This expanded four-hero gate has been committed but is **awaiting its own CI run**; no result is claimed yet.
+The Ranger audit checks that the imported GLB contains a `Skeleton3D` with bones, an `AnimationPlayer`, at least one imported animation, and an animation with `idle` in its name. It starts that animation, confirms playback is active, prints the discovered bone/animation data, and writes `godot/reports/ranger_audit.txt` for download as a CI artifact.
+
+### Four-hero migration gate (new)
+
+- `tools/godot/prepare_assets.sh` now stages Ranger, Flame, Shadow, and Storm GLBs from their preserved source paths.
+- Ranger retains its dedicated preview/audit scene. Flame, Shadow, and Storm each have a Godot preview scene using `godot/scripts/heroes/hero_preview_audit.gd`.
+- The reusable audit requires a skinned `Skeleton3D`, a non-empty `AnimationPlayer`, an Idle-named clip, and successful playback; it writes one report per hero under `godot/reports/`.
+- GitHub Actions now imports and runs all four hero preview scenes and uploads the four audit reports.
+- Expanded four-hero gate passed in GitHub Actions run **46411942376** on commit `238c078453c97f81b7482c8f86be6b6e3e022aee`.
 
 ## Verified CI result
 
@@ -49,7 +57,7 @@ This is a real Godot 4.4.1 headless import/runtime pass. It does not yet prove v
 | Ranger GLB preview headless run | PASS — Actions run 46411353798 |
 | Ranger visual/face match | NOT VERIFIED — authoritative reference image is currently missing from the repository |
 | Flame, Shadow, Storm Godot imports | NOT STARTED |
-| Full 3D arena and gameplay | NOT STARTED |
+| Ranger 3D arena/combat vertical slice | IMPLEMENTED — latest strict validation pending |
 | Android export and phone testing | NOT RUN |
 
 ## Visual reference blocker
@@ -62,7 +70,17 @@ The expected reference path `assets/heroes/reference/heroes_reference_sheet.jpg`
 - Godot work stays on `migration/godot4`.
 - PR #35 remains a draft and is not merged.
 - Do not merge to `main` without the user's explicit approval.
-\n\n## Next production milestones\n\n1. Get the expanded four-hero Godot CI green and inspect each audit artifact (bone counts, animation names, Idle playback).\n2. Build a single hero selection/preview scene that can load each approved hero from a shared character definition.\n3. Restore the authoritative hero reference sheet and perform visual/face/material review; headless import is not visual acceptance.\n4. Only after all four heroes pass, start the actual 3D arena foundation: modular terrain, navigation/collision, arena camera, and lighting.\n5. Port combat as deterministic Godot systems: manual attack input, five-hit combo, four separate Ultimates at levels 1/10/20/30, and hero-specific weapons.\n6. Add mobile UI and multiplayer/persistence only after the single-player 3D match loop is stable.\n
+
+
+## Next production milestones
+
+1. Get the expanded four-hero Godot CI green and inspect each audit artifact (bone counts, animation names, Idle playback).
+2. Build a single hero selection/preview scene that can load each approved hero from a shared character definition.
+3. Restore the authoritative hero reference sheet and perform visual/face/material review; headless import is not visual acceptance.
+4. Only after all four heroes pass, start the actual 3D arena foundation: modular terrain, navigation/collision, arena camera, and lighting.
+5. Port combat as deterministic Godot systems: manual attack input, five-hit combo, four separate Ultimates at levels 1/10/20/30, and hero-specific weapons.
+6. Add mobile UI and multiplayer/persistence only after the single-player 3D match loop is stable.
+
 
 ## Ranger vertical slice — implementation in progress
 
@@ -80,4 +98,4 @@ Desktop test inputs: WASD/arrow keys to move, left mouse to fire one arrow, Spac
 
 ### Current acceptance state
 
-These files are committed implementation, not yet a visually accepted production build. The next required gate is a Godot 4.4.1 CI import/startup pass on the new Ranger main scene. Then fix every parser/runtime issue, inspect the actual imported Ranger model orientation/scale and animation transitions, and improve the arena's art assets, enemy model, attack hit timing/VFX, and mobile control layout. Android export and real-device performance remain untested.
+These files are committed implementation, not yet a visually accepted production build. The first Ranger startup CI run exposed two GDScript parse issues (a Vector3 supplied where a Color was required, and inferred numeric types in Ultimate calculations); both have been corrected. The workflow has been hardened to fail on script parse/load errors and to require the Ranger arena-ready and three-enemy markers. The hardened workflow has not yet produced a result for the latest commit, so the current combat/terrain revision remains awaiting strict CI validation. Next: fix any remaining runtime issues, inspect the actual Ranger model orientation/scale and animation transitions, and improve the arena art assets, enemy model, attack hit timing/VFX, and mobile control layout. Android export and real-device performance remain untested.
