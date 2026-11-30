@@ -393,6 +393,64 @@ func _build_biome_landmarks() -> void:
 		crater.material_override = molten
 		add_child(crater)
 		crater.position = Vector3(vx, vy + 2.73, vz)
+	# Forest floor roots and layered crowns make this quadrant feel like a dense woodland.
+	for point in [Vector3(-12, 0, 5), Vector3(-17, 0, 15), Vector3(-10, 0, 18), Vector3(-19, 0, 8), Vector3(-7, 0, 13), Vector3(-15, 0, -1)]:
+		var root_y := _terrain_height(point.x, point.z)
+		for side in [-1.0, 1.0]:
+			var root := MeshInstance3D.new()
+			var root_mesh := CylinderMesh.new()
+			root_mesh.top_radius = 0.045
+			root_mesh.bottom_radius = 0.13
+			root_mesh.height = 1.25
+			root.mesh = root_mesh
+			root.add_to_group("biome_forest")
+			var root_mat := StandardMaterial3D.new()
+			root_mat.albedo_color = Color(0.22, 0.14, 0.085)
+			root.material_override = root_mat
+			add_child(root)
+			root.position = Vector3(point.x + side * 0.48, root_y + 0.22, point.z + 0.18)
+			root.rotation_degrees.z = side * 62.0
+	# Desert oasis palms and sandstone pillars add a distinct landmark silhouette.
+	for point in [Vector2(13, 10), Vector2(18, 17)]:
+		var palm_x: float = point.x
+		var palm_z: float = point.y
+		var palm_y := _terrain_height(palm_x, palm_z)
+		var palm_trunk := MeshInstance3D.new()
+		var palm_trunk_mesh := CylinderMesh.new()
+		palm_trunk_mesh.top_radius = 0.12
+		palm_trunk_mesh.bottom_radius = 0.22
+		palm_trunk_mesh.height = 3.3
+		palm_trunk.mesh = palm_trunk_mesh
+		palm_trunk.add_to_group("biome_desert")
+		var palm_bark := StandardMaterial3D.new()
+		palm_bark.albedo_color = Color(0.43, 0.29, 0.16)
+		palm_trunk.material_override = palm_bark
+		add_child(palm_trunk)
+		palm_trunk.position = Vector3(palm_x, palm_y + 1.65, palm_z)
+		for frond in range(6):
+			var leaf := MeshInstance3D.new()
+			var leaf_mesh := BoxMesh.new()
+			leaf_mesh.size = Vector3(1.65, 0.09, 0.28)
+			leaf.mesh = leaf_mesh
+			leaf.add_to_group("biome_desert")
+			var leaf_mat := StandardMaterial3D.new()
+			leaf_mat.albedo_color = Color(0.24, 0.38, 0.15)
+			leaf.material_override = leaf_mat
+			add_child(leaf)
+			leaf.position = Vector3(palm_x, palm_y + 3.2, palm_z) + Vector3(cos(float(frond) * TAU / 6.0), 0.0, sin(float(frond) * TAU / 6.0)) * 0.82
+			leaf.rotation.y = float(frond) * TAU / 6.0
+	for point in [Vector2(7, 15), Vector2(19, 8), Vector2(11, 19)]:
+		var pillar_y := _terrain_height(point.x, point.y)
+		var pillar := MeshInstance3D.new()
+		var pillar_mesh := BoxMesh.new()
+		pillar_mesh.size = Vector3(0.65, 2.6, 0.65)
+		pillar.mesh = pillar_mesh
+		pillar.add_to_group("biome_desert")
+		var sandstone := StandardMaterial3D.new()
+		sandstone.albedo_color = Color(0.68, 0.46, 0.27)
+		pillar.material_override = sandstone
+		add_child(pillar)
+		pillar.position = Vector3(point.x, pillar_y + 1.3, point.y)
 	# DESERT — dunes, sandstone ruins and sparse cactus silhouettes in the south-east.
 	for point in [Vector2(8, 7), Vector2(15, 13), Vector2(18, 5), Vector2(10, 18)]:
 		var x: float = point.x
