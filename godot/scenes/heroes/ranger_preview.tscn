@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/heroes/ranger/ranger_animated.glb" id="1_ranger"]
 [ext_resource type="Script" path="res://scripts/heroes/ranger_preview.gd" id="2_preview"]
