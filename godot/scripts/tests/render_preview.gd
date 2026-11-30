@@ -35,7 +35,7 @@ func _capture_preview() -> void:
 	print("MATAR_MODEL_BOUNDS: scale=", ranger_model.scale, " mesh_count=", model_meshes.size(), " bounds=", combined_bounds)
 	for frame in range(90):
 		await process_frame
-		await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
 	var viewport_image := root.get_viewport().get_texture().get_image()
 	if viewport_image.is_empty():
 		push_error("MATAR_RENDER_FAIL: viewport image is empty")
