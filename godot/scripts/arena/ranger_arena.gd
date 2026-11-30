@@ -82,9 +82,10 @@ void fragment() {
 	float grain = value_noise(world_position.xz * 3.8);
 	float fine = value_noise(world_position.xz * 12.0);
 	float detail = broad * 0.48 + grain * 0.37 + fine * 0.15;
-	ALBEDO = COLOR.rgb * (0.62 + detail * 0.62);\n\tfloat micro_roughness = value_noise(world_position.xz * 18.0);\n\tROUGHNESS = 0.82 + micro_roughness * 0.16;
-	ROUGHNESS = 0.96;
-	SPECULAR = 0.12;
+	ALBEDO = COLOR.rgb * (0.62 + detail * 0.62);
+	float micro_roughness = value_noise(world_position.xz * 18.0);
+	ROUGHNESS = 0.82 + micro_roughness * 0.16;
+	SPECULAR = 0.08;
 }
 """
 	var terrain_material := ShaderMaterial.new()
