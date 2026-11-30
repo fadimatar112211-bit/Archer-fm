@@ -4,9 +4,6 @@ on:
   push:
     branches:
       - migration/godot4
-    paths:
-      - "godot/**"
-      - ".github/workflows/matar-godot-validation.yml"
   pull_request:
     paths:
       - "godot/**"
