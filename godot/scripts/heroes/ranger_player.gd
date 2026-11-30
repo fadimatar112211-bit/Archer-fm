@@ -4,6 +4,7 @@ signal health_changed(current: float, maximum: float)
 signal combo_changed(hit_count: int)
 signal level_changed(level: int, experience: int)
 signal ultimate_changed(unlocked: Array[int], active_slot: int)
+signal ultimate_cooldown_changed(remaining: float)
 
 const ARROW_SCENE: PackedScene = preload("res://scenes/combat/ranger_arrow.tscn")
 
@@ -52,7 +53,10 @@ func _physics_process(delta: float) -> void:
 	attack_lock = maxf(0.0, attack_lock - delta)
 	dodge_timer = maxf(0.0, dodge_timer - delta)
 	invulnerable_timer = maxf(0.0, invulnerable_timer - delta)
+	var previous_cooldown_second := ceili(ultimate_cooldown)
 	ultimate_cooldown = maxf(0.0, ultimate_cooldown - delta)
+	if ceili(ultimate_cooldown) != previous_cooldown_second:
+		ultimate_cooldown_changed.emit(ultimate_cooldown)
 	if combo_timer <= 0.0 and combo_step != 0:
 		combo_step = 0
 		combo_changed.emit(combo_step)
@@ -129,6 +133,7 @@ func cast_ultimate(slot: int) -> void:
 	if slot < 0 or slot >= unlocked.size():
 		return
 	ultimate_cooldown = 8.0
+	ultimate_cooldown_changed.emit(ultimate_cooldown)
 	attack_lock = 0.72
 	_play_animation("skill", true)
 	var origin := global_position + Vector3.UP * 1.05
@@ -229,6 +234,7 @@ func _gain_experience(amount: int) -> void:
 
 func _emit_progression() -> void:
 	ultimate_changed.emit(get_unlocked_ultimates(), -1)
+	ultimate_cooldown_changed.emit(ultimate_cooldown)
 	level_changed.emit(hero_level, experience)
 
 func _setup_input_actions() -> void:
