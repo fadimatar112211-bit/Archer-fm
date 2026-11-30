@@ -284,6 +284,7 @@ func _build_trees() -> void:
 		crown_mesh.radius = 1.35
 		crown_mesh.height = 2.5
 		crown.mesh = crown_mesh
+		crown.add_to_group("biome_forest")
 		var leaves := StandardMaterial3D.new()
 		leaves.albedo_color = Color(0.12, 0.29, 0.16)
 		leaves.roughness = 1.0
@@ -302,6 +303,7 @@ func _build_biome_landmarks() -> void:
 		var lava_mesh := BoxMesh.new()
 		lava_mesh.size = Vector3(1.15, 0.035, 0.22)
 		lava.mesh = lava_mesh
+		lava.add_to_group("biome_volcano")
 		var lava_mat := StandardMaterial3D.new()
 		lava_mat.albedo_color = Color(1.0, 0.19, 0.025)
 		lava_mat.emission_enabled = true
@@ -319,6 +321,7 @@ func _build_biome_landmarks() -> void:
 		var ice_mesh := PrismMesh.new()
 		ice_mesh.size = Vector3(1.25, 3.0, 1.1)
 		ice.mesh = ice_mesh
+		ice.add_to_group("biome_snow")
 		var ice_mat := StandardMaterial3D.new()
 		ice_mat.albedo_color = Color(0.42, 0.82, 0.96)
 		ice_mat.metallic = 0.12
@@ -351,6 +354,7 @@ func _build_biome_landmarks() -> void:
 			foliage_mesh.bottom_radius = 0.82 - float(tier) * 0.16
 			foliage_mesh.height = 1.45
 			foliage.mesh = foliage_mesh
+			foliage.add_to_group("biome_snow")
 			var needles := StandardMaterial3D.new()
 			needles.albedo_color = Color(0.12, 0.29, 0.31) if tier == 0 else Color(0.72, 0.84, 0.88)
 			needles.roughness = 0.9
@@ -368,6 +372,7 @@ func _build_biome_landmarks() -> void:
 		cone_mesh.bottom_radius = 1.75
 		cone_mesh.height = 2.8
 		cone.mesh = cone_mesh
+		cone.add_to_group("biome_volcano")
 		var basalt := StandardMaterial3D.new()
 		basalt.albedo_color = Color(0.095, 0.085, 0.08)
 		basalt.roughness = 1.0
@@ -400,6 +405,7 @@ func _build_biome_landmarks() -> void:
 		cactus_mesh.bottom_radius = 0.19
 		cactus_mesh.height = 1.7
 		cactus.mesh = cactus_mesh
+		cactus.add_to_group("biome_desert")
 		var cactus_mat := StandardMaterial3D.new()
 		cactus_mat.albedo_color = Color(0.16, 0.35, 0.19)
 		cactus.material_override = cactus_mat
@@ -493,6 +499,7 @@ func _build_desert_dune_ridges() -> void:
 		ridge_mesh.radius = randf_range(1.0, 1.8)
 		ridge_mesh.height = 0.9
 		ridge.mesh = ridge_mesh
+		ridge.add_to_group("biome_desert")
 		ridge.scale = Vector3(randf_range(1.6, 2.5), 0.32, randf_range(0.65, 1.1))
 		var sand := StandardMaterial3D.new()
 		sand.albedo_color = Color(0.72, 0.53, 0.29)
