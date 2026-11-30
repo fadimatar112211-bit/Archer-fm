@@ -102,7 +102,7 @@ func perform_attack() -> void:
 	combo_timer = COMBO_WINDOW
 	attack_lock = 0.28
 	combo_changed.emit(combo_step)
-	_play_animation("attack")
+	_play_animation("attack", true)
 	var multiplier: float = COMBO_DAMAGE[combo_step - 1]
 	var damage := attack_damage * multiplier
 	var target := _find_nearest_enemy(18.0)
@@ -120,7 +120,7 @@ func perform_dodge() -> void:
 		return
 	dodge_timer = DODGE_DURATION
 	invulnerable_timer = DODGE_DURATION
-	_play_animation("dodge")
+	_play_animation("dodge", true)
 
 func cast_ultimate(slot: int) -> void:
 	if _is_dead or ultimate_cooldown > 0.0:
@@ -130,7 +130,7 @@ func cast_ultimate(slot: int) -> void:
 		return
 	ultimate_cooldown = 8.0
 	attack_lock = 0.65
-	_play_animation("skill")
+	_play_animation("skill", true)
 	var damage := attack_damage * [4.0, 5.2, 6.5, 9.0][slot]
 	var radius := [4.0, 5.0, 6.0, 7.0][slot]
 	for enemy in get_tree().get_nodes_in_group("enemies"):
@@ -150,7 +150,7 @@ func receive_damage(amount: float) -> void:
 		_play_animation("death")
 		print("MATAR_GAME: ranger_defeated")
 	else:
-		_play_animation("hit")
+		_play_animation("hit", true)
 
 func get_unlocked_ultimates() -> Array[int]:
 	var result: Array[int] = []
@@ -212,13 +212,13 @@ func _get_move_input() -> Vector2:
 	var keyboard := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	return keyboard if keyboard.length_squared() > 0.01 else joystick_vector
 
-func _play_animation(fragment: String) -> void:
+func _play_animation(fragment: String, force_restart: bool = false) -> void:
 	if animation_player == null:
 		return
 	var names := animation_player.get_animation_list()
 	for animation_name in names:
 		if String(animation_name).to_lower().contains(fragment):
-			if animation_player.current_animation != String(animation_name) or not animation_player.is_playing():
+			if force_restart or animation_player.current_animation != String(animation_name) or not animation_player.is_playing():
 				animation_player.play(String(animation_name), 0.08)
 			return
 
