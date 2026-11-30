@@ -63,9 +63,7 @@ The Ranger model is automatically fitted to a 2.85-unit visual height and ground
 
 The combat smoke test checks combo progression, unlock thresholds, the empowered projectile, actual chain-lightning damage, and arrow-storm projectile creation.
 
-## Latest verified build
-
-<badge>Godot CI passed</badge>
+## Latest verified build — PASS
 
 GitHub Actions [run 46419600271](https://github.com/fadimatar112211-bit/Archer-fm/actions/runs/46419600271) passed on commit `183b7ab0d8b6515f6a484ad21d8b8e2ca9942fc7`.
 
