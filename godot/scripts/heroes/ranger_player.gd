@@ -41,10 +41,95 @@ func _ready() -> void:
 	_setup_input_actions()
 	add_to_group("ranger_player")
 	health = max_health
+	_apply_ranger_material_palette()
+	_fit_model_to_height()
 	_play_animation("idle")
 	health_changed.emit(health, max_health)
 	combo_changed.emit(combo_step)
 	_emit_progression()
+
+const MODEL_TARGET_HEIGHT := 2.25
+
+func _fit_model_to_height() -> void:
+	var meshes := model.find_children("*", "MeshInstance3D", true, false)
+	var combined_bounds := AABB()
+	var has_bounds := false
+	var model_inverse := model.global_transform.affine_inverse()
+	for node in meshes:
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+		var relative_transform := model_inverse * mesh_instance.global_transform
+		var mesh_bounds := mesh_instance.get_aabb() * relative_transform
+		if not has_bounds:
+			combined_bounds = mesh_bounds
+			has_bounds = true
+		else:
+			combined_bounds = combined_bounds.merge(mesh_bounds)
+	if not has_bounds or combined_bounds.size.y <= 0.001:
+		push_warning("MATAR: Ranger model bounds unavailable; keeping imported scale.")
+		return
+	var scale_factor := MODEL_TARGET_HEIGHT / combined_bounds.size.y
+	model.scale = Vector3.ONE * scale_factor
+	model.position.y = -combined_bounds.position.y * scale_factor
+	print("MATAR_MODEL_FIT: source_height=", combined_bounds.size.y, " scale=", scale_factor, " target_height=", MODEL_TARGET_HEIGHT)
+
+func _apply_ranger_material_palette() -> void:
+	for node in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+		var part_name := mesh_instance.name.to_lower()
+		var tint := _ranger_part_color(part_name)
+		var glow_part := _is_ranger_glow_part(part_name)
+		for surface_index in range(mesh_instance.mesh.get_surface_count()):
+			var source_material := mesh_instance.get_active_material(surface_index)
+			var material := StandardMaterial3D.new()
+			if source_material is StandardMaterial3D:
+				material = (source_material as StandardMaterial3D).duplicate() as StandardMaterial3D
+			var alpha := material.albedo_color.a
+			material.albedo_color = Color(tint.r, tint.g, tint.b, alpha)
+			material.roughness = 0.62
+			material.metallic = 0.48 if _is_ranger_metal_part(part_name) else 0.08
+			material.emission_enabled = glow_part
+			material.emission = tint
+			material.emission_energy_multiplier = 1.8 if glow_part else 0.0
+			mesh_instance.set_surface_override_material(surface_index, material)
+
+func _ranger_part_color(part_name: String) -> Color:
+	if part_name.contains("eye_iris_glow"):
+		return Color(0.12, 0.48, 1.0)
+	if part_name.contains("eye_iris") or part_name.contains("eye_pupil"):
+		return Color(0.08, 0.28, 0.72)
+	if part_name.contains("eye_white") or part_name.contains("eye_glint"):
+		return Color(0.94, 0.96, 0.9)
+	if part_name.contains("face") or part_name.contains("ear") or part_name.contains("nose"):
+		return Color(0.86, 0.57, 0.39)
+	if part_name.contains("mouth") or part_name.contains("lash") or part_name.contains("outline"):
+		return Color(0.16, 0.075, 0.055)
+	if part_name.contains("hair") or part_name.contains("brow"):
+		return Color(0.24, 0.105, 0.055)
+	if part_name.contains("cloak") or part_name.contains("hood") or part_name.contains("cape") or part_name.contains("tabard") or part_name.contains("mantle") or part_name.contains("sleeve") or part_name.contains("forearm_cloth") or part_name.contains("torso_upper"):
+		return Color(0.12, 0.32, 0.17)
+	if part_name.contains("bow_glow") or part_name.contains("bow_gem") or part_name.contains("aura") or part_name.contains("release") or part_name.contains("draw_glow") or part_name.contains("draw_spark") or part_name.contains("string_drawn") or part_name.contains("nocked_arrow") or part_name.contains("arrow_head"):
+		return Color(0.28, 0.95, 0.34)
+	if part_name.contains("bow"):
+		return Color(0.16, 0.29, 0.17)
+	if part_name.contains("gold") or part_name.contains("gem") or part_name.contains("rim") or part_name.contains("buckle") or part_name.contains("stud") or part_name.contains("clasp"):
+		return Color(0.72, 0.49, 0.18)
+	if part_name.contains("plate") or part_name.contains("pauldron") or part_name.contains("bracer") or part_name.contains("shin") or part_name.contains("knee") or part_name.contains("hip") or part_name.contains("collar"):
+		return Color(0.34, 0.39, 0.34)
+	if part_name.contains("arrow") or part_name.contains("fletch") or part_name.contains("quiver") or part_name.contains("boot") or part_name.contains("glove") or part_name.contains("belt") or part_name.contains("baldric") or part_name.contains("strap") or part_name.contains("sole") or part_name.contains("pelvis") or part_name.contains("thigh") or part_name.contains("torso_lower"):
+		return Color(0.29, 0.17, 0.095)
+	if part_name.contains("string"):
+		return Color(0.58, 0.75, 0.39)
+	return Color(0.42, 0.35, 0.24)
+
+func _is_ranger_glow_part(part_name: String) -> bool:
+	return part_name.contains("aura") or part_name.contains("release") or part_name.contains("draw_glow") or part_name.contains("draw_spark") or part_name.contains("bow_glow") or part_name.contains("eye_iris_glow") or part_name.contains("string_drawn") or part_name.contains("nocked_arrow") or part_name.contains("arrow_head")
+
+func _is_ranger_metal_part(part_name: String) -> bool:
+	return part_name.contains("plate") or part_name.contains("pauldron") or part_name.contains("bracer") or part_name.contains("shin") or part_name.contains("knee") or part_name.contains("hip") or part_name.contains("rim") or part_name.contains("gold") or part_name.contains("gem") or part_name.contains("buckle")
 
 func _physics_process(delta: float) -> void:
 	if _is_dead:
