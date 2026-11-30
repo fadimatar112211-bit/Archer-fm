@@ -185,7 +185,6 @@ func _spawn_enemies() -> void:
 		var enemy := CharacterBody3D.new()
 		enemy.set_script(enemy_script)
 		enemy.name = "TrainingEnemy"
-		add_child(enemy)
 		enemy.position = Vector3(point.x, maxf(_terrain_height(point.x, point.z), 0.22), point.z)
 		enemy.add_to_group("enemies")
 		enemy.collision_layer = 2
@@ -339,6 +338,9 @@ func _spawn_enemies() -> void:
 			leg.add_to_group("enemy_legs")
 			leg.material_override = head_material
 			enemy.add_child(leg)
+
+		# Enter the tree only after all visual limbs exist so _ready() can cache them.
+		add_child(enemy)
 
 func _box(label: String, at: Vector3, dimensions: Vector3, tint: Color, collision: bool, transparent: bool = false) -> void:
 	var mesh_instance := MeshInstance3D.new()
