@@ -10,11 +10,11 @@
 background_mode = 1
 background_color = Color(0.055, 0.075, 0.09, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.55, 0.62, 0.68, 1)
-ambient_light_energy = 0.7
+ambient_light_color = Color(0.43, 0.49, 0.54, 1)
+ambient_light_energy = 0.58
 tonemap_mode = 2
 glow_enabled = true
-glow_intensity = 0.35
+glow_intensity = 0.24
 
 [node name="MATAR" type="Node3D"]
 script = ExtResource("1_game")
@@ -24,7 +24,7 @@ environment = SubResource("Environment_arena")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-52, -28, 0)
-light_energy = 1.35
+light_energy = 1.12
 shadow_enabled = true
 
 [node name="Arena" type="Node3D" parent="."]
