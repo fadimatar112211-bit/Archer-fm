@@ -7,6 +7,7 @@ func _ready() -> void:
 	var animation_player := _find_animation_player(ranger)
 	if animation_player == null:
 		push_error("MATAR Ranger preview: no AnimationPlayer was found in the imported GLB.")
+		get_tree().quit(1)
 		return
 
 	var idle_animation := ""
@@ -16,7 +17,8 @@ func _ready() -> void:
 			break
 
 	if idle_animation.is_empty():
-		push_warning("MATAR Ranger preview: no animation containing 'idle' was found.")
+		push_error("MATAR Ranger preview: no animation containing 'idle' was found.")
+		get_tree().quit(1)
 		return
 
 	animation_player.play(idle_animation)
