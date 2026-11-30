@@ -59,6 +59,11 @@ func _run() -> void:
 			push_error("MATAR_TEST_FAIL: training enemy detail meshes missing")
 			quit(1)
 			return
+		var telegraph := enemy.get_node_or_null("AttackTelegraph") as MeshInstance3D
+		if telegraph == null or not (telegraph.mesh is TorusMesh) or telegraph.visible:
+			push_error("MATAR_TEST_FAIL: enemy attack warning telegraph missing or active while idle")
+			quit(1)
+			return
 	print("MATAR_COMBAT_TEST: arena and enemy visual structure passed")
 
 	var impact_arrow := (load("res://scenes/combat/ranger_arrow.tscn") as PackedScene).instantiate() as Area3D
