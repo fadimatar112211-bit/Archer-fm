@@ -89,18 +89,33 @@ func _build_ground() -> void:
 	_build_grass_tufts()
 
 func _terrain_color(point: Vector3) -> Color:
-	var variation := sin(point.x * 0.73 + point.z * 0.31) * 0.025 + cos(point.z * 0.61 - point.x * 0.22) * 0.018 + sin(point.x * 3.1 + point.z * 1.7) * 0.009 + cos(point.z * 3.7 - point.x * 1.3) * 0.008
+	# Four distinct quadrants: volcano (NW), snow (NE), forest (SW), desert (SE).
+	var variation := sin(point.x * 0.73 + point.z * 0.31) * 0.025 + cos(point.z * 0.61 - point.x * 0.22) * 0.018
 	var edge_fade := clampf((22.0 - maxf(absf(point.x), absf(point.z))) / 7.0, 0.0, 1.0)
-	var base := Color(0.15, 0.27, 0.13).darkened((1.0 - edge_fade) * 0.16)
+	var base: Color
+	if point.z < -3.0 and point.x < 0.0:
+		base = Color(0.19, 0.105, 0.085) # volcanic ash
+	elif point.z < -3.0 and point.x >= 0.0:
+		base = Color(0.68, 0.78, 0.83) # packed snow
+	elif point.z >= -3.0 and point.x < 0.0:
+		base = Color(0.15, 0.27, 0.13) # forest floor
+	else:
+		base = Color(0.66, 0.48, 0.25) # desert sand
+	base = base.darkened((1.0 - edge_fade) * 0.12)
 	return Color(
 		clampf(base.r + variation, 0.0, 1.0),
-		clampf(base.g + variation * 1.25, 0.0, 1.0),
-		clampf(base.b + variation * 0.55, 0.0, 1.0),
+		clampf(base.g + variation * 0.8, 0.0, 1.0),
+		clampf(base.b + variation * 0.65, 0.0, 1.0),
 		1.0
 	)
 
 func _terrain_height(x: float, z: float) -> float:
 	var rolling_ground := sin(x * 0.19) * 0.16 + cos(z * 0.17) * 0.13 + sin((x + z) * 0.11) * 0.08
+	# Biome-specific landforms: rough volcanic shelves and soft desert dunes.
+	if z < -3.0 and x < 0.0:
+		rolling_ground += absf(sin(x * 0.43) * cos(z * 0.37)) * 0.22
+	elif z >= -3.0 and x >= 0.0:
+		rolling_ground += sin(x * 0.24 + z * 0.12) * 0.22 + cos(z * 0.31) * 0.12
 	# Carve a shallow, sloped river channel into the terrain instead of laying
 	# the water plane over the unmodified ground.
 	var river_profile := clampf(1.0 - absf(z + 3.0) / 3.5, 0.0, 1.0)
@@ -246,10 +261,12 @@ func _build_boundaries() -> void:
 			var fragment_side := -1.0 if fragment_index == 0 else 1.0
 			fragment.position = rock.position + Vector3(fragment_side * rock_size.x * 0.48, -rock_size.y * 0.2, randf_range(-0.35, 0.35))
 	_build_trees()
+	_build_biome_landmarks()
 
 
 func _build_trees() -> void:
-	for point in [Vector3(-12, 0, -12), Vector3(12, 0, -12), Vector3(-13, 0, -4), Vector3(13, 0, -4), Vector3(-17, 0, 15), Vector3(17, 0, 16), Vector3(-10, 0, 18), Vector3(10, 0, 18), Vector3(-19, 0, 8), Vector3(19, 0, 8)]:
+	# Dense trees belong only to the forest quadrant, not the entire arena.
+	for point in [Vector3(-12, 0, 5), Vector3(-17, 0, 15), Vector3(-10, 0, 18), Vector3(-19, 0, 8), Vector3(-7, 0, 13), Vector3(-15, 0, -1)]:
 		var ground_y := _terrain_height(point.x, point.z)
 		var trunk := MeshInstance3D.new()
 		var trunk_mesh := CylinderMesh.new()
@@ -273,33 +290,61 @@ func _build_trees() -> void:
 		crown.material_override = leaves
 		add_child(crown)
 		crown.position = Vector3(point.x, ground_y + 3.0, point.z)
-		# Two offset canopy clusters break the single-sphere silhouette.
-		for cluster_index in range(2):
-			var cluster := MeshInstance3D.new()
-			var cluster_mesh := SphereMesh.new()
-			cluster_mesh.radius = 0.92
-			cluster_mesh.height = 1.75
-			cluster.mesh = cluster_mesh
-			var cluster_material := StandardMaterial3D.new()
-			var shade := 0.025 * float(cluster_index)
-			cluster_material.albedo_color = Color(0.10 + shade, 0.25 + shade, 0.13 + shade)
-			cluster_material.roughness = 1.0
-			cluster.material_override = cluster_material
-			add_child(cluster)
-			var side := -1.0 if cluster_index == 0 else 1.0
-			cluster.position = Vector3(point.x + side * 0.72, ground_y + 2.75 + float(cluster_index) * 0.12, point.z + side * 0.22)
-		# Small exposed roots visually anchor the trunk to uneven ground.
-		for root_index in range(3):
-			var root := MeshInstance3D.new()
-			var root_mesh := CylinderMesh.new()
-			root_mesh.top_radius = 0.045
-			root_mesh.bottom_radius = 0.13
-			root_mesh.height = 0.8
-			root.mesh = root_mesh
-			root.material_override = bark
-			add_child(root)
-			root.position = Vector3(point.x + cos(float(root_index) * TAU / 3.0) * 0.32, ground_y + 0.12, point.z + sin(float(root_index) * TAU / 3.0) * 0.32)
-			root.rotation.z = 0.7
+
+func _build_biome_landmarks() -> void:
+	# VOLCANO — basalt spires and glowing lava fissures in the north-west.
+	for point in [Vector2(-15, -14), Vector2(-8, -18), Vector2(-18, -6), Vector2(-6, -9)]:
+		var x := point.x
+		var z := point.y
+		var y := _terrain_height(x, z)
+		_box("VolcanicBasalt", Vector3(x, y + 0.75, z), Vector3(1.8, 1.5, 1.6), Color(0.12, 0.105, 0.1), false)
+		var lava := MeshInstance3D.new()
+		var lava_mesh := BoxMesh.new()
+		lava_mesh.size = Vector3(1.15, 0.035, 0.22)
+		lava.mesh = lava_mesh
+		var lava_mat := StandardMaterial3D.new()
+		lava_mat.albedo_color = Color(1.0, 0.19, 0.025)
+		lava_mat.emission_enabled = true
+		lava_mat.emission = Color(1.0, 0.075, 0.005)
+		lava_mat.emission_energy_multiplier = 2.2
+		lava.material_override = lava_mat
+		add_child(lava)
+		lava.position = Vector3(x, y + 1.1, z + 0.82)
+	# SNOW — ice monoliths and frosted pines in the north-east.
+	for point in [Vector2(8, -13), Vector2(15, -17), Vector2(18, -7), Vector2(7, -19)]:
+		var x := point.x
+		var z := point.y
+		var y := _terrain_height(x, z)
+		var ice := MeshInstance3D.new()
+		var ice_mesh := PrismMesh.new()
+		ice_mesh.size = Vector3(1.25, 3.0, 1.1)
+		ice.mesh = ice_mesh
+		var ice_mat := StandardMaterial3D.new()
+		ice_mat.albedo_color = Color(0.42, 0.82, 0.96)
+		ice_mat.metallic = 0.12
+		ice_mat.roughness = 0.2
+		ice_mat.emission_enabled = true
+		ice_mat.emission = Color(0.08, 0.3, 0.42)
+		ice.material_override = ice_mat
+		add_child(ice)
+		ice.position = Vector3(x, y + 1.5, z)
+	# DESERT — dunes, sandstone ruins and sparse cactus silhouettes in the south-east.
+	for point in [Vector2(8, 7), Vector2(15, 13), Vector2(18, 5), Vector2(10, 18)]:
+		var x := point.x
+		var z := point.y
+		var y := _terrain_height(x, z)
+		_box("DesertRuins", Vector3(x, y + 0.65, z), Vector3(1.7, 1.3, 0.65), Color(0.58, 0.39, 0.2), false)
+		var cactus := MeshInstance3D.new()
+		var cactus_mesh := CylinderMesh.new()
+		cactus_mesh.top_radius = 0.13
+		cactus_mesh.bottom_radius = 0.19
+		cactus_mesh.height = 1.7
+		cactus.mesh = cactus_mesh
+		var cactus_mat := StandardMaterial3D.new()
+		cactus_mat.albedo_color = Color(0.16, 0.35, 0.19)
+		cactus.material_override = cactus_mat
+		add_child(cactus)
+		cactus.position = Vector3(x + 1.1, y + 0.85, z + 0.6)
 
 func _build_crystal(at: Vector3) -> void:
 	var crystal := MeshInstance3D.new()
