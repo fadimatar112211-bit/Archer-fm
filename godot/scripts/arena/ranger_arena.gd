@@ -266,7 +266,7 @@ func _build_boundaries() -> void:
 
 func _build_trees() -> void:
 	# Dense trees belong only to the forest quadrant, not the entire arena.
-	for point in [Vector3(-12, 0, 5), Vector3(-17, 0, 15), Vector3(-10, 0, 18), Vector3(-19, 0, 8), Vector3(-7, 0, 13), Vector3(-15, 0, -1)]:
+	for point in [Vector3(-12, 0, 5), Vector3(-17, 0, 15), Vector3(-10, 0, 18), Vector3(-19, 0, 8), Vector3(-7, 0, 13), Vector3(-15, 0, -1), Vector3(-5.5, 0, 17), Vector3(-19, 0, 18), Vector3(-9, 0, 9), Vector3(-16, 0, 3)]:
 		var ground_y := _terrain_height(point.x, point.z)
 		var trunk := MeshInstance3D.new()
 		var trunk_mesh := CylinderMesh.new()
@@ -394,7 +394,7 @@ func _build_biome_landmarks() -> void:
 		add_child(crater)
 		crater.position = Vector3(vx, vy + 2.73, vz)
 	# Forest floor roots and layered crowns make this quadrant feel like a dense woodland.
-	for point in [Vector3(-12, 0, 5), Vector3(-17, 0, 15), Vector3(-10, 0, 18), Vector3(-19, 0, 8), Vector3(-7, 0, 13), Vector3(-15, 0, -1)]:
+	for point in [Vector3(-12, 0, 5), Vector3(-17, 0, 15), Vector3(-10, 0, 18), Vector3(-19, 0, 8), Vector3(-7, 0, 13), Vector3(-15, 0, -1), Vector3(-5.5, 0, 17), Vector3(-19, 0, 18), Vector3(-9, 0, 9), Vector3(-16, 0, 3)]:
 		var root_y := _terrain_height(point.x, point.z)
 		for side in [-1.0, 1.0]:
 			var root := MeshInstance3D.new()
@@ -502,8 +502,8 @@ func _build_grass_tufts() -> void:
 		if absf(x) < 5.0 and absf(z) < 13.0:
 			continue
 		var base := Vector3(x, _terrain_height(x, z) + 0.025, z)
-		var height := randf_range(0.22, 0.46)
-		var width := randf_range(0.07, 0.15)
+		var height := randf_range(0.32, 0.62)
+		var width := randf_range(0.08, 0.17)
 		var tint := Color(randf_range(0.13, 0.23), randf_range(0.32, 0.47), randf_range(0.10, 0.18))
 		var angle := randf_range(0.0, TAU)
 		for blade in range(3):
@@ -531,12 +531,12 @@ func _build_grass_tufts() -> void:
 
 func _build_snow_drifts() -> void:
 	# Wind-shaped snow mounds, kept inside the north-east biome.
-	for index in range(22):
+	for index in range(18):
 		var x := randf_range(4.5, 20.0)
 		var z := randf_range(-20.0, -4.5)
 		var mound := MeshInstance3D.new()
 		var mound_mesh := SphereMesh.new()
-		mound_mesh.radius = randf_range(0.55, 1.05)
+		mound_mesh.radius = randf_range(0.45, 0.85)
 		mound_mesh.height = randf_range(0.28, 0.55)
 		mound.mesh = mound_mesh
 		mound.scale = Vector3(randf_range(1.0, 1.8), 0.30, randf_range(0.8, 1.5))
@@ -550,12 +550,12 @@ func _build_snow_drifts() -> void:
 
 func _build_desert_dune_ridges() -> void:
 	# Low curved-looking sand ridges add dune silhouettes without blocking combat.
-	for index in range(18):
+	for index in range(28):
 		var x := randf_range(5.0, 19.0)
 		var z := randf_range(5.0, 19.0)
 		var ridge := MeshInstance3D.new()
 		var ridge_mesh := SphereMesh.new()
-		ridge_mesh.radius = randf_range(1.0, 1.8)
+		ridge_mesh.radius = randf_range(1.2, 2.0)
 		ridge_mesh.height = 0.72
 		ridge.mesh = ridge_mesh
 		ridge.add_to_group("biome_desert")
