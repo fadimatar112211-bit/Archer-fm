@@ -30,6 +30,12 @@ func _run() -> void:
 		push_error("MATAR_TEST_FAIL: 3D arena terrain, river, or bridge is missing")
 		quit(1)
 		return
+	var current_glints := get_nodes_in_group("river_current_glints")
+	var objective_crystals := get_nodes_in_group("arena_objective_crystal")
+	if current_glints.size() < 10 or objective_crystals.size() != 1:
+		push_error("MATAR_TEST_FAIL: animated river current or arena objective crystal missing")
+		quit(1)
+		return
 	var terrain_mesh := (arena.get_node("SculptedGrassTerrain") as MeshInstance3D).mesh
 	if terrain_mesh == null or terrain_mesh.get_surface_count() == 0:
 		push_error("MATAR_TEST_FAIL: sculpted terrain mesh is empty")
