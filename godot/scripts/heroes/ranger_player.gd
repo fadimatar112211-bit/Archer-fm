@@ -151,16 +151,31 @@ func cast_ultimate(slot: int) -> void:
 			arrow.call("launch", aim, attack_damage * 4.0, self)
 			_spawn_ultimate_effect(1.7, Color(0.15, 0.78, 1.0))
 		1:
-			# Ultimate 2: chain lightning jumps between up to five nearby enemies.
-			var hit_count := 0
-			for enemy in enemies:
-				if enemy is Node3D and global_position.distance_to(enemy.global_position) <= 8.0 and hit_count < 5:
-					var chain_point: Vector3 = enemy.global_position + Vector3.UP * 0.9
-					_spawn_ultimate_beam(origin, chain_point, Color(0.25, 0.78, 1.0), 0.12)
-					if enemy.has_method("take_damage"):
-						enemy.take_damage(attack_damage * 2.2)
-						grant_experience(5)
-					hit_count += 1
+			# Ultimate 2: lightning jumps from one nearby target to the next.
+			var remaining_targets: Array = enemies.duplicate()
+			var chain_origin := origin
+			for jump in range(5):
+				var nearest_index := -1
+				var nearest_distance := 8.0
+				for index in range(remaining_targets.size()):
+					var candidate := remaining_targets[index] as Node3D
+					if candidate == null:
+						continue
+					var candidate_point := candidate.global_position + Vector3.UP * 0.9
+					var candidate_distance := chain_origin.distance_to(candidate_point)
+					if candidate_distance < nearest_distance:
+						nearest_distance = candidate_distance
+						nearest_index = index
+				if nearest_index < 0:
+					break
+				var chained_enemy := remaining_targets[nearest_index] as Node3D
+				remaining_targets.remove_at(nearest_index)
+				var chain_point := chained_enemy.global_position + Vector3.UP * 0.9
+				_spawn_ultimate_beam(chain_origin, chain_point, Color(0.25, 0.78, 1.0), 0.12)
+				if chained_enemy.has_method("take_damage"):
+					chained_enemy.take_damage(attack_damage * 2.2)
+					grant_experience(5)
+				chain_origin = chain_point
 			_spawn_ultimate_effect(8.0, Color(0.25, 0.78, 1.0))
 		2:
 			# Ultimate 3: shadow execution focuses the closest target at long range.
@@ -173,12 +188,19 @@ func cast_ultimate(slot: int) -> void:
 					grant_experience(10)
 			_spawn_ultimate_effect(3.0, Color(0.55, 0.22, 0.92))
 		3:
-			# Ultimate 4: a large arrow storm damages every enemy in its radius.
+			# Ultimate 4: arrows visibly rain down around every enemy in range.
 			for enemy in enemies:
 				if enemy is Node3D and global_position.distance_to(enemy.global_position) <= 10.0:
 					if enemy.has_method("take_damage"):
 						enemy.take_damage(attack_damage * 9.0)
 						grant_experience(8)
+					for rain_arrow in range(3):
+						var spread := Vector3(randf_range(-0.7, 0.7), 0.0, randf_range(-0.7, 0.7))
+						var rain_direction := Vector3(randf_range(-0.06, 0.06), -1.0, randf_range(-0.06, 0.06)).normalized()
+						var arrow := ARROW_SCENE.instantiate() as Area3D
+						get_tree().current_scene.add_child(arrow)
+						arrow.global_position = enemy.global_position + Vector3.UP * 5.0 + spread
+						arrow.call("launch", rain_direction, 0.0, self, false)
 			_spawn_ultimate_effect(10.0, Color(0.2, 0.85, 1.0))
 	print("MATAR_ULTIMATE: ", ULTIMATE_NAMES[slot])
 
