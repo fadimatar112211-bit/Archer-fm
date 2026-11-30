@@ -129,16 +129,71 @@ func cast_ultimate(slot: int) -> void:
 	if slot < 0 or slot >= unlocked.size():
 		return
 	ultimate_cooldown = 8.0
-	attack_lock = 0.65
+	attack_lock = 0.72
 	_play_animation("skill", true)
-	var damage: float = attack_damage * [4.0, 5.2, 6.5, 9.0][slot]
-	var radius: float = [4.0, 5.0, 6.0, 7.0][slot]
-	for enemy in get_tree().get_nodes_in_group("enemies"):
-		if enemy is Node3D and global_position.distance_to(enemy.global_position) <= radius:
-			if enemy.has_method("take_damage"):
-				enemy.take_damage(damage)
-	_spawn_ultimate_effect(radius)
-	print("MATAR_ULTIMATE: ", ULTIMATE_NAMES[slot], " damage=", damage)
+	var origin := global_position + Vector3.UP * 1.05
+	var enemies := get_tree().get_nodes_in_group("enemies")
+	match slot:
+		0:
+			# Ultimate 1: a high-damage piercing shot at the nearest enemy.
+			var target := _find_nearest_enemy(42.0)
+			var aim := facing
+			if target != null:
+				aim = (target.global_position + Vector3.UP - origin).normalized()
+			var arrow := ARROW_SCENE.instantiate() as Area3D
+			get_tree().current_scene.add_child(arrow)
+			arrow.global_position = origin + aim * 0.65
+			arrow.call("launch", aim, attack_damage * 4.0, self)
+			_spawn_ultimate_effect(1.7, Color(0.15, 0.78, 1.0))
+		1:
+			# Ultimate 2: chain lightning jumps between up to five nearby enemies.
+			var hit_count := 0
+			for enemy in enemies:
+				if enemy is Node3D and global_position.distance_to(enemy.global_position) <= 8.0 and hit_count < 5:
+					var target_point: Vector3 = enemy.global_position + Vector3.UP * 0.9
+					_spawn_ultimate_beam(origin, target_point, Color(0.25, 0.78, 1.0), 0.12)
+					if enemy.has_method("take_damage"):
+						enemy.take_damage(attack_damage * 2.2)
+						grant_experience(5)
+					hit_count += 1
+			_spawn_ultimate_effect(8.0, Color(0.25, 0.78, 1.0))
+		2:
+			# Ultimate 3: shadow execution focuses the closest target at long range.
+			var target := _find_nearest_enemy(45.0)
+			if target != null:
+				var target_point: Vector3 = target.global_position + Vector3.UP * 0.9
+				_spawn_ultimate_beam(origin, target_point, Color(0.55, 0.22, 0.92), 0.2)
+				if target.has_method("take_damage"):
+					target.take_damage(attack_damage * 6.5)
+					grant_experience(10)
+			_spawn_ultimate_effect(3.0, Color(0.55, 0.22, 0.92))
+		3:
+			# Ultimate 4: a large arrow storm damages every enemy in its radius.
+			for enemy in enemies:
+				if enemy is Node3D and global_position.distance_to(enemy.global_position) <= 10.0:
+					if enemy.has_method("take_damage"):
+						enemy.take_damage(attack_damage * 9.0)
+						grant_experience(8)
+			_spawn_ultimate_effect(10.0, Color(0.2, 0.85, 1.0))
+	print("MATAR_ULTIMATE: ", ULTIMATE_NAMES[slot])
+
+func _spawn_ultimate_beam(from: Vector3, to: Vector3, tint: Color, width: float) -> void:
+	var beam := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(width, width, maxf(0.1, from.distance_to(to)))
+	beam.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	material.emission_enabled = true
+	material.emission = tint
+	beam.material_override = material
+	get_tree().current_scene.add_child(beam)
+	beam.global_position = (from + to) * 0.5
+	beam.look_at(to, Vector3.UP)
+	var tween := create_tween()
+	tween.tween_property(material, "albedo_color:a", 0.0, 0.24)
+	tween.tween_callback(beam.queue_free)
+
 
 func receive_damage(amount: float) -> void:
 	if _is_dead or invulnerable_timer > 0.0:
@@ -231,7 +286,7 @@ func _find_animation_player(node: Node) -> AnimationPlayer:
 			return found
 	return null
 
-func _spawn_ultimate_effect(radius: float) -> void:
+func _spawn_ultimate_effect(radius: float, tint: Color) -> void:
 	var ring := MeshInstance3D.new()
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = radius
@@ -239,9 +294,9 @@ func _spawn_ultimate_effect(radius: float) -> void:
 	mesh.height = 0.08
 	ring.mesh = mesh
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.25, 0.8, 1.0, 0.42)
+	material.albedo_color = Color(tint.r, tint.g, tint.b, 0.42)
 	material.emission_enabled = true
-	material.emission = Color(0.12, 0.65, 1.0)
+	material.emission = tint
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	ring.material_override = material
 	get_tree().current_scene.add_child(ring)
