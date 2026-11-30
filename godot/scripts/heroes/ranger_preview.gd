@@ -20,9 +20,20 @@ func _ready() -> void:
 		return
 
 	var animation_names := animation_player.get_animation_list()
-	if animation_names.is_empty():
-		_fail("Ranger AnimationPlayer contains no imported animations.")
+	if animation_names.size() < 8:
+		_fail("Ranger should import all eight expected animations; found %d." % animation_names.size())
 		return
+
+	var required_animations := ["attack", "death", "dodge", "hit", "idle", "run", "skill", "walk"]
+	for required in required_animations:
+		var found_required := false
+		for animation_name in animation_names:
+			if String(animation_name).to_lower().contains(required):
+				found_required = true
+				break
+		if not found_required:
+			_fail("Ranger is missing the expected '%s' animation." % required)
+			return
 
 	var idle_animation := ""
 	for animation_name in animation_names:
@@ -39,12 +50,25 @@ func _ready() -> void:
 		_fail("Ranger Idle animation did not start playing.")
 		return
 
+	var mesh_stats := {"mesh_count": 0}
+	_collect_mesh_stats(ranger, mesh_stats)
+	if int(mesh_stats["mesh_count"]) <= 0 or not mesh_stats.has("bounds"):
+		_fail("Ranger GLB contains no renderable mesh instances.")
+		return
+	var model_bounds: AABB = mesh_stats["bounds"]
+	if model_bounds.size.y <= 0.1:
+		_fail("Ranger renderable model has an invalid height.")
+		return
+
 	var animation_list := ", ".join(animation_names)
 	print("MATAR_RANGER_AUDIT: bones=", bone_count)
 	print("MATAR_RANGER_AUDIT: animation_count=", animation_names.size())
 	print("MATAR_RANGER_AUDIT: animations=", animation_list)
 	print("MATAR_RANGER_AUDIT: idle=", idle_animation)
 	print("MATAR_RANGER_AUDIT: playback=playing")
+	print("MATAR_RANGER_AUDIT: mesh_count=", mesh_stats["mesh_count"])
+	print("MATAR_RANGER_AUDIT: model_bounds=", model_bounds)
+	print("MATAR_RANGER_AUDIT: model_height=", model_bounds.size.y)
 
 	var report_dir := ProjectSettings.globalize_path("res://reports")
 	var mkdir_error := DirAccess.make_dir_recursive_absolute(report_dir)
@@ -63,7 +87,24 @@ func _ready() -> void:
 	report.store_line("animations=%s" % animation_list)
 	report.store_line("idle=%s" % idle_animation)
 	report.store_line("playback=playing")
+	report.store_line("mesh_count=%d" % int(mesh_stats["mesh_count"]))
+	report.store_line("model_bounds=%s" % str(model_bounds))
+	report.store_line("model_height=%.4f" % model_bounds.size.y)
 	report.close()
+
+
+func _collect_mesh_stats(node: Node, stats: Dictionary) -> void:
+	if node is MeshInstance3D:
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance.mesh != null:
+			var world_bounds: AABB = mesh_instance.global_transform * mesh_instance.get_aabb()
+			if stats.has("bounds"):
+				stats["bounds"] = (stats["bounds"] as AABB).merge(world_bounds)
+			else:
+				stats["bounds"] = world_bounds
+			stats["mesh_count"] = int(stats["mesh_count"]) + 1
+	for child in node.get_children():
+		_collect_mesh_stats(child, stats)
 
 
 func _fail(message: String) -> void:
