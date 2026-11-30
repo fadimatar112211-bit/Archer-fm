@@ -71,6 +71,10 @@ func _run() -> void:
 			push_error("MATAR_TEST_FAIL: procedural monster limbs missing")
 			quit(1)
 			return
+		if enemy.get("_arm_limbs").size() != 2 or enemy.get("_leg_limbs").size() != 2:
+			push_error("MATAR_TEST_FAIL: enemy did not cache its limbs during _ready")
+			quit(1)
+			return
 		var telegraph := enemy.get_node_or_null("AttackTelegraph") as MeshInstance3D
 		if telegraph == null or not (telegraph.mesh is TorusMesh) or telegraph.visible:
 			push_error("MATAR_TEST_FAIL: enemy attack warning telegraph missing or active while idle")
