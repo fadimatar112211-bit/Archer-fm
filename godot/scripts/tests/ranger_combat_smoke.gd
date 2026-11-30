@@ -10,8 +10,8 @@ func _run() -> void:
 		quit(1)
 		return
 	var game := packed.instantiate()
-	current_scene = game
 	root.add_child(game)
+	current_scene = game
 	await process_frame
 	await process_frame
 	var player: Variant = game.get_node_or_null("RangerPlayer")
