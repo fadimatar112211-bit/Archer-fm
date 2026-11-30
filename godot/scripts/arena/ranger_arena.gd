@@ -313,30 +313,30 @@ func _build_trees() -> void:
 		trunk.position = Vector3(point.x, ground_y + 1.4, point.z)
 		var crown := MeshInstance3D.new()
 		var crown_mesh := SphereMesh.new()
-		crown_mesh.radius = 1.5
-		crown_mesh.height = 2.5
+		crown_mesh.radius = 1.18
+		crown_mesh.height = 2.15
 		crown.mesh = crown_mesh
 		crown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		crown.add_to_group("biome_forest")
 		var leaves := StandardMaterial3D.new()
-		leaves.albedo_color = Color(0.22, 0.43, 0.22)
+		leaves.albedo_color = Color(0.31, 0.56, 0.25)
 		leaves.roughness = 1.0
 		crown.material_override = leaves
 		add_child(crown)
-		crown.position = Vector3(point.x, ground_y + 3.0, point.z)
+		crown.position = Vector3(point.x, ground_y + 2.8, point.z)
 		var upper_crown := MeshInstance3D.new()
 		var upper_mesh := SphereMesh.new()
-		upper_mesh.radius = 0.98
-		upper_mesh.height = 1.9
+		upper_mesh.radius = 0.78
+		upper_mesh.height = 1.55
 		upper_crown.mesh = upper_mesh
 		upper_crown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		upper_crown.add_to_group("biome_forest")
 		var upper_leaves := StandardMaterial3D.new()
-		upper_leaves.albedo_color = Color(0.28, 0.50, 0.25)
+		upper_leaves.albedo_color = Color(0.39, 0.64, 0.29)
 		upper_leaves.roughness = 1.0
 		upper_crown.material_override = upper_leaves
 		add_child(upper_crown)
-		upper_crown.position = Vector3(point.x + 0.22, ground_y + 3.75, point.z - 0.12)
+		upper_crown.position = Vector3(point.x + 0.22, ground_y + 3.45, point.z - 0.12)
 
 func _build_biome_landmarks() -> void:
 	# VOLCANO — basalt spires and glowing lava fissures in the north-west.
@@ -714,7 +714,7 @@ func _dune_point(center_x: float, center_z: float, width: float, along: float, a
 	var x := center_x - 7.5 + along * 15.0
 	var z := center_z + across * width + sin(along * PI * 1.8) * 0.55
 	var crest := sin(along * PI) * cos(across * PI * 0.5)
-	var y := _terrain_height(x, z) + maxf(crest, 0.0) * 0.58
+	var y := _terrain_height(x, z) + maxf(crest, 0.0) * 0.88
 	return Vector3(x, y + 0.035, z)
 
 func _spawn_enemies() -> void:
