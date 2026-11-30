@@ -178,6 +178,60 @@ func _spawn_enemies() -> void:
 		visual.material_override = mat
 		enemy.add_child(visual)
 
+		# Readable low-poly training creature silhouette (temporary enemy art).
+		var head := MeshInstance3D.new()
+		var head_mesh := SphereMesh.new()
+		head_mesh.radius = 0.36
+		head_mesh.height = 0.72
+		head.mesh = head_mesh
+		head.name = "Head"
+		head.position = Vector3(0, 1.62, 0)
+		var head_material := StandardMaterial3D.new()
+		head_material.albedo_color = Color(0.68, 0.29, 0.22)
+		head_material.roughness = 0.88
+		head.material_override = head_material
+		enemy.add_child(head)
+
+		var eye_material := StandardMaterial3D.new()
+		eye_material.albedo_color = Color(1.0, 0.82, 0.36)
+		eye_material.emission_enabled = true
+		eye_material.emission = Color(0.9, 0.32, 0.06)
+		for eye_x in [-0.13, 0.13]:
+			var eye := MeshInstance3D.new()
+			var eye_mesh := SphereMesh.new()
+			eye_mesh.radius = 0.075
+			eye_mesh.height = 0.15
+			eye.mesh = eye_mesh
+			eye.position = Vector3(eye_x, 1.66, -0.29)
+			eye.material_override = eye_material
+			enemy.add_child(eye)
+
+		var horn_material := StandardMaterial3D.new()
+		horn_material.albedo_color = Color(0.23, 0.19, 0.16)
+		for horn_x in [-0.23, 0.23]:
+			var horn := MeshInstance3D.new()
+			var horn_mesh := CylinderMesh.new()
+			horn_mesh.top_radius = 0.015
+			horn_mesh.bottom_radius = 0.12
+			horn_mesh.height = 0.38
+			horn.mesh = horn_mesh
+			horn.position = Vector3(horn_x, 1.98, 0.02)
+			horn.rotation_degrees.z = -18.0 if horn_x < 0.0 else 18.0
+			horn.material_override = horn_material
+			enemy.add_child(horn)
+
+		var shoulder_material := StandardMaterial3D.new()
+		shoulder_material.albedo_color = Color(0.27, 0.22, 0.2)
+		for shoulder_x in [-0.48, 0.48]:
+			var shoulder := MeshInstance3D.new()
+			var shoulder_mesh := SphereMesh.new()
+			shoulder_mesh.radius = 0.24
+			shoulder_mesh.height = 0.48
+			shoulder.mesh = shoulder_mesh
+			shoulder.position = Vector3(shoulder_x, 1.24, 0.0)
+			shoulder.material_override = shoulder_material
+			enemy.add_child(shoulder)
+
 func _box(label: String, at: Vector3, dimensions: Vector3, tint: Color, collision: bool, transparent: bool = false) -> void:
 	var mesh_instance := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
