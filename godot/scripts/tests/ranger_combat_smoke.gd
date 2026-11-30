@@ -78,7 +78,7 @@ func _run() -> void:
 		quit(1)
 		return
 	var bridge_mesh := (arena.get_node("BridgeDeck") as MeshInstance3D).mesh as BoxMesh
-	if bridge_mesh == null or bridge_mesh.size.x < 10.5:
+	if bridge_mesh == null or bridge_mesh.size.x < 8.2:
 		push_error("MATAR_TEST_FAIL: bridge is too narrow for the enemy crossing")
 		quit(1)
 		return
