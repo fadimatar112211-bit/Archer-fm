@@ -38,8 +38,10 @@ func _build_ground() -> void:
 	terrain.name = "SculptedGrassTerrain"
 	terrain.mesh = terrain_mesh
 	var grass_material := StandardMaterial3D.new()
-	grass_material.albedo_color = Color(0.19, 0.34, 0.22)
+	grass_material.albedo_color = Color(0.24, 0.40, 0.25)
 	grass_material.roughness = 1.0
+	# Keep the terrain visible from either side while validating generated mesh winding.
+	grass_material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	terrain.material_override = grass_material
 	add_child(terrain)
 	var terrain_body := StaticBody3D.new()
