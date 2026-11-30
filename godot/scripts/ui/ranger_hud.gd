@@ -228,9 +228,9 @@ func _refresh_ultimate_buttons() -> void:
 		if not is_unlocked:
 			ultimate_buttons[i].text = "%s\\nمستوى %s" % [short_names[i], _arabic_number(levels[i])]
 		elif seconds_left > 0:
-			ultimate_buttons[i].text = "%s\\n%s ث" % [[ "سهم خارق", "صواعق", "قنّاص الظل", "عاصفة" ][i], _arabic_number(seconds_left)]
+			ultimate_buttons[i].text = "%s\\n%s ث" % [short_names[i], _arabic_number(seconds_left)]
 		else:
-			ultimate_buttons[i].text = [ "سهم خارق", "صواعق", "قنّاص الظل", "عاصفة" ][i]
+			ultimate_buttons[i].text = short_names[i]
 
 func _on_joystick_changed(value: Vector2) -> void:
 	if player != null:
