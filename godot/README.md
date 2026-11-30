@@ -6,6 +6,14 @@ This directory is the new Godot 4 game project. The legacy Flutter project remai
 
 Open this directory in Godot 4.x by selecting `godot/project.godot`.
 
+Before opening the Ranger preview scene, run the staging script from the repository root:
+
+```bash
+bash tools/godot/prepare_assets.sh
+```
+
+Then open `res://scenes/heroes/ranger_preview.tscn` from the Godot editor. The script stages the original GLB from the preserved legacy asset directory; it does not alter or delete the source model.
+
 ## Current scope
 
 - Project identity: MATAR
@@ -20,4 +28,4 @@ Do not delete or rewrite legacy Flutter files during migration. Move reusable as
 
 ## Current limitations
 
-This is a starter project only. Ranger, the full arena, combat, UI, multiplayer, save systems, and Android export configuration have not yet been migrated or verified.
+This is a starter project only. Ranger has a staging script and preview scene, but the Godot import/runtime check is still pending. The full arena, combat, UI, multiplayer, save systems, and Android export configuration have not yet been migrated or verified.
