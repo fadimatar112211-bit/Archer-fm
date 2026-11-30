@@ -99,7 +99,8 @@ func _collect_mesh_stats(node: Node, stats: Dictionary) -> void:
 		if mesh_instance.mesh != null:
 			var world_bounds: AABB = mesh_instance.global_transform * mesh_instance.get_aabb()
 			if stats.has("bounds"):
-				stats["bounds"] = (stats["bounds"] as AABB).merge(world_bounds)
+				var previous_bounds: AABB = stats["bounds"]
+				stats["bounds"] = previous_bounds.merge(world_bounds)
 			else:
 				stats["bounds"] = world_bounds
 			stats["mesh_count"] = int(stats["mesh_count"]) + 1
