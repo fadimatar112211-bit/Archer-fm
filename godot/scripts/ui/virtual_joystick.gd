@@ -16,7 +16,7 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed and _touch_index == -1:
 			_touch_index = event.index
-			_update_from_position(_to_local_position(event.position))
+			_update_from_position(event.position)
 		elif not event.pressed and event.index == _touch_index:
 			_touch_index = -1
 			_set_vector(Vector2.ZERO)
