@@ -8,6 +8,7 @@ var shooter: Node
 var award_experience := true
 
 func _ready() -> void:
+	add_to_group("ranger_projectiles")
 	body_entered.connect(_on_body_entered)
 
 func launch(aim_direction: Vector3, hit_damage: float, source: Node, grant_xp: bool = true) -> void:
