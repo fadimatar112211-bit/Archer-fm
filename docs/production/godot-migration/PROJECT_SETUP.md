@@ -79,7 +79,7 @@ Passed steps:
 
 The preview is an automated software-rendered CI capture. It is useful for checking camera framing, material palette, scale, arena layout, and HUD composition, but it is not a device capture or final art approval.
 
-The latest verified enemy-visual pass adds a horned brute silhouette (head, glowing eyes, mouth, horns, belly armor, arms, claws, and feet), a warning ring before enemy attacks, and an emissive slash when an attack connects. The subsequent locomotion pass adds procedural arm and leg swings while chasing, a subtle body lean/bob, and a distinct arm pose during attack wind-up. The smoke test checks the presence of both animated arms and legs per enemy, in addition to the slash VFX. The full Godot validation passed on the preceding visual commit; the newest limb-animation commits are queued for CI validation.
+The latest verified enemy-visual pass adds a horned brute silhouette (head, glowing eyes, mouth, horns, belly armor, arms, claws, and feet), a warning ring before enemy attacks, and an emissive slash when an attack connects. The subsequent locomotion pass adds procedural arm and leg swings while chasing, a subtle body lean/bob, and a distinct arm pose during attack wind-up. The smoke test checks the presence of both arms and legs per enemy and verifies their rotations actually change during locomotion, in addition to the slash VFX. The full Godot validation passed on the preceding visual commit; the newest limb-animation commits are queued for CI validation.
 
 ## Visual review and known limitations
 
