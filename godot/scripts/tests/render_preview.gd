@@ -24,11 +24,6 @@ func _capture_preview() -> void:
 			has_bounds = true
 		else:
 			combined_bounds = combined_bounds.merge(mesh_bounds)
-		var active_material := mesh_node.get_active_material(0)
-		if active_material is BaseMaterial3D:
-			var base_material := active_material as BaseMaterial3D
-			var albedo_texture := base_material.albedo_texture
-			print("MATAR_MODEL_MATERIAL: ", mesh_node.name, " albedo=", base_material.albedo_color, " albedo_texture=", albedo_texture != null, " vertex_color=", base_material.vertex_color_use_as_albedo, " emission=", base_material.emission_enabled, " emission_energy=", base_material.emission_energy_multiplier, " emission_color=", base_material.emission, " transparency=", base_material.transparency)
 	print("MATAR_MODEL_BOUNDS: scale=", ranger_model.scale, " mesh_count=", model_meshes.size(), " bounds=", combined_bounds)
 	for frame in range(90):
 		await process_frame
