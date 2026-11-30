@@ -118,7 +118,7 @@ func _run() -> void:
 	print("MATAR_INPUT_TEST: four joystick directions and neutral state passed")
 
 	# Exercise the real HUD joystick Control path, not only the player's setter.
-	var joystick: Control = game.get_node("RangerHUD").find_child("*", true, false)
+	var joystick: Control = null
 	for candidate in game.get_node("RangerHUD").find_children("*", "Control", true, false):
 		if candidate.get_script() != null and candidate.get_script().resource_path.ends_with("virtual_joystick.gd"):
 			joystick = candidate
