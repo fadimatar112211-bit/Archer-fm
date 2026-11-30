@@ -153,17 +153,31 @@ func _terrain_height(x: float, z: float) -> float:
 	return rolling_ground - river_profile * 0.78
 
 func _build_paths() -> void:
+	# Small, irregular stepping stones sit flush with the terrain instead of large concrete slabs.
 	for side in [-1.0, 1.0]:
-		for i in range(5):
-			var z := -12.0 + float(i) * 6.0
-			var slab_x: float = float(side) * 8.0
-			var slab_y := _terrain_height(slab_x, z)
-			_box("StoneSlab", Vector3(slab_x, slab_y + 0.09, z), Vector3(2.8, 0.18, 2.4), Color(0.39, 0.41, 0.4), true)
-		for i in range(4):
-			var z := -10.0 + float(i) * 7.0
-			var cover_x: float = float(side) * 13.0
+		for row in range(5):
+			var z := -12.0 + float(row) * 6.0
+			for stone_index in range(3):
+				var x := float(side) * (7.0 + float(stone_index) * 1.05) + (0.35 if row % 2 == 1 else 0.0)
+				var stone := MeshInstance3D.new()
+				var stone_mesh := SphereMesh.new()
+				stone_mesh.radius = 0.5
+				stone_mesh.height = 0.16
+				stone.mesh = stone_mesh
+				stone.scale = Vector3(randf_range(1.15, 1.65), 1.0, randf_range(0.72, 1.08))
+				stone.rotation.y = randf_range(-0.35, 0.35)
+				var material := StandardMaterial3D.new()
+				material.albedo_color = Color(0.36, 0.38, 0.35).lerp(Color(0.46, 0.43, 0.36), randf())
+				material.roughness = 1.0
+				stone.material_override = material
+				stone.position = Vector3(x, _terrain_height(x, z) + 0.035, z + randf_range(-0.55, 0.55))
+				stone.add_to_group("arena_path_stones")
+				add_child(stone)
+		for row in range(4):
+			var z := -10.0 + float(row) * 7.0
+			var cover_x := float(side) * 13.0
 			var cover_y := _terrain_height(cover_x, z)
-			_box("LowCover", Vector3(cover_x, cover_y + 0.75, z), Vector3(2.4, 1.5, 0.9), Color(0.31, 0.34, 0.31), true)
+			_box("LowCover", Vector3(cover_x, cover_y + 0.48, z), Vector3(1.9, 0.95, 0.72), Color(0.31, 0.34, 0.31), true)
 
 func _build_river_and_bridge() -> void:
 	_build_water_surface()
