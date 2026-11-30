@@ -35,16 +35,22 @@ func _build_ui() -> void:
 	var title := Label.new()
 	title.text = "ماتار  |  رينجر"
 	title.position = Vector2(28, 20)
+	title.size = Vector2(270, 34)
+	title.add_theme_color_override("font_color", Color(1.0, 0.96, 0.82))
 	title.add_theme_font_size_override("font_size", 24)
 	root.add_child(title)
 
 	level_label = Label.new()
 	level_label.position = Vector2(30, 56)
+	level_label.size = Vector2(300, 28)
+	level_label.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
 	level_label.add_theme_font_size_override("font_size", 18)
 	root.add_child(level_label)
 
 	health_label = Label.new()
 	health_label.position = Vector2(30, 88)
+	health_label.size = Vector2(300, 26)
+	health_label.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
 	health_label.text = "الصحة"
 	root.add_child(health_label)
 	health_bar = ProgressBar.new()
@@ -55,8 +61,8 @@ func _build_ui() -> void:
 
 	combo_label = Label.new()
 	combo_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	combo_label.position = Vector2(-90, -92)
-	combo_label.size = Vector2(180, 36)
+	combo_label.position = Vector2(-110, -112)
+	combo_label.size = Vector2(220, 42)
 	combo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	combo_label.add_theme_font_size_override("font_size", 24)
 	combo_label.text = "كومبو 0 / 5"
@@ -78,8 +84,8 @@ func _build_ui() -> void:
 	dodge.pressed.connect(_on_dodge_pressed)
 
 	for slot in range(4):
-		var button := _make_button(root, "قدرة %d" % (slot + 1), Vector2(-150, -410 + slot * 52), Vector2(126, 46), Control.PRESET_BOTTOM_RIGHT)
-		button.add_theme_font_size_override("font_size", 16)
+		var button := _make_button(root, "قدرة %d" % (slot + 1), Vector2(-226, -390 + slot * 58), Vector2(204, 50), Control.PRESET_BOTTOM_RIGHT)
+		button.add_theme_font_size_override("font_size", 15)
 		button.pressed.connect(_on_ultimate_pressed.bind(slot))
 		ultimate_buttons.append(button)
 
