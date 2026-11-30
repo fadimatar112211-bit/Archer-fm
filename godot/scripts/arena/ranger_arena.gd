@@ -146,7 +146,13 @@ func _terrain_height(x: float, z: float) -> float:
 	if z < -3.0 and x < 0.0:
 		rolling_ground += absf(sin(x * 0.43) * cos(z * 0.37)) * 0.38 + sin(x * 0.31 + z * 0.17) * 0.12
 	elif z >= -3.0 and x >= 0.0:
-		rolling_ground += sin(x * 0.24 + z * 0.12) * 0.34 + cos(z * 0.31) * 0.18 + sin(x * 0.48 - z * 0.16) * 0.08
+		# Broad, offset dune bands are part of the terrain itself, not just decorative meshes.
+		# Their crests run diagonally across the south-east quadrant and vary with x,
+		# producing readable rolling sand even when small props are hidden by the camera.
+		var dune_phase := (z - sin(x * 0.17) * 2.4 + cos(x * 0.11) * 1.1) * 0.72
+		var dune_bands := sin(dune_phase) * 0.42 + sin(dune_phase * 0.52 + x * 0.08) * 0.19
+		var cross_wind := sin(x * 0.31 + z * 0.16) * 0.12
+		rolling_ground += dune_bands + cross_wind + sin(x * 0.24 + z * 0.12) * 0.16 + cos(z * 0.31) * 0.08
 	# Carve a shallow, sloped river channel into the terrain instead of laying
 	# the water plane over the unmodified ground.
 	var river_profile := clampf(1.0 - absf(z + 3.0) / 3.5, 0.0, 1.0)
