@@ -2,17 +2,21 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-GODOT_ASSETS_DIR="$ROOT_DIR/godot/assets/heroes/ranger"
+SOURCE_ROOT="$ROOT_DIR/assets/heroes"
+TARGET_ROOT="$ROOT_DIR/godot/assets/heroes"
 
-SOURCE_MODEL="$ROOT_DIR/assets/heroes/ranger/model/ranger_animated.glb"
-TARGET_MODEL="$GODOT_ASSETS_DIR/ranger_animated.glb"
+heroes=(ranger flame shadow storm)
+for hero in "${heroes[@]}"; do
+  source_model="$SOURCE_ROOT/$hero/model/${hero}_animated.glb"
+  target_dir="$TARGET_ROOT/$hero"
+  target_model="$target_dir/${hero}_animated.glb"
 
-if [[ ! -f "$SOURCE_MODEL" ]]; then
-  echo "ERROR: Ranger GLB source is missing: $SOURCE_MODEL" >&2
-  exit 1
-fi
+  if [[ ! -f "$source_model" ]]; then
+    echo "ERROR: $hero GLB source is missing: $source_model" >&2
+    exit 1
+  fi
 
-mkdir -p "$GODOT_ASSETS_DIR"
-cp "$SOURCE_MODEL" "$TARGET_MODEL"
-
-echo "Staged Ranger GLB for Godot: $TARGET_MODEL"
+  mkdir -p "$target_dir"
+  cp "$source_model" "$target_model"
+  echo "Staged $hero GLB for Godot: $target_model"
+done
