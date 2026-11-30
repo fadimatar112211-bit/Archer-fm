@@ -197,15 +197,15 @@ func _build_river_and_bridge() -> void:
 		reed_material.albedo_color = Color(0.35, 0.43, 0.2)
 		reed.material_override = reed_material
 		add_child(reed)
-	_box("BridgeDeck", Vector3(0, 0.18, -3.0), Vector3(10.7, 0.42, 5.6), Color(0.48, 0.44, 0.37), true)
+	_box("BridgeDeck", Vector3(0, 0.18, -3.0), Vector3(8.4, 0.42, 5.6), Color(0.48, 0.44, 0.37), true)
 	for plank in range(8):
-		_box("BridgePlank", Vector3(0, 0.405, -5.3 + float(plank) * 0.66), Vector3(10.3, 0.07, 0.12), Color(0.34, 0.29, 0.23), false)
-	for x in [-5.2, 5.2]:
+		_box("BridgePlank", Vector3(0, 0.405, -5.3 + float(plank) * 0.66), Vector3(8.0, 0.07, 0.12), Color(0.34, 0.29, 0.23), false)
+	for x in [-4.1, 4.1]:
 		_box("BridgeRail", Vector3(x, 0.68, -3.0), Vector3(0.25, 0.7, 5.5), Color(0.3, 0.31, 0.3), true)
 		for z in [-5.35, -3.0, -0.65]:
 			_box("BridgeRailPost", Vector3(x, 0.92, z), Vector3(0.34, 1.15, 0.34), Color(0.35, 0.28, 0.2), true)
 		_box("BridgeHandrail", Vector3(x, 1.42, -3.0), Vector3(0.34, 0.18, 5.8), Color(0.42, 0.32, 0.22), true)
-	for x in [-4.8, 4.8]:
+	for x in [-3.9, 3.9]:
 		for z in [-6.0, 0.0]:
 			_box("BridgeStoneFooting", Vector3(x, -0.05, z), Vector3(1.0, 0.65, 0.9), Color(0.35, 0.37, 0.34), true)
 
