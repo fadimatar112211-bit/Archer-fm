@@ -80,7 +80,7 @@ func _build_paths() -> void:
 			var z := -12.0 + float(i) * 6.0
 			var slab_x: float = float(side) * 8.0
 			var slab_y := _terrain_height(slab_x, z)
-			_box("StoneSlab", Vector3(slab_x, slab_y + 0.09, z), Vector3(3.6, 0.18, 3.2), Color(0.39, 0.41, 0.4), true)
+			_box("StoneSlab", Vector3(slab_x, slab_y + 0.09, z), Vector3(2.8, 0.18, 2.4), Color(0.39, 0.41, 0.4), true)
 		for i in range(4):
 			var z := -10.0 + float(i) * 7.0
 			var cover_x: float = float(side) * 13.0
@@ -134,7 +134,7 @@ func _build_boundaries() -> void:
 
 
 func _build_trees() -> void:
-	for point in [Vector3(-17, 0, -15), Vector3(17, 0, -14), Vector3(-18, 0, -5), Vector3(18, 0, -4), Vector3(-17, 0, 15), Vector3(17, 0, 16), Vector3(-10, 0, 18), Vector3(10, 0, 18), Vector3(-19, 0, 8), Vector3(19, 0, 8)]:
+	for point in [Vector3(-12, 0, -12), Vector3(12, 0, -12), Vector3(-13, 0, -4), Vector3(13, 0, -4), Vector3(-17, 0, 15), Vector3(17, 0, 16), Vector3(-10, 0, 18), Vector3(10, 0, 18), Vector3(-19, 0, 8), Vector3(19, 0, 8)]:
 		var ground_y := _terrain_height(point.x, point.z)
 		var trunk := MeshInstance3D.new()
 		var trunk_mesh := CylinderMesh.new()
