@@ -133,12 +133,12 @@ func _run() -> void:
 	player.set_joystick(Vector2.RIGHT)
 	for frame in range(20):
 		await physics_frame
-	var moved_distance := player.global_position.distance_to(start_position)
+	var moved_distance: float = player.global_position.distance_to(start_position)
 	if moved_distance < 0.30 or player.velocity.x < 0.1:
 		push_error("MATAR_TEST_FAIL: Ranger did not physically move from joystick input; distance=%f velocity=%s" % [moved_distance, str(player.velocity)])
 		quit(1)
 		return
-	var full_run_distance := moved_distance
+	var full_run_distance: float = moved_distance
 	player.set_joystick(Vector2.ZERO)
 	for frame in range(20):
 		await physics_frame
@@ -146,7 +146,7 @@ func _run() -> void:
 	player.set_joystick(Vector2(0.35, 0.0))
 	for frame in range(20):
 		await physics_frame
-	var walk_distance := player.global_position.distance_to(walk_start_position)
+	var walk_distance: float = player.global_position.distance_to(walk_start_position)
 	if walk_distance <= 0.02 or walk_distance >= full_run_distance * 0.78:
 		push_error("MATAR_TEST_FAIL: analogue joystick magnitude did not produce a slower walk; walk=%f run=%f" % [walk_distance, full_run_distance])
 		quit(1)
