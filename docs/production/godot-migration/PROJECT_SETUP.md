@@ -4,6 +4,7 @@
 
 - Repository: `fadimatar112211-bit/Archer-fm`
 - Migration branch: `migration/godot4`
+- Draft review PR: [#35](https://github.com/fadimatar112211-bit/Archer-fm/pull/35) (open, not merged)
 - Source project: existing Flutter project at repository root (preserved)
 - New project directory: `godot/`
 
@@ -87,3 +88,10 @@ The expected official reference image path `assets/heroes/reference/heroes_refer
 - Added tracked placeholder files so the intended Godot folder structure is preserved in Git.
 
 These checks are source-level additions only until a Godot 4 runtime/CI run confirms they execute successfully.
+
+
+## Review tracking
+
+- Draft PR #35 is open against `main` to expose the migration diff for review.
+- PR is intentionally draft and has not been merged.
+- Latest commit combined status currently shows the existing `Devin Review` status only; a successful Godot Actions run has not yet been confirmed through the available GitHub status response.
