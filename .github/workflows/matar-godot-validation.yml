@@ -8,6 +8,8 @@ on:
     paths:
       - "godot/**"
       - ".github/workflows/matar-godot-validation.yml"
+      - "tools/godot/**"
+      - "assets/heroes/ranger/model/**"
   workflow_dispatch:
 
 permissions:
@@ -44,5 +46,14 @@ jobs:
       - name: Run startup scene headlessly
         run: '"$GODOT_BIN" --headless --path godot --quit-after 3'
 
-      - name: Run Ranger GLB preview headlessly
+      - name: Run Ranger GLB preview and structural audit
         run: '"$GODOT_BIN" --headless --path godot res://scenes/heroes/ranger_preview.tscn --quit-after 3'
+
+      - name: Upload Ranger audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: matar-ranger-godot-audit
+          path: godot/reports/ranger_audit.txt
+          if-no-files-found: warn
+          retention-days: 14
