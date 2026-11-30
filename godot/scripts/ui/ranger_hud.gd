@@ -108,9 +108,8 @@ func _build_ui() -> void:
 	dodge_button = _make_button("مراوغة", Vector2(96, 88), 17)
 	dodge_button.pressed.connect(_on_dodge_pressed)
 
-	var ultimate_names := ["السهم الخارق", "وابل الصواعق", "قنّاص الظلال", "عاصفة السهام"]
+	var short_names := ["سهم خارق", "صواعق", "قنّاص الظل", "عاصفة"]
 	for slot in range(4):
-		var short_names := ["سهم خارق", "صواعق", "قنّاص الظل", "عاصفة"]
 		var button := _make_button(short_names[slot], Vector2(84, 84), 14)
 		button.pressed.connect(_on_ultimate_pressed.bind(slot))
 		ultimate_buttons.append(button)
@@ -220,14 +219,14 @@ func _on_ultimate_cooldown_changed(remaining: float) -> void:
 	_refresh_ultimate_buttons()
 
 func _refresh_ultimate_buttons() -> void:
-	var names := ["السهم الخارق", "وابل الصواعق", "قنّاص الظلال", "عاصفة السهام"]
+	var short_names := ["سهم خارق", "صواعق", "قنّاص الظل", "عاصفة"]
 	var levels := [1, 10, 20, 30]
 	var seconds_left := ceili(ultimate_cooldown_remaining)
 	for i in range(ultimate_buttons.size()):
 		var is_unlocked := ultimate_unlocked.has(i)
 		ultimate_buttons[i].disabled = not is_unlocked or seconds_left > 0
 		if not is_unlocked:
-			ultimate_buttons[i].text = "%s\\nمستوى %s" % [[ "سهم خارق", "صواعق", "قنّاص الظل", "عاصفة" ][i], _arabic_number(levels[i])]
+			ultimate_buttons[i].text = "%s\\nمستوى %s" % [short_names[i], _arabic_number(levels[i])]
 		elif seconds_left > 0:
 			ultimate_buttons[i].text = "%s\\n%s ث" % [[ "سهم خارق", "صواعق", "قنّاص الظل", "عاصفة" ][i], _arabic_number(seconds_left)]
 		else:
