@@ -103,6 +103,11 @@ func _run() -> void:
 	for camera_node in _scene.find_children("*", "Camera3D", true, false):
 		(camera_node as Camera3D).current = false
 	_camera.make_current()
+	# The GLB's mesh bounds are offset on local -Z; aim at the measured
+	# world-space model center instead of relying on the preview camera's
+	# authored rotation, which otherwise points above the character.
+	_camera.global_position = center + Vector3(0.0, height * 0.24, height * 2.8)
+	_camera.look_at(focus, Vector3.UP)
 	_scene.force_update_transform()
 	_ranger.force_update_transform()
 	await _settle_frames(5)
