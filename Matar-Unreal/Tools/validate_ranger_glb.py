@@ -37,10 +37,10 @@ def main() -> int:
         end = offset + size
         if end > len(raw):
             return finish(False, "chunk extends beyond file")
-        chunks.append(kind.decode("ascii", "replace").rstrip("\\0"))
+        chunks.append(kind.decode("ascii", "replace").replace(chr(0), ""))
         if kind == b"JSON":
             try:
-                document = json.loads(raw[offset:end].decode("utf-8").rstrip(" \\t\\r\\n\\0"))
+                document = json.loads(raw[offset:end].decode("utf-8").strip())
             except (UnicodeDecodeError, json.JSONDecodeError) as exc:
                 return finish(False, "invalid JSON chunk: " + str(exc))
         offset = end
