@@ -102,12 +102,27 @@ func _apply_ranger_material_palette() -> void:
 			material.roughness = 0.76
 			material.metallic = 0.0
 			if source_name.contains("metal plate") or source_name.contains("metal edge") or source_name.contains("brass accent") or _is_ranger_metal_part(part_name):
-				material.metallic = 0.48
-				material.roughness = 0.42
-			elif part_name.contains("eye") or part_name.contains("face") or part_name.contains("hair"):
-				material.roughness = 0.58
+				# Layered bronze armour should catch a controlled highlight without
+				# looking like polished plastic on the Mobile renderer.
+				material.metallic = 0.56
+				material.roughness = 0.34
+				material.clearcoat_enabled = true
+				material.clearcoat = 0.18
+				material.clearcoat_roughness = 0.32
+			elif part_name.contains("eye"):
+				# Keep the blue irises glossy and readable at the gameplay camera distance.
+				material.roughness = 0.22
+				material.metallic = 0.04
+				material.specular = 0.72
+			elif part_name.contains("face") or part_name.contains("hair"):
+				material.roughness = 0.52
+				material.specular = 0.42
+				material.clearcoat_enabled = true
+				material.clearcoat = 0.08
+				material.clearcoat_roughness = 0.46
 			elif part_name.contains("leather") or part_name.contains("boot") or part_name.contains("bracer"):
 				material.roughness = 0.84
+				material.specular = 0.24
 			if source_name.contains("energy") or source_name.contains("eye sparkle") or glow_part:
 				material.emission_enabled = true
 				material.emission = tint
