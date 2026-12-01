@@ -21,6 +21,18 @@ It is retained as source art and is not modified. Unreal import script:
 
 Open `Matar-Unreal/Matar.uproject` in Unreal Engine 5.6, then run the script through the Editor Python console. It imports the GLB to `/Game/MATAR/Heroes/Ranger/Source` using Unreal's asset import pipeline. Interchange supports glTF/GLB import; actual imported assets and animation tracks must still be inspected in the Editor.
 
+## Latest verified Ranger preflight
+
+The GitHub Actions run on commit `a018be6d54915448e2b185b3c36bf0fd23b7dec9` completed successfully (run `46727775770`):
+
+- Both Python scripts passed `py_compile`.
+- GLB 2.0 container and JSON metadata passed validation.
+- 1 mesh, 1 skin, 21 joints, 1 material, 3 textures/images.
+- 8 named animation clips: attack, death, dodge, hit, idle, run, skill, walk.
+- 504 animation channels; POSITION accessor bounds report a 1.0-unit height (not yet verified as Unreal world-space scale).
+
+Detailed evidence: `Reports/ranger-glb-preflight-2026-12-01.txt`.
+
 ## Current verification boundary
 
 - Repository source asset presence and GLB container can be checked without an Unreal license or Editor.
