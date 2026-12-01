@@ -78,8 +78,14 @@ def main() -> int:
         errors.append(f"expected exactly one GLB buffer, found {len(buffers)}")
     elif buffers[0].get("uri") is not None:
         errors.append("GLB buffer unexpectedly contains an external URI")
-    elif bin_chunk is None or buffers[0].get("byteLength", 0) > len(bin_chunk):
-        errors.append("declared buffer byteLength exceeds available BIN chunk")
+    elif bin_chunk is None:
+        errors.append("GLB BIN chunk is missing")
+    else:
+        declared_buffer_length = buffers[0].get("byteLength", 0)
+        if declared_buffer_length > len(bin_chunk):
+            errors.append("declared buffer byteLength exceeds available BIN chunk")
+        elif len(bin_chunk) - declared_buffer_length > 3:
+            errors.append("BIN chunk has more than 3 padding bytes beyond declared buffer length")
 
     for i, view in enumerate(buffer_views):
         buffer_index = view.get("buffer", 0)
