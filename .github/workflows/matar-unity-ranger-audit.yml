@@ -1,4 +1,4 @@
-name: Matar Unity Ranger Import Audit
+name: MATAR Unity 6 Ranger CI
 
 on:
   workflow_dispatch:
@@ -13,21 +13,75 @@ permissions:
   contents: read
 
 jobs:
-  ranger-import-audit:
-    name: Import and audit Ranger in Unity 6
+  license-free-preflight:
+    name: License-free Ranger and project preflight
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout project
         uses: actions/checkout@v4
         with:
           lfs: true
 
-      - name: Run Unity headless import audit
+      - name: Validate Unity project configuration
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("Matar-Unity")
+          version = (root / "ProjectSettings/ProjectVersion.txt").read_text()
+          assert "6000.0.0f1" in version, version
+          manifest = json.loads((root / "Packages/manifest.json").read_text())
+          deps = manifest["dependencies"]
+          assert deps.get("com.unity.cloud.gltfast") == "6.20.0", deps.get("com.unity.cloud.gltfast")
+          required = [
+              root / "Assets/Art/Heroes/Ranger/ranger_merged_animated.glb",
+              root / "Assets/Editor/Ranger/RangerCiAudit.cs",
+              root / "Assets/Scripts/Characters/Ranger/RangerMotor.cs",
+          ]
+          for path in required:
+              assert path.is_file(), f"Missing required file: {path}"
+          print("PASS: Unity 6 project settings, glTFast dependency, and Ranger source files.")
+          PY
+
+      - name: Validate Ranger GLB container and metadata
+        run: python Matar-Unity/Tools/validate_ranger_glb.py
+
+      - name: Upload preflight report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: matar-ranger-glb-preflight
+          path: Matar-Unity/Artifacts/ranger-glb-preflight.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+  unity-editor-import-audit:
+    name: Unity 6 Editor import audit (requires user license secrets)
+    runs-on: ubuntu-latest
+    needs: license-free-preflight
+    env:
+      UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+    steps:
+      - name: Explain missing Unity license setup
+        if: ${{ env.UNITY_LICENSE == '' || env.UNITY_EMAIL == '' || env.UNITY_PASSWORD == '' }}
+        run: |
+          echo "Unity Editor audit skipped: Unity Personal license secrets are not configured."
+          echo "No credentials are requested or stored by this workflow."
+          echo "Once a valid Unity license is available, configure UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD as repository Actions secrets."
+
+      - name: Checkout project
+        if: ${{ env.UNITY_LICENSE != '' && env.UNITY_EMAIL != '' && env.UNITY_PASSWORD != '' }}
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Import and audit Ranger in Unity 6
+        if: ${{ env.UNITY_LICENSE != '' && env.UNITY_EMAIL != '' && env.UNITY_PASSWORD != '' }}
         uses: game-ci/unity-builder@v4
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           projectPath: Matar-Unity
           unityVersion: 6000.0.0f1
@@ -36,11 +90,11 @@ jobs:
           allowDirtyBuild: true
           customParameters: -quit -batchmode -nographics
 
-      - name: Upload Ranger audit report
-        if: always()
+      - name: Upload Unity import report
+        if: always() && env.UNITY_LICENSE != ''
         uses: actions/upload-artifact@v4
         with:
-          name: matar-ranger-import-audit
+          name: matar-ranger-unity-import-audit
           path: Matar-Unity/Artifacts/ranger-import-audit.txt
           if-no-files-found: warn
           retention-days: 14
