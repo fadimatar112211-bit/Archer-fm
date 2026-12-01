@@ -84,7 +84,9 @@ func _run() -> void:
 	var center := bounds.get_center()
 	var height := bounds.size.y
 	var focus := center + Vector3.UP * (height * 0.06)
-	var distance := maxf(3.6, height * 1.65)
+	var distance := maxf(3.0, height * 1.25)
+	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	_camera.size = maxf(2.35, height * 1.42)
 	_camera.fov = 38.0
 	_camera.near = 0.03
 	_camera.far = maxf(100.0, height * 20.0)
@@ -97,10 +99,10 @@ func _run() -> void:
 
 	# Four fixed diagnostic views of the exact imported production GLB.
 	var views := [
-		{"name": "01_front", "offset": Vector3(0.0, height * 0.72, -distance), "target": focus},
-		{"name": "02_three_quarter", "offset": Vector3(-distance * 0.62, height * 0.72, -distance * 0.78), "target": focus},
-		{"name": "03_side", "offset": Vector3(-distance, height * 0.68, 0.0), "target": focus},
-		{"name": "04_back", "offset": Vector3(0.0, height * 0.72, distance), "target": focus}
+		{"name": "01_front", "offset": Vector3(0.0, height * 0.34, -distance), "target": focus},
+		{"name": "02_three_quarter", "offset": Vector3(-distance * 0.62, height * 0.34, -distance * 0.78), "target": focus},
+		{"name": "03_side", "offset": Vector3(-distance, height * 0.30, 0.0), "target": focus},
+		{"name": "04_back", "offset": Vector3(0.0, height * 0.34, distance), "target": focus}
 	]
 	for view in views:
 		_camera.global_position = center + view["offset"]
@@ -112,17 +114,22 @@ func _run() -> void:
 
 	# A face portrait is framed from the measured model bounds, not a guessed GLB scale.
 	var face_focus := Vector3(center.x, bounds.position.y + height * 0.77, center.z)
+	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	_camera.size = height * 0.72
 	_camera.fov = 27.0
-	_camera.global_position = face_focus + Vector3(0.0, height * 0.28, -height * 0.95)
+	_camera.global_position = face_focus + Vector3(0.0, height * 0.18, -height * 1.65)
 	_camera.look_at(face_focus, Vector3.UP)
 	_camera.make_current()
+	print("MATAR_RANGER_CAMERA: pos=", _camera.global_position, " target=", focus, " bounds=", bounds)
 	await _settle_frames(3)
 	if not await _save_capture(output_path, "05_face_closeup"):
 		return
 
 	# Capture representative real imported animation clips from the same GLB.
+	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	_camera.size = maxf(2.45, height * 1.48)
 	_camera.fov = 40.0
-	_camera.global_position = center + Vector3(-distance * 0.45, height * 0.68, -distance * 0.92)
+	_camera.global_position = center + Vector3(-distance * 0.45, height * 0.34, -distance * 0.92)
 	_camera.look_at(focus, Vector3.UP)
 	_camera.make_current()
 	for clip_key in ["idle", "run", "attack", "dodge"]:
