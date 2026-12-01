@@ -77,13 +77,14 @@ namespace Matar.EditorTools
 
         private static AnimatorController BuildController(AnimationClip[] clips)
         {
+            if (AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath) != null)
+                AssetDatabase.DeleteAsset(ControllerPath);
             AnimatorController controller = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
             controller.AddParameter("MoveSpeed", AnimatorControllerParameterType.Float);
             foreach (string trigger in new[] { "Attack", "Dodge", "Hit", "Death", "Skill" })
                 controller.AddParameter(trigger, AnimatorControllerParameterType.Trigger);
 
             AnimatorStateMachine machine = controller.layers[0].stateMachine;
-            machine.states = Array.Empty<ChildAnimatorState>();
             AnimationClip idle = FindClip(clips, "idle");
             AnimationClip walk = FindClip(clips, "walk");
             AnimationClip run = FindClip(clips, "run");
