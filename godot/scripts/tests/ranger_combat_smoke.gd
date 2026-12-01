@@ -99,7 +99,7 @@ func _run() -> void:
 		push_error("MATAR_TEST_FAIL: bridge is too narrow for the enemy crossing")
 		quit(1)
 		return
-	var bridge_planks := arena.find_children("BridgePlank*", "MeshInstance3D", true, false)
+	var bridge_planks := get_nodes_in_group("bridge_timber_planks")
 	if bridge_planks.size() < 18:
 		push_error("MATAR_TEST_FAIL: detailed timber bridge decking is missing")
 		quit(1)
