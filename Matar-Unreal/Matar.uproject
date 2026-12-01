@@ -5,7 +5,7 @@
   "Description": "MATAR - mobile 3D action arena",
   "Modules": [],
   "Plugins": [
-    { "Name": "Interchange", "Enabled": true },
+    { "Name": "InterchangeFramework", "Enabled": true },
     { "Name": "InterchangeEditor", "Enabled": true },
     { "Name": "PythonScriptPlugin", "Enabled": true }
   ]
