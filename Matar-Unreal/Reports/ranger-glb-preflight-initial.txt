@@ -1,0 +1,23 @@
+MATAR UNREAL RANGER GLB PREFLIGHT
+Run: GitHub Actions 46726895528
+Date: 2026-12-01
+File: Matar-Unity/Assets/Art/Heroes/Ranger/ranger_merged_animated.glb
+File bytes: 27972204
+GLB version: 2
+Scenes: 1
+Nodes: 23
+Meshes: 1
+Skins: 1
+Materials: 1
+Accessors: 527
+Animations: 8
+ANIMATION: attack
+ANIMATION: death
+ANIMATION: dodge
+ANIMATION: hit
+ANIMATION: idle
+ANIMATION: run
+ANIMATION: skill
+ANIMATION: walk
+RESULT: PASS — GLB 2.0 structure valid.
+LIMITATION: This result does not verify Unreal import, materials, rig deformation, animation playback, scale, visual quality, or Android performance.
