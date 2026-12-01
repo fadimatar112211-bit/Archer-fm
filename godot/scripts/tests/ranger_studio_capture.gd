@@ -93,54 +93,41 @@ func _run() -> void:
 	var center := bounds.get_center()
 	var height := bounds.size.y
 	var focus := center + Vector3.UP * (height * 0.06)
-	var distance := maxf(3.8, height * 2.3)
 	_camera.projection = Camera3D.PROJECTION_PERSPECTIVE
-	_camera.fov = 40.0
+	_camera.fov = 38.0
 	_camera.near = 0.03
 	_camera.far = maxf(100.0, height * 20.0)
 	_camera.cull_mask = 0xFFFFF
-	# The imported GLB can contain camera metadata. Explicitly make the studio
-	# camera the only active camera before each diagnostic capture.
+	# Keep the camera transform authored in ranger_preview.tscn. That exact
+	# camera is also used by the working standalone portrait capture.
 	for camera_node in _scene.find_children("*", "Camera3D", true, false):
 		(camera_node as Camera3D).current = false
 	_camera.make_current()
+	_scene.force_update_transform()
+	_ranger.force_update_transform()
+	await _settle_frames(5)
+	if not await _save_capture(output_path, "01_front"):
+		return
 
-	# Four fixed diagnostic views of the exact imported production GLB.
-	var views := [
-		{"name": "01_front", "offset": Vector3(0.0, height * 0.22, distance), "target": focus},
-		{"name": "02_three_quarter", "offset": Vector3(-distance * 0.62, height * 0.22, distance * 0.78), "target": focus},
-		{"name": "03_side", "offset": Vector3(-distance, height * 0.18, 0.0), "target": focus},
-		{"name": "04_back", "offset": Vector3(0.0, height * 0.22, -distance), "target": focus}
-	]
-	for view in views:
-		_camera.global_position = center + view["offset"]
-		_camera.look_at(view["target"], Vector3.UP)
-		_camera.make_current()
-		_scene.force_update_transform()
-		_ranger.force_update_transform()
-		await _settle_frames(5)
-		if not await _save_capture(output_path, view["name"]):
-			return
-
-	# A face portrait is framed from the measured model bounds, not a guessed GLB scale.
+	# Move along the same proven front-facing view direction for a readable
+	# face portrait instead of guessing the imported GLB's forward axis.
 	var face_focus := Vector3(center.x, bounds.position.y + height * 0.78, center.z)
-	_camera.projection = Camera3D.PROJECTION_PERSPECTIVE
-	_camera.fov = 30.0
-	_camera.global_position = face_focus + Vector3(0.0, height * 0.10, height * 1.9)
+	var front_direction := (_camera.global_position - focus).normalized()
+	_camera.global_position = face_focus + front_direction * height * 1.35
 	_camera.look_at(face_focus, Vector3.UP)
+	_camera.fov = 30.0
 	_camera.make_current()
 	_scene.force_update_transform()
 	_ranger.force_update_transform()
-	print("MATAR_RANGER_CAMERA: pos=", _camera.global_position, " target=", focus, " bounds=", bounds, " behind=", _camera.is_position_behind(center), " projected=", _camera.unproject_position(center))
+	print("MATAR_RANGER_CAMERA: pos=", _camera.global_position, " target=", face_focus, " bounds=", bounds, " behind=", _camera.is_position_behind(center), " projected=", _camera.unproject_position(center))
 	await _settle_frames(3)
 	if not await _save_capture(output_path, "05_face_closeup"):
 		return
 
-	# Capture representative real imported animation clips from the same GLB.
-	_camera.projection = Camera3D.PROJECTION_PERSPECTIVE
-	_camera.fov = 36.0
-	_camera.global_position = center + Vector3(-distance * 0.45, height * 0.34, distance * 0.92)
+	# Return to the same front-facing framing for real imported animation poses.
+	_camera.global_position = focus + front_direction * height * 2.25
 	_camera.look_at(focus, Vector3.UP)
+	_camera.fov = 38.0
 	_camera.make_current()
 	for clip_key in ["idle", "run", "attack", "dodge"]:
 		var clip_name := _find_clip(clips, clip_key)
