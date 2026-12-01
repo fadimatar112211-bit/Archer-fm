@@ -41,6 +41,11 @@ func _run() -> void:
 		_fail("No Skeleton3D found inside the Ranger GLB.")
 		return
 	var bounds := _collect_bounds(_ranger)
+	_scene.visible = true
+	var ranger_root := _scene.get_node_or_null("Ranger") as Node3D
+	if ranger_root != null:
+		ranger_root.visible = true
+	_ranger.visible = true
 	for mesh_node in _ranger.find_children("*", "MeshInstance3D", true, false):
 		var mesh_instance := mesh_node as MeshInstance3D
 		mesh_instance.visible = true
@@ -88,12 +93,12 @@ func _run() -> void:
 	var center := bounds.get_center()
 	var height := bounds.size.y
 	var focus := center + Vector3.UP * (height * 0.06)
-	var distance := maxf(2.6, height * 1.15)
+	var distance := maxf(3.8, height * 2.3)
 	_camera.projection = Camera3D.PROJECTION_PERSPECTIVE
-	_camera.fov = 34.0
+	_camera.fov = 40.0
 	_camera.near = 0.03
 	_camera.far = maxf(100.0, height * 20.0)
-	_camera.cull_mask = 0xFFFF
+	_camera.cull_mask = 0xFFFFF
 	# The imported GLB can contain camera metadata. Explicitly make the studio
 	# camera the only active camera before each diagnostic capture.
 	for camera_node in _scene.find_children("*", "Camera3D", true, false):
@@ -102,26 +107,30 @@ func _run() -> void:
 
 	# Four fixed diagnostic views of the exact imported production GLB.
 	var views := [
-		{"name": "01_front", "offset": Vector3(0.0, height * 0.34, -distance), "target": focus},
-		{"name": "02_three_quarter", "offset": Vector3(-distance * 0.62, height * 0.34, -distance * 0.78), "target": focus},
-		{"name": "03_side", "offset": Vector3(-distance, height * 0.30, 0.0), "target": focus},
-		{"name": "04_back", "offset": Vector3(0.0, height * 0.34, distance), "target": focus}
+		{"name": "01_front", "offset": Vector3(0.0, height * 0.22, -distance), "target": focus},
+		{"name": "02_three_quarter", "offset": Vector3(-distance * 0.62, height * 0.22, -distance * 0.78), "target": focus},
+		{"name": "03_side", "offset": Vector3(-distance, height * 0.18, 0.0), "target": focus},
+		{"name": "04_back", "offset": Vector3(0.0, height * 0.22, distance), "target": focus}
 	]
 	for view in views:
 		_camera.global_position = center + view["offset"]
 		_camera.look_at(view["target"], Vector3.UP)
 		_camera.make_current()
-		await _settle_frames(3)
+		_scene.force_update_transform()
+		_ranger.force_update_transform()
+		await _settle_frames(5)
 		if not await _save_capture(output_path, view["name"]):
 			return
 
 	# A face portrait is framed from the measured model bounds, not a guessed GLB scale.
-	var face_focus := Vector3(center.x, bounds.position.y + height * 0.77, center.z)
+	var face_focus := Vector3(center.x, bounds.position.y + height * 0.78, center.z)
 	_camera.projection = Camera3D.PROJECTION_PERSPECTIVE
-	_camera.fov = 22.0
-	_camera.global_position = face_focus + Vector3(0.0, height * 0.12, -height * 0.95)
+	_camera.fov = 30.0
+	_camera.global_position = face_focus + Vector3(0.0, height * 0.10, -height * 1.9)
 	_camera.look_at(face_focus, Vector3.UP)
 	_camera.make_current()
+	_scene.force_update_transform()
+	_ranger.force_update_transform()
 	print("MATAR_RANGER_CAMERA: pos=", _camera.global_position, " target=", focus, " bounds=", bounds, " behind=", _camera.is_position_behind(center), " projected=", _camera.unproject_position(center))
 	await _settle_frames(3)
 	if not await _save_capture(output_path, "05_face_closeup"):
@@ -158,7 +167,11 @@ func _run() -> void:
 
 func _save_capture(output_path: String, capture_name: String) -> bool:
 	await RenderingServer.frame_post_draw
-	var viewport_image := root.get_viewport().get_texture().get_image()
+	var capture_viewport := _camera.get_viewport()
+	if capture_viewport == null:
+		_fail("Studio camera is not attached to a rendering viewport for " + capture_name)
+		return false
+	var viewport_image := capture_viewport.get_texture().get_image()
 	if viewport_image == null or viewport_image.is_empty():
 		_fail("Viewport image is empty for " + capture_name)
 		return false
