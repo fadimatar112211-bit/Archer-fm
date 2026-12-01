@@ -88,6 +88,12 @@ func _run() -> void:
 	_camera.fov = 38.0
 	_camera.near = 0.03
 	_camera.far = maxf(100.0, height * 20.0)
+	_camera.cull_mask = 0xFFFF
+	# The imported GLB can contain camera metadata. Explicitly make the studio
+	# camera the only active camera before each diagnostic capture.
+	for camera_node in _scene.find_children("*", "Camera3D", true, false):
+		(camera_node as Camera3D).current = false
+	_camera.make_current()
 
 	# Four fixed diagnostic views of the exact imported production GLB.
 	var views := [
@@ -99,6 +105,7 @@ func _run() -> void:
 	for view in views:
 		_camera.global_position = center + view["offset"]
 		_camera.look_at(view["target"], Vector3.UP)
+		_camera.make_current()
 		await _settle_frames(3)
 		if not await _save_capture(output_path, view["name"]):
 			return
@@ -108,6 +115,7 @@ func _run() -> void:
 	_camera.fov = 27.0
 	_camera.global_position = face_focus + Vector3(0.0, height * 0.28, -height * 0.95)
 	_camera.look_at(face_focus, Vector3.UP)
+	_camera.make_current()
 	await _settle_frames(3)
 	if not await _save_capture(output_path, "05_face_closeup"):
 		return
@@ -116,6 +124,7 @@ func _run() -> void:
 	_camera.fov = 40.0
 	_camera.global_position = center + Vector3(-distance * 0.45, height * 0.68, -distance * 0.92)
 	_camera.look_at(focus, Vector3.UP)
+	_camera.make_current()
 	for clip_key in ["idle", "run", "attack", "dodge"]:
 		var clip_name := _find_clip(clips, clip_key)
 		if clip_name.is_empty():
