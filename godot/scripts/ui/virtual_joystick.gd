@@ -87,9 +87,9 @@ func _set_vector(value: Vector2) -> void:
 func _draw() -> void:
 	var center := size * 0.5
 	draw_circle(center, _travel_radius + 26.0, Color(0.025, 0.045, 0.055, 0.54))
-	draw_arc(center, _travel_radius + 18.0, 0.0, TAU, 64, Color(0.56, 0.76, 0.72, 0.78), 3.0, true)
+	draw_arc(center, _travel_radius + 26.0, 0.0, TAU, 64, Color(0.56, 0.76, 0.72, 0.78), 3.0, true)
 	draw_circle(center, _travel_radius + 8.0, Color(0.16, 0.24, 0.25, 0.46))
-	draw_arc(center, _travel_radius + 5.0, 0.0, TAU, 64, Color(0.82, 0.91, 0.86, 0.22), 1.5, true)
-	draw_circle(center + _knob_offset, 34.0, Color(0.74, 0.89, 0.83, 0.96))
-	draw_arc(center + _knob_offset, 34.0, 0.0, TAU, 48, Color(0.96, 1.0, 0.94, 0.95), 2.5, true)
-	draw_circle(center + _knob_offset, 23.0, Color(0.26, 0.48, 0.40, 0.96))
+	draw_arc(center, _travel_radius + 8.0, 0.0, TAU, 64, Color(0.82, 0.91, 0.86, 0.22), 1.5, true)
+	draw_circle(center + _knob_offset, 42.0, Color(0.74, 0.89, 0.83, 0.96))
+	draw_arc(center + _knob_offset, 42.0, 0.0, TAU, 48, Color(0.96, 1.0, 0.94, 0.95), 2.5, true)
+	draw_circle(center + _knob_offset, 28.0, Color(0.26, 0.48, 0.40, 0.96))
