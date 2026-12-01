@@ -1,0 +1,31 @@
+name: MATAR Unreal Ranger Preflight
+
+on:
+  push:
+    branches:
+      - unreal/matar-unreal
+    paths:
+      - "Matar-Unreal/**"
+      - "Matar-Unity/Assets/Art/Heroes/Ranger/ranger_merged_animated.glb"
+      - ".github/workflows/matar-unreal-preflight.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ranger-glb-preflight:
+    name: Ranger GLB structural validation (no Unreal license)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate Ranger GLB
+        run: python3 Matar-Unreal/Tools/validate_ranger_glb.py
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: matar-unreal-ranger-preflight
+          path: Matar-Unreal/Artifacts/ranger-glb-preflight.txt
+          if-no-files-found: warn
