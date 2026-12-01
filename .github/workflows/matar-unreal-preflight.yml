@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Check Editor Python script syntax
+        run: python3 -m py_compile Matar-Unreal/Tools/import_ranger.py Matar-Unreal/Tools/validate_ranger_glb.py
       - name: Validate Ranger GLB
         run: python3 Matar-Unreal/Tools/validate_ranger_glb.py
       - name: Upload report
