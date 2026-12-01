@@ -348,18 +348,18 @@ func _run() -> void:
 			push_error("MATAR_TEST_FAIL: a combat button is outside the mobile safe-area layout")
 			quit(1)
 			return
-	joystick.call("_update_from_position", joystick.size * 0.5 + Vector2(0.0, 40.0))
+	joystick.call("_update_from_position", joystick.size * 0.5 + Vector2(0.0, 72.0))
 	if player.joystick_vector.y < 0.75:
 		push_error("MATAR_TEST_FAIL: downward joystick drag did not produce positive screen-Y movement")
 		quit(1)
 		return
-	joystick.call("_update_from_position", joystick.size * 0.5 + Vector2(0.0, -40.0))
+	joystick.call("_update_from_position", joystick.size * 0.5 + Vector2(0.0, -72.0))
 	if player.joystick_vector.y > -0.75:
 		push_error("MATAR_TEST_FAIL: upward joystick drag did not produce negative screen-Y movement")
 		quit(1)
 		return
 	# Simulate a real viewport-space touch event at the lower half of the joystick.
-	var local_down := joystick.size * 0.5 + Vector2(0.0, 40.0)
+	var local_down := joystick.size * 0.5 + Vector2(0.0, 72.0)
 	var touch := InputEventScreenTouch.new()
 	touch.position = joystick.get_global_transform_with_canvas() * local_down
 	var converted_down: Vector2 = joystick.call("_event_local_position", touch)
@@ -380,7 +380,7 @@ func _run() -> void:
 		return
 	var drag := InputEventScreenDrag.new()
 	drag.index = 7
-	drag.position = joystick.get_global_transform_with_canvas() * (joystick.size * 0.5 + Vector2(0.0, -40.0))
+	drag.position = joystick.get_global_transform_with_canvas() * (joystick.size * 0.5 + Vector2(0.0, -72.0))
 	joystick.call("_input", drag)
 	if player.joystick_vector.y > -0.75:
 		push_error("MATAR_TEST_FAIL: real screen-touch drag did not update joystick direction")
