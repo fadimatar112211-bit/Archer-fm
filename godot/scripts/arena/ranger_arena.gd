@@ -972,6 +972,8 @@ void fragment() {
 			material.metallic = 0.15
 		mesh_instance.material_override = material
 	mesh_instance.name = label
+	if label == "BridgePlank":
+		mesh_instance.add_to_group("bridge_timber_planks")
 	if label == "CentralStonePaver":
 		mesh_instance.add_to_group("arena_central_pavers")
 	add_child(mesh_instance)
