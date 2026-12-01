@@ -52,7 +52,7 @@ def main() -> int:
                 document = json.loads(raw[offset:end].decode("utf-8").rstrip(" \t\r\n\x00"))
             except (UnicodeDecodeError, json.JSONDecodeError) as exc:
                 return finish(False, "invalid JSON chunk: " + str(exc))
-        elif kind == b"BIN ":
+        elif kind == b"BIN\\x00":
             if bin_chunk is not None:
                 return finish(False, "multiple BIN chunks found")
             bin_chunk = raw[offset:end]
