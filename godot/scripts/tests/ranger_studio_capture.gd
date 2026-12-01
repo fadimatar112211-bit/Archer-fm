@@ -107,10 +107,10 @@ func _run() -> void:
 
 	# Four fixed diagnostic views of the exact imported production GLB.
 	var views := [
-		{"name": "01_front", "offset": Vector3(0.0, height * 0.22, -distance), "target": focus},
-		{"name": "02_three_quarter", "offset": Vector3(-distance * 0.62, height * 0.22, -distance * 0.78), "target": focus},
+		{"name": "01_front", "offset": Vector3(0.0, height * 0.22, distance), "target": focus},
+		{"name": "02_three_quarter", "offset": Vector3(-distance * 0.62, height * 0.22, distance * 0.78), "target": focus},
 		{"name": "03_side", "offset": Vector3(-distance, height * 0.18, 0.0), "target": focus},
-		{"name": "04_back", "offset": Vector3(0.0, height * 0.22, distance), "target": focus}
+		{"name": "04_back", "offset": Vector3(0.0, height * 0.22, -distance), "target": focus}
 	]
 	for view in views:
 		_camera.global_position = center + view["offset"]
@@ -126,7 +126,7 @@ func _run() -> void:
 	var face_focus := Vector3(center.x, bounds.position.y + height * 0.78, center.z)
 	_camera.projection = Camera3D.PROJECTION_PERSPECTIVE
 	_camera.fov = 30.0
-	_camera.global_position = face_focus + Vector3(0.0, height * 0.10, -height * 1.9)
+	_camera.global_position = face_focus + Vector3(0.0, height * 0.10, height * 1.9)
 	_camera.look_at(face_focus, Vector3.UP)
 	_camera.make_current()
 	_scene.force_update_transform()
@@ -139,7 +139,7 @@ func _run() -> void:
 	# Capture representative real imported animation clips from the same GLB.
 	_camera.projection = Camera3D.PROJECTION_PERSPECTIVE
 	_camera.fov = 36.0
-	_camera.global_position = center + Vector3(-distance * 0.45, height * 0.34, -distance * 0.92)
+	_camera.global_position = center + Vector3(-distance * 0.45, height * 0.34, distance * 0.92)
 	_camera.look_at(focus, Vector3.UP)
 	_camera.make_current()
 	for clip_key in ["idle", "run", "attack", "dodge"]:
