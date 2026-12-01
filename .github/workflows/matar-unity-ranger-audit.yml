@@ -1,0 +1,46 @@
+name: Matar Unity Ranger Import Audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - unity/matar-unity-in-archer-fm
+    paths:
+      - "Matar-Unity/**"
+      - ".github/workflows/matar-unity-ranger-audit.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  ranger-import-audit:
+    name: Import and audit Ranger in Unity 6
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Run Unity headless import audit
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: Matar-Unity
+          unityVersion: 6000.0.0f1
+          targetPlatform: StandaloneLinux64
+          buildMethod: Matar.Editor.RangerCiAudit.Run
+          allowDirtyBuild: true
+          customParameters: -quit -batchmode -nographics
+
+      - name: Upload Ranger audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: matar-ranger-import-audit
+          path: Matar-Unity/Artifacts/ranger-import-audit.txt
+          if-no-files-found: warn
+          retention-days: 14
