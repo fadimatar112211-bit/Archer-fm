@@ -94,6 +94,8 @@ jobs:
           PREVIEW_PATH="$(find "$HOME/.local/share/godot/app_userdata" -name ranger_preview.png -print -quit)"
           test -n "$PREVIEW_PATH"
           echo "MATAR_PREVIEW_PATH=$PREVIEW_PATH" >> "$GITHUB_ENV"
+          CHARACTER_PREVIEW_PATH="$HOME/.local/share/godot/app_userdata/MATAR/ranger_character_preview.png"
+          echo "MATAR_CHARACTER_PREVIEW_PATH=$CHARACTER_PREVIEW_PATH" >> "$GITHUB_ENV"
 
       - name: Capture Ranger studio views and animation poses
         shell: bash
@@ -155,6 +157,7 @@ jobs:
             godot/reports/*_audit.txt
             ${{ env.MATAR_PREVIEW_PATH }}
             godot/reports/ranger_visual/
+            ${{ env.MATAR_CHARACTER_PREVIEW_PATH }}
           if-no-files-found: warn
           retention-days: 14
 
