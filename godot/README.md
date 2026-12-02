@@ -29,7 +29,7 @@ bash tools/godot/prepare_assets.sh
 
 ## Validation
 
-The GitHub Actions workflow imports the Godot project, starts the arena, checks the four monster rigs and their animation clips, captures a 1280×720 rendered preview, runs the Ranger combat/progression smoke test, and audits all four hero GLBs.
+The GitHub Actions workflow imports the Godot project, starts the arena, checks the four monster rigs and their animation clips, captures a 1280×720 rendered preview, runs the Ranger combat/progression smoke test, and audits all four hero GLBs. The asset staging script hard-fails unless the in-project Ranger file is exactly 27,972,204 bytes; it never overwrites it with the smaller legacy Ranger export. Ranger checks now target the original 21-bone rig and its eight authored clips rather than assuming node names from the previous model.
 
 The automated checks verify project loading and scripted behavior. They do not replace visual review of character likeness, animation deformation, hit contact timing, actual Android touch handling, or real-device performance.
 
