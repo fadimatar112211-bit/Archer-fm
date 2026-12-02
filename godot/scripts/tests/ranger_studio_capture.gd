@@ -172,6 +172,12 @@ func _settle_frames(count: int) -> void:
 	for frame in range(count):
 		await process_frame
 
+func _collect_mesh_names(node: Node) -> PackedStringArray:
+	var names := PackedStringArray()
+	for item in node.find_children("*", "MeshInstance3D", true, false):
+		names.append(String(item.name))
+	return names
+
 func _collect_bounds(node: Node3D) -> AABB:
 	var combined := AABB()
 	var found := false
