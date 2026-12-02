@@ -46,7 +46,7 @@ func _run() -> void:
 	var ranger_player := _scene.get_node_or_null("Ranger")
 	if ranger_player != null:
 		ranger_player.call("_apply_ranger_material_palette")
-		ranger_player.call("_fit_model_to_height")
+		# _ready() already fits the imported model once; do not apply scale twice.
 	# The imported skinned mesh has a non-zero local origin. After the player
 	# height-fit, ground it from its measured world AABB so the studio floor
 	# cannot cover the lower half of the character.
