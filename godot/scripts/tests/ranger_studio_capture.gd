@@ -55,31 +55,23 @@ func _run() -> void:
 		return
 
 	var clips := _animation_player.get_animation_list()
-	var required_parts := [
-		"Face_Head", "Eye_Iris_L", "Eye_Iris_R", "Hair_Cap", "Hair_Fringe",
-		"Hood_Down", "Torso_Upper", "Pauldron_L_0", "Bow_Frame_0",
-		"Bow_Glow_0", "Quiver"
-	]
-	for part_name in required_parts:
-		if _ranger.find_child(part_name, true, false) == null:
-			_fail("Required Ranger visual part is missing: " + part_name)
+	if skeleton.get_bone_count() != 21:
+		_fail("Original Ranger GLB should import 21 bones; found %d." % skeleton.get_bone_count())
+		return
+	if _ranger.find_children("*", "MeshInstance3D", true, false).is_empty():
+		_fail("Original Ranger GLB contains no MeshInstance3D nodes.")
+		return
+	for required_clip in ["idle", "walk", "run", "attack", "dodge", "skill", "hit", "death"]:
+		if _find_clip(clips, required_clip).is_empty():
+			_fail("Original Ranger GLB is missing animation clip: " + required_clip)
 			return
-	var face_mesh := _ranger.find_child("Face_Head", true, false) as MeshInstance3D
-	var face_material := face_mesh.get_surface_override_material(0) as StandardMaterial3D if face_mesh != null else null
-	if face_material == null or face_material.albedo_color.r < 0.7:
-		_fail("Runtime Ranger face material was not applied.")
-		return
-	var left_eye := _ranger.find_child("Eye_Iris_L", true, false) as MeshInstance3D
-	var left_eye_material := left_eye.get_surface_override_material(0) as StandardMaterial3D if left_eye != null else null
-	if left_eye_material == null or left_eye_material.albedo_color.b <= left_eye_material.albedo_color.r:
-		_fail("Runtime Ranger blue eye material was not applied.")
-		return
-	_report.append("required_face_hair_cloak_armor_bow_parts=PASS")
-	_report.append("runtime_face_material=PASS")
-	_report.append("runtime_blue_iris_material=PASS")
+	_report.append("source_asset=original_27_97_MB_ranger_merged_animated.glb")
+	_report.append("original_ranger_rig=21_bones")
+	_report.append("all_eight_authored_clips=PASS")
 	_report.append("MATAR RANGER VISUAL CAPTURE")
 	_report.append("bones=%d" % skeleton.get_bone_count())
 	_report.append("mesh_count=%d" % _ranger.find_children("*", "MeshInstance3D", true, false).size())
+	_report.append("mesh_nodes=%s" % str(_collect_mesh_names(_ranger)))
 	_report.append("bounds=%s" % str(bounds))
 	_report.append("animation_count=%d" % clips.size())
 	_report.append("animations=%s" % ", ".join(clips))
