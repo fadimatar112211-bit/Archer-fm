@@ -179,7 +179,7 @@ func _save_capture(output_path: String, capture_name: String) -> bool:
 	for y in range(roi_top, roi_bottom, sample_step):
 		for x in range(roi_left, roi_right, sample_step):
 			var pixel := viewport_image.get_pixel(x, y)
-			if pixel.distance_to(roi_center) > 0.16:
+			if Vector3(pixel.r, pixel.g, pixel.b).distance_to(Vector3(roi_center.r, roi_center.g, roi_center.b)) > 0.16:
 				visible_pixels += 1
 	if visible_pixels < 120:
 		_fail("Ranger is not visibly framed in " + capture_name + "; central model-detail samples=" + str(visible_pixels))
