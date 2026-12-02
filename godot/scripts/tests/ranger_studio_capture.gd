@@ -40,6 +40,13 @@ func _run() -> void:
 	if skeleton == null:
 		_fail("No Skeleton3D found inside the Ranger GLB.")
 		return
+	# Re-apply the playable Ranger's own setup explicitly before measuring or
+	# framing it. This keeps the studio capture identical to the live player
+	# even when the preview scene is instantiated by a headless SceneTree.
+	var ranger_player := _scene.get_node_or_null("Ranger")
+	if ranger_player != null:
+		ranger_player.call("_apply_ranger_material_palette")
+		ranger_player.call("_fit_model_to_height")
 	var bounds := _collect_bounds(_ranger)
 	_scene.visible = true
 	var ranger_root := _scene.get_node_or_null("Ranger") as Node3D
@@ -90,6 +97,8 @@ func _run() -> void:
 	_camera.near = 0.03
 	_camera.far = maxf(100.0, height * 20.0)
 	_camera.cull_mask = 0xFFFFF
+	_camera.set_cull_mask_value(1, true)
+	_camera.current = true
 	# Keep the camera transform authored in ranger_preview.tscn. That exact
 	# camera is also used by the working standalone portrait capture.
 	for camera_node in _scene.find_children("*", "Camera3D", true, false):
@@ -103,6 +112,7 @@ func _run() -> void:
 	_scene.force_update_transform()
 	_ranger.force_update_transform()
 	await _settle_frames(5)
+	print("MATAR_RANGER_FRONT_CAMERA: pos=", _camera.global_position, " target=", focus, " bounds=", bounds, " model_visible=", _ranger.is_visible_in_tree(), " meshes=", _collect_mesh_debug(_ranger), " projected_center=", _camera.unproject_position(bounds.get_center()))
 	if not await _save_capture(output_path, "01_front"):
 		return
 
@@ -171,6 +181,19 @@ func _save_capture(output_path: String, capture_name: String) -> bool:
 func _settle_frames(count: int) -> void:
 	for frame in range(count):
 		await process_frame
+
+func _collect_mesh_debug(node: Node) -> PackedStringArray:
+	var details := PackedStringArray()
+	for item in node.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := item as MeshInstance3D
+		details.append("%s:visible=%s:layers=%d:mesh=%s:position=%s" % [
+			mesh_instance.name,
+			str(mesh_instance.is_visible_in_tree()),
+			mesh_instance.layers,
+			str(mesh_instance.mesh != null),
+			str(mesh_instance.global_position)
+		])
+	return details
 
 func _collect_mesh_names(node: Node) -> PackedStringArray:
 	var names := PackedStringArray()
