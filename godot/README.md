@@ -17,7 +17,7 @@ bash tools/godot/prepare_assets.sh
 ## Current vertical slice
 
 - Godot 4.4.1, GDScript, Compatibility renderer, landscape 16:9.
-- Ranger as a 3D CharacterBody using the imported 30-bone GLB and its eight animation clips.
+- Ranger as a 3D CharacterBody using the exact original 27,972,204-byte (`27.97 MB`) `ranger_merged_animated.glb`, imported as a 21-bone rig with eight authored animation clips. The smaller 2.69 MB Ranger export is not used by the Godot game.
 - 3D arena with a subdivided sculpted terrain mesh, per-triangle vertex-color variation, terrain collision, stone lanes, carved river channel, water, broad wooden bridge, shoreline stones and reeds, rocks, trees, cover, boundaries, and a glowing crystal objective.
 - Four rigged monster GLBs with seven imported animation categories each, distinct health/speed/approach slots, health labels, attack warning telegraphs, hit reactions, damage numbers, and attack/death effects.
 - Close elevated follow camera, Arabic HUD, virtual joystick, manual one-tap arrow attack, five-hit combo, dodge/invulnerability, XP progression to level 40, and four separate Ultimates unlocked at levels 1/10/20/30.
