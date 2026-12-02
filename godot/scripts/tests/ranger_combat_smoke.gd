@@ -251,10 +251,32 @@ func _run() -> void:
 		push_error("MATAR_TEST_FAIL: Ranger projectile origin is still the character chest, not the bow rig")
 		quit(1)
 		return
-	player.set_joystick(Vector2.RIGHT)
+	# A stationary manual attack should rotate the Ranger toward the nearest
+	# enemy and preserve that facing while the bow animation is locked.
+	player.set_joystick(Vector2.ZERO)
+	var nearest_attack_target: Node3D = player.call("_find_nearest_enemy", 18.0)
+	if nearest_attack_target == null:
+		push_error("MATAR_TEST_FAIL: no target available for Ranger facing test")
+		quit(1)
+		return
+	player.facing = Vector3.FORWARD
+	player.rotation.y = 0.0
 	var projectiles_before_attack := get_nodes_in_group("ranger_projectiles").size()
 	var impacts_before_attack := get_nodes_in_group("combat_vfx").size()
 	player.perform_attack()
+	var expected_attack_direction: Vector3 = nearest_attack_target.global_position - player.global_position
+	expected_attack_direction.y = 0.0
+	if expected_attack_direction.length_squared() > 0.0001 and player.facing.dot(expected_attack_direction.normalized()) < 0.98:
+		push_error("MATAR_TEST_FAIL: Ranger did not turn toward nearest enemy before attacking")
+		quit(1)
+		return
+	player.set_joystick(Vector2.RIGHT)
+	for frame in range(3):
+		await physics_frame
+	if expected_attack_direction.length_squared() > 0.0001 and player.facing.dot(expected_attack_direction.normalized()) < 0.98:
+		push_error("MATAR_TEST_FAIL: movement input overrode target-facing during Ranger attack lock")
+		quit(1)
+		return
 	if not ranger_current_animation(player).contains("attack"):
 		push_error("MATAR_TEST_FAIL: Ranger attack animation did not take control")
 		quit(1)
