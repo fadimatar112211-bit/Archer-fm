@@ -506,7 +506,20 @@ func _run() -> void:
 
 	player.hero_level = 30
 	player.ultimate_cooldown = 0.0
+	var ultimate_target: Node3D = player.call("_find_nearest_enemy", 45.0)
+	if ultimate_target == null:
+		push_error("MATAR_TEST_FAIL: no target available for Ranger ultimate facing test")
+		quit(1)
+		return
+	var expected_ultimate_direction: Vector3 = ultimate_target.global_position - player.global_position
+	expected_ultimate_direction.y = 0.0
+	player.facing = Vector3.FORWARD
+	player.rotation.y = 0.0
 	player.cast_ultimate(0)
+	if expected_ultimate_direction.length_squared() > 0.0001 and player.facing.dot(expected_ultimate_direction.normalized()) < 0.98:
+		push_error("MATAR_TEST_FAIL: Ranger did not face target before ultimate skill")
+		quit(1)
+		return
 	await process_frame
 	if get_nodes_in_group("ranger_projectiles").is_empty():
 		push_error("MATAR_TEST_FAIL: empowered arrow projectile was not spawned")
