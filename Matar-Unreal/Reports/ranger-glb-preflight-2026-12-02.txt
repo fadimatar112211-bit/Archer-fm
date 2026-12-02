@@ -1,0 +1,62 @@
+MATAR UNREAL — RANGER PREFLIGHT REPORT
+Date: 2026-12-01
+Branch: unreal/matar-unreal
+Commit tested: 08e3ba997e01bc668da8c730654277799c758bc4
+GitHub Actions run: 46749554439
+Job: Ranger GLB structural validation (no Unreal license)
+Job result: SUCCESS
+Python syntax check: PASS (import_ranger.py, validate_ranger_glb.py)
+
+SOURCE
+Path: Matar-Unity/Assets/Art/Heroes/Ranger/ranger_merged_animated.glb
+Size: 27,972,204 bytes
+GLB: version 2
+Chunks: JSON, BIN
+
+STRUCTURE
+Scenes: 1
+Nodes: 23
+Meshes: 1
+Mesh primitives: 1
+Skins: 1
+Skin joints: 21
+Materials: 1
+Textures: 3
+Images: 3
+Buffer views: 530
+Accessors: 527
+Animations: 8
+Animation channels: 504
+
+POSITION BOUNDS (accessor metadata; not Unreal world-space bounds)
+Min: -0.24257, -0.00000, -0.28160
+Max: 0.24257, 1.00000, 0.28160
+Dimensions: 0.48514 x 1.00000 x 0.56320
+
+ANIMATION CLIPS
+attack: approx 1.667 s; 63 channels
+death: approx 2.667 s; 63 channels
+dodge: approx 1.167 s; 63 channels
+hit: approx 0.833 s; 63 channels
+idle: approx 2.000 s; 63 channels
+run: approx 1.042 s; 63 channels
+skill: approx 2.333 s; 63 channels
+walk: approx 1.375 s; 63 channels
+
+JOINTS
+root, hips, spine, chest, neck, head, upperArm_L, lowerArm_L, hand_L,
+upperArm_R, lowerArm_R, hand_R, quiver, cloak1, cloak2, upperLeg_L,
+lowerLeg_L, foot_L, upperLeg_R, lowerLeg_R, foot_R
+
+RESULT
+PASS — GLB 2.0 chunks and structural references.
+PASS — buffer/accessor/mesh/node/skin/material/texture/animation references.
+PASS — required rig and animation metadata.
+PASS — Python syntax checks.
+NOT VERIFIED — Unreal Editor import, Skeletal Mesh/Skeleton asset creation,
+material/texture appearance, rig deformation, animation playback, scale/orientation
+inside Unreal, character Blueprint, gameplay, Android cook/package, APK install,
+or on-device performance.
+
+This report is based on automated file inspection only. It is not a visual or
+in-engine acceptance test.
