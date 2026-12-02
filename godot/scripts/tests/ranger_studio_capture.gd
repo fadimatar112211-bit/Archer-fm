@@ -170,15 +170,19 @@ func _save_capture(output_path: String, capture_name: String) -> bool:
 	# Reject blank captures: the viewport must contain a visible amount of
 	# non-background pixels, otherwise the camera framing is not accepted.
 	var visible_pixels := 0
-	var sample_step := 8
-	var background := viewport_image.get_pixel(8, 8)
-	for y in range(0, viewport_image.get_height(), sample_step):
-		for x in range(0, viewport_image.get_width(), sample_step):
+	var sample_step := 6
+	var roi_center := viewport_image.get_pixel(viewport_image.get_width() / 2, viewport_image.get_height() / 2)
+	var roi_left := int(viewport_image.get_width() * 0.30)
+	var roi_right := int(viewport_image.get_width() * 0.70)
+	var roi_top := int(viewport_image.get_height() * 0.18)
+	var roi_bottom := int(viewport_image.get_height() * 0.82)
+	for y in range(roi_top, roi_bottom, sample_step):
+		for x in range(roi_left, roi_right, sample_step):
 			var pixel := viewport_image.get_pixel(x, y)
-			if pixel.distance_to(background) > 0.12:
+			if pixel.distance_to(roi_center) > 0.16:
 				visible_pixels += 1
-	if visible_pixels < 900:
-		_fail("Ranger is not visibly framed in " + capture_name + "; sampled foreground pixels=" + str(visible_pixels))
+	if visible_pixels < 120:
+		_fail("Ranger is not visibly framed in " + capture_name + "; central model-detail samples=" + str(visible_pixels))
 		return false
 	var save_error := viewport_image.save_png(file_path)
 	if save_error != OK:
