@@ -245,8 +245,12 @@ func _physics_process(delta: float) -> void:
 	var move_direction := Vector3(input_vector.x, 0.0, input_vector.y)
 	if move_strength > 0.01:
 		move_direction = move_direction.normalized()
-		facing = move_direction
-		rotation.y = atan2(-facing.x, -facing.z)
+		# Keep the target-facing pose during bow attacks, hits and dodge actions.
+		# Movement still follows the stick, but locomotion must not turn the bow
+		# away from the enemy halfway through its authored attack animation.
+		if attack_lock <= 0.0 and dodge_timer <= 0.0:
+			facing = move_direction
+			rotation.y = atan2(-facing.x, -facing.z)
 
 	if dodge_timer > 0.0:
 		velocity.x = facing.x * DODGE_SPEED
