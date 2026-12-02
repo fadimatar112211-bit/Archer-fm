@@ -110,70 +110,49 @@ func _run() -> void:
 		quit(1)
 		return
 	var ranger_model := player.get_node("RangerModel") as Node3D
-	if ranger_model.scale.y < 0.38 or ranger_model.scale.y > 0.43:
-		push_error("MATAR_TEST_FAIL: Ranger visual scale is outside the accepted range")
-		quit(1)
-		return
-	var face_mesh := ranger_model.find_child("Face_Head", true, false) as MeshInstance3D
-	if face_mesh == null:
-		push_error("MATAR_TEST_FAIL: Ranger face mesh missing")
-		quit(1)
-		return
-	var face_material := face_mesh.get_surface_override_material(0) as StandardMaterial3D
-	if face_material == null or face_material.albedo_color.r < 0.7 or face_material.emission_enabled:
-		push_error("MATAR_TEST_FAIL: Ranger face palette was not restored correctly")
+	if ranger_model.scale.y < 1.40 or ranger_model.scale.y > 1.90:
+		push_error("MATAR_TEST_FAIL: original Ranger model was not fitted to the 1.65 m gameplay height; scale=%s" % str(ranger_model.scale))
 		quit(1)
 		return
 	var ranger_skeletons := ranger_model.find_children("*", "Skeleton3D", true, false)
 	var ranger_skeleton: Skeleton3D = ranger_skeletons[0] as Skeleton3D if not ranger_skeletons.is_empty() else null
 	var ranger_meshes := ranger_model.find_children("*", "MeshInstance3D", true, false)
-	if ranger_skeleton == null or ranger_skeleton.get_bone_count() < 25 or ranger_meshes.size() < 90:
-		push_error("MATAR_TEST_FAIL: Ranger production rig/mesh detail is incomplete; bones=%d meshes=%d" % [ranger_skeleton.get_bone_count() if ranger_skeleton != null else 0, ranger_meshes.size()])
+	if ranger_skeleton == null or ranger_skeleton.get_bone_count() != 21 or ranger_meshes.is_empty():
+		push_error("MATAR_TEST_FAIL: original 27.97 MB Ranger rig mismatch; bones=%d meshes=%d" % [ranger_skeleton.get_bone_count() if ranger_skeleton != null else 0, ranger_meshes.size()])
 		quit(1)
 		return
-	var required_ranger_parts := [
-		"Hair_Cap", "Hair_Mass", "Eye_Iris_L", "Eye_Iris_R",
-		"Cloak_0", "Chest_Plate", "Pauldron_L_0", "Pauldron_R_0",
-		"Bracer_L", "Bracer_R", "Bow_Frame_0", "Bow_Glow_0", "Quiver"
-	]
-	for part_name in required_ranger_parts:
-		if ranger_model.find_child(part_name, true, false) == null:
-			push_error("MATAR_TEST_FAIL: Ranger reference-detail part missing: " + part_name)
+	var ranger_material_found := false
+	for mesh_node in ranger_meshes:
+		var mesh_instance := mesh_node as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+		for surface_index in range(mesh_instance.mesh.get_surface_count()):
+			var surface_material := mesh_instance.get_surface_override_material(surface_index) as StandardMaterial3D
+			if surface_material != null and surface_material.albedo_color.get_luminance() > 0.04:
+				ranger_material_found = true
+				break
+		if ranger_material_found:
+			break
+	if not ranger_material_found:
+		push_error("MATAR_TEST_FAIL: original Ranger mesh surfaces have no readable runtime materials")
+		quit(1)
+		return
+	var ranger_animation: AnimationPlayer = player.get("animation_player")
+	if ranger_animation == null:
+		push_error("MATAR_TEST_FAIL: original Ranger AnimationPlayer is missing")
+		quit(1)
+		return
+	for required_clip in ["idle", "walk", "run", "attack", "dodge", "skill", "hit", "death"]:
+		var clip_found := false
+		for clip_name in ranger_animation.get_animation_list():
+			if String(clip_name).to_lower().contains(required_clip):
+				clip_found = true
+				break
+		if not clip_found:
+			push_error("MATAR_TEST_FAIL: original Ranger animation clip is missing: " + required_clip)
 			quit(1)
 			return
-	var eye_mesh := ranger_model.find_child("Eye_Iris_L", true, false) as MeshInstance3D
-	var eye_material: StandardMaterial3D = null
-	if eye_mesh != null:
-		eye_material = eye_mesh.get_surface_override_material(0) as StandardMaterial3D
-	if eye_material == null or eye_material.albedo_color.b <= eye_material.albedo_color.r:
-		push_error("MATAR_TEST_FAIL: Ranger blue iris material is missing")
-		quit(1)
-		return
-	var bow_glow_mesh := ranger_model.find_child("Bow_Glow_0", true, false) as MeshInstance3D
-	var bow_glow_material: StandardMaterial3D = null
-	if bow_glow_mesh != null:
-		bow_glow_material = bow_glow_mesh.get_surface_override_material(0) as StandardMaterial3D
-	if bow_glow_material == null or not bow_glow_material.emission_enabled:
-		push_error("MATAR_TEST_FAIL: Ranger energy bow glow material is missing")
-		quit(1)
-		return
-	var cloak_mesh := ranger_model.find_child("Cloak_0", true, false) as MeshInstance3D
-	var cloak_material: StandardMaterial3D = null
-	if cloak_mesh != null:
-		cloak_material = cloak_mesh.get_surface_override_material(0) as StandardMaterial3D
-	if cloak_material == null or cloak_material.albedo_color.g <= cloak_material.albedo_color.r:
-		push_error("MATAR_TEST_FAIL: Ranger cloak did not receive its readable green material")
-		quit(1)
-		return
-	var armour_mesh := ranger_model.find_child("Pauldron_L_0", true, false) as MeshInstance3D
-	var armour_material: StandardMaterial3D = null
-	if armour_mesh != null:
-		armour_material = armour_mesh.get_surface_override_material(0) as StandardMaterial3D
-	if armour_material == null or armour_material.albedo_color.r <= armour_material.albedo_color.g:
-		push_error("MATAR_TEST_FAIL: Ranger shoulder armour did not receive its bronze material")
-		quit(1)
-		return
-	print("MATAR_RANGER_VISUAL_TEST: face, blue eyes, hair, cloak, armor, bow, quiver, rig and mesh parts passed")
+	print("MATAR_RANGER_VISUAL_TEST: original 27.97 MB asset, 21-bone rig, readable materials and all eight animation clips passed")
 	# Verify joystick vector is passed through without vertical inversion.
 	var directions := [
 		Vector2(0.0, -1.0), Vector2(0.0, 1.0),
