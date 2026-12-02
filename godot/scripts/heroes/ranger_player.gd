@@ -279,6 +279,11 @@ func set_joystick(value: Vector2) -> void:
 func perform_attack() -> void:
 	if _is_dead or attack_lock > 0.0:
 		return
+	# Turn the Ranger into the target before the authored bow-draw animation
+	# begins. This keeps the body, bow, and projectile aim visually aligned.
+	var attack_target := _find_nearest_enemy(18.0)
+	if attack_target != null:
+		_face_toward(attack_target.global_position)
 	if combo_timer <= 0.0:
 		combo_step = 0
 	combo_step = mini(combo_step + 1, 5)
@@ -498,6 +503,14 @@ func _find_nearest_enemy(max_distance: float) -> Node3D:
 				nearest = enemy
 				nearest_distance = distance
 	return nearest
+
+func _face_toward(world_position: Vector3) -> void:
+	var direction := world_position - global_position
+	direction.y = 0.0
+	if direction.length_squared() < 0.0001:
+		return
+	facing = direction.normalized()
+	rotation.y = atan2(-facing.x, -facing.z)
 
 func _get_move_input() -> Vector2:
 	var keyboard := Input.get_vector("move_left", "move_right", "move_up", "move_down")
