@@ -348,6 +348,11 @@ func cast_ultimate(slot: int) -> void:
 	var unlocked := get_unlocked_ultimates()
 	if slot < 0 or slot >= unlocked.size():
 		return
+	# Face the first valid target before the skill animation starts. The facing
+	# lock in _physics_process then keeps the Ranger, bow and skill VFX aligned.
+	var skill_target := _find_nearest_enemy(45.0)
+	if skill_target != null:
+		_face_toward(skill_target.global_position)
 	ultimate_cooldown = 8.0
 	ultimate_cooldown_changed.emit(ultimate_cooldown)
 	attack_lock = maxf(0.72, _animation_duration("skill") / SKILL_ANIMATION_SPEED * 0.84)
