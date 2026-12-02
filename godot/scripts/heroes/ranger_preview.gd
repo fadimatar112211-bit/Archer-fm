@@ -15,8 +15,8 @@ func _ready() -> void:
 		return
 
 	var bone_count := skeleton.get_bone_count()
-	if bone_count <= 0:
-		_fail("Ranger Skeleton3D contains no bones.")
+	if bone_count != 21:
+		_fail("The pinned original Ranger GLB should import a 21-bone rig; found %d." % bone_count)
 		return
 
 	var animation_names := animation_player.get_animation_list()
@@ -82,6 +82,7 @@ func _ready() -> void:
 		return
 
 	report.store_line("MATAR Ranger Godot import audit")
+	report.store_line("source_asset=original_27_97_MB_ranger_merged_animated.glb")
 	report.store_line("bones=%d" % bone_count)
 	report.store_line("animation_count=%d" % animation_names.size())
 	report.store_line("animations=%s" % animation_list)
