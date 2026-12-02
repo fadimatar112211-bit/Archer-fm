@@ -91,24 +91,21 @@ func _run() -> void:
 
 	var center := bounds.get_center()
 	var height := bounds.size.y
-	var focus := center + Vector3.UP * (height * 0.06)
+	# Frame the complete model from a clearly elevated three-quarter view.
+	# A near-horizontal camera made the floor horizon dominate the previous
+	# captures and left the Ranger outside the useful image area.
+	var focus := center + Vector3.UP * (height * 0.48)
 	_camera.projection = Camera3D.PROJECTION_PERSPECTIVE
-	_camera.fov = 38.0
+	_camera.fov = 34.0
 	_camera.near = 0.03
 	_camera.far = maxf(100.0, height * 20.0)
 	_camera.cull_mask = 0xFFFFF
 	_camera.set_cull_mask_value(1, true)
-	_camera.current = true
-	# Keep the camera transform authored in ranger_preview.tscn. That exact
-	# camera is also used by the working standalone portrait capture.
 	for camera_node in _scene.find_children("*", "Camera3D", true, false):
 		(camera_node as Camera3D).current = false
-	_camera.make_current()
-	# The GLB's mesh bounds are offset on local -Z; aim at the measured
-	# world-space model center instead of relying on the preview camera's
-	# authored rotation, which otherwise points above the character.
-	_camera.global_position = center + Vector3(0.0, height * 0.24, height * 2.8)
+	_camera.global_position = center + Vector3(0.0, height * 0.92, height * 3.6)
 	_camera.look_at(focus, Vector3.UP)
+	_camera.make_current()
 	_scene.force_update_transform()
 	_ranger.force_update_transform()
 	await _settle_frames(5)
@@ -170,6 +167,19 @@ func _save_capture(output_path: String, capture_name: String) -> bool:
 		_fail("Viewport image is empty for " + capture_name)
 		return false
 	var file_path := output_path.path_join(capture_name + ".png")
+	# Reject blank captures: the viewport must contain a visible amount of
+	# non-background pixels, otherwise the camera framing is not accepted.
+	var visible_pixels := 0
+	var sample_step := 8
+	var background := viewport_image.get_pixel(8, 8)
+	for y in range(0, viewport_image.get_height(), sample_step):
+		for x in range(0, viewport_image.get_width(), sample_step):
+			var pixel := viewport_image.get_pixel(x, y)
+			if pixel.distance_to(background) > 0.12:
+				visible_pixels += 1
+	if visible_pixels < 900:
+		_fail("Ranger is not visibly framed in " + capture_name + "; sampled foreground pixels=" + str(visible_pixels))
+		return false
 	var save_error := viewport_image.save_png(file_path)
 	if save_error != OK:
 		_fail("Could not save " + file_path + " error=" + str(save_error))
