@@ -137,14 +137,14 @@ func _run() -> void:
 		push_error("MATAR_TEST_FAIL: original Ranger mesh surfaces have no readable runtime materials")
 		quit(1)
 		return
-	var ranger_animation: AnimationPlayer = player.get("animation_player")
-	if ranger_animation == null:
+	var original_ranger_animation: AnimationPlayer = player.get("animation_player")
+	if original_ranger_animation == null:
 		push_error("MATAR_TEST_FAIL: original Ranger AnimationPlayer is missing")
 		quit(1)
 		return
 	for required_clip in ["idle", "walk", "run", "attack", "dodge", "skill", "hit", "death"]:
 		var clip_found := false
-		for clip_name in ranger_animation.get_animation_list():
+		for clip_name in original_ranger_animation.get_animation_list():
 			if String(clip_name).to_lower().contains(required_clip):
 				clip_found = true
 				break
