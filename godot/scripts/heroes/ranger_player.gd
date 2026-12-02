@@ -301,10 +301,14 @@ func _get_bow_release_origin() -> Vector3:
 	# not the centre of the character's chest.
 	var skeleton := _find_skeleton(model)
 	if skeleton != null:
-		var bow_bone_index := skeleton.find_bone("bow")
-		if bow_bone_index >= 0:
-			var bow_world_transform := skeleton.global_transform * skeleton.get_bone_global_pose(bow_bone_index)
-			return bow_world_transform.origin + facing * 0.22 + Vector3.UP * 0.08
+		# Prefer a dedicated bow control if a future approved rig adds one.
+		# The original 27.97 MB Ranger rig has no bow bone; its bow grip is
+		# attached to the right hand, so launch from that animated hand pose.
+		for bone_name in ["bow", "bow_control", "hand_R", "hand_r", "RightHand"]:
+			var bone_index := skeleton.find_bone(bone_name)
+			if bone_index >= 0:
+				var bone_world_transform := skeleton.global_transform * skeleton.get_bone_global_pose(bone_index)
+				return bone_world_transform.origin + facing * 0.20 + Vector3.UP * 0.06
 	return global_position + Vector3.UP * 1.05 + facing * 0.35
 
 func _fire_combo_arrow(damage: float) -> void:
@@ -531,11 +535,15 @@ func _log_ranger_model_diagnostics() -> void:
 	var skeleton := _find_skeleton(model)
 	var mesh_nodes := model.find_children("*", "MeshInstance3D", true, false)
 	var animation_names: Array[String] = []
+	var bone_names: Array[String] = []
+	if skeleton != null:
+		for bone_index in range(skeleton.get_bone_count()):
+			bone_names.append(skeleton.get_bone_name(bone_index))
 	if animation_player != null:
 		for animation_name in animation_player.get_animation_list():
 			animation_names.append(String(animation_name))
 	print("MATAR_RANGER_RUNTIME: skeleton_bones=", skeleton.get_bone_count() if skeleton != null else 0,
-		" mesh_parts=", mesh_nodes.size(), " animations=", animation_names)
+		" mesh_parts=", mesh_nodes.size(), " bones=", bone_names, " animations=", animation_names)
 	if skeleton == null:
 		push_warning("MATAR_RANGER_RUNTIME: Ranger GLB has no Skeleton3D")
 	if animation_player == null:
