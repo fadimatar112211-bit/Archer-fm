@@ -47,7 +47,18 @@ func _run() -> void:
 	if ranger_player != null:
 		ranger_player.call("_apply_ranger_material_palette")
 		ranger_player.call("_fit_model_to_height")
+	# The imported skinned mesh has a non-zero local origin. After the player
+	# height-fit, ground it from its measured world AABB so the studio floor
+	# cannot cover the lower half of the character.
 	var bounds := _collect_bounds(_ranger)
+	if bounds.size.y < 0.1:
+		_fail("Ranger model bounds are invalid.")
+		return
+	if bounds.position.y < 0.0:
+		_ranger.global_position.y += -bounds.position.y
+		_scene.force_update_transform()
+		_ranger.force_update_transform()
+		bounds = _collect_bounds(_ranger)
 	_scene.visible = true
 	var ranger_root := _scene.get_node_or_null("Ranger") as Node3D
 	if ranger_root != null:
@@ -57,10 +68,6 @@ func _run() -> void:
 		var mesh_instance := mesh_node as MeshInstance3D
 		mesh_instance.visible = true
 		mesh_instance.layers = 1
-	if bounds.size.y < 0.1:
-		_fail("Ranger model bounds are invalid.")
-		return
-
 	var clips := _animation_player.get_animation_list()
 	if skeleton.get_bone_count() != 21:
 		_fail("Original Ranger GLB should import 21 bones; found %d." % skeleton.get_bone_count())
@@ -91,19 +98,19 @@ func _run() -> void:
 
 	var center := bounds.get_center()
 	var height := bounds.size.y
-	# Frame the complete model from a clearly elevated three-quarter view.
-	# A near-horizontal camera made the floor horizon dominate the previous
-	# captures and left the Ranger outside the useful image area.
-	var focus := center + Vector3.UP * (height * 0.48)
+	# Keep the complete character centred and use a genuine elevated three-
+	# quarter view. The previous shallow camera angle mostly photographed the
+	# floor horizon, not the Ranger.
+	var focus := center + Vector3.UP * (height * 0.08)
 	_camera.projection = Camera3D.PROJECTION_PERSPECTIVE
-	_camera.fov = 34.0
+	_camera.fov = 42.0
 	_camera.near = 0.03
 	_camera.far = maxf(100.0, height * 20.0)
 	_camera.cull_mask = 0xFFFFF
 	_camera.set_cull_mask_value(1, true)
 	for camera_node in _scene.find_children("*", "Camera3D", true, false):
 		(camera_node as Camera3D).current = false
-	_camera.global_position = center + Vector3(0.0, height * 0.92, height * 3.6)
+	_camera.global_position = focus + Vector3(0.0, height * 1.25, height * 2.4)
 	_camera.look_at(focus, Vector3.UP)
 	_camera.make_current()
 	_scene.force_update_transform()
@@ -129,9 +136,9 @@ func _run() -> void:
 		return
 
 	# Return to the same front-facing framing for real imported animation poses.
-	_camera.global_position = focus + front_direction * height * 2.25
+	_camera.global_position = focus + front_direction * height * 2.8
 	_camera.look_at(focus, Vector3.UP)
-	_camera.fov = 38.0
+	_camera.fov = 42.0
 	_camera.make_current()
 	for clip_key in ["idle", "run", "attack", "dodge"]:
 		var clip_name := _find_clip(clips, clip_key)
