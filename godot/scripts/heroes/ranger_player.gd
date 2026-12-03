@@ -544,6 +544,11 @@ func _get_move_input() -> Vector2:
 func _configure_ranger_animations() -> void:
 	if animation_player == null:
 		return
+	# The imported GLB marks its root bone for motion extraction. Disable it:
+	# CharacterBody3D already owns movement, and extracted motion drifts the
+	# complete skinned model away from its collision body during clip changes.
+	animation_player.root_motion_track = NodePath()
+	print("MATAR_RANGER_ROOT_MOTION: extraction disabled")
 	for animation_name in animation_player.get_animation_list():
 		var clip := animation_player.get_animation(String(animation_name))
 		var clip_name := String(animation_name).to_lower()
