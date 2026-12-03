@@ -134,6 +134,9 @@ func _ready() -> void:
 			if clip_name.is_empty():
 				push_error("MATAR_RANGER_STUDIO_PREVIEW: missing pose clip " + clip_key)
 				return
+			var pose_animation := animation_player.get_animation(clip_name)
+			for track_index in range(pose_animation.get_track_count()):
+				print("MATAR_RANGER_ANIM_TRACK: clip=", clip_key, " path=", pose_animation.track_get_path(track_index), " type=", pose_animation.track_get_type(track_index), " keys=", pose_animation.track_get_key_count(track_index))
 			animation_player.play(clip_name)
 			# Sample the authored clip near its first pose and pause immediately.
 			# Letting root-motion tracks advance during the capture moved the skinned
@@ -147,6 +150,8 @@ func _ready() -> void:
 				pose_time = 0.12
 			animation_player.seek(pose_time, true)
 			animation_player.pause()
+			var diagnostic_mesh := ranger.find_children("*", "MeshInstance3D", true, false)
+			print("MATAR_RANGER_ANIM_POSE: clip=", clip_key, " time=", pose_time, " model_position=", ranger.get_node("RangerModel").position, " model_scale=", ranger.get_node("RangerModel").scale, " mesh_global=", (diagnostic_mesh[0] as MeshInstance3D).global_position if not diagnostic_mesh.is_empty() else Vector3.ZERO)
 			await get_tree().process_frame
 			await RenderingServer.frame_post_draw
 			preview_texture = get_viewport().get_texture()
