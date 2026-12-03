@@ -177,7 +177,7 @@ func _save_capture(output_path: String, capture_name: String) -> bool:
 	var projected_model_center := _camera.unproject_position(_collect_bounds(_ranger).get_center())
 	if projected_model_center.x < viewport_image.get_width() * 0.25 or projected_model_center.x > viewport_image.get_width() * 0.75 or projected_model_center.y < viewport_image.get_height() * 0.18 or projected_model_center.y > viewport_image.get_height() * 0.82:
 		_fail("Ranger projected center is outside the safe capture frame in " + capture_name + "; center=" + str(projected_model_center))
-		return
+		return false
 	var visible_pixels := 0
 	var sample_step := 6
 	var roi_center := viewport_image.get_pixel(viewport_image.get_width() / 2, viewport_image.get_height() / 2)
