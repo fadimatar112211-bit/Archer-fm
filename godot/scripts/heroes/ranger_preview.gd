@@ -134,6 +134,12 @@ func _ready() -> void:
 			if clip_name.is_empty():
 				push_error("MATAR_RANGER_STUDIO_PREVIEW: missing pose clip " + clip_key)
 				return
+			# Reset the skeleton between clips so a previous root-bone pose
+			# cannot remain blended into the next captured animation.
+			animation_player.stop()
+			var pose_skeleton := _find_skeleton(ranger)
+			if pose_skeleton != null:
+				pose_skeleton.reset_bone_poses()
 			var pose_animation := animation_player.get_animation(clip_name)
 			for track_index in range(pose_animation.get_track_count()):
 				print("MATAR_RANGER_ANIM_TRACK: clip=", clip_key, " path=", pose_animation.track_get_path(track_index), " type=", pose_animation.track_get_type(track_index), " keys=", pose_animation.track_get_key_count(track_index))
