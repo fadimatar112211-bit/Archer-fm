@@ -40,13 +40,15 @@ func _run() -> void:
 	if skeleton == null:
 		_fail("No Skeleton3D found inside the Ranger GLB.")
 		return
-	# Re-apply the playable Ranger's own setup explicitly before measuring or
-	# framing it. This keeps the studio capture identical to the live player
-	# even when the preview scene is instantiated by a headless SceneTree.
+	# The playable Ranger applies its material palette and model fitting in
+	# _ready(). Do not fit it a second time here: the old duplicate fit shifted
+	# the imported mesh below the studio floor while the loose pixel check passed.
 	var ranger_player := _scene.get_node_or_null("Ranger")
 	if ranger_player != null:
 		ranger_player.call("_apply_ranger_material_palette")
-		ranger_player.call("_fit_model_to_height")
+	_scene.force_update_transform()
+	_ranger.force_update_transform()
+	await _settle_frames(2)
 	var bounds := _collect_bounds(_ranger)
 	_scene.visible = true
 	var ranger_root := _scene.get_node_or_null("Ranger") as Node3D
@@ -91,6 +93,9 @@ func _run() -> void:
 
 	var center := bounds.get_center()
 	var height := bounds.size.y
+	if center.y < -0.15 or center.y > height * 0.65:
+		_fail("Ranger fitted bounds are outside the studio floor frame; center=%s bounds=%s" % [str(center), str(bounds)])
+		return
 	# Frame the complete model from a clearly elevated three-quarter view.
 	# A near-horizontal camera made the floor horizon dominate the previous
 	# captures and left the Ranger outside the useful image area.
@@ -169,6 +174,10 @@ func _save_capture(output_path: String, capture_name: String) -> bool:
 	var file_path := output_path.path_join(capture_name + ".png")
 	# Reject blank captures: the viewport must contain a visible amount of
 	# non-background pixels, otherwise the camera framing is not accepted.
+	var projected_model_center := _camera.unproject_position(_collect_bounds(_ranger).get_center())
+	if projected_model_center.x < viewport_image.get_width() * 0.25 or projected_model_center.x > viewport_image.get_width() * 0.75 or projected_model_center.y < viewport_image.get_height() * 0.18 or projected_model_center.y > viewport_image.get_height() * 0.82:
+		_fail("Ranger projected center is outside the safe capture frame in " + capture_name + "; center=" + str(projected_model_center))
+		return
 	var visible_pixels := 0
 	var sample_step := 6
 	var roi_center := viewport_image.get_pixel(viewport_image.get_width() / 2, viewport_image.get_height() / 2)
