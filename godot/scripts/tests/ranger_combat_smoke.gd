@@ -110,8 +110,8 @@ func _run() -> void:
 		quit(1)
 		return
 	var ranger_model := player.get_node("RangerModel") as Node3D
-	if ranger_model.scale.y < 1.40 or ranger_model.scale.y > 1.90:
-		push_error("MATAR_TEST_FAIL: original Ranger model was not fitted to the 1.65 m gameplay height; scale=%s" % str(ranger_model.scale))
+	if ranger_model.scale.y < 1.85 or ranger_model.scale.y > 2.05:
+		push_error("MATAR_TEST_FAIL: original Ranger model was not fitted to the 1.95 m gameplay height; scale=%s" % str(ranger_model.scale))
 		quit(1)
 		return
 	var ranger_skeletons := ranger_model.find_children("*", "Skeleton3D", true, false)
