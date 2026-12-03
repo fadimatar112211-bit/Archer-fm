@@ -8,6 +8,7 @@ var _camera: Camera3D
 var _ranger: Node3D
 var _animation_player: AnimationPlayer
 var _report: PackedStringArray = []
+var _previous_pose_image: Image
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -96,47 +97,45 @@ func _run() -> void:
 	if center.y < -0.15 or center.y > height * 0.65:
 		_fail("Ranger fitted bounds are outside the studio floor frame; center=%s bounds=%s" % [str(center), str(bounds)])
 		return
-	# Frame the complete model from a clearly elevated three-quarter view.
-	# A near-horizontal camera made the floor horizon dominate the previous
-	# captures and left the Ranger outside the useful image area.
-	var focus := center + Vector3.UP * (height * 0.48)
+	# Keep the preview scene's known-good camera framing. Reconstructing a
+	# camera from the skinned mesh AABB produced a false floor-only view in CI.
 	_camera.projection = Camera3D.PROJECTION_PERSPECTIVE
-	_camera.fov = 34.0
+	_camera.fov = 38.0
 	_camera.near = 0.03
 	_camera.far = maxf(100.0, height * 20.0)
 	_camera.cull_mask = 0xFFFFF
 	_camera.set_cull_mask_value(1, true)
 	for camera_node in _scene.find_children("*", "Camera3D", true, false):
 		(camera_node as Camera3D).current = false
-	_camera.global_position = center + Vector3(0.0, height * 0.92, height * 3.6)
-	_camera.look_at(focus, Vector3.UP)
+	_camera.global_position = Vector3(0.0, 2.1, 3.7)
+	_camera.rotation_degrees = Vector3(-8.0, 0.0, 0.0)
 	_camera.make_current()
 	_scene.force_update_transform()
 	_ranger.force_update_transform()
+	var original_camera_transform := _camera.global_transform
+	var original_camera_fov := _camera.fov
 	await _settle_frames(5)
-	print("MATAR_RANGER_FRONT_CAMERA: pos=", _camera.global_position, " target=", focus, " bounds=", bounds, " model_visible=", _ranger.is_visible_in_tree(), " meshes=", _collect_mesh_debug(_ranger), " projected_center=", _camera.unproject_position(bounds.get_center()))
+	print("MATAR_RANGER_FRONT_CAMERA: pos=", _camera.global_position, " bounds=", bounds, " model_visible=", _ranger.is_visible_in_tree(), " meshes=", _collect_mesh_debug(_ranger))
 	if not await _save_capture(output_path, "01_front"):
 		return
 
 	# Move along the same proven front-facing view direction for a readable
 	# face portrait instead of guessing the imported GLB's forward axis.
 	var face_focus := Vector3(center.x, bounds.position.y + height * 0.78, center.z)
-	var front_direction := (_camera.global_position - focus).normalized()
-	_camera.global_position = face_focus + front_direction * height * 1.35
+	_camera.global_position = Vector3(0.0, 2.2, 2.5)
 	_camera.look_at(face_focus, Vector3.UP)
 	_camera.fov = 30.0
 	_camera.make_current()
 	_scene.force_update_transform()
 	_ranger.force_update_transform()
-	print("MATAR_RANGER_CAMERA: pos=", _camera.global_position, " target=", face_focus, " bounds=", bounds, " behind=", _camera.is_position_behind(center), " projected=", _camera.unproject_position(center))
+	print("MATAR_RANGER_CAMERA: pos=", _camera.global_position, " target=", face_focus, " bounds=", bounds, " behind=", _camera.is_position_behind(face_focus), " projected=", _camera.unproject_position(face_focus))
 	await _settle_frames(3)
 	if not await _save_capture(output_path, "05_face_closeup"):
 		return
 
-	# Return to the same front-facing framing for real imported animation poses.
-	_camera.global_position = focus + front_direction * height * 2.25
-	_camera.look_at(focus, Vector3.UP)
-	_camera.fov = 38.0
+	# Restore the known-good preview framing for the imported animation poses.
+	_camera.global_transform = original_camera_transform
+	_camera.fov = original_camera_fov
 	_camera.make_current()
 	for clip_key in ["idle", "run", "attack", "dodge"]:
 		var clip_name := _find_clip(clips, clip_key)
@@ -182,21 +181,22 @@ func _save_capture(output_path: String, capture_name: String) -> bool:
 	if projected_model_center.x < viewport_image.get_width() * 0.25 or projected_model_center.x > viewport_image.get_width() * 0.75 or projected_model_center.y < viewport_image.get_height() * 0.18 or projected_model_center.y > viewport_image.get_height() * 0.82:
 		_fail("Ranger projected focus is outside the safe capture frame in " + capture_name + "; focus=" + str(projected_model_center))
 		return false
-	var visible_pixels := 0
-	var sample_step := 6
-	var roi_center := viewport_image.get_pixel(viewport_image.get_width() / 2, viewport_image.get_height() / 2)
-	var roi_left := int(viewport_image.get_width() * 0.30)
-	var roi_right := int(viewport_image.get_width() * 0.70)
-	var roi_top := int(viewport_image.get_height() * 0.18)
-	var roi_bottom := int(viewport_image.get_height() * 0.82)
-	for y in range(roi_top, roi_bottom, sample_step):
-		for x in range(roi_left, roi_right, sample_step):
+	var character_color_pixels := 0
+	for y in range(int(viewport_image.get_height() * 0.15), int(viewport_image.get_height() * 0.85), 3):
+		for x in range(int(viewport_image.get_width() * 0.25), int(viewport_image.get_width() * 0.75), 3):
 			var pixel := viewport_image.get_pixel(x, y)
-			if Vector3(pixel.r, pixel.g, pixel.b).distance_to(Vector3(roi_center.r, roi_center.g, roi_center.b)) > 0.16:
-				visible_pixels += 1
-	if visible_pixels < 120:
-		_fail("Ranger is not visibly framed in " + capture_name + "; central model-detail samples=" + str(visible_pixels))
+			# Ranger's authored hair, skin and gold trim contain warm orange tones;
+			# the dark studio background and green floor cannot satisfy this test.
+			if pixel.r > pixel.g * 1.08 and pixel.r > pixel.b * 1.15 and pixel.r > 0.20:
+				character_color_pixels += 1
+	if character_color_pixels < 100:
+		_fail("Ranger pixels are missing from " + capture_name + "; warm character samples=" + str(character_color_pixels))
 		return false
+	if capture_name.begins_with("pose_"):
+		if _previous_pose_image != null and viewport_image.get_data() == _previous_pose_image.get_data():
+			_fail("Animation pose capture did not visually change for " + capture_name)
+			return false
+		_previous_pose_image = viewport_image
 	var save_error := viewport_image.save_png(file_path)
 	if save_error != OK:
 		_fail("Could not save " + file_path + " error=" + str(save_error))
