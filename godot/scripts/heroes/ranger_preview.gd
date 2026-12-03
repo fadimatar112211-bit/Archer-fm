@@ -105,8 +105,8 @@ func _ready() -> void:
 			push_error("MATAR_RANGER_STUDIO_PREVIEW: viewport texture or active camera is missing.")
 			return
 		var output_dir := ProjectSettings.globalize_path("res://reports/ranger_visual")
-		var mkdir_error := DirAccess.make_dir_recursive_absolute(output_dir)
-		if mkdir_error != OK:
+		var capture_mkdir_error := DirAccess.make_dir_recursive_absolute(output_dir)
+		if capture_mkdir_error != OK:
 			push_error("MATAR_RANGER_STUDIO_PREVIEW: could not create output folder.")
 			return
 		var preview_image := preview_texture.get_image()
