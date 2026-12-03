@@ -134,32 +134,29 @@ func _ready() -> void:
 			if clip_name.is_empty():
 				push_error("MATAR_RANGER_STUDIO_PREVIEW: missing pose clip " + clip_key)
 				return
-			# Reset the skeleton between clips so a previous root-bone pose
-			# cannot remain blended into the next captured animation.
+			# Start each clip through the same AnimationPlayer path used by the
+			# playable Ranger. Do not reset the Skeleton3D to its raw imported rest
+			# pose between clips: that rest pose is below the preview camera for
+			# this rig. Advance several rendered frames so skinning catches up.
 			animation_player.stop()
-			var pose_skeleton := _find_skeleton(ranger)
-			if pose_skeleton != null:
-				pose_skeleton.reset_bone_poses()
 			var pose_animation := animation_player.get_animation(clip_name)
 			for track_index in range(pose_animation.get_track_count()):
 				print("MATAR_RANGER_ANIM_TRACK: clip=", clip_key, " path=", pose_animation.track_get_path(track_index), " type=", pose_animation.track_get_type(track_index), " keys=", pose_animation.track_get_key_count(track_index))
 			animation_player.play(clip_name)
-			# Sample the authored clip near its first pose and pause immediately.
-			# Letting root-motion tracks advance during the capture moved the skinned
-			# mesh out of the studio camera before the screenshot was taken.
-			var pose_time := 0.0
+			var pose_time := 0.24
 			if clip_key == "run":
-				pose_time = 0.12
+				pose_time = 0.20
 			elif clip_key == "attack":
-				pose_time = 0.18
+				pose_time = 0.28
 			elif clip_key == "dodge":
-				pose_time = 0.12
+				pose_time = 0.20
 			animation_player.seek(pose_time, true)
-			animation_player.pause()
+			animation_player.advance(0.0)
+			for settle_frame in range(3):
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
 			var diagnostic_mesh := ranger.find_children("*", "MeshInstance3D", true, false)
 			print("MATAR_RANGER_ANIM_POSE: clip=", clip_key, " time=", pose_time, " model_position=", ranger.get_node("RangerModel").position, " model_scale=", ranger.get_node("RangerModel").scale, " mesh_global=", (diagnostic_mesh[0] as MeshInstance3D).global_position if not diagnostic_mesh.is_empty() else Vector3.ZERO)
-			await get_tree().process_frame
-			await RenderingServer.frame_post_draw
 			preview_texture = get_viewport().get_texture()
 			if preview_texture == null:
 				push_error("MATAR_RANGER_STUDIO_PREVIEW: no viewport texture for " + clip_key)
