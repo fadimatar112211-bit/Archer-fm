@@ -117,8 +117,8 @@ func _build_ground() -> void:
 		for z in range(-14, 15, 4):
 			if z >= -7 and z <= 1:
 				continue
-			var edge_x := side * randf_range(1.9, 2.15)
-			var edge_z := float(z) + randf_range(-0.7, 0.7)
+			var edge_x: float = float(side) * randf_range(1.9, 2.15)
+			var edge_z: float = float(z) + randf_range(-0.7, 0.7)
 			var edge_stone := MeshInstance3D.new()
 			var edge_mesh := SphereMesh.new()
 			edge_mesh.radius = 0.5
