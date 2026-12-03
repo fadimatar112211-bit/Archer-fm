@@ -552,15 +552,17 @@ func _configure_ranger_animations() -> void:
 	for animation_name in animation_player.get_animation_list():
 		var clip := animation_player.get_animation(String(animation_name))
 		var clip_name := String(animation_name).to_lower()
-		# Ranger movement is driven by CharacterBody3D, not animation root motion.
-		# The source GLB contains root-bone translation tracks that move the
-		# skinned mesh below the floor when clips switch. Remove only those
-		# translations while retaining root rotation and all limb/gear animation.
+		# Ranger movement and facing are driven by CharacterBody3D. The source
+		# GLB's root-bone tracks (including rotation tracks) displace the skinned
+		# mesh progressively below the floor when clips are sampled or switched.
+		# Remove only the root-bone tracks; preserve all authored limb, face,
+		# cloak, bow and equipment animation.
 		for track_index in range(clip.get_track_count() - 1, -1, -1):
 			var track_path := String(clip.track_get_path(track_index)).to_lower()
-			if track_path.ends_with(":root") and clip.track_get_type(track_index) == Animation.TYPE_POSITION_3D:
+			if track_path.ends_with(":root"):
+				var removed_track_type := clip.track_get_type(track_index)
 				clip.remove_track(track_index)
-				print("MATAR_RANGER_ROOT_MOTION: removed translation track from ", clip_name)
+				print("MATAR_RANGER_ROOT_MOTION: removed root track type=", removed_track_type, " from ", clip_name)
 		if clip_name.contains("idle") or clip_name.contains("walk") or clip_name.contains("run"):
 			clip.loop_mode = Animation.LOOP_LINEAR
 		else:
