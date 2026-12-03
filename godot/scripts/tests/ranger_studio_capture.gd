@@ -174,9 +174,13 @@ func _save_capture(output_path: String, capture_name: String) -> bool:
 	var file_path := output_path.path_join(capture_name + ".png")
 	# Reject blank captures: the viewport must contain a visible amount of
 	# non-background pixels, otherwise the camera framing is not accepted.
-	var projected_model_center := _camera.unproject_position(_collect_bounds(_ranger).get_center())
+	var capture_bounds := _collect_bounds(_ranger)
+	var validation_point := capture_bounds.get_center()
+	if capture_name == "05_face_closeup":
+		validation_point.y = capture_bounds.position.y + capture_bounds.size.y * 0.78
+	var projected_model_center := _camera.unproject_position(validation_point)
 	if projected_model_center.x < viewport_image.get_width() * 0.25 or projected_model_center.x > viewport_image.get_width() * 0.75 or projected_model_center.y < viewport_image.get_height() * 0.18 or projected_model_center.y > viewport_image.get_height() * 0.82:
-		_fail("Ranger projected center is outside the safe capture frame in " + capture_name + "; center=" + str(projected_model_center))
+		_fail("Ranger projected focus is outside the safe capture frame in " + capture_name + "; focus=" + str(projected_model_center))
 		return false
 	var visible_pixels := 0
 	var sample_step := 6
