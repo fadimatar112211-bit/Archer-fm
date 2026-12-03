@@ -177,7 +177,9 @@ func _run() -> void:
 	# rather than only changing the HUD's stored vector.
 	var start_position: Vector3 = player.global_position
 	player.set_joystick(Vector2.RIGHT)
-	for frame in range(20):
+	# Headless CI can advance physics ticks faster than wall-clock rendering;
+	# allow the CharacterBody3D enough fixed steps to reach run speed reliably.
+	for frame in range(240):
 		await physics_frame
 	var moved_distance: float = player.global_position.distance_to(start_position)
 	if moved_distance < 0.30 or player.velocity.x < 0.1:
