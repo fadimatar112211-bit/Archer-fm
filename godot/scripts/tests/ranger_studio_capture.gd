@@ -41,12 +41,9 @@ func _run() -> void:
 	if skeleton == null:
 		_fail("No Skeleton3D found inside the Ranger GLB.")
 		return
-	# The playable Ranger applies its material palette and model fitting in
-	# _ready(). Do not fit it a second time here: the old duplicate fit shifted
-	# the imported mesh below the studio floor while the loose pixel check passed.
-	var ranger_player := _scene.get_node_or_null("Ranger")
-	if ranger_player != null:
-		ranger_player.call("_apply_ranger_material_palette")
+	# RangerPlayer._ready() has already applied the authored mobile material
+	# palette and fitted the original GLB. Do not reapply either setup here:
+	# replacing skinned surface overrides during capture made the live mesh vanish.
 	_scene.force_update_transform()
 	_ranger.force_update_transform()
 	await _settle_frames(2)
