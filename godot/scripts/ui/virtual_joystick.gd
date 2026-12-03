@@ -13,7 +13,7 @@ var _travel_radius := 105.0
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(300, 300)
-	size = Vector2(260, 260)
+	size = Vector2(300, 300)
 	_travel_radius = minf(size.x, size.y) * 0.35
 	# Input is tracked at the viewport level so Android touch IDs and drags
 	# remain reliable even when the finger leaves the visible joystick disc.
