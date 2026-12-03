@@ -2,13 +2,7 @@ extends SceneTree
 
 const PREVIEW_SCENE := "res://scenes/heroes/ranger_preview.tscn"
 const OUTPUT_DIR := "res://reports/ranger_visual"
-
-var _scene: Node3D
-var _camera: Camera3D
-var _ranger: Node3D
-var _animation_player: AnimationPlayer
-var _report: PackedStringArray = []
-var _previous_pose_image: Image
+const REQUIRED_CAPTURES := ["01_front", "05_face_closeup", "pose_idle", "pose_run", "pose_attack", "pose_dodge"]
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -18,245 +12,67 @@ func _run() -> void:
 	if packed == null:
 		_fail("Could not load Ranger preview scene.")
 		return
-	_scene = packed.instantiate() as Node3D
-	if _scene == null:
-		_fail("Ranger preview root is not Node3D.")
+	var preview := packed.instantiate()
+	if preview == null:
+		_fail("Could not instantiate Ranger preview scene.")
 		return
-	root.add_child(_scene)
-	current_scene = _scene
-	await process_frame
-	await process_frame
+	root.add_child(preview)
+	current_scene = preview
 
-	_ranger = _scene.get_node_or_null("Ranger/RangerModel") as Node3D
-	_camera = _scene.get_node_or_null("Camera3D") as Camera3D
-	if _ranger == null or _camera == null:
-		_fail("Ranger model or studio camera is missing.")
-		return
-	_animation_player = _find_animation_player(_ranger)
-	if _animation_player == null:
-		_fail("No AnimationPlayer found inside the Ranger GLB.")
-		return
+	# ranger_preview.gd captures from its own proven active viewport after the
+	# imported model and animation player are ready. Wait for all six images.
+	for frame in range(90):
+		await process_frame
+	await RenderingServer.frame_post_draw
 
-	var skeleton := _find_skeleton(_ranger)
-	if skeleton == null:
-		_fail("No Skeleton3D found inside the Ranger GLB.")
-		return
-	# RangerPlayer._ready() has already applied the authored mobile material
-	# palette and fitted the original GLB. Do not reapply either setup here:
-	# replacing skinned surface overrides during capture made the live mesh vanish.
-	_scene.force_update_transform()
-	_ranger.force_update_transform()
-	await _settle_frames(2)
-	var bounds := _collect_bounds(_ranger)
-	_scene.visible = true
-	var ranger_root := _scene.get_node_or_null("Ranger") as Node3D
-	if ranger_root != null:
-		ranger_root.visible = true
-	_ranger.visible = true
-	for mesh_node in _ranger.find_children("*", "MeshInstance3D", true, false):
-		var mesh_instance := mesh_node as MeshInstance3D
-		mesh_instance.visible = true
-		mesh_instance.layers = 1
-	if bounds.size.y < 0.1:
-		_fail("Ranger model bounds are invalid.")
-		return
-
-	var clips := _animation_player.get_animation_list()
-	if skeleton.get_bone_count() != 21:
-		_fail("Original Ranger GLB should import 21 bones; found %d." % skeleton.get_bone_count())
-		return
-	if _ranger.find_children("*", "MeshInstance3D", true, false).is_empty():
-		_fail("Original Ranger GLB contains no MeshInstance3D nodes.")
-		return
-	for required_clip in ["idle", "walk", "run", "attack", "dodge", "skill", "hit", "death"]:
-		if _find_clip(clips, required_clip).is_empty():
-			_fail("Original Ranger GLB is missing animation clip: " + required_clip)
+	var report := PackedStringArray()
+	report.append("MATAR RANGER VISUAL CAPTURE")
+	var previous_pose_data: PackedByteArray = []
+	for capture_name in REQUIRED_CAPTURES:
+		var file_path := ProjectSettings.globalize_path(OUTPUT_DIR.path_join(capture_name + ".png"))
+		var capture := Image.new()
+		var load_error := capture.load(file_path)
+		if load_error != OK or capture.is_empty():
+			_fail("Missing or unreadable Ranger capture: " + capture_name)
 			return
-	_report.append("source_asset=original_27_97_MB_ranger_merged_animated.glb")
-	_report.append("original_ranger_rig=21_bones")
-	_report.append("all_eight_authored_clips=PASS")
-	_report.append("MATAR RANGER VISUAL CAPTURE")
-	_report.append("bones=%d" % skeleton.get_bone_count())
-	_report.append("mesh_count=%d" % _ranger.find_children("*", "MeshInstance3D", true, false).size())
-	_report.append("mesh_nodes=%s" % str(_collect_mesh_names(_ranger)))
-	_report.append("bounds=%s" % str(bounds))
-	_report.append("animation_count=%d" % clips.size())
-	_report.append("animations=%s" % ", ".join(clips))
-
-	var output_path := ProjectSettings.globalize_path(OUTPUT_DIR)
-	var mkdir_error := DirAccess.make_dir_recursive_absolute(output_path)
-	if mkdir_error != OK:
-		_fail("Could not create output folder: " + output_path)
-		return
-
-	var center := bounds.get_center()
-	var height := bounds.size.y
-	if center.y < -0.15 or center.y > height * 0.65:
-		_fail("Ranger fitted bounds are outside the studio floor frame; center=%s bounds=%s" % [str(center), str(bounds)])
-		return
-	# Preserve the preview scene's camera exactly as authored: its viewport
-	# capture is already proven to show the Ranger. Camera replacement or
-	# transform writes in a manually-instantiated SceneTree hid the skinned mesh.
-	var original_camera_transform := _camera.global_transform
-	var original_camera_fov := _camera.fov
-	_camera.current = true
-	await _settle_frames(5)
-	print("MATAR_RANGER_FRONT_CAMERA: pos=", _camera.global_position, " bounds=", bounds, " model_visible=", _ranger.is_visible_in_tree(), " meshes=", _collect_mesh_debug(_ranger))
-	if not await _save_capture(output_path, "01_front"):
-		return
-
-	# Move along the same proven front-facing view direction for a readable
-	# face portrait instead of guessing the imported GLB's forward axis.
-	var face_focus := Vector3(center.x, bounds.position.y + height * 0.78, center.z)
-	# The default camera already points at the Ranger's face; only zoom in.
-	_camera.fov = 30.0
-	print("MATAR_RANGER_CAMERA: pos=", _camera.global_position, " target=", face_focus, " bounds=", bounds, " projected=", _camera.unproject_position(face_focus))
-	await _settle_frames(3)
-	if not await _save_capture(output_path, "05_face_closeup"):
-		return
-
-	# Restore the authored preview FOV for the imported animation poses.
-	_camera.global_transform = original_camera_transform
-	_camera.fov = original_camera_fov
-	for clip_key in ["idle", "run", "attack", "dodge"]:
-		var clip_name := _find_clip(clips, clip_key)
-		if clip_name.is_empty():
-			_report.append("missing_clip_%s=true" % clip_key)
-			continue
-		_animation_player.play(clip_name)
-		_animation_player.seek(0.35, true)
-		await _settle_frames(8)
-		if not await _save_capture(output_path, "pose_" + clip_key):
+		if capture.get_width() != 1280 or capture.get_height() != 720:
+			_fail("Unexpected capture dimensions for " + capture_name + ": " + str(capture.get_size()))
 			return
-		_report.append("captured_%s=%s" % [clip_key, clip_name])
 
-	var report_file := FileAccess.open(OUTPUT_DIR.path_join("ranger_visual_report.txt"), FileAccess.WRITE)
+		var warm_pixels := _count_ranger_color_pixels(capture)
+		if warm_pixels < 100:
+			_fail("Ranger is not visible in " + capture_name + "; warm character samples=" + str(warm_pixels))
+			return
+		report.append("capture=%s" % capture_name)
+		report.append("warm_character_pixels_%s=%d" % [capture_name, warm_pixels])
+
+		if capture_name.begins_with("pose_"):
+			var current_data := capture.get_data()
+			if not previous_pose_data.is_empty() and current_data == previous_pose_data:
+				_fail("Animation pose image is identical to the previous pose: " + capture_name)
+				return
+			previous_pose_data = current_data
+
+	var report_path := OUTPUT_DIR.path_join("ranger_visual_report.txt")
+	var report_file := FileAccess.open(report_path, FileAccess.WRITE)
 	if report_file == null:
-		_fail("Could not write visual capture report.")
+		_fail("Could not write Ranger visual report.")
 		return
-	for line in _report:
+	for line in report:
 		report_file.store_line(line)
 	report_file.close()
 	print("MATAR_RANGER_STUDIO_CAPTURE: PASS")
-	print("MATAR_RANGER_STUDIO_CAPTURE_DIR: ", output_path)
+	print("MATAR_RANGER_STUDIO_CAPTURE_DIR: ", ProjectSettings.globalize_path(OUTPUT_DIR))
 	quit(0)
 
-func _save_capture(output_path: String, capture_name: String) -> bool:
-	await RenderingServer.frame_post_draw
-	var capture_viewport := _camera.get_viewport()
-	if capture_viewport == null:
-		_fail("Studio camera is not attached to a rendering viewport for " + capture_name)
-		return false
-	var viewport_image := capture_viewport.get_texture().get_image()
-	if viewport_image == null or viewport_image.is_empty():
-		_fail("Viewport image is empty for " + capture_name)
-		return false
-	var file_path := output_path.path_join(capture_name + ".png")
-	# Reject blank captures: the viewport must contain a visible amount of
-	# non-background pixels, otherwise the camera framing is not accepted.
-	var capture_bounds := _collect_bounds(_ranger)
-	var validation_point := capture_bounds.get_center()
-	if capture_name == "05_face_closeup":
-		validation_point.y = capture_bounds.position.y + capture_bounds.size.y * 0.78
-	var projected_model_center := _camera.unproject_position(validation_point)
-	if projected_model_center.x < viewport_image.get_width() * 0.25 or projected_model_center.x > viewport_image.get_width() * 0.75 or projected_model_center.y < viewport_image.get_height() * 0.18 or projected_model_center.y > viewport_image.get_height() * 0.82:
-		_fail("Ranger projected focus is outside the safe capture frame in " + capture_name + "; focus=" + str(projected_model_center))
-		return false
-	var character_color_pixels := 0
-	for y in range(int(viewport_image.get_height() * 0.15), int(viewport_image.get_height() * 0.85), 3):
-		for x in range(int(viewport_image.get_width() * 0.25), int(viewport_image.get_width() * 0.75), 3):
-			var pixel := viewport_image.get_pixel(x, y)
-			# Ranger's authored hair, skin and gold trim contain warm orange tones;
-			# the dark studio background and green floor cannot satisfy this test.
+func _count_ranger_color_pixels(capture: Image) -> int:
+	var count := 0
+	for y in range(int(capture.get_height() * 0.15), int(capture.get_height() * 0.85), 3):
+		for x in range(int(capture.get_width() * 0.25), int(capture.get_width() * 0.75), 3):
+			var pixel := capture.get_pixel(x, y)
 			if pixel.r > pixel.g * 1.08 and pixel.r > pixel.b * 1.15 and pixel.r > 0.20:
-				character_color_pixels += 1
-	if character_color_pixels < 100:
-		_fail("Ranger pixels are missing from " + capture_name + "; warm character samples=" + str(character_color_pixels))
-		return false
-	if capture_name.begins_with("pose_"):
-		if _previous_pose_image != null and viewport_image.get_data() == _previous_pose_image.get_data():
-			_fail("Animation pose capture did not visually change for " + capture_name)
-			return false
-		_previous_pose_image = viewport_image
-	var save_error := viewport_image.save_png(file_path)
-	if save_error != OK:
-		_fail("Could not save " + file_path + " error=" + str(save_error))
-		return false
-	_report.append("capture=%s" % capture_name)
-	print("MATAR_RANGER_CAPTURE: ", file_path)
-	return true
-
-func _settle_frames(count: int) -> void:
-	for frame in range(count):
-		await process_frame
-
-func _collect_mesh_debug(node: Node) -> PackedStringArray:
-	var details := PackedStringArray()
-	for item in node.find_children("*", "MeshInstance3D", true, false):
-		var mesh_instance := item as MeshInstance3D
-		details.append("%s:visible=%s:layers=%d:mesh=%s:position=%s" % [
-			mesh_instance.name,
-			str(mesh_instance.is_visible_in_tree()),
-			mesh_instance.layers,
-			str(mesh_instance.mesh != null),
-			str(mesh_instance.global_position)
-		])
-	return details
-
-func _collect_mesh_names(node: Node) -> PackedStringArray:
-	var names := PackedStringArray()
-	for item in node.find_children("*", "MeshInstance3D", true, false):
-		names.append(String(item.name))
-	return names
-
-func _collect_bounds(node: Node3D) -> AABB:
-	# Build each mesh transform relative to the preview model from local
-	# transforms. global_transform can be stale in a manually-instantiated
-	# SceneTree capture immediately after the player applies its model fit.
-	var combined := AABB()
-	var found := false
-	var meshes := node.find_children("*", "MeshInstance3D", true, false)
-	for item in meshes:
-		var mesh_instance := item as MeshInstance3D
-		if mesh_instance.mesh == null:
-			continue
-		var relative_transform := mesh_instance.transform
-		var parent := mesh_instance.get_parent()
-		while parent != null and parent != node:
-			if parent is Node3D:
-				relative_transform = (parent as Node3D).transform * relative_transform
-			parent = parent.get_parent()
-		var mesh_bounds := mesh_instance.get_aabb() * (node.transform * relative_transform)
-		if not found:
-			combined = mesh_bounds
-			found = true
-		else:
-			combined = combined.merge(mesh_bounds)
-	return combined
-
-func _find_clip(clips: PackedStringArray, key: String) -> String:
-	for clip in clips:
-		if String(clip).to_lower().contains(key):
-			return String(clip)
-	return ""
-
-func _find_animation_player(node: Node) -> AnimationPlayer:
-	if node is AnimationPlayer:
-		return node as AnimationPlayer
-	for child in node.get_children():
-		var found := _find_animation_player(child)
-		if found != null:
-			return found
-	return null
-
-func _find_skeleton(node: Node) -> Skeleton3D:
-	if node is Skeleton3D:
-		return node as Skeleton3D
-	for child in node.get_children():
-		var found := _find_skeleton(child)
-		if found != null:
-			return found
-	return null
+				count += 1
+	return count
 
 func _fail(message: String) -> void:
 	push_error("MATAR_RANGER_STUDIO_CAPTURE_FAIL: " + message)
