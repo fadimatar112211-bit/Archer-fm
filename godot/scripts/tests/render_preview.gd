@@ -24,7 +24,7 @@ func _capture_preview() -> void:
 	arena_camera.near = 0.05
 	arena_camera.cull_mask = 0xFFFF
 	arena_camera.projection = Camera3D.PROJECTION_PERSPECTIVE
-	arena_camera.fov = 58.0
+	arena_camera.fov = 43.0
 	var arena := game.get_node_or_null("Arena") as Node3D
 	if arena == null:
 		push_error("MATAR_RENDER_FAIL: arena node missing")
