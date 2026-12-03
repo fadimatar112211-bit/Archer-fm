@@ -93,20 +93,62 @@ func _ready() -> void:
 	report.store_line("model_height=%.4f" % model_bounds.size.y)
 	report.close()
 
-	# In the software-rendered CI preview, save a dedicated front-facing
-	# character portrait as well as the full arena screenshot.
+	# Capture the original model and its real imported animation clips from
+	# this live scene. This is the proven viewport path used by the portrait;
+	# a separate SceneTree camera was intermittently rendering only the floor.
 	if DisplayServer.get_name() != "headless":
 		await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		var preview_texture := get_viewport().get_texture()
+		var preview_camera := get_viewport().get_camera_3d()
+		if preview_texture == null or preview_camera == null:
+			push_error("MATAR_RANGER_STUDIO_PREVIEW: viewport texture or active camera is missing.")
+			return
+		var output_dir := ProjectSettings.globalize_path("res://reports/ranger_visual")
+		var mkdir_error := DirAccess.make_dir_recursive_absolute(output_dir)
+		if mkdir_error != OK:
+			push_error("MATAR_RANGER_STUDIO_PREVIEW: could not create output folder.")
+			return
+		var preview_image := preview_texture.get_image()
+		var preview_path := ProjectSettings.globalize_path("user://ranger_character_preview.png")
+		var save_error := preview_image.save_png(preview_path)
+		if save_error != OK:
+			push_error("MATAR_RANGER_STUDIO_PREVIEW: could not save portrait; error=%s" % save_error)
+			return
+		preview_image.save_png(output_dir.path_join("01_front.png"))
+		print("MATAR_RANGER_STUDIO_PREVIEW: ", preview_path)
+		var original_fov := preview_camera.fov
+		preview_camera.fov = 30.0
+		await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		preview_texture = get_viewport().get_texture()
 		if preview_texture != null:
-			var preview_image := preview_texture.get_image()
-			var preview_path := ProjectSettings.globalize_path("user://ranger_character_preview.png")
-			var save_error := preview_image.save_png(preview_path)
-			if save_error == OK:
-				print("MATAR_RANGER_STUDIO_PREVIEW: ", preview_path)
-			else:
-				push_warning("MATAR_RANGER_STUDIO_PREVIEW: could not save portrait; error=%s" % save_error)
+			preview_texture.get_image().save_png(output_dir.path_join("05_face_closeup.png"))
+		preview_camera.fov = original_fov
+		for clip_key in ["idle", "run", "attack", "dodge"]:
+			var clip_name := ""
+			for animation_name in animation_names:
+				if String(animation_name).to_lower().contains(clip_key):
+					clip_name = String(animation_name)
+					break
+			if clip_name.is_empty():
+				push_error("MATAR_RANGER_STUDIO_PREVIEW: missing pose clip " + clip_key)
+				return
+			animation_player.play(clip_name)
+			animation_player.seek(0.35, true)
+			for frame in range(8):
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			preview_texture = get_viewport().get_texture()
+			if preview_texture == null:
+				push_error("MATAR_RANGER_STUDIO_PREVIEW: no viewport texture for " + clip_key)
+				return
+			var pose_image := preview_texture.get_image()
+			var pose_error := pose_image.save_png(output_dir.path_join("pose_" + clip_key + ".png"))
+			if pose_error != OK:
+				push_error("MATAR_RANGER_STUDIO_PREVIEW: could not save " + clip_key + " pose.")
+				return
+			print("MATAR_RANGER_STUDIO_POSE: ", clip_key, " -> ", clip_name)
 
 
 func _collect_mesh_stats(node: Node, stats: Dictionary) -> void:
