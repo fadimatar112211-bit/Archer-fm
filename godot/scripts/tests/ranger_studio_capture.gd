@@ -225,6 +225,9 @@ func _collect_mesh_names(node: Node) -> PackedStringArray:
 	return names
 
 func _collect_bounds(node: Node3D) -> AABB:
+	# Build each mesh transform relative to the preview model from local
+	# transforms. global_transform can be stale in a manually-instantiated
+	# SceneTree capture immediately after the player applies its model fit.
 	var combined := AABB()
 	var found := false
 	var meshes := node.find_children("*", "MeshInstance3D", true, false)
@@ -232,7 +235,13 @@ func _collect_bounds(node: Node3D) -> AABB:
 		var mesh_instance := item as MeshInstance3D
 		if mesh_instance.mesh == null:
 			continue
-		var mesh_bounds := mesh_instance.global_transform * mesh_instance.get_aabb()
+		var relative_transform := mesh_instance.transform
+		var parent := mesh_instance.get_parent()
+		while parent != null and parent != node:
+			if parent is Node3D:
+				relative_transform = (parent as Node3D).transform * relative_transform
+			parent = parent.get_parent()
+		var mesh_bounds := mesh_instance.get_aabb() * (node.transform * relative_transform)
 		if not found:
 			combined = mesh_bounds
 			found = true
