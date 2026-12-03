@@ -135,9 +135,19 @@ func _ready() -> void:
 				push_error("MATAR_RANGER_STUDIO_PREVIEW: missing pose clip " + clip_key)
 				return
 			animation_player.play(clip_name)
-			animation_player.seek(0.35, true)
-			for frame in range(8):
-				await get_tree().process_frame
+			# Sample the authored clip near its first pose and pause immediately.
+			# Letting root-motion tracks advance during the capture moved the skinned
+			# mesh out of the studio camera before the screenshot was taken.
+			var pose_time := 0.0
+			if clip_key == "run":
+				pose_time = 0.12
+			elif clip_key == "attack":
+				pose_time = 0.18
+			elif clip_key == "dodge":
+				pose_time = 0.12
+			animation_player.seek(pose_time, true)
+			animation_player.pause()
+			await get_tree().process_frame
 			await RenderingServer.frame_post_draw
 			preview_texture = get_viewport().get_texture()
 			if preview_texture == null:
