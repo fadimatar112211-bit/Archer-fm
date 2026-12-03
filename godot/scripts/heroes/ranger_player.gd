@@ -58,15 +58,20 @@ func _ready() -> void:
 const MODEL_TARGET_HEIGHT := 1.95
 
 func _fit_model_to_height() -> void:
+	# Reset first so fitting is idempotent and never compounds an earlier scale
+	# or vertical offset when a preview/test scene reinitializes the Ranger.
+	model.position = Vector3.ZERO
+	model.scale = Vector3.ONE
+	model.force_update_transform()
 	var meshes := model.find_children("*", "MeshInstance3D", true, false)
 	var combined_bounds := AABB()
 	var has_bounds := false
-	var model_inverse := model.global_transform.affine_inverse()
 	for node in meshes:
 		var mesh_instance := node as MeshInstance3D
 		if mesh_instance.mesh == null:
 			continue
-		var relative_transform := model_inverse * mesh_instance.global_transform
+		mesh_instance.force_update_transform()
+		var relative_transform := _get_transform_relative_to_model(mesh_instance)
 		var mesh_bounds := mesh_instance.get_aabb() * relative_transform
 		if not has_bounds:
 			combined_bounds = mesh_bounds
@@ -79,7 +84,17 @@ func _fit_model_to_height() -> void:
 	var scale_factor := MODEL_TARGET_HEIGHT / combined_bounds.size.y
 	model.scale = Vector3.ONE * scale_factor
 	model.position.y = -combined_bounds.position.y * scale_factor
-	print("MATAR_MODEL_FIT: source_height=", combined_bounds.size.y, " scale=", scale_factor, " target_height=", MODEL_TARGET_HEIGHT)
+	model.force_update_transform()
+	print("MATAR_MODEL_FIT: source_bounds=", combined_bounds, " scale=", scale_factor, " target_height=", MODEL_TARGET_HEIGHT, " fitted_position=", model.position)
+
+func _get_transform_relative_to_model(node: Node3D) -> Transform3D:
+	var relative_transform := node.transform
+	var parent := node.get_parent()
+	while parent != null and parent != model:
+		if parent is Node3D:
+			relative_transform = (parent as Node3D).transform * relative_transform
+		parent = parent.get_parent()
+	return relative_transform
 
 func _apply_ranger_material_palette() -> void:
 	# The Blender source uses Shader-to-RGB toon nodes. Those nodes are not
