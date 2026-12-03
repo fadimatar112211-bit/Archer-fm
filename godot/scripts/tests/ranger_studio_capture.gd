@@ -97,23 +97,12 @@ func _run() -> void:
 	if center.y < -0.15 or center.y > height * 0.65:
 		_fail("Ranger fitted bounds are outside the studio floor frame; center=%s bounds=%s" % [str(center), str(bounds)])
 		return
-	# Keep the preview scene's known-good camera framing. Reconstructing a
-	# camera from the skinned mesh AABB produced a false floor-only view in CI.
-	_camera.projection = Camera3D.PROJECTION_PERSPECTIVE
-	_camera.fov = 38.0
-	_camera.near = 0.03
-	_camera.far = maxf(100.0, height * 20.0)
-	_camera.cull_mask = 0xFFFFF
-	_camera.set_cull_mask_value(1, true)
-	for camera_node in _scene.find_children("*", "Camera3D", true, false):
-		(camera_node as Camera3D).current = false
-	_camera.global_position = Vector3(0.0, 2.1, 3.7)
-	_camera.rotation_degrees = Vector3(-8.0, 0.0, 0.0)
-	_camera.make_current()
-	_scene.force_update_transform()
-	_ranger.force_update_transform()
+	# Preserve the preview scene's camera exactly as authored: its viewport
+	# capture is already proven to show the Ranger. Camera replacement or
+	# transform writes in a manually-instantiated SceneTree hid the skinned mesh.
 	var original_camera_transform := _camera.global_transform
 	var original_camera_fov := _camera.fov
+	_camera.current = true
 	await _settle_frames(5)
 	print("MATAR_RANGER_FRONT_CAMERA: pos=", _camera.global_position, " bounds=", bounds, " model_visible=", _ranger.is_visible_in_tree(), " meshes=", _collect_mesh_debug(_ranger))
 	if not await _save_capture(output_path, "01_front"):
@@ -122,21 +111,16 @@ func _run() -> void:
 	# Move along the same proven front-facing view direction for a readable
 	# face portrait instead of guessing the imported GLB's forward axis.
 	var face_focus := Vector3(center.x, bounds.position.y + height * 0.78, center.z)
-	_camera.global_position = Vector3(0.0, 2.2, 2.5)
-	_camera.look_at(face_focus, Vector3.UP)
+	# The default camera already points at the Ranger's face; only zoom in.
 	_camera.fov = 30.0
-	_camera.make_current()
-	_scene.force_update_transform()
-	_ranger.force_update_transform()
-	print("MATAR_RANGER_CAMERA: pos=", _camera.global_position, " target=", face_focus, " bounds=", bounds, " behind=", _camera.is_position_behind(face_focus), " projected=", _camera.unproject_position(face_focus))
+	print("MATAR_RANGER_CAMERA: pos=", _camera.global_position, " target=", face_focus, " bounds=", bounds, " projected=", _camera.unproject_position(face_focus))
 	await _settle_frames(3)
 	if not await _save_capture(output_path, "05_face_closeup"):
 		return
 
-	# Restore the known-good preview framing for the imported animation poses.
+	# Restore the authored preview FOV for the imported animation poses.
 	_camera.global_transform = original_camera_transform
 	_camera.fov = original_camera_fov
-	_camera.make_current()
 	for clip_key in ["idle", "run", "attack", "dodge"]:
 		var clip_name := _find_clip(clips, clip_key)
 		if clip_name.is_empty():
