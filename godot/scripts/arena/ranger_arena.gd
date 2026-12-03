@@ -30,7 +30,7 @@ func _ready() -> void:
 func _build_ground() -> void:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var segments := 72
+	var segments := 96
 	var step := ARENA_SIZE / float(segments)
 	for z in range(segments):
 		for x in range(segments):
@@ -98,12 +98,40 @@ func _build_ground() -> void:
 				var tile_z: float = float(lane_z) - 4.2 + float(row) * 2.75
 				var tile_y := _terrain_height(tile_x, tile_z)
 				var tile_color := Color(0.27, 0.30, 0.29) if (row + column) % 2 == 0 else Color(0.32, 0.34, 0.31)
-				_box("CentralStonePaver", Vector3(tile_x, tile_y + 0.035, tile_z), Vector3(0.72, 0.045, 1.05), tile_color, true)
-	for x in [-2.0, 2.0]:
+				var paver := MeshInstance3D.new()
+				var paver_mesh := SphereMesh.new()
+				paver_mesh.radius = 0.5
+				paver_mesh.height = 0.20
+				paver.mesh = paver_mesh
+				paver.name = "CentralStonePaver"
+				paver.add_to_group("arena_central_pavers")
+				paver.scale = Vector3(randf_range(1.25, 1.65), 1.0, randf_range(1.45, 1.95))
+				paver.rotation.y = randf_range(-0.45, 0.45)
+				var paver_material := StandardMaterial3D.new()
+				paver_material.albedo_color = tile_color
+				paver_material.roughness = 0.98
+				paver.material_override = paver_material
+				add_child(paver)
+				paver.position = Vector3(tile_x, tile_y + 0.035, tile_z)
+	for side in [-1.0, 1.0]:
 		for z in range(-14, 15, 4):
 			if z >= -7 and z <= 1:
 				continue
-			_box("PathEdge", Vector3(x, 0.23, z), Vector3(0.12, 0.12, 3.6), Color(0.42, 0.39, 0.32), false)
+			var edge_x := side * randf_range(1.9, 2.15)
+			var edge_z := float(z) + randf_range(-0.7, 0.7)
+			var edge_stone := MeshInstance3D.new()
+			var edge_mesh := SphereMesh.new()
+			edge_mesh.radius = 0.5
+			edge_mesh.height = 0.22
+			edge_stone.mesh = edge_mesh
+			edge_stone.name = "PathEdgeStone"
+			edge_stone.scale = Vector3(randf_range(0.38, 0.58), 0.8, randf_range(0.48, 0.72))
+			var edge_material := StandardMaterial3D.new()
+			edge_material.albedo_color = Color(0.42, 0.39, 0.32)
+			edge_material.roughness = 0.99
+			edge_stone.material_override = edge_material
+			add_child(edge_stone)
+			edge_stone.position = Vector3(edge_x, _terrain_height(edge_x, edge_z) + 0.035, edge_z)
 	_build_grass_tufts()
 
 func _terrain_color(point: Vector3) -> Color:
