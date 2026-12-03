@@ -102,19 +102,19 @@ func _build_ui() -> void:
 
 	joystick = Control.new()
 	joystick.set_script(load("res://scripts/ui/virtual_joystick.gd"))
-	joystick.custom_minimum_size = Vector2(260, 260)
+	joystick.custom_minimum_size = Vector2(300, 300)
 	joystick.size = Vector2(260, 260)
 	joystick.connect("vector_changed", _on_joystick_changed)
 	root_control.add_child(joystick)
 
-	attack_button = _make_button("هجوم", Vector2(118, 104), 24)
+	attack_button = _make_button("هجوم", Vector2(132, 116), 25)
 	attack_button.pressed.connect(_on_attack_pressed)
-	dodge_button = _make_button("مراوغة", Vector2(96, 88), 17)
+	dodge_button = _make_button("مراوغة", Vector2(110, 100), 18)
 	dodge_button.pressed.connect(_on_dodge_pressed)
 
 	var short_names := ["سهم خارق", "صواعق", "قنّاص الظل", "عاصفة"]
 	for slot in range(4):
-		var button := _make_button(short_names[slot], Vector2(84, 84), 14)
+		var button := _make_button(short_names[slot], Vector2(92, 92), 15)
 		button.pressed.connect(_on_ultimate_pressed.bind(slot))
 		ultimate_buttons.append(button)
 
@@ -179,7 +179,7 @@ func _layout_controls() -> void:
 	)
 
 	# Four large, square Ultimate touch targets in a compact 2x2 cluster.
-	var slot_size := 84.0
+	var slot_size := 92.0
 	var gap := 8.0
 	var ultimate_x := viewport_size.x - safe_x - (slot_size * 2.0 + gap)
 	var ultimate_y := safe_y
