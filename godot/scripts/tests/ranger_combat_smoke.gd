@@ -175,11 +175,14 @@ func _run() -> void:
 
 	# Prove the same joystick input moves the real CharacterBody3D in physics,
 	# rather than only changing the HUD's stored vector.
+	var original_start_position: Vector3 = player.global_position
+	# Isolate locomotion from the arena's sculpted ground/props so this smoke
+	# test measures horizontal input response, not spawn-contact resolution.
+	player.global_position = Vector3(0.0, 5.0, 0.0)
+	player.velocity = Vector3.ZERO
 	var start_position: Vector3 = player.global_position
 	player.set_joystick(Vector2.RIGHT)
-	# Headless CI can advance physics ticks faster than wall-clock rendering;
-	# allow the CharacterBody3D enough fixed steps to reach run speed reliably.
-	for frame in range(240):
+	for frame in range(30):
 		await physics_frame
 	var moved_distance: float = player.global_position.distance_to(start_position)
 	if moved_distance < 0.30 or player.velocity.x < 0.1:
@@ -211,7 +214,7 @@ func _run() -> void:
 		quit(1)
 		return
 	player.velocity = Vector3.ZERO
-	player.global_position = start_position
+	player.global_position = original_start_position
 	print("MATAR_MOVEMENT_TEST: full-speed run, analogue walk, and idle recovery passed")
 
 
