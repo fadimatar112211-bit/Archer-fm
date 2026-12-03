@@ -139,6 +139,11 @@ func _ready() -> void:
 			# pose between clips: that rest pose is below the preview camera for
 			# this rig. Advance several rendered frames so skinning catches up.
 			animation_player.stop()
+			# AnimationPlayer only writes tracks present in the newly selected clip.
+			# Bones omitted by that clip can otherwise retain transforms from the
+			# previous pose, causing the imported rig to drift progressively below
+			# the floor as the capture sequence switches between animations.
+			skeleton.reset_bone_poses()
 			var pose_animation := animation_player.get_animation(clip_name)
 			for track_index in range(pose_animation.get_track_count()):
 				print("MATAR_RANGER_ANIM_TRACK: clip=", clip_key, " path=", pose_animation.track_get_path(track_index), " type=", pose_animation.track_get_type(track_index), " keys=", pose_animation.track_get_key_count(track_index))
