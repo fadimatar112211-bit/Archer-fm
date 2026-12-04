@@ -163,8 +163,16 @@ func _ready() -> void:
 				await get_tree().process_frame
 			await RenderingServer.frame_post_draw
 			var diagnostic_mesh := ranger.find_children("*", "MeshInstance3D", true, false)
-			print("MATAR_RANGER_ANIM_POSE: clip=", clip_key, " time=", pose_time, " model_position=", ranger.get_node("RangerModel").position, " model_scale=", ranger.get_node("RangerModel").scale, " mesh_global=", (diagnostic_mesh[0] as MeshInstance3D).global_position if not diagnostic_mesh.is_empty() else Vector3.ZERO,
-				" root_pose_position=", skeleton.get_bone_pose_position(0), " root_pose_rotation=", skeleton.get_bone_pose_rotation(0),
+			var diagnostic_mesh_node := diagnostic_mesh[0] as MeshInstance3D if not diagnostic_mesh.is_empty() else null
+			print("MATAR_RANGER_ANIM_POSE: clip=", clip_key, " time=", pose_time,
+				" model_global=", ranger.get_node("RangerModel").global_transform,
+				" skeleton_local=", skeleton.transform, " skeleton_global=", skeleton.global_transform,
+				" mesh_local=", diagnostic_mesh_node.transform if diagnostic_mesh_node != null else Transform3D.IDENTITY,
+				" mesh_global=", diagnostic_mesh_node.global_transform if diagnostic_mesh_node != null else Transform3D.IDENTITY,
+				" mesh_parent=", diagnostic_mesh_node.get_parent().get_path() if diagnostic_mesh_node != null else NodePath(),
+				" mesh_top_level=", diagnostic_mesh_node.top_level if diagnostic_mesh_node != null else false,
+				" root_pose_position=", skeleton.get_bone_pose_position(0),
+				" root_pose_rotation=", skeleton.get_bone_pose_rotation(0),
 				" root_global_pose=", skeleton.get_bone_global_pose(0))
 			preview_texture = get_viewport().get_texture()
 			if preview_texture == null:
