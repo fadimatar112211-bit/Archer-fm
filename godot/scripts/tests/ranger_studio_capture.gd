@@ -75,8 +75,11 @@ func _count_ranger_color_pixels(capture: Image) -> int:
 	for y in range(int(capture.get_height() * 0.15), int(capture.get_height() * 0.85), 2):
 		for x in range(int(capture.get_width() * 0.25), int(capture.get_width() * 0.75), 2):
 			var pixel := capture.get_pixel(x, y)
-			var background_distance := pixel.distance_to(background)
-			var floor_distance := pixel.distance_to(floor_sample)
+			var pixel_rgb := Vector3(pixel.r, pixel.g, pixel.b)
+			var background_rgb := Vector3(background.r, background.g, background.b)
+			var floor_rgb := Vector3(floor_sample.r, floor_sample.g, floor_sample.b)
+			var background_distance: float = pixel_rgb.distance_to(background_rgb)
+			var floor_distance: float = pixel_rgb.distance_to(floor_rgb)
 			if background_distance > 0.12 and floor_distance > 0.12:
 				count += 1
 	return count
