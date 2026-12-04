@@ -9,6 +9,13 @@ on:
       - "Matar-Unreal/Tools/validate_ranger_glb.py"
       - "Matar-Unity/Assets/Art/Heroes/Ranger/ranger_merged_animated.glb"
       - ".github/workflows/matar-ranger-combat.yml"
+  pull_request:
+    paths:
+      - "Matar-Unreal/Config/RangerCombatSpec.json"
+      - "Matar-Unreal/Tools/validate_ranger_combat_spec.py"
+      - "Matar-Unreal/Tools/validate_ranger_glb.py"
+      - "Matar-Unity/Assets/Art/Heroes/Ranger/ranger_merged_animated.glb"
+      - ".github/workflows/matar-ranger-combat.yml"
   workflow_dispatch:
 jobs:
   validate:
