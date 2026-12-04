@@ -66,11 +66,18 @@ func _run() -> void:
 	quit(0)
 
 func _count_ranger_color_pixels(capture: Image) -> int:
+	# Sample the stable studio background and floor from opposite corners.
+	# The old red-pixel heuristic counted floor/shadow noise as the character,
+	# allowing completely empty animation captures to pass.
+	var background := capture.get_pixel(5, 5)
+	var floor_sample := capture.get_pixel(5, capture.get_height() - 5)
 	var count := 0
-	for y in range(int(capture.get_height() * 0.15), int(capture.get_height() * 0.85), 3):
-		for x in range(int(capture.get_width() * 0.25), int(capture.get_width() * 0.75), 3):
+	for y in range(int(capture.get_height() * 0.15), int(capture.get_height() * 0.85), 2):
+		for x in range(int(capture.get_width() * 0.25), int(capture.get_width() * 0.75), 2):
 			var pixel := capture.get_pixel(x, y)
-			if pixel.r > pixel.g * 1.08 and pixel.r > pixel.b * 1.15 and pixel.r > 0.20:
+			var background_distance := pixel.distance_to(background)
+			var floor_distance := pixel.distance_to(floor_sample)
+			if background_distance > 0.12 and floor_distance > 0.12:
 				count += 1
 	return count
 
