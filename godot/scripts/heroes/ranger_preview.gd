@@ -15,6 +15,12 @@ func _ready() -> void:
 		return
 
 	var bone_count := skeleton.get_bone_count()
+	if bone_count > 0:
+		print("MATAR_RANGER_ROOT_BASELINE: pose_position=", skeleton.get_bone_pose_position(0),
+			" pose_rotation=", skeleton.get_bone_pose_rotation(0),
+			" pose_scale=", skeleton.get_bone_pose_scale(0),
+			" rest=", skeleton.get_bone_rest(0),
+			" global_pose=", skeleton.get_bone_global_pose(0))
 	if bone_count != 21:
 		_fail("The pinned original Ranger GLB should import a 21-bone rig; found %d." % bone_count)
 		return
@@ -157,7 +163,9 @@ func _ready() -> void:
 				await get_tree().process_frame
 			await RenderingServer.frame_post_draw
 			var diagnostic_mesh := ranger.find_children("*", "MeshInstance3D", true, false)
-			print("MATAR_RANGER_ANIM_POSE: clip=", clip_key, " time=", pose_time, " model_position=", ranger.get_node("RangerModel").position, " model_scale=", ranger.get_node("RangerModel").scale, " mesh_global=", (diagnostic_mesh[0] as MeshInstance3D).global_position if not diagnostic_mesh.is_empty() else Vector3.ZERO)
+			print("MATAR_RANGER_ANIM_POSE: clip=", clip_key, " time=", pose_time, " model_position=", ranger.get_node("RangerModel").position, " model_scale=", ranger.get_node("RangerModel").scale, " mesh_global=", (diagnostic_mesh[0] as MeshInstance3D).global_position if not diagnostic_mesh.is_empty() else Vector3.ZERO,
+				" root_pose_position=", skeleton.get_bone_pose_position(0), " root_pose_rotation=", skeleton.get_bone_pose_rotation(0),
+				" root_global_pose=", skeleton.get_bone_global_pose(0))
 			preview_texture = get_viewport().get_texture()
 			if preview_texture == null:
 				push_error("MATAR_RANGER_STUDIO_PREVIEW: no viewport texture for " + clip_key)
