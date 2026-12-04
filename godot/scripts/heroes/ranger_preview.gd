@@ -135,15 +135,11 @@ func _ready() -> void:
 				push_error("MATAR_RANGER_STUDIO_PREVIEW: missing pose clip " + clip_key)
 				return
 			# Start each clip through the same AnimationPlayer path used by the
-			# playable Ranger. Do not reset the Skeleton3D to its raw imported rest
-			# pose between clips: that rest pose is below the preview camera for
-			# this rig. Advance several rendered frames so skinning catches up.
+			# playable Ranger. Keep the imported skeleton pose intact: this GLB's
+			# raw rest pose is offset below the visible model, so reset_bone_poses()
+			# moves the entire skinned mesh below the floor. Animation tracks write
+			# absolute bone poses; stopping and selecting the next clip is enough.
 			animation_player.stop()
-			# AnimationPlayer only writes tracks present in the newly selected clip.
-			# Bones omitted by that clip can otherwise retain transforms from the
-			# previous pose, causing the imported rig to drift progressively below
-			# the floor as the capture sequence switches between animations.
-			skeleton.reset_bone_poses()
 			var pose_animation := animation_player.get_animation(clip_name)
 			for track_index in range(pose_animation.get_track_count()):
 				print("MATAR_RANGER_ANIM_TRACK: clip=", clip_key, " path=", pose_animation.track_get_path(track_index), " type=", pose_animation.track_get_type(track_index), " keys=", pose_animation.track_get_key_count(track_index))
