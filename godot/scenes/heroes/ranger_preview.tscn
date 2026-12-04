@@ -1,0 +1,60 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/heroes/ranger_player.tscn" id="1_ranger"]
+[ext_resource type="Script" path="res://scripts/heroes/ranger_preview.gd" id="2_preview"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_preview_floor"]
+size = Vector2(60, 60)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_preview_floor"]
+albedo_color = Color(0.16, 0.22, 0.18, 1)
+roughness = 1.0
+
+[sub_resource type="Environment" id="Environment_ranger_studio"]
+background_mode = 1
+background_color = Color(0.018, 0.032, 0.048, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.58, 0.66, 0.72, 1)
+ambient_light_energy = 0.82
+tonemap_mode = 3
+glow_enabled = true
+glow_intensity = 0.28
+glow_strength = 0.82
+
+[node name="RangerPreview" type="Node3D"]
+script = ExtResource("2_preview")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_ranger_studio")
+
+[node name="Ranger" parent="." instance=ExtResource("1_ranger")]
+
+[node name="PreviewFloor" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.03, 0)
+mesh = SubResource("PlaneMesh_preview_floor")
+material_override = SubResource("StandardMaterial3D_preview_floor")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-50, -25, 0)
+light_energy = 1.4
+shadow_enabled = true
+
+[node name="FaceFill" type="OmniLight3D" parent="."]
+position = Vector3(0, 2.0, 3.2)
+light_color = Color(0.64, 0.79, 1, 1)
+light_energy = 0.72
+omni_range = 7.5
+shadow_enabled = false
+
+[node name="CloakRim" type="OmniLight3D" parent="."]
+position = Vector3(0, 3.2, -2.4)
+light_color = Color(0.45, 1, 0.58, 1)
+light_energy = 1.05
+omni_range = 6.5
+shadow_enabled = false
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 2.1, 3.7)
+rotation_degrees = Vector3(-8, 0, 0)
+current = true
+fov = 38.0
