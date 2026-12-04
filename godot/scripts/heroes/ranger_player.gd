@@ -559,6 +559,11 @@ func _configure_ranger_animations() -> void:
 		# cloak, bow and equipment animation.
 		for track_index in range(clip.get_track_count() - 1, -1, -1):
 			var track_path := String(clip.track_get_path(track_index)).to_lower()
+			# Keep a complete trace of imported node and bone tracks. The current
+			# visual failure shows the MeshInstance3D parent transform drifting,
+			# so we must identify any Armature/scene-root tracks before removing
+			# anything beyond the known root-bone tracks.
+			print("MATAR_RANGER_SOURCE_TRACK: clip=", clip_name, " path=", track_path, " type=", clip.track_get_type(track_index))
 			if track_path.ends_with(":root"):
 				var removed_track_type := clip.track_get_type(track_index)
 				clip.remove_track(track_index)
