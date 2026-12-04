@@ -1,0 +1,385 @@
+{
+  "schema_version": 1,
+  "character_id": "ranger",
+  "character_model": {
+    "source": "Matar-Unity/Assets/Art/Heroes/Ranger/ranger_merged_animated.glb",
+    "preserve_original": true,
+    "expected_bytes": 27972204,
+    "skeleton_joints": 21,
+    "existing_clips": [
+      "idle",
+      "walk",
+      "run",
+      "attack",
+      "dodge",
+      "hit",
+      "death",
+      "skill"
+    ]
+  },
+  "runtime": {
+    "engine": "Unreal Engine 5.6",
+    "platform": "Android",
+    "input": "manual_tap_combo",
+    "combo_max_taps": 5,
+    "combo_reset_seconds": 1,
+    "mobile_vfx_profile": "adaptive",
+    "note": "This file is an implementation specification, not proof that the custom clips or Niagara effects have already been authored."
+  },
+  "combo": [
+    {
+      "id": "combo_01_quick_shot",
+      "tap": 1,
+      "clip": "Ranger_Combo_01_QuickShot",
+      "duration": 0.78,
+      "temporary_base_clip": "attack",
+      "description": "Fast single bow shot with a compact draw and sharp release.",
+      "events": [
+        {
+          "time": 0.08,
+          "event": "attack_start"
+        },
+        {
+          "time": 0.27,
+          "event": "projectile_spawn",
+          "socket": "BowString",
+          "vfx": "VFX_Ranger_Arrow_Emerald"
+        },
+        {
+          "time": 0.43,
+          "event": "impact",
+          "vfx": "VFX_Ranger_Impact_Small"
+        },
+        {
+          "time": 0.72,
+          "event": "recovery_complete"
+        }
+      ]
+    },
+    {
+      "id": "combo_02_twin_arrow",
+      "tap": 2,
+      "clip": "Ranger_Combo_02_TwinArrow",
+      "duration": 1.02,
+      "temporary_base_clip": "attack",
+      "description": "A short pivot and two rapid arrows released in a controlled double shot.",
+      "events": [
+        {
+          "time": 0.06,
+          "event": "attack_start"
+        },
+        {
+          "time": 0.31,
+          "event": "projectile_spawn",
+          "socket": "BowString",
+          "vfx": "VFX_Ranger_Arrow_Emerald"
+        },
+        {
+          "time": 0.47,
+          "event": "projectile_spawn",
+          "socket": "BowString",
+          "vfx": "VFX_Ranger_Arrow_Emerald"
+        },
+        {
+          "time": 0.65,
+          "event": "impact",
+          "vfx": "VFX_Ranger_Impact_Double"
+        },
+        {
+          "time": 0.94,
+          "event": "recovery_complete"
+        }
+      ]
+    },
+    {
+      "id": "combo_03_piercing_shot",
+      "tap": 3,
+      "clip": "Ranger_Combo_03_PiercingShot",
+      "duration": 1.12,
+      "temporary_base_clip": "skill",
+      "description": "Deeper bow draw, concentrated emerald charge, then a heavy piercing arrow.",
+      "events": [
+        {
+          "time": 0.05,
+          "event": "attack_start"
+        },
+        {
+          "time": 0.32,
+          "event": "charge_start",
+          "vfx": "VFX_Ranger_BowCharge"
+        },
+        {
+          "time": 0.61,
+          "event": "projectile_spawn",
+          "socket": "BowString",
+          "vfx": "VFX_Ranger_Arrow_Piercing"
+        },
+        {
+          "time": 0.82,
+          "event": "impact",
+          "vfx": "VFX_Ranger_Impact_Piercing"
+        },
+        {
+          "time": 1.04,
+          "event": "recovery_complete"
+        }
+      ]
+    },
+    {
+      "id": "combo_04_shadow_volley",
+      "tap": 4,
+      "clip": "Ranger_Combo_04_ShadowVolley",
+      "duration": 1.24,
+      "temporary_base_clip": "skill",
+      "description": "Quick lateral step while releasing a three-arrow fan with brief spectral afterimages.",
+      "events": [
+        {
+          "time": 0.05,
+          "event": "attack_start"
+        },
+        {
+          "time": 0.19,
+          "event": "dodge_step",
+          "vfx": "VFX_Ranger_Emerald_Afterimage"
+        },
+        {
+          "time": 0.48,
+          "event": "projectile_spawn",
+          "socket": "BowString",
+          "vfx": "VFX_Ranger_Arrow_Emerald"
+        },
+        {
+          "time": 0.56,
+          "event": "projectile_spawn",
+          "socket": "BowString",
+          "vfx": "VFX_Ranger_Arrow_Emerald"
+        },
+        {
+          "time": 0.64,
+          "event": "projectile_spawn",
+          "socket": "BowString",
+          "vfx": "VFX_Ranger_Arrow_Emerald"
+        },
+        {
+          "time": 0.87,
+          "event": "impact",
+          "vfx": "VFX_Ranger_Impact_Volley"
+        },
+        {
+          "time": 1.15,
+          "event": "recovery_complete"
+        }
+      ]
+    },
+    {
+      "id": "combo_05_nature_execution",
+      "tap": 5,
+      "clip": "Ranger_Combo_05_NatureExecution",
+      "duration": 1.48,
+      "temporary_base_clip": "skill",
+      "description": "A committed finishing pose, powerful emerald draw and explosive nature-charged arrow.",
+      "events": [
+        {
+          "time": 0.04,
+          "event": "attack_start"
+        },
+        {
+          "time": 0.36,
+          "event": "charge_start",
+          "vfx": "VFX_Ranger_NatureCharge"
+        },
+        {
+          "time": 0.83,
+          "event": "projectile_spawn",
+          "socket": "BowString",
+          "vfx": "VFX_Ranger_NatureArrow"
+        },
+        {
+          "time": 1.08,
+          "event": "impact",
+          "vfx": "VFX_Ranger_NatureBurst"
+        },
+        {
+          "time": 1.39,
+          "event": "recovery_complete"
+        }
+      ]
+    }
+  ],
+  "ultimates": [
+    {
+      "id": "ultimate_01_emerald_rain",
+      "clip": "Ranger_Ultimate_EmeraldRain",
+      "duration": 2.55,
+      "description": "Ranger raises his bow and calls down a targeted rain of emerald arrows across a marked enemy area.",
+      "events": [
+        {
+          "time": 0,
+          "event": "cast_start",
+          "vfx": "VFX_Ranger_Ultimate_Ring"
+        },
+        {
+          "time": 0.38,
+          "event": "charge_complete",
+          "vfx": "VFX_Ranger_SkyGlyph"
+        },
+        {
+          "time": 0.62,
+          "event": "release",
+          "vfx": "VFX_Ranger_EmeraldRain_Emitter"
+        },
+        {
+          "time": 0.9,
+          "event": "impact_wave",
+          "vfx": "VFX_Ranger_Rain_Impact"
+        },
+        {
+          "time": 2.35,
+          "event": "recovery_complete"
+        }
+      ],
+      "vfx_requirements": [
+        "VFX_Ranger_Ultimate_Ring",
+        "VFX_Ranger_SkyGlyph",
+        "VFX_Ranger_EmeraldRain_Emitter",
+        "VFX_Ranger_Rain_Impact"
+      ]
+    },
+    {
+      "id": "ultimate_02_phantom_legion",
+      "clip": "Ranger_Ultimate_PhantomLegion",
+      "duration": 2.35,
+      "description": "Four spectral Ranger echoes appear in formation and fire synchronized arrows into the target zone.",
+      "events": [
+        {
+          "time": 0,
+          "event": "cast_start",
+          "vfx": "VFX_Ranger_Phantom_Summon"
+        },
+        {
+          "time": 0.42,
+          "event": "clones_spawn",
+          "count": 4,
+          "vfx": "VFX_Ranger_Phantom_Clone"
+        },
+        {
+          "time": 0.95,
+          "event": "release",
+          "vfx": "VFX_Ranger_Phantom_Arrows"
+        },
+        {
+          "time": 1.28,
+          "event": "impact_wave",
+          "vfx": "VFX_Ranger_Phantom_Impact"
+        },
+        {
+          "time": 2.18,
+          "event": "recovery_complete"
+        }
+      ],
+      "vfx_requirements": [
+        "VFX_Ranger_Phantom_Summon",
+        "VFX_Ranger_Phantom_Clone",
+        "VFX_Ranger_Phantom_Arrows",
+        "VFX_Ranger_Phantom_Impact"
+      ]
+    },
+    {
+      "id": "ultimate_03_wrath_of_nature",
+      "clip": "Ranger_Ultimate_WrathOfNature",
+      "duration": 2.7,
+      "description": "Ranger strikes the ground with a magic arrow; roots erupt in the marked area, lift enemies and burst with emerald energy.",
+      "events": [
+        {
+          "time": 0,
+          "event": "cast_start",
+          "vfx": "VFX_Ranger_RootCharge"
+        },
+        {
+          "time": 0.58,
+          "event": "ground_release",
+          "vfx": "VFX_Ranger_GroundSigil"
+        },
+        {
+          "time": 0.96,
+          "event": "roots_erupt",
+          "vfx": "VFX_Ranger_AncientRoots"
+        },
+        {
+          "time": 1.42,
+          "event": "impact_wave",
+          "vfx": "VFX_Ranger_NatureExplosion"
+        },
+        {
+          "time": 2.52,
+          "event": "recovery_complete"
+        }
+      ],
+      "vfx_requirements": [
+        "VFX_Ranger_RootCharge",
+        "VFX_Ranger_GroundSigil",
+        "VFX_Ranger_AncientRoots",
+        "VFX_Ranger_NatureExplosion"
+      ]
+    },
+    {
+      "id": "ultimate_04_celestial_dragon",
+      "clip": "Ranger_Ultimate_CelestialDragon",
+      "duration": 2.85,
+      "description": "Ranger charges a giant emerald arrow which transforms into a spectral dragon and surges through the battlefield.",
+      "events": [
+        {
+          "time": 0,
+          "event": "cast_start",
+          "vfx": "VFX_Ranger_DragonCharge"
+        },
+        {
+          "time": 0.82,
+          "event": "charge_complete",
+          "vfx": "VFX_Ranger_DragonBowAura"
+        },
+        {
+          "time": 1.08,
+          "event": "release",
+          "vfx": "VFX_Ranger_CelestialDragon"
+        },
+        {
+          "time": 1.62,
+          "event": "impact_wave",
+          "vfx": "VFX_Ranger_DragonImpact"
+        },
+        {
+          "time": 2.68,
+          "event": "recovery_complete"
+        }
+      ],
+      "vfx_requirements": [
+        "VFX_Ranger_DragonCharge",
+        "VFX_Ranger_DragonBowAura",
+        "VFX_Ranger_CelestialDragon",
+        "VFX_Ranger_DragonImpact"
+      ]
+    }
+  ],
+  "acceptance": {
+    "custom_animation_clips_required": 9,
+    "combo_clips_required": 5,
+    "ultimate_clips_required": 4,
+    "all_custom_clips_must_use_original_ranger_skeleton": true,
+    "vfx_must_be_separate_from_character_mesh": true,
+    "android_mobile_checks": [
+      "effect pooling",
+      "adaptive particle counts",
+      "no full-screen overdraw spikes",
+      "stable frame pacing",
+      "readable silhouettes"
+    ]
+  },
+  "asset_status": {
+    "existing_base_animations": "present_in_source_glb_structurally",
+    "custom_combo_animations": "not_yet_authored",
+    "custom_ultimate_animations": "not_yet_authored",
+    "niagara_effect_assets": "not_yet_authored",
+    "unreal_editor_import": "not_yet_verified"
+  }
+}
