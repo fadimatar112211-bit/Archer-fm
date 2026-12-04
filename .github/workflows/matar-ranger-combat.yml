@@ -1,0 +1,26 @@
+name: MATAR Ranger combat specification
+on:
+  push:
+    branches:
+      - feature/ranger-combat-completion
+    paths:
+      - "Matar-Unreal/Config/RangerCombatSpec.json"
+      - "Matar-Unreal/Tools/validate_ranger_combat_spec.py"
+      - "Matar-Unreal/Tools/validate_ranger_glb.py"
+      - "Matar-Unity/Assets/Art/Heroes/Ranger/ranger_merged_animated.glb"
+      - ".github/workflows/matar-ranger-combat.yml"
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate source Ranger GLB
+        run: python Matar-Unreal/Tools/validate_ranger_glb.py
+      - name: Validate combat specification
+        run: python Matar-Unreal/Tools/validate_ranger_combat_spec.py
+      - name: Compile Editor audit script
+        run: python -m py_compile Matar-Unreal/Tools/audit_ranger_editor.py
