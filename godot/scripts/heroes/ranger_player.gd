@@ -559,15 +559,13 @@ func _configure_ranger_animations() -> void:
 		# cloak, bow and equipment animation.
 		for track_index in range(clip.get_track_count() - 1, -1, -1):
 			var track_path := String(clip.track_get_path(track_index)).to_lower()
-			# Keep a complete trace of imported node and bone tracks. The current
-			# visual failure shows the MeshInstance3D parent transform drifting,
-			# so we must identify any Armature/scene-root tracks before removing
-			# anything beyond the known root-bone tracks.
+			# Preserve the original root-bone tracks: they are part of the authored
+			# skeletal pose and are required to keep the skinned mesh attached to
+			# the rig. CharacterBody3D owns world movement, so root-motion extraction
+			# stays disabled above; do not delete the bone animation itself.
 			print("MATAR_RANGER_SOURCE_TRACK: clip=", clip_name, " path=", track_path, " type=", clip.track_get_type(track_index))
 			if track_path.ends_with(":root"):
-				var removed_track_type := clip.track_get_type(track_index)
-				clip.remove_track(track_index)
-				print("MATAR_RANGER_ROOT_MOTION: removed root track type=", removed_track_type, " from ", clip_name)
+				print("MATAR_RANGER_ROOT_MOTION: preserved authored root-bone track in ", clip_name)
 		if clip_name.contains("idle") or clip_name.contains("walk") or clip_name.contains("run"):
 			clip.loop_mode = Animation.LOOP_LINEAR
 		else:
