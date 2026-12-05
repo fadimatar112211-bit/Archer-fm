@@ -942,6 +942,7 @@ func _build_ruins_and_biome_frames() -> void:
 		crystal_mesh.size = Vector3(0.72, 2.25, 0.62)
 		crystal.mesh = crystal_mesh
 		crystal.material_override = ice
+		crystal.add_to_group("biome_snow")
 		crystal.position = Vector3(x, y + 1.12, z)
 		crystal.rotation_degrees.y = randf_range(-24.0, 24.0)
 		add_child(crystal)
@@ -1039,6 +1040,12 @@ void fragment() {
 			material.metallic = 0.15
 		mesh_instance.material_override = material
 	mesh_instance.name = label
+	if label.begins_with("Forest"):
+		mesh_instance.add_to_group("biome_forest")
+	elif label.begins_with("Desert"):
+		mesh_instance.add_to_group("biome_desert")
+	elif label.begins_with("Volcanic"):
+		mesh_instance.add_to_group("biome_volcano")
 	if label == "BridgePlank":
 		mesh_instance.add_to_group("bridge_timber_planks")
 	if label == "CentralStonePaver":
