@@ -97,14 +97,14 @@ func _build_ground() -> void:
 				var tile_x := -1.58 + float(column) * 1.58 + (0.38 if row % 2 == 1 else 0.0)
 				var tile_z: float = float(lane_z) - 4.2 + float(row) * 2.75
 				var tile_y := _terrain_height(tile_x, tile_z)
-				var tile_color := Color(0.27, 0.30, 0.29) if (row + column) % 2 == 0 else Color(0.32, 0.34, 0.31)
+				var tile_color := Color(0.38, 0.40, 0.38) if (row + column) % 2 == 0 else Color(0.44, 0.45, 0.41)
 				var paver := MeshInstance3D.new()
 				var paver_mesh := BoxMesh.new()
-				paver_mesh.size = Vector3(1.34, 0.13, 1.72)
+				paver_mesh.size = Vector3(1.05, 0.12, 1.20)
 				paver.mesh = paver_mesh
 				paver.name = "CentralStonePaver"
 				paver.add_to_group("arena_central_pavers")
-				paver.scale = Vector3(randf_range(1.25, 1.65), 1.0, randf_range(1.45, 1.95))
+				paver.scale = Vector3(randf_range(0.82, 1.12), 1.0, randf_range(0.82, 1.18))
 				paver.rotation.y = randf_range(-0.45, 0.45)
 				var paver_material := StandardMaterial3D.new()
 				paver_material.albedo_color = tile_color
@@ -166,8 +166,8 @@ func _terrain_height(x: float, z: float) -> float:
 		rolling_ground += dune_bands + cross_wind + sin(x * 0.24 + z * 0.12) * 0.08 + cos(z * 0.31) * 0.06
 	# Carve a shallow, sloped river channel into the terrain instead of laying
 	# the water plane over the unmodified ground.
-	var river_profile := clampf(1.0 - absf(z + 3.0) / 3.5, 0.0, 1.0)
-	return rolling_ground - river_profile * 0.78
+	var river_profile := clampf(1.0 - absf(z + 3.0) / 2.5, 0.0, 1.0)
+	return rolling_ground - river_profile * 0.55
 
 func _build_paths() -> void:
 	# Small, irregular stepping stones sit flush with the terrain instead of large concrete slabs.
@@ -198,19 +198,18 @@ func _build_paths() -> void:
 
 func _build_river_and_bridge() -> void:
 	_build_water_surface()
-	for x in range(-20, 21, 4):
-		_box("RiverBank", Vector3(float(x), _terrain_height(float(x), -6.3) + 0.05, -6.3), Vector3(3.7, 0.2, 0.45), Color(0.45, 0.42, 0.31), false)
-		_box("RiverBank", Vector3(float(x), _terrain_height(float(x), 0.3) + 0.05, 0.3), Vector3(3.7, 0.2, 0.45), Color(0.45, 0.42, 0.31), false)
+	for x in range(-18, 19, 4):
+		_box("RiverBank", Vector3(float(x), _terrain_height(float(x), -4.95) + 0.04, -4.95), Vector3(2.65, 0.14, 0.30), Color(0.37, 0.40, 0.36), false)
+		_box("RiverBank", Vector3(float(x), _terrain_height(float(x), -1.05) + 0.04, -1.05), Vector3(2.65, 0.14, 0.30), Color(0.37, 0.40, 0.36), false)
 	# Uneven shoreline stones and reeds make the river edge read as a carved channel.
 	for index in range(30):
 		var shore_x := randf_range(-20.0, 20.0)
-		var shore_z := -6.1 if index % 2 == 0 else 0.15
+		var shore_z := -4.85 if index % 2 == 0 else -1.15
 		var stone := MeshInstance3D.new()
-		var stone_mesh := SphereMesh.new()
-		stone_mesh.radius = 0.5
-		stone_mesh.height = 0.7
+		var stone_mesh := BoxMesh.new()
+		stone_mesh.size = Vector3(randf_range(0.42, 0.88), 0.14, randf_range(0.24, 0.48))
 		stone.mesh = stone_mesh
-		stone.scale = Vector3(randf_range(0.35, 0.85), randf_range(0.18, 0.38), randf_range(0.3, 0.65))
+		stone.rotation.y = randf_range(-0.55, 0.55)
 		stone.position = Vector3(shore_x, _terrain_height(shore_x, shore_z) + 0.12, shore_z)
 		var stone_material := StandardMaterial3D.new()
 		stone_material.albedo_color = Color(0.31, 0.35, 0.32)
@@ -234,18 +233,18 @@ func _build_river_and_bridge() -> void:
 		add_child(reed)
 	# Dark stone foundation remains the collision deck; visible timber is built
 	# from separate boards with natural spacing and varied warm wood tones.
-	_box("BridgeDeck", Vector3(0, 0.18, -3.0), Vector3(6.8, 0.42, 5.6), Color(0.19, 0.22, 0.22), true)
+	_box("BridgeDeck", Vector3(0, 0.18, -3.0), Vector3(6.8, 0.42, 4.3), Color(0.19, 0.22, 0.22), true)
 	var timber_tones := [
 		Color(0.30, 0.19, 0.105), Color(0.36, 0.23, 0.125),
 		Color(0.27, 0.17, 0.095), Color(0.40, 0.27, 0.15)
 	]
 	for plank in range(18):
-		var plank_z := -5.62 + float(plank) * 0.31
+		var plank_z := -4.98 + float(plank) * 0.23
 		var plank_y := 0.405 + randf_range(-0.012, 0.012)
-		_box("BridgePlank", Vector3(randf_range(-0.025, 0.025), plank_y, plank_z), Vector3(randf_range(6.22, 6.38), 0.085, 0.265), timber_tones[plank % timber_tones.size()], false)
+		_box("BridgePlank", Vector3(randf_range(-0.025, 0.025), plank_y, plank_z), Vector3(randf_range(6.22, 6.38), 0.085, 0.205), timber_tones[plank % timber_tones.size()], false)
 	# Heavy cross-beams and iron fasteners give the bridge a readable built structure.
-	for beam_z in [-5.45, -3.0, -0.55]:
-		_box("BridgeCrossBeam", Vector3(0, 0.30, beam_z), Vector3(7.05, 0.22, 0.30), Color(0.20, 0.15, 0.10), false)
+	for beam_z in [-4.9, -3.0, -1.1]:
+		_box("BridgeCrossBeam", Vector3(0, 0.30, beam_z), Vector3(7.05, 0.22, 0.24), Color(0.20, 0.15, 0.10), false)
 	for x in [-2.85, 2.85]:
 		for plank in range(18):
 			var bolt := MeshInstance3D.new()
@@ -261,18 +260,18 @@ func _build_river_and_bridge() -> void:
 			add_child(bolt)
 			bolt.position = Vector3(x, 0.46, -5.62 + float(plank) * 0.31)
 	for x in [-3.3, 3.3]:
-		_box("BridgeRail", Vector3(x, 0.68, -3.0), Vector3(0.25, 0.7, 5.5), Color(0.20, 0.23, 0.23), true)
-		for z in [-5.35, -3.0, -0.65]:
+		_box("BridgeRail", Vector3(x, 0.68, -3.0), Vector3(0.25, 0.7, 4.2), Color(0.20, 0.23, 0.23), true)
+		for z in [-4.85, -3.0, -1.15]:
 			_box("BridgeRailPost", Vector3(x, 0.92, z), Vector3(0.34, 1.15, 0.34), Color(0.28, 0.19, 0.11), true)
-		_box("BridgeHandrail", Vector3(x, 1.42, -3.0), Vector3(0.34, 0.18, 5.8), Color(0.38, 0.24, 0.12), true)
+		_box("BridgeHandrail", Vector3(x, 1.42, -3.0), Vector3(0.34, 0.18, 4.5), Color(0.38, 0.24, 0.12), true)
 	for x in [-3.15, 3.15]:
-		for z in [-6.0, 0.0]:
+		for z in [-5.1, -0.9]:
 			_box("BridgeStoneFooting", Vector3(x, -0.05, z), Vector3(1.0, 0.65, 0.9), Color(0.35, 0.37, 0.34), true)
 
 func _build_water_surface() -> void:
 	var water := MeshInstance3D.new()
 	var water_mesh := PlaneMesh.new()
-	water_mesh.size = Vector2(ARENA_SIZE, 5.0)
+	water_mesh.size = Vector2(ARENA_SIZE, 3.6)
 	water.mesh = water_mesh
 	water.name = "RiverWaterSurface"
 	water.position = Vector3(0, -0.19, -3.0)
@@ -304,7 +303,7 @@ void fragment() {
 		streak_mesh.size = Vector3(randf_range(0.65, 2.2), 0.016, randf_range(0.025, 0.055))
 		streak.mesh = streak_mesh
 		streak.add_to_group("river_current_glints")
-		streak.position = Vector3(randf_range(-19.0, 19.0), -0.145, randf_range(-5.0, -1.0))
+		streak.position = Vector3(randf_range(-19.0, 19.0), -0.145, randf_range(-4.65, -1.35))
 		streak.rotation.y = randf_range(-0.12, 0.12)
 		var streak_material := StandardMaterial3D.new()
 		streak_material.albedo_color = Color(0.62, 0.84, 0.88, 0.34)
