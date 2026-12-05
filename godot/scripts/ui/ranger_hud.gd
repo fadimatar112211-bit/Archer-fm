@@ -7,6 +7,7 @@ var root_control: Control
 var joystick: Control
 var attack_button: Button
 var dodge_button: Button
+var jump_button: Button
 var health_bar: ProgressBar
 var health_label: Label
 var combo_label: Label
@@ -102,13 +103,15 @@ func _build_ui() -> void:
 
 	joystick = Control.new()
 	joystick.set_script(load("res://scripts/ui/virtual_joystick.gd"))
-	joystick.custom_minimum_size = Vector2(300, 300)
-	joystick.size = Vector2(300, 300)
+	joystick.custom_minimum_size = Vector2(320, 320)
+	joystick.size = Vector2(320, 320)
 	joystick.connect("vector_changed", _on_joystick_changed)
 	root_control.add_child(joystick)
 
 	attack_button = _make_button("هجوم", Vector2(132, 116), 25)
 	attack_button.pressed.connect(_on_attack_pressed)
+	jump_button = _make_button("قفز", Vector2(104, 96), 20)
+	jump_button.pressed.connect(_on_jump_pressed)
 	dodge_button = _make_button("مراوغة", Vector2(110, 100), 18)
 	dodge_button.pressed.connect(_on_dodge_pressed)
 
@@ -153,7 +156,7 @@ func _make_button(caption: String, dimensions: Vector2, font_size: int) -> Butto
 	return button
 
 func _layout_controls() -> void:
-	if root_control == null or joystick == null or attack_button == null or dodge_button == null:
+	if root_control == null or joystick == null or attack_button == null or dodge_button == null or jump_button == null:
 		return
 	var viewport_size := root_control.size
 	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
@@ -173,8 +176,12 @@ func _layout_controls() -> void:
 	var attack_x := viewport_size.x - safe_x - attack_button.size.x
 	var attack_y := viewport_size.y - safe_y - attack_button.size.y
 	attack_button.position = Vector2(attack_x, attack_y)
+	jump_button.position = Vector2(
+		attack_x - jump_button.size.x - 12.0,
+		viewport_size.y - safe_y - jump_button.size.y
+	)
 	dodge_button.position = Vector2(
-		attack_x - dodge_button.size.x - 12.0,
+		attack_x - jump_button.size.x - dodge_button.size.x - 24.0,
 		viewport_size.y - safe_y - dodge_button.size.y
 	)
 
@@ -247,6 +254,10 @@ func _on_attack_pressed() -> void:
 func _on_dodge_pressed() -> void:
 	if player != null:
 		player.perform_dodge()
+
+func _on_jump_pressed() -> void:
+	if player != null:
+		player.perform_jump()
 
 func _on_ultimate_pressed(slot: int) -> void:
 	if player != null:
