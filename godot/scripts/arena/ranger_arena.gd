@@ -20,6 +20,9 @@ func _process(delta: float) -> void:
 
 func _ready() -> void:
 	_build_ground()
+	_build_trees()
+	_build_snow_drifts()
+	_build_biome_ground_details()
 	_build_paths()
 	_build_river_and_bridge()
 	_build_boundaries()
