@@ -99,9 +99,8 @@ func _build_ground() -> void:
 				var tile_y := _terrain_height(tile_x, tile_z)
 				var tile_color := Color(0.27, 0.30, 0.29) if (row + column) % 2 == 0 else Color(0.32, 0.34, 0.31)
 				var paver := MeshInstance3D.new()
-				var paver_mesh := SphereMesh.new()
-				paver_mesh.radius = 0.5
-				paver_mesh.height = 0.20
+				var paver_mesh := BoxMesh.new()
+				paver_mesh.size = Vector3(1.34, 0.13, 1.72)
 				paver.mesh = paver_mesh
 				paver.name = "CentralStonePaver"
 				paver.add_to_group("arena_central_pavers")
@@ -120,12 +119,11 @@ func _build_ground() -> void:
 			var edge_x: float = float(side) * randf_range(1.9, 2.15)
 			var edge_z: float = float(z) + randf_range(-0.7, 0.7)
 			var edge_stone := MeshInstance3D.new()
-			var edge_mesh := SphereMesh.new()
-			edge_mesh.radius = 0.5
-			edge_mesh.height = 0.22
+			var edge_mesh := BoxMesh.new()
+			edge_mesh.size = Vector3(randf_range(0.34, 0.52), 0.16, randf_range(0.44, 0.68))
 			edge_stone.mesh = edge_mesh
 			edge_stone.name = "PathEdgeStone"
-			edge_stone.scale = Vector3(randf_range(0.38, 0.58), 0.8, randf_range(0.48, 0.72))
+			edge_stone.rotation.y = randf_range(-0.45, 0.45)
 			var edge_material := StandardMaterial3D.new()
 			edge_material.albedo_color = Color(0.42, 0.39, 0.32)
 			edge_material.roughness = 0.99
