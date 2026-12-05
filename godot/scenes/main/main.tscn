@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/arena/matar_game.gd" id="1_game"]
 [ext_resource type="Script" path="res://scripts/arena/ranger_arena.gd" id="2_arena"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/arena/follow_camera.gd" id="4_camera"]
 [ext_resource type="Script" path="res://scripts/ui/ranger_hud.gd" id="5_hud"]
 [ext_resource type="Script" path="res://scripts/arena/follow_directional_light.gd" id="6_light_follow"]
+[ext_resource type="Script" path="res://scripts/arena/biome_asset_dresser.gd" id="7_biome_dresser"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_arena"]
 sky_top_color = Color(0.055, 0.12, 0.2, 1)
@@ -76,3 +77,6 @@ target_path = NodePath("../RangerPlayer")
 [node name="RangerHUD" type="CanvasLayer" parent="."]
 script = ExtResource("5_hud")
 player_path = NodePath("../RangerPlayer")
+
+[node name="BiomeAssetDresser" type="Node" parent="."]
+script = ExtResource("7_biome_dresser")
