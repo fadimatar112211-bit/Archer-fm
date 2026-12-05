@@ -23,8 +23,8 @@ background_mode = 2
 background_sky = SubResource("Sky_arena")
 background_energy_multiplier = 0.92
 ambient_light_source = 2
-ambient_light_color = Color(0.78, 0.70, 0.57, 1)
-ambient_light_energy = 0.78
+ambient_light_color = Color(0.68, 0.73, 0.78, 1)
+ambient_light_energy = 0.58
 ambient_light_sky_contribution = 0.55
 tonemap_mode = 3
 glow_enabled = true
@@ -32,7 +32,7 @@ glow_intensity = 0.30
 glow_strength = 0.78
 glow_bloom = 0.035
 fog_enabled = true
-fog_light_color = Color(0.58, 0.53, 0.43, 1)
+fog_light_color = Color(0.48, 0.56, 0.60, 1)
 fog_density = 0.0016
 
 [node name="MATAR" type="Node3D"]
@@ -44,7 +44,7 @@ environment = SubResource("Environment_arena")
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-48, -32, 0)
 light_color = Color(1, 0.88, 0.72, 1)
-light_energy = 1.32
+light_energy = 1.08
 shadow_enabled = true
 shadow_bias = 0.035
 shadow_normal_bias = 1.0
