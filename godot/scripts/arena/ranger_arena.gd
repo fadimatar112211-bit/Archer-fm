@@ -362,6 +362,7 @@ func _build_boundaries() -> void:
 			fragment.position = rock.position + Vector3(fragment_side * rock_size.x * 0.48, -rock_size.y * 0.2, randf_range(-0.35, 0.35))
 	_build_trees()
 	_build_biome_landmarks()
+	_build_biome_ground_details()
 
 
 func _build_trees() -> void:
@@ -1016,3 +1017,146 @@ void fragment() {
 		box_shape.size = dimensions
 		shape.shape = box_shape
 		body.add_child(shape)
+
+
+func _build_biome_ground_details() -> void:
+	# Ground-level dressing gives every quadrant a readable identity from the
+	# elevated mobile camera. Keep the central combat lane and bridge clear.
+	var forest_points := [
+		Vector2(-19, 5), Vector2(-7, 7), Vector2(-19, 13), Vector2(-11, 19),
+		Vector2(-4, 15), Vector2(-17, 19), Vector2(-8, 10), Vector2(-20, 1)
+	]
+	for point in forest_points:
+		var y := _terrain_height(point.x, point.y)
+		for shrub_index in range(3):
+			var shrub := MeshInstance3D.new()
+			var shrub_mesh := SphereMesh.new()
+			shrub_mesh.radius = randf_range(0.42, 0.68)
+			shrub_mesh.height = randf_range(0.42, 0.72)
+			shrub.mesh = shrub_mesh
+			shrub.scale = Vector3(1.25, 0.72, 1.0)
+			var leaves := StandardMaterial3D.new()
+			leaves.albedo_color = [Color(0.10, 0.28, 0.09), Color(0.16, 0.37, 0.10), Color(0.25, 0.43, 0.13)][shrub_index]
+			leaves.roughness = 0.96
+			shrub.material_override = leaves
+			shrub.add_to_group("biome_forest")
+			add_child(shrub)
+			shrub.position = Vector3(point.x + randf_range(-0.75, 0.75), y + 0.22, point.y + randf_range(-0.65, 0.65))
+		var log := MeshInstance3D.new()
+		var log_mesh := CylinderMesh.new()
+		log_mesh.top_radius = 0.16
+		log_mesh.bottom_radius = 0.22
+		log_mesh.height = randf_range(1.2, 1.8)
+		log.mesh = log_mesh
+		var wood := StandardMaterial3D.new()
+		wood.albedo_color = Color(0.25, 0.16, 0.09)
+		wood.roughness = 1.0
+		log.material_override = wood
+		log.add_to_group("biome_forest")
+		add_child(log)
+		log.position = Vector3(point.x + 1.0, y + 0.16, point.y - 0.75)
+		log.rotation_degrees.z = 90.0
+	# SNOW: low snow banks and blue ice shards make the cold region visible
+	# even where the tall pines and monoliths are outside the camera crop.
+	var snow_points := [
+		Vector2(6, -18), Vector2(13, -14), Vector2(19, -10), Vector2(7, -8),
+		Vector2(16, -20), Vector2(20, -3), Vector2(10, -5), Vector2(4, -16)
+	]
+	for point in snow_points:
+		var y := _terrain_height(point.x, point.y)
+		var drift := MeshInstance3D.new()
+		var drift_mesh := SphereMesh.new()
+		drift_mesh.radius = randf_range(0.85, 1.25)
+		drift_mesh.height = randf_range(0.45, 0.72)
+		drift.mesh = drift_mesh
+		drift.scale = Vector3(1.45, 0.62, 1.0)
+		var snow_mat := StandardMaterial3D.new()
+		snow_mat.albedo_color = Color(0.68, 0.82, 0.89)
+		snow_mat.roughness = 0.88
+		drift.material_override = snow_mat
+		drift.add_to_group("biome_snow")
+		add_child(drift)
+		drift.position = Vector3(point.x, y + 0.12, point.y)
+		var shard := MeshInstance3D.new()
+		var shard_mesh := PrismMesh.new()
+		shard_mesh.size = Vector3(0.42, randf_range(0.8, 1.35), 0.38)
+		shard.mesh = shard_mesh
+		var ice_mat := StandardMaterial3D.new()
+		ice_mat.albedo_color = Color(0.35, 0.68, 0.82)
+		ice_mat.metallic = 0.12
+		ice_mat.roughness = 0.24
+		ice_mat.emission_enabled = true
+		ice_mat.emission = Color(0.025, 0.11, 0.17)
+		ice_mat.emission_energy_multiplier = 0.7
+		shard.material_override = ice_mat
+		shard.add_to_group("biome_snow")
+		add_child(shard)
+		shard.position = Vector3(point.x + 0.7, y + 0.55, point.y + 0.35)
+	# DESERT: warm sandstone boulders and dry scrub provide scale against the dunes.
+	var desert_points := [
+		Vector2(6, 6), Vector2(13, 10), Vector2(19, 15), Vector2(9, 19),
+		Vector2(20, 5), Vector2(15, 20), Vector2(5, 13), Vector2(18, 2)
+	]
+	for point in desert_points:
+		var y := _terrain_height(point.x, point.y)
+		var boulder := MeshInstance3D.new()
+		var boulder_mesh := SphereMesh.new()
+		boulder_mesh.radius = randf_range(0.55, 0.9)
+		boulder_mesh.height = randf_range(0.8, 1.25)
+		boulder.mesh = boulder_mesh
+		boulder.scale = Vector3(1.2, 0.82, 1.0)
+		var sandstone := StandardMaterial3D.new()
+		sandstone.albedo_color = Color(0.55, 0.36, 0.20)
+		sandstone.roughness = 1.0
+		boulder.material_override = sandstone
+		boulder.add_to_group("biome_desert")
+		add_child(boulder)
+		boulder.position = Vector3(point.x, y + 0.22, point.y)
+		var scrub := MeshInstance3D.new()
+		var scrub_mesh := SphereMesh.new()
+		scrub_mesh.radius = 0.38
+		scrub_mesh.height = 0.22
+		scrub.mesh = scrub_mesh
+		scrub.scale = Vector3(1.5, 0.7, 1.0)
+		var dry_mat := StandardMaterial3D.new()
+		dry_mat.albedo_color = Color(0.43, 0.35, 0.16)
+		scrub.material_override = dry_mat
+		scrub.add_to_group("biome_desert")
+		add_child(scrub)
+		scrub.position = Vector3(point.x - 0.9, y + 0.1, point.y + 0.65)
+	# VOLCANO: clustered basalt chunks and bright molten pools establish a
+	# strong dark-versus-orange contrast without expensive dynamic lights.
+	var volcano_points := [
+		Vector2(-20, -18), Vector2(-13, -19), Vector2(-6, -16), Vector2(-19, -9),
+		Vector2(-9, -5), Vector2(-5, -12), Vector2(-16, -3), Vector2(-21, -14)
+	]
+	for point in volcano_points:
+		var y := _terrain_height(point.x, point.y)
+		var basalt := MeshInstance3D.new()
+		var basalt_mesh := SphereMesh.new()
+		basalt_mesh.radius = randf_range(0.5, 0.85)
+		basalt_mesh.height = randf_range(0.65, 1.1)
+		basalt.mesh = basalt_mesh
+		basalt.scale = Vector3(1.15, 0.9, 1.0)
+		var basalt_mat := StandardMaterial3D.new()
+		basalt_mat.albedo_color = Color(0.105, 0.085, 0.08)
+		basalt_mat.roughness = 1.0
+		basalt.material_override = basalt_mat
+		basalt.add_to_group("biome_volcano")
+		add_child(basalt)
+		basalt.position = Vector3(point.x, y + 0.22, point.y)
+		var ember_pool := MeshInstance3D.new()
+		var pool_mesh := CylinderMesh.new()
+		pool_mesh.top_radius = 0.34
+		pool_mesh.bottom_radius = 0.42
+		pool_mesh.height = 0.045
+		ember_pool.mesh = pool_mesh
+		var ember_mat := StandardMaterial3D.new()
+		ember_mat.albedo_color = Color(1.0, 0.16, 0.018)
+		ember_mat.emission_enabled = true
+		ember_mat.emission = Color(1.0, 0.055, 0.002)
+		ember_mat.emission_energy_multiplier = 2.4
+		ember_pool.material_override = ember_mat
+		ember_pool.add_to_group("biome_volcano")
+		add_child(ember_pool)
+		ember_pool.position = Vector3(point.x + 0.9, y + 0.035, point.y + 0.25)
