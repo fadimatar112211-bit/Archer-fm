@@ -47,6 +47,7 @@ func _populate_environment() -> void:
 		var instance := (assets[model_name] as PackedScene).instantiate() as Node3D
 		if instance == null:
 			continue
+		arena.add_child(instance)
 		var x: float = placement[1]
 		var z: float = placement[2]
 		var scale_factor: float = placement[3]
@@ -90,7 +91,14 @@ func _populate_environment() -> void:
 			z - model_bounds.get_center().z * normalized_scale
 		)
 		instance.add_to_group("biome_imported_environment")
-		arena.add_child(instance)
+		if x < 0.0 and z < -3.0:
+			instance.add_to_group("biome_volcano")
+		elif x >= 0.0 and z < -3.0:
+			instance.add_to_group("biome_snow")
+		elif x < 0.0:
+			instance.add_to_group("biome_forest")
+		else:
+			instance.add_to_group("biome_desert")
 		placed += 1
 
 	print("MATAR_ENVIRONMENT_ASSETS: placed=", placed, " loaded_models=", assets.size())
