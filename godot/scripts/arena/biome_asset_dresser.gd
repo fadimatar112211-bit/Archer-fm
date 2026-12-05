@@ -51,10 +51,44 @@ func _populate_environment() -> void:
 		var z: float = placement[2]
 		var scale_factor: float = placement[3]
 		var ground_y := float(arena.call("_terrain_height", x, z))
+		var model_bounds := AABB()
+		var has_model_bounds := false
+		for mesh_node in instance.find_children("*", "MeshInstance3D", true, false):
+			var mesh_instance := mesh_node as MeshInstance3D
+			var mesh_bounds: AABB = mesh_instance.get_aabb() * mesh_instance.global_transform
+			if not has_model_bounds:
+				model_bounds = mesh_bounds
+				has_model_bounds = true
+			else:
+				model_bounds = model_bounds.merge(mesh_bounds)
+		if not has_model_bounds or model_bounds.size.y <= 0.001:
+			instance.queue_free()
+			continue
+		var target_height := 1.0
+		match model_name:
+			"Pine":
+				target_height = 4.2
+			"Tree":
+				target_height = 3.8
+			"Dead Tree":
+				target_height = 3.3
+			"Bush":
+				target_height = 0.95
+			"Fern":
+				target_height = 0.9
+			"Grass Wispy":
+				target_height = 0.55
+			"Rock Medium":
+				target_height = 1.25
+		var normalized_scale := target_height / model_bounds.size.y * scale_factor
 		instance.name = "CC0_" + model_name.replace(" ", "") + "_" + str(placed)
-		instance.position = Vector3(x, ground_y, z)
+		instance.scale = Vector3.ONE * normalized_scale
 		instance.rotation.y = randf_range(0.0, TAU)
-		instance.scale = Vector3.ONE * scale_factor
+		instance.position = Vector3(
+			x - model_bounds.get_center().x * normalized_scale,
+			ground_y - model_bounds.position.y * normalized_scale,
+			z - model_bounds.get_center().z * normalized_scale
+		)
 		instance.add_to_group("biome_imported_environment")
 		arena.add_child(instance)
 		placed += 1
