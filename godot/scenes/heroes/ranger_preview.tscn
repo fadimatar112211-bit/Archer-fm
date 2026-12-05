@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/heroes/ranger_player.tscn" id="1_ranger"]
 [ext_resource type="Script" path="res://scripts/heroes/ranger_preview.gd" id="2_preview"]
@@ -9,6 +9,9 @@ size = Vector2(60, 60)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_preview_floor"]
 albedo_color = Color(0.16, 0.22, 0.18, 1)
 roughness = 1.0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_preview_floor"]
+size = Vector3(60, 0.1, 60)
 
 [sub_resource type="Environment" id="Environment_ranger_studio"]
 background_mode = 1
@@ -33,6 +36,12 @@ environment = SubResource("Environment_ranger_studio")
 position = Vector3(0, -0.03, 0)
 mesh = SubResource("PlaneMesh_preview_floor")
 material_override = SubResource("StandardMaterial3D_preview_floor")
+
+[node name="PreviewFloorBody" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.08, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PreviewFloorBody"]
+shape = SubResource("BoxShape3D_preview_floor")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-50, -25, 0)
