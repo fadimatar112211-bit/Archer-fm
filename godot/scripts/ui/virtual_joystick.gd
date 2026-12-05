@@ -3,7 +3,7 @@ extends Control
 signal vector_changed(value: Vector2)
 
 @export var deadzone_radius := 8.0
-@export var touch_padding := 56.0
+@export var touch_padding := 72.0
 
 var _touch_index := -1
 var _mouse_dragging := false
@@ -12,8 +12,8 @@ var _knob_offset := Vector2.ZERO
 var _travel_radius := 105.0
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(300, 300)
-	size = Vector2(300, 300)
+	custom_minimum_size = Vector2(320, 320)
+	size = Vector2(320, 320)
 	_travel_radius = minf(size.x, size.y) * 0.35
 	# Input is tracked at the viewport level so Android touch IDs and drags
 	# remain reliable even when the finger leaves the visible joystick disc.
