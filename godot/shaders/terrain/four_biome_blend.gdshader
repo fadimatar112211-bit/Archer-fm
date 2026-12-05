@@ -1,65 +1,68 @@
 shader_type spatial;
-render_mode cull_back;
+render_mode cull_disabled;
 
 varying vec3 world_position;
 
 float hash_noise(vec2 p) {
-    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
 
 float value_noise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    float a = hash_noise(i);
-    float b = hash_noise(i + vec2(1.0, 0.0));
-    float c = hash_noise(i + vec2(0.0, 1.0));
-    float d = hash_noise(i + vec2(1.0, 1.0));
-    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	float a = hash_noise(i);
+	float b = hash_noise(i + vec2(1.0, 0.0));
+	float c = hash_noise(i + vec2(0.0, 1.0));
+	float d = hash_noise(i + vec2(1.0, 1.0));
+	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
 
 void vertex() {
-    world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
-    // Vertex COLOR is a four-channel splat map:
-    // R = volcanic ash, G = snow, B = forest grass, A = desert sand.
-    vec4 weights = max(COLOR, vec4(0.0));
-    weights /= max(dot(weights, vec4(1.0)), 0.0001);
+	vec2 p = world_position.xz;
+	float broad = value_noise(p * 0.18);
+	float medium = value_noise(p * 1.35);
+	float fine = value_noise(p * 6.5);
+	float grain = value_noise(p * 18.0);
 
-    vec2 p = world_position.xz;
-    float broad = value_noise(p * 0.22);
-    float medium = value_noise(p * 1.7);
-    float fine = value_noise(p * 7.5);
-    float grain = value_noise(p * 19.0);
+	// Soft, noise-warped borders: volcano NW, snow NE, forest SW, desert SE.
+	float warp_x = (value_noise(p * 0.11) - 0.5) * 2.1;
+	float warp_z = (value_noise(p.yx * 0.13) - 0.5) * 1.8;
+	float east = smoothstep(-1.9, 2.0, p.x + warp_x);
+	float south = smoothstep(-5.4, -0.8, p.y + warp_z);
+	vec4 weights = vec4(
+		(1.0 - east) * (1.0 - south),
+		east * (1.0 - south),
+		(1.0 - east) * south,
+		east * south
+	);
 
-    // FOREST: layered grass color, fine organic flecks and darker patches.
-    float grass_fleck = smoothstep(0.68, 0.91, grain);
-    float grass_shade = 0.78 + broad * 0.28 + medium * 0.12;
-    vec3 grass = vec3(0.105, 0.235, 0.075) * grass_shade;
-    grass = mix(grass, vec3(0.22, 0.36, 0.105), grass_fleck * 0.42);
+	float grass_fleck = smoothstep(0.64, 0.92, grain);
+	float grass_shade = 0.72 + broad * 0.24 + medium * 0.14;
+	vec3 grass = vec3(0.045, 0.145, 0.028) * grass_shade;
+	grass = mix(grass, vec3(0.16, 0.31, 0.055), grass_fleck * 0.48);
+	grass = mix(grass, vec3(0.23, 0.30, 0.12), smoothstep(0.72, 0.88, fine) * 0.13);
 
-    // DESERT: warm sand with long wind-carved ripple bands.
-    float dune_wave = sin(p.x * 0.72 + p.y * 0.34 + medium * 2.1);
-    float sand_ripple = smoothstep(-0.45, 0.72, dune_wave);
-    vec3 sand = mix(vec3(0.48, 0.315, 0.16), vec3(0.76, 0.57, 0.32), sand_ripple);
-    sand *= 0.88 + broad * 0.18 + fine * 0.08;
+	float dune_wave = sin(p.x * 0.58 + p.y * 0.31 + medium * 1.8);
+	float sand_ripple = smoothstep(-0.5, 0.72, dune_wave);
+	vec3 sand = mix(vec3(0.40, 0.235, 0.105), vec3(0.70, 0.48, 0.24), sand_ripple);
+	sand *= 0.86 + broad * 0.18 + fine * 0.07;
 
-    // SNOW: cool blue-white packed snow with soft wind-scoured variation.
-    float snow_sheen = smoothstep(0.70, 0.96, grain);
-    vec3 snow = mix(vec3(0.48, 0.62, 0.70), vec3(0.82, 0.89, 0.92), 0.48 + medium * 0.30);
-    snow += vec3(0.075, 0.09, 0.10) * snow_sheen;
+	float snow_sheen = smoothstep(0.72, 0.96, grain);
+	vec3 snow = mix(vec3(0.58, 0.72, 0.81), vec3(0.91, 0.96, 1.0), 0.42 + medium * 0.36);
+	snow += vec3(0.035, 0.05, 0.065) * snow_sheen;
 
-    // VOLCANO: charcoal basalt, ash noise and thin branching-looking hot seams.
-    float crack_field = abs(sin(p.x * 1.18 + sin(p.y * 0.63) * 1.4) *
-                            cos(p.y * 1.05 + medium * 1.3));
-    float lava_crack = 1.0 - smoothstep(0.0, 0.055 + fine * 0.025, crack_field);
-    vec3 ash = vec3(0.105, 0.075, 0.067) * (0.72 + broad * 0.34 + fine * 0.12);
-    ash = mix(ash, vec3(0.92, 0.19, 0.025), lava_crack * 0.78);
+	float crack_field = abs(sin(p.x * 1.18 + sin(p.y * 0.63) * 1.4) * cos(p.y * 1.05 + medium * 1.3));
+	float lava_crack = 1.0 - smoothstep(0.0, 0.045 + fine * 0.02, crack_field);
+	vec3 ash = vec3(0.055, 0.043, 0.04) * (0.72 + broad * 0.34 + fine * 0.12);
+	ash = mix(ash, vec3(0.95, 0.12, 0.012), lava_crack * 0.68);
 
-    vec3 blended = ash * weights.r + snow * weights.g + grass * weights.b + sand * weights.a;
-    ALBEDO = blended;
-    ROUGHNESS = 0.94;
-    SPECULAR = 0.08;
+	vec3 base = grass * weights.b + sand * weights.a + snow * weights.g + ash * weights.r;
+	ALBEDO = base;
+	ROUGHNESS = 0.96;
+	SPECULAR = 0.06;
 }
