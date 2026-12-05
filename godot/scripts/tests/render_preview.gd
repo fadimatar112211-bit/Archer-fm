@@ -48,7 +48,7 @@ func _capture_preview() -> void:
 		else:
 			combined_bounds = combined_bounds.merge(mesh_bounds)
 	print("MATAR_MODEL_BOUNDS: scale=", ranger_model.scale, " mesh_count=", model_meshes.size(), " bounds=", combined_bounds)
-	for frame in range(90):
+	for frame in range(30):
 		await process_frame
 	for camera_node in game.find_children("*", "Camera3D", true, false):
 		var candidate := camera_node as Camera3D
