@@ -360,9 +360,7 @@ func _build_boundaries() -> void:
 			add_child(fragment)
 			var fragment_side := -1.0 if fragment_index == 0 else 1.0
 			fragment.position = rock.position + Vector3(fragment_side * rock_size.x * 0.48, -rock_size.y * 0.2, randf_range(-0.35, 0.35))
-	_build_trees()
-	_build_biome_landmarks()
-	_build_biome_ground_details()
+	_build_ruins_and_biome_frames()
 
 
 func _build_trees() -> void:
@@ -843,7 +841,6 @@ void fragment() {
 	grass_material.shader = grass_shader
 	grass.material_override = grass_material
 	add_child(grass)
-	_build_snow_drifts()
 	_build_desert_dune_ridges()
 
 func _build_snow_drifts() -> void:
@@ -910,23 +907,7 @@ func _build_desert_dune_ridges() -> void:
 		sand.cull_mode = BaseMaterial3D.CULL_DISABLED
 		dune.material_override = sand
 		add_child(dune)
-		# A broad, low dune shoulder reinforces the crest at the elevated gameplay camera.
-		var shoulder := MeshInstance3D.new()
-		var shoulder_mesh := SphereMesh.new()
-		shoulder_mesh.radius = 1.0
-		shoulder_mesh.height = 1.45
-		shoulder.mesh = shoulder_mesh
-		shoulder.scale = Vector3(7.0, 0.5, ridge_width * 0.72)
-		shoulder.name = "DesertDuneShoulder"
-		shoulder.add_to_group("biome_desert")
-		var shoulder_material := StandardMaterial3D.new()
-		shoulder_material.albedo_color = Color(0.62, 0.43, 0.23)
-		shoulder_material.roughness = 1.0
-		shoulder.material_override = shoulder_material
-		add_child(shoulder)
-		var shoulder_x := center_x
-		var shoulder_z := center_z
-		shoulder.position = Vector3(shoulder_x, _terrain_height(shoulder_x, shoulder_z) + 0.52, shoulder_z)
+
 
 func _dune_point(center_x: float, center_z: float, width: float, along: float, across: float) -> Vector3:
 	var x := center_x - 7.5 + along * 15.0
@@ -934,6 +915,65 @@ func _dune_point(center_x: float, center_z: float, width: float, along: float, a
 	var crest := pow(maxf(sin(along * PI), 0.0), 0.72) * pow(maxf(cos(across * PI * 0.5), 0.0), 1.35)
 	var y := _terrain_height(x, z) + maxf(crest, 0.0) * 3.15
 	return Vector3(x, y + 0.035, z)
+
+
+func _build_ruins_and_biome_frames() -> void:
+	# Broken masonry and faceted landmarks frame each biome without primitive blobs.
+	var ice := StandardMaterial3D.new()
+	ice.albedo_color = Color(0.48, 0.70, 0.82)
+	ice.roughness = 0.3
+	ice.emission_enabled = true
+	ice.emission = Color(0.035, 0.12, 0.18)
+	ice.emission_energy_multiplier = 0.45
+
+	# Mossy forest ruins.
+	for point in [Vector2(-20, 10), Vector2(-19, 18), Vector2(-5, 18)]:
+		var x: float = point.x
+		var z: float = point.y
+		var y := _terrain_height(x, z)
+		_box("ForestRuinBase", Vector3(x, y + 0.28, z), Vector3(2.0, 0.56, 0.72), Color(0.28, 0.34, 0.29), false)
+		_box("ForestRuinBrokenWall", Vector3(x + 0.18, y + 0.92, z), Vector3(1.45, 0.82, 0.38), Color(0.35, 0.39, 0.34), false)
+
+	# Faceted ice monoliths.
+	for point in [Vector2(7, -18), Vector2(17, -14), Vector2(19, -6)]:
+		var x: float = point.x
+		var z: float = point.y
+		var y := _terrain_height(x, z)
+		var crystal := MeshInstance3D.new()
+		var crystal_mesh := PrismMesh.new()
+		crystal_mesh.size = Vector3(0.72, 2.25, 0.62)
+		crystal.mesh = crystal_mesh
+		crystal.material_override = ice
+		crystal.position = Vector3(x, y + 1.12, z)
+		crystal.rotation_degrees.y = randf_range(-24.0, 24.0)
+		add_child(crystal)
+
+	# Eroded sandstone columns and collapsed lintels.
+	for point in [Vector2(7, 17), Vector2(18, 18), Vector2(19, 5)]:
+		var x: float = point.x
+		var z: float = point.y
+		var y := _terrain_height(x, z)
+		_box("DesertRuinedColumn", Vector3(x, y + 0.78, z), Vector3(0.52, 1.56, 0.52), Color(0.62, 0.43, 0.25), false)
+		_box("DesertBrokenLintel", Vector3(x + 0.62, y + 1.42, z), Vector3(1.42, 0.28, 0.52), Color(0.69, 0.49, 0.29), false)
+
+	# Basalt pillars and glowing fissures.
+	for point in [Vector2(-19, -18), Vector2(-8, -18), Vector2(-19, -7)]:
+		var x: float = point.x
+		var z: float = point.y
+		var y := _terrain_height(x, z)
+		_box("VolcanicBasaltPillar", Vector3(x, y + 0.92, z), Vector3(0.82, 1.84, 0.78), Color(0.12, 0.10, 0.095), false)
+		var lava_line := MeshInstance3D.new()
+		var lava_mesh := BoxMesh.new()
+		lava_mesh.size = Vector3(0.055, 0.025, 1.2)
+		lava_line.mesh = lava_mesh
+		var lava_material := StandardMaterial3D.new()
+		lava_material.albedo_color = Color(1.0, 0.16, 0.015)
+		lava_material.emission_enabled = true
+		lava_material.emission = Color(1.0, 0.055, 0.002)
+		lava_material.emission_energy_multiplier = 1.8
+		lava_line.material_override = lava_material
+		lava_line.position = Vector3(x + 0.43, y + 0.34, z)
+		add_child(lava_line)
 
 func _spawn_enemies() -> void:
 	var enemy_script: Script = load("res://scripts/combat/training_enemy.gd")
