@@ -10,6 +10,7 @@ on:
       - "godot/scripts/heroes/ranger_preview.gd"
       - "godot/scripts/tests/ranger_combat_smoke.gd"
       - "godot/scripts/tests/ranger_studio_capture.gd"
+      - "godot/scenes/heroes/ranger_preview.tscn"
       - "tools/godot/prepare_assets.sh"
       - ".github/workflows/matar-ranger-original-validation.yml"
   pull_request:
