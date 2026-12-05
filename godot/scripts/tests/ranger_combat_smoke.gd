@@ -441,10 +441,21 @@ func _run() -> void:
 				quit(1)
 				return
 		var telegraph := enemy.get_node_or_null("AttackTelegraph") as MeshInstance3D
-		if telegraph == null or not (telegraph.mesh is TorusMesh) or telegraph.visible:
-			push_error("MATAR_TEST_FAIL: enemy attack warning telegraph missing or active while idle")
+		if telegraph == null or not (telegraph.mesh is TorusMesh):
+			push_error("MATAR_TEST_FAIL: enemy attack warning telegraph mesh is missing")
 			quit(1)
 			return
+		# Enemies already have a live Ranger target and may legitimately enter
+		# their attack wind-up while earlier smoke checks run. Force a real idle
+		# transition before asserting that the warning is hidden.
+		var saved_target: Node3D = enemy.get("target") as Node3D
+		enemy.call("set_target", null)
+		enemy.call("_physics_process", 0.0)
+		if telegraph.visible:
+			push_error("MATAR_TEST_FAIL: enemy attack warning telegraph stayed visible after entering idle")
+			quit(1)
+			return
+		enemy.call("set_target", saved_target)
 	print("MATAR_MONSTER_TEST: all four rigged GLBs and seven animation clips passed")
 
 	# Exercise the complete enemy attack telegraph -> hit -> slash sequence.
