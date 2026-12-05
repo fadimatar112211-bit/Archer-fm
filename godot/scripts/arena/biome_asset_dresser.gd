@@ -15,7 +15,7 @@ func _populate_environment() -> void:
 	var assets: Dictionary = {}
 	var model_names := ["Pine", "Tree", "Bush", "Fern", "Rock Medium", "Grass Wispy", "Dead Tree"]
 	for model_name in model_names:
-		var model_path := ASSET_ROOT + model_name + ".glb"
+		var model_path: String = ASSET_ROOT + String(model_name) + ".glb"
 		if ResourceLoader.exists(model_path):
 			var packed := load(model_path) as PackedScene
 			if packed != null:
