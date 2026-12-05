@@ -10,6 +10,7 @@ const ARROW_SCENE: PackedScene = preload("res://scenes/combat/ranger_arrow.tscn"
 
 @export var move_speed: float = 6.0
 @export var acceleration: float = 18.0
+@export var jump_velocity: float = 8.5
 @export var max_health: float = 150.0
 @export var attack_damage: float = 24.0
 @export var hero_level: int = 1
@@ -35,6 +36,7 @@ const COMBO_WINDOW := 1.6
 const COMBO_DAMAGE := [1.0, 1.12, 1.28, 1.5, 2.15]
 const DODGE_DURATION := 0.34
 const DODGE_SPEED := 12.0
+const JUMP_GRAVITY := 22.0
 const ATTACK_ANIMATION_SPEED := 4.0
 const DODGE_ANIMATION_SPEED := 3.0
 const HIT_ANIMATION_SPEED := 2.2
@@ -142,14 +144,14 @@ func _apply_ranger_material_palette() -> void:
 				material.emission_enabled = true
 				material.emission = tint
 				material.emission_energy_multiplier = 1.35 if source_name.contains("energy") or glow_part else 0.55
-			if source_material is StandardMaterial3D:
-				var source_standard := source_material as StandardMaterial3D
-				# Retain any authored image maps, but never inherit a black toon
-				# base-color value from the unsupported Blender node graph.
-				material.albedo_texture = source_standard.albedo_texture
-				material.normal_enabled = source_standard.normal_enabled
-				material.normal_texture = source_standard.normal_texture
-				material.roughness_texture = source_standard.roughness_texture
+			if source_material is BaseMaterial3D:
+				var source_base := source_material as BaseMaterial3D
+				# Preserve the original GLB image maps while replacing only its
+				# unsupported toon shading/color treatment for the Mobile renderer.
+				material.albedo_texture = source_base.albedo_texture
+				material.normal_enabled = source_base.normal_enabled
+				material.normal_texture = source_base.normal_texture
+				material.roughness_texture = source_base.roughness_texture
 			mesh_instance.set_surface_override_material(surface_index, material)
 
 func _ranger_source_material_color(source_name: String, part_name: String) -> Color:
@@ -279,18 +281,26 @@ func _physics_process(delta: float) -> void:
 		if attack_lock <= 0.0:
 			_update_locomotion_animation(move_strength)
 	if not is_on_floor():
-		velocity.y -= 22.0 * delta
+		velocity.y -= JUMP_GRAVITY * delta
 	else:
 		velocity.y = 0.0
 	move_and_slide()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ranger_attack"):
+	if event.is_action_pressed("ranger_jump"):
+		perform_jump()
+	elif event.is_action_pressed("ranger_attack"):
 		perform_attack()
 	elif event.is_action_pressed("ranger_dodge"):
 		perform_dodge()
 	elif event.is_action_pressed("ranger_ultimate"):
 		cast_ultimate(0)
+
+func perform_jump() -> void:
+	if _is_dead or not is_on_floor():
+		return
+	velocity.y = jump_velocity
+	print("MATAR_MOVEMENT: ranger_jump")
 
 func set_joystick(value: Vector2) -> void:
 	joystick_vector = value.limit_length(1.0)
@@ -502,6 +512,7 @@ func _setup_input_actions() -> void:
 	_add_key_action("move_up", [KEY_W, KEY_UP])
 	_add_key_action("move_down", [KEY_S, KEY_DOWN])
 	_add_key_action("ranger_dodge", [KEY_SPACE])
+	_add_key_action("ranger_jump", [KEY_SHIFT, KEY_J])
 	_add_key_action("ranger_ultimate", [KEY_Q])
 	if not InputMap.has_action("ranger_attack"):
 		InputMap.add_action("ranger_attack")
