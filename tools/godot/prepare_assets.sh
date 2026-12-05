@@ -53,7 +53,7 @@ done
 
 # Stage a small, mobile-friendly subset of Quaternius' CC0 Stylized Nature models.
 # The source collection and license are documented in godot/assets/environment/ASSET_SOURCES.md.
-NATURE_SOURCE="https://raw.githubusercontent.com/petroulacl/fps-buildings-env-kit/main/environment/vegetation/polypizza-stylized-nature-gltf"
+NATURE_SOURCE="https://raw.githubusercontent.com/petroulacl/fps-buildings-env-kit/1dd8e932402deb82422920df2e7fd079391e55d3/environment/vegetation/polypizza-stylized-nature-gltf"
 NATURE_TARGET="$ROOT_DIR/godot/assets/environment/vegetation"
 mkdir -p "$NATURE_TARGET"
 nature_models=(
