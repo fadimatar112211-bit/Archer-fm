@@ -184,7 +184,10 @@ func _run() -> void:
 	player.set_joystick(Vector2.RIGHT)
 	for frame in range(30):
 		await physics_frame
-	var moved_distance: float = player.global_position.distance_to(start_position)
+	var moved_distance: float = Vector2(
+		player.global_position.x - start_position.x,
+		player.global_position.z - start_position.z
+	).length()
 	if moved_distance < 0.30 or player.velocity.x < 0.1:
 		push_error("MATAR_TEST_FAIL: Ranger did not physically move from joystick input; distance=%f velocity=%s" % [moved_distance, str(player.velocity)])
 		quit(1)
@@ -193,11 +196,21 @@ func _run() -> void:
 	player.set_joystick(Vector2.ZERO)
 	for frame in range(20):
 		await physics_frame
+	# Reset to a clear test lane. The previous run ends against the bridge rail,
+	# which can block the slower analogue walk and make this test falsely fail.
+	var walk_ground_y := float(arena.call("_terrain_height", -9.0, 12.0))
+	player.global_position = Vector3(-9.0, walk_ground_y + 0.24, 12.0)
+	player.velocity = Vector3.ZERO
+	for frame in range(2):
+		await physics_frame
 	var walk_start_position: Vector3 = player.global_position
 	player.set_joystick(Vector2(0.35, 0.0))
 	for frame in range(20):
 		await physics_frame
-	var walk_distance: float = player.global_position.distance_to(walk_start_position)
+	var walk_distance: float = Vector2(
+		player.global_position.x - walk_start_position.x,
+		player.global_position.z - walk_start_position.z
+	).length()
 	if walk_distance <= 0.02 or walk_distance >= full_run_distance * 0.78:
 		push_error("MATAR_TEST_FAIL: analogue joystick magnitude did not produce a slower walk; walk=%f run=%f" % [walk_distance, full_run_distance])
 		quit(1)
