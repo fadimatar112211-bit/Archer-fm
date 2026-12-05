@@ -23,6 +23,7 @@ func _ready() -> void:
 	_build_trees()
 	_build_snow_drifts()
 	_build_biome_ground_details()
+	_build_biome_landmarks()
 	_build_paths()
 	_build_river_and_bridge()
 	_build_boundaries()
