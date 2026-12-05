@@ -10,6 +10,7 @@ extends Camera3D
 
 var target: Node3D
 var _camera_initialized: bool = false
+var _grounded_target_y: float = 0.0
 
 
 func _ready() -> void:
@@ -20,7 +21,9 @@ func _ready() -> void:
 		push_warning("MATAR Camera: target_path does not point to a Node3D.")
 		return
 
-	# Place the camera correctly before the first rendered frame.
+	# Cache the ground height so vertical jump motion does not make the
+	# camera bob. Horizontal follow remains smooth and terrain height is retained.
+	_grounded_target_y = target.global_position.y
 	_update_camera(0.0, true)
 
 
@@ -37,6 +40,9 @@ func _update_camera(delta: float, snap_to_target: bool) -> void:
 		target_transform = target.get_global_transform_interpolated()
 
 	var target_position: Vector3 = target_transform.origin
+	if target is CharacterBody3D and (target as CharacterBody3D).is_on_floor():
+		_grounded_target_y = target_position.y
+	target_position.y = _grounded_target_y
 	var desired_position: Vector3 = target_position + follow_offset
 	var focus_position: Vector3 = target_position + Vector3.UP * look_height
 
