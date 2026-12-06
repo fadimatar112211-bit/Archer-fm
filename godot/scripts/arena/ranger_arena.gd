@@ -854,7 +854,7 @@ func _build_snow_drifts() -> void:
 		snow.metallic = 0.04
 		mound.material_override = snow
 		add_child(mound)
-		mound.position = Vector3(x, _terrain_height(x, z) + 0.06, z)
+		mound.position = Vector3(x, _terrain_height(x, z) + mound_mesh.height * mound.scale.y * 0.5, z)
 
 func _build_desert_dune_ridges() -> void:
 	# Continuous sculpted dune crests replace the old round mound blobs.
@@ -1117,7 +1117,7 @@ func _build_biome_ground_details() -> void:
 		drift.material_override = snow_mat
 		drift.add_to_group("biome_snow")
 		add_child(drift)
-		drift.position = Vector3(point.x, y + 0.12, point.y)
+		drift.position = Vector3(point.x, y + drift_mesh.height * drift.scale.y * 0.5, point.y)
 		var shard := MeshInstance3D.new()
 		var shard_mesh := PrismMesh.new()
 		shard_mesh.size = Vector3(0.42, randf_range(0.8, 1.35), 0.38)
@@ -1132,7 +1132,7 @@ func _build_biome_ground_details() -> void:
 		shard.material_override = ice_mat
 		shard.add_to_group("biome_snow")
 		add_child(shard)
-		shard.position = Vector3(point.x + 0.7, y + 0.55, point.y + 0.35)
+		shard.position = Vector3(point.x + 0.7, y + shard_mesh.size.y * 0.5, point.y + 0.35)
 	# DESERT: warm sandstone boulders and dry scrub provide scale against the dunes.
 	var desert_points := [
 		Vector2(6, 6), Vector2(13, 10), Vector2(19, 15), Vector2(9, 19),
@@ -1152,7 +1152,7 @@ func _build_biome_ground_details() -> void:
 		boulder.material_override = sandstone
 		boulder.add_to_group("biome_desert")
 		add_child(boulder)
-		boulder.position = Vector3(point.x, y + 0.22, point.y)
+		boulder.position = Vector3(point.x, y + boulder_mesh.height * boulder.scale.y * 0.5, point.y)
 		var scrub := MeshInstance3D.new()
 		var scrub_mesh := SphereMesh.new()
 		scrub_mesh.radius = 0.38
@@ -1164,7 +1164,7 @@ func _build_biome_ground_details() -> void:
 		scrub.material_override = dry_mat
 		scrub.add_to_group("biome_desert")
 		add_child(scrub)
-		scrub.position = Vector3(point.x - 0.9, y + 0.1, point.y + 0.65)
+		scrub.position = Vector3(point.x - 0.9, y + scrub_mesh.height * scrub.scale.y * 0.5, point.y + 0.65)
 	# VOLCANO: clustered basalt chunks and bright molten pools establish a
 	# strong dark-versus-orange contrast without expensive dynamic lights.
 	var volcano_points := [
@@ -1185,7 +1185,7 @@ func _build_biome_ground_details() -> void:
 		basalt.material_override = basalt_mat
 		basalt.add_to_group("biome_volcano")
 		add_child(basalt)
-		basalt.position = Vector3(point.x, y + 0.22, point.y)
+		basalt.position = Vector3(point.x, y + basalt_mesh.height * basalt.scale.y * 0.5, point.y)
 		var ember_pool := MeshInstance3D.new()
 		var pool_mesh := CylinderMesh.new()
 		pool_mesh.top_radius = 0.34
