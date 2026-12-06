@@ -94,46 +94,8 @@ func _build_ground() -> void:
 	foundation_collision.shape = foundation_shape
 	foundation_body.add_child(foundation_collision)
 	foundation_body.position = Vector3(0.0, -0.48, 0.0)
-	# Individual paving stones replace the oversized flat slabs and leave grass seams.
-	for lane_z in [7.0, -11.0]:
-		for row in range(4):
-			for column in range(3):
-				var tile_x := -1.58 + float(column) * 1.58 + (0.38 if row % 2 == 1 else 0.0)
-				var tile_z: float = float(lane_z) - 4.2 + float(row) * 2.75
-				var tile_y := _terrain_height(tile_x, tile_z)
-				var tile_color := Color(0.38, 0.40, 0.38) if (row + column) % 2 == 0 else Color(0.44, 0.45, 0.41)
-				var paver := MeshInstance3D.new()
-				var paver_mesh := BoxMesh.new()
-				paver_mesh.size = Vector3(1.05, 0.12, 1.20)
-				paver.mesh = paver_mesh
-				paver.name = "CentralStonePaver"
-				paver.add_to_group("arena_central_pavers")
-				paver.scale = Vector3(randf_range(0.82, 1.12), 1.0, randf_range(0.82, 1.18))
-				paver.rotation.y = randf_range(-0.45, 0.45)
-				var paver_material := StandardMaterial3D.new()
-				paver_material.albedo_color = tile_color
-				paver_material.roughness = 0.98
-				paver.material_override = paver_material
-				add_child(paver)
-				paver.position = Vector3(tile_x, tile_y + 0.035, tile_z)
-	for side in [-1.0, 1.0]:
-		for z in range(-14, 15, 4):
-			if z >= -7 and z <= 1:
-				continue
-			var edge_x: float = float(side) * randf_range(1.9, 2.15)
-			var edge_z: float = float(z) + randf_range(-0.7, 0.7)
-			var edge_stone := MeshInstance3D.new()
-			var edge_mesh := BoxMesh.new()
-			edge_mesh.size = Vector3(randf_range(0.34, 0.52), 0.16, randf_range(0.44, 0.68))
-			edge_stone.mesh = edge_mesh
-			edge_stone.name = "PathEdgeStone"
-			edge_stone.rotation.y = randf_range(-0.45, 0.45)
-			var edge_material := StandardMaterial3D.new()
-			edge_material.albedo_color = Color(0.42, 0.39, 0.32)
-			edge_material.roughness = 0.99
-			edge_stone.material_override = edge_material
-			add_child(edge_stone)
-			edge_stone.position = Vector3(edge_x, _terrain_height(edge_x, edge_z) + 0.035, edge_z)
+	# Keep the central combat lanes free of repeated rectangular paving slabs.
+	# Natural stepping stones are authored separately by _build_paths().
 	_build_grass_tufts()
 
 func _terrain_color(point: Vector3) -> Color:
