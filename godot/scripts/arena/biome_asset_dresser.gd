@@ -84,6 +84,13 @@ func _populate_environment() -> void:
 				if transform_node == null:
 					break
 			var mesh_bounds: AABB = mesh_instance.get_aabb() * mesh_relative_transform
+			# Some staged environment packs include oversized, nearly-flat ground
+			# discs beneath the actual prop. They render as pale floating plates in
+			# the arena camera, so discard only broad, paper-thin meshes.
+			var horizontal_span := maxf(mesh_bounds.size.x, mesh_bounds.size.z)
+			if horizontal_span > 0.9 and mesh_bounds.size.y < 0.08:
+				mesh_instance.free()
+				continue
 			if not has_model_bounds:
 				model_bounds = mesh_bounds
 				has_model_bounds = true

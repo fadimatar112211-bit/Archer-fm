@@ -838,17 +838,18 @@ void fragment() {
 
 func _build_snow_drifts() -> void:
 	# Wind-shaped snow mounds, kept inside the north-east biome.
-	for index in range(34):
+	for index in range(14):
 		var x := randf_range(4.5, 20.0)
 		var z := randf_range(-20.0, -4.5)
 		var mound := MeshInstance3D.new()
 		var mound_mesh := SphereMesh.new()
-		mound_mesh.radius = randf_range(0.45, 0.85)
-		mound_mesh.height = randf_range(0.28, 0.55)
+		mound_mesh.radius = randf_range(0.34, 0.62)
+		mound_mesh.height = randf_range(0.18, 0.32)
 		mound.mesh = mound_mesh
-		mound.scale = Vector3(randf_range(1.0, 1.8), 0.30, randf_range(0.8, 1.5))
+		mound.scale = Vector3(randf_range(1.0, 1.45), 0.20, randf_range(0.75, 1.15))
+		mound.add_to_group("biome_snow")
 		var snow := StandardMaterial3D.new()
-		snow.albedo_color = Color(0.39, 0.51, 0.59)
+		snow.albedo_color = Color(0.32, 0.45, 0.54)
 		snow.roughness = 0.94
 		snow.metallic = 0.04
 		mound.material_override = snow
@@ -1106,12 +1107,12 @@ func _build_biome_ground_details() -> void:
 		var y := _terrain_height(point.x, point.y)
 		var drift := MeshInstance3D.new()
 		var drift_mesh := SphereMesh.new()
-		drift_mesh.radius = randf_range(0.85, 1.25)
-		drift_mesh.height = randf_range(0.45, 0.72)
+		drift_mesh.radius = randf_range(0.52, 0.82)
+		drift_mesh.height = randf_range(0.24, 0.42)
 		drift.mesh = drift_mesh
-		drift.scale = Vector3(1.45, 0.62, 1.0)
+		drift.scale = Vector3(1.2, 0.28, 0.86)
 		var snow_mat := StandardMaterial3D.new()
-		snow_mat.albedo_color = Color(0.68, 0.82, 0.89)
+		snow_mat.albedo_color = Color(0.43, 0.58, 0.67)
 		snow_mat.roughness = 0.88
 		drift.material_override = snow_mat
 		drift.add_to_group("biome_snow")

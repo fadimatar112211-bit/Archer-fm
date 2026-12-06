@@ -48,8 +48,8 @@ void fragment() {
 	sand = mix(sand, vec3(0.28, 0.22, 0.15), sand_grit * 0.10);
 
 	float snow_sheen = smoothstep(0.72, 0.96, grain);
-	vec3 snow = mix(vec3(0.43, 0.56, 0.65), vec3(0.73, 0.83, 0.89), 0.38 + medium * 0.30);
-	snow += vec3(0.035, 0.05, 0.065) * snow_sheen;
+	vec3 snow = mix(vec3(0.31, 0.43, 0.52), vec3(0.58, 0.71, 0.79), 0.34 + medium * 0.28);
+	snow += vec3(0.025, 0.04, 0.055) * snow_sheen;
 
 	vec2 ash_warp = p + vec2((broad - 0.5) * 2.8, (medium - 0.5) * 2.4);
 	float crack_field = abs(sin(ash_warp.x * 1.18 + sin(ash_warp.y * 0.63) * 1.4) * cos(ash_warp.y * 1.05 + medium * 1.3));
