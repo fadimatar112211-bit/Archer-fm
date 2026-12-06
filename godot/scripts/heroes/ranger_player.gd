@@ -57,7 +57,7 @@ func _ready() -> void:
 	combo_changed.emit(combo_step)
 	_emit_progression()
 
-const MODEL_TARGET_HEIGHT := 1.95
+const MODEL_TARGET_HEIGHT := 1.72
 
 func _fit_model_to_height() -> void:
 	# Reset first so fitting is idempotent and never compounds an earlier scale
@@ -259,7 +259,18 @@ func _physics_process(delta: float) -> void:
 
 	var input_vector := _get_move_input()
 	var move_strength := minf(input_vector.length(), 1.0)
-	var move_direction := Vector3(input_vector.x, 0.0, input_vector.y)
+	# Interpret the stick in camera space so screen-up always moves away
+	# from the camera, regardless of camera pitch or a future arena yaw change.
+	var move_direction := Vector3(input_vector.x, 0.0, -input_vector.y)
+	var gameplay_camera := get_viewport().get_camera_3d()
+	if gameplay_camera != null:
+		var camera_right := gameplay_camera.global_transform.basis.x
+		camera_right.y = 0.0
+		camera_right = camera_right.normalized()
+		var camera_forward := -gameplay_camera.global_transform.basis.z
+		camera_forward.y = 0.0
+		camera_forward = camera_forward.normalized()
+		move_direction = camera_right * input_vector.x + camera_forward * -input_vector.y
 	if move_strength > 0.01:
 		move_direction = move_direction.normalized()
 		# Keep the target-facing pose during bow attacks, hits and dodge actions.
