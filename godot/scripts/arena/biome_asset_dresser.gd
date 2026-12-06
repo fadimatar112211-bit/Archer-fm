@@ -73,7 +73,17 @@ func _populate_environment() -> void:
 		var has_model_bounds := false
 		for mesh_node in instance.find_children("*", "MeshInstance3D", true, false):
 			var mesh_instance := mesh_node as MeshInstance3D
-			var mesh_bounds: AABB = mesh_instance.get_aabb() * mesh_instance.global_transform
+			# Imported GLB instances are not in the SceneTree yet, so global_transform
+			# is unavailable here. Accumulate local transforms up to the scene root.
+			var mesh_relative_transform := Transform3D.IDENTITY
+			var transform_node: Node = mesh_instance
+			while transform_node != instance:
+				if transform_node is Node3D:
+					mesh_relative_transform = (transform_node as Node3D).transform * mesh_relative_transform
+				transform_node = transform_node.get_parent()
+				if transform_node == null:
+					break
+			var mesh_bounds: AABB = mesh_instance.get_aabb() * mesh_relative_transform
 			if not has_model_bounds:
 				model_bounds = mesh_bounds
 				has_model_bounds = true
