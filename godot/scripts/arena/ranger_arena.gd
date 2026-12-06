@@ -25,6 +25,7 @@ func _ready() -> void:
 	_build_biome_ground_details()
 	_build_biome_landmarks()
 	_build_paths()
+	_build_central_stone_lane()
 	_build_river_and_bridge()
 	_build_boundaries()
 	_build_crystal(Vector3(0, 0, -15))
@@ -134,6 +135,35 @@ func _terrain_height(x: float, z: float) -> float:
 	# the water plane over the unmodified ground.
 	var river_profile := clampf(1.0 - absf(z + 3.0) / 2.5, 0.0, 1.0)
 	return rolling_ground - river_profile * 0.55
+
+func _build_central_stone_lane() -> void:
+	# A broken, organic stone track preserves the readable central route without
+	# returning to the old grid of oversized rectangular paving slabs.
+	var stone_tones := [
+		Color(0.31, 0.34, 0.32), Color(0.38, 0.39, 0.35),
+		Color(0.43, 0.42, 0.37), Color(0.34, 0.36, 0.34)
+	]
+	for lane_z in [7.0, -11.0]:
+		for row in range(5):
+			for column in range(3):
+				var x := -1.72 + float(column) * 1.68 + (0.42 if row % 2 == 1 else 0.0)
+				var z := lane_z - 4.7 + float(row) * 2.35 + randf_range(-0.34, 0.34)
+				var stone := MeshInstance3D.new()
+				var stone_mesh := SphereMesh.new()
+				stone_mesh.radius = 0.5
+				stone_mesh.height = 0.20
+				stone.mesh = stone_mesh
+				stone.name = "CentralStonePaver"
+				stone.add_to_group("arena_central_pavers")
+				stone.scale = Vector3(randf_range(1.45, 2.05), randf_range(0.58, 0.82), randf_range(1.35, 1.9))
+				stone.rotation_degrees = Vector3(randf_range(-5.0, 5.0), randf_range(-32.0, 32.0), randf_range(-5.0, 5.0))
+				var material := StandardMaterial3D.new()
+				material.albedo_color = stone_tones[randi_range(0, stone_tones.size() - 1)]
+				material.roughness = 0.99
+				stone.material_override = material
+				add_child(stone)
+				stone.position = Vector3(x, _terrain_height(x, z) + 0.035, z)
+
 
 func _build_paths() -> void:
 	# Small, irregular stepping stones sit flush with the terrain instead of large concrete slabs.
