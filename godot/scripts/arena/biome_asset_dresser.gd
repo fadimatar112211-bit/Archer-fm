@@ -92,7 +92,9 @@ func _populate_environment() -> void:
 			var vertical_ratio := mesh_bounds.size.y / maxf(horizontal_span, 0.001)
 			# Reject broad, wafer-thin ground discs even when imported thickness is
 			# slightly above the old fixed 8 cm cutoff. Keep narrow foliage cards.
-			if horizontal_span > 0.9 and horizontal_depth > 0.65 and vertical_ratio < 0.12:
+			# Reject broad shallow bases and ground plates; foliage cards remain because
+			# at least one horizontal axis is narrow.
+			if horizontal_span > 0.9 and horizontal_depth > 0.65 and vertical_ratio < 0.18:
 				mesh_instance.free()
 				continue
 			if not has_model_bounds:
