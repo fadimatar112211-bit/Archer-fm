@@ -151,11 +151,11 @@ func _build_central_stone_lane() -> void:
 				var stone := MeshInstance3D.new()
 				var stone_mesh := SphereMesh.new()
 				stone_mesh.radius = 0.5
-				stone_mesh.height = 0.20
+				stone_mesh.height = 0.72
 				stone.mesh = stone_mesh
 				stone.name = "CentralStonePaver"
 				stone.add_to_group("arena_central_pavers")
-				stone.scale = Vector3(randf_range(1.45, 2.05), randf_range(0.58, 0.82), randf_range(1.35, 1.9))
+				stone.scale = Vector3(randf_range(1.25, 1.65), randf_range(0.68, 0.82), randf_range(1.15, 1.55))
 				stone.rotation_degrees = Vector3(randf_range(-5.0, 5.0), randf_range(-32.0, 32.0), randf_range(-5.0, 5.0))
 				var material := StandardMaterial3D.new()
 				material.albedo_color = stone_tones[randi_range(0, stone_tones.size() - 1)]
@@ -229,7 +229,7 @@ func _build_river_and_bridge() -> void:
 		add_child(reed)
 	# Dark stone foundation remains the collision deck; visible timber is built
 	# from separate boards with natural spacing and varied warm wood tones.
-	_box("BridgeDeck", Vector3(0, 0.18, -3.0), Vector3(6.8, 0.42, 4.3), Color(0.19, 0.22, 0.22), true)
+	_box("BridgeDeck", Vector3(0, 0.18, -3.0), Vector3(5.8, 0.42, 3.8), Color(0.19, 0.22, 0.22), true)
 	var timber_tones := [
 		Color(0.30, 0.19, 0.105), Color(0.36, 0.23, 0.125),
 		Color(0.27, 0.17, 0.095), Color(0.40, 0.27, 0.15)
@@ -267,7 +267,7 @@ func _build_river_and_bridge() -> void:
 func _build_water_surface() -> void:
 	var water := MeshInstance3D.new()
 	var water_mesh := PlaneMesh.new()
-	water_mesh.size = Vector2(ARENA_SIZE, 3.6)
+	water_mesh.size = Vector2(ARENA_SIZE, 2.8)
 	water.mesh = water_mesh
 	water.name = "RiverWaterSurface"
 	water.position = Vector3(0, -0.19, -3.0)
@@ -844,9 +844,9 @@ func _build_snow_drifts() -> void:
 		var mound := MeshInstance3D.new()
 		var mound_mesh := SphereMesh.new()
 		mound_mesh.radius = randf_range(0.34, 0.62)
-		mound_mesh.height = randf_range(0.18, 0.32)
+		mound_mesh.height = randf_range(0.62, 0.88)
 		mound.mesh = mound_mesh
-		mound.scale = Vector3(randf_range(1.0, 1.45), 0.20, randf_range(0.75, 1.15))
+		mound.scale = Vector3(randf_range(0.95, 1.25), 0.72, randf_range(0.75, 1.05))
 		mound.add_to_group("biome_snow")
 		var snow := StandardMaterial3D.new()
 		snow.albedo_color = Color(0.32, 0.45, 0.54)
@@ -1108,9 +1108,9 @@ func _build_biome_ground_details() -> void:
 		var drift := MeshInstance3D.new()
 		var drift_mesh := SphereMesh.new()
 		drift_mesh.radius = randf_range(0.52, 0.82)
-		drift_mesh.height = randf_range(0.24, 0.42)
+		drift_mesh.height = randf_range(0.72, 1.05)
 		drift.mesh = drift_mesh
-		drift.scale = Vector3(1.2, 0.28, 0.86)
+		drift.scale = Vector3(1.05, 0.68, 0.82)
 		var snow_mat := StandardMaterial3D.new()
 		snow_mat.albedo_color = Color(0.43, 0.58, 0.67)
 		snow_mat.roughness = 0.88
@@ -1156,9 +1156,9 @@ func _build_biome_ground_details() -> void:
 		var scrub := MeshInstance3D.new()
 		var scrub_mesh := SphereMesh.new()
 		scrub_mesh.radius = 0.38
-		scrub_mesh.height = 0.22
+		scrub_mesh.height = 0.62
 		scrub.mesh = scrub_mesh
-		scrub.scale = Vector3(1.5, 0.7, 1.0)
+		scrub.scale = Vector3(1.15, 0.78, 0.92)
 		var dry_mat := StandardMaterial3D.new()
 		dry_mat.albedo_color = Color(0.43, 0.35, 0.16)
 		scrub.material_override = dry_mat
