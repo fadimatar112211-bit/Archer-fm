@@ -110,8 +110,26 @@ func _run() -> void:
 		quit(1)
 		return
 	var ranger_model := player.get_node("RangerModel") as Node3D
-	if ranger_model.scale.y < 1.85 or ranger_model.scale.y > 2.05:
-		push_error("MATAR_TEST_FAIL: original Ranger model was not fitted to the 1.95 m gameplay height; scale=%s" % str(ranger_model.scale))
+	# Validate the resulting world-space model height, not the scale multiplier.
+	# The original GLB's measured source bounds are 1.0 m high, so its fitted
+	# scale is also its final height in metres; the approved gameplay target is 1.72 m.
+	var ranger_mesh_nodes := ranger_model.find_children("*", "MeshInstance3D", true, false)
+	var ranger_local_bounds := AABB()
+	var ranger_has_bounds := false
+	for mesh_node in ranger_mesh_nodes:
+		var mesh_instance := mesh_node as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+		var relative_transform: Transform3D = player.call("_get_transform_relative_to_model", mesh_instance)
+		var mesh_bounds: AABB = mesh_instance.get_aabb() * relative_transform
+		if not ranger_has_bounds:
+			ranger_local_bounds = mesh_bounds
+			ranger_has_bounds = true
+		else:
+			ranger_local_bounds = ranger_local_bounds.merge(mesh_bounds)
+	var fitted_height := ranger_local_bounds.size.y * ranger_model.scale.y if ranger_has_bounds else 0.0
+	if fitted_height < 1.68 or fitted_height > 1.76:
+		push_error("MATAR_TEST_FAIL: original Ranger model fitted height must be 1.72 m; measured=%f scale=%s" % [fitted_height, str(ranger_model.scale)])
 		quit(1)
 		return
 	var ranger_skeletons := ranger_model.find_children("*", "Skeleton3D", true, false)
