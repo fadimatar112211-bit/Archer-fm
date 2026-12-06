@@ -60,7 +60,13 @@ func _run() -> void:
 		push_error("MATAR_TEST_FAIL: animated river current or arena objective crystal missing")
 		quit(1)
 		return
-	var terrain_mesh := (arena.get_node("SculptedGrassTerrain") as MeshInstance3D).mesh
+	var terrain_instance := arena.get_node("SculptedGrassTerrain") as MeshInstance3D
+	var terrain_material := terrain_instance.material_override as ShaderMaterial
+	if terrain_material == null or terrain_material.shader == null or not terrain_material.shader.code.contains("max(COLOR, vec4(0.0))"):
+		push_error("MATAR_TEST_FAIL: terrain shader must consume the authored four-biome vertex splat map")
+		quit(1)
+		return
+	var terrain_mesh := terrain_instance.mesh
 	if terrain_mesh == null or terrain_mesh.get_surface_count() == 0:
 		push_error("MATAR_TEST_FAIL: sculpted terrain mesh is empty")
 		quit(1)

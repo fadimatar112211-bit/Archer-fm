@@ -29,17 +29,10 @@ void fragment() {
 	float fine = value_noise(p * 6.5);
 	float grain = value_noise(p * 18.0);
 
-	// Soft, noise-warped borders: volcano NW, snow NE, forest SW, desert SE.
-	float warp_x = (value_noise(p * 0.11) - 0.5) * 2.1;
-	float warp_z = (value_noise(p.yx * 0.13) - 0.5) * 1.8;
-	float east = smoothstep(-1.9, 2.0, p.x + warp_x);
-	float south = smoothstep(-5.4, -0.8, p.y + warp_z);
-	vec4 weights = vec4(
-		(1.0 - east) * (1.0 - south),
-		east * (1.0 - south),
-		(1.0 - east) * south,
-		east * south
-	);
+	// Use the terrain mesh's authored four-channel splat map so the rendered
+	// biome seams match the sculpted terrain data exactly.
+	vec4 weights = max(COLOR, vec4(0.0));
+	weights /= max(dot(weights, vec4(1.0)), 0.0001);
 
 	float grass_fleck = smoothstep(0.64, 0.92, grain);
 	float grass_shade = 0.72 + broad * 0.24 + medium * 0.14;
@@ -49,14 +42,17 @@ void fragment() {
 
 	float dune_wave = sin(p.x * 0.58 + p.y * 0.31 + medium * 1.8);
 	float sand_ripple = smoothstep(-0.5, 0.72, dune_wave);
-	vec3 sand = mix(vec3(0.40, 0.235, 0.105), vec3(0.70, 0.48, 0.24), sand_ripple);
-	sand *= 0.86 + broad * 0.18 + fine * 0.07;
+	vec3 sand = mix(vec3(0.31, 0.19, 0.09), vec3(0.58, 0.39, 0.20), sand_ripple);
+	sand *= 0.88 + broad * 0.14 + fine * 0.05;
+	float sand_grit = smoothstep(0.68, 0.92, grain);
+	sand = mix(sand, vec3(0.28, 0.22, 0.15), sand_grit * 0.10);
 
 	float snow_sheen = smoothstep(0.72, 0.96, grain);
 	vec3 snow = mix(vec3(0.43, 0.56, 0.65), vec3(0.73, 0.83, 0.89), 0.38 + medium * 0.30);
 	snow += vec3(0.035, 0.05, 0.065) * snow_sheen;
 
-	float crack_field = abs(sin(p.x * 1.18 + sin(p.y * 0.63) * 1.4) * cos(p.y * 1.05 + medium * 1.3));
+	vec2 ash_warp = p + vec2((broad - 0.5) * 2.8, (medium - 0.5) * 2.4);
+	float crack_field = abs(sin(ash_warp.x * 1.18 + sin(ash_warp.y * 0.63) * 1.4) * cos(ash_warp.y * 1.05 + medium * 1.3));
 	float lava_crack = 1.0 - smoothstep(0.0, 0.045 + fine * 0.02, crack_field);
 	vec3 ash = vec3(0.055, 0.043, 0.04) * (0.72 + broad * 0.34 + fine * 0.12);
 	ash = mix(ash, vec3(0.95, 0.12, 0.012), lava_crack * 0.68);
