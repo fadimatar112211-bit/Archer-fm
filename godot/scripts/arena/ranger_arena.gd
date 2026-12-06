@@ -147,7 +147,7 @@ func _build_central_stone_lane() -> void:
 		for row in range(5):
 			for column in range(3):
 				var x := -1.72 + float(column) * 1.68 + (0.42 if row % 2 == 1 else 0.0)
-				var z := lane_z - 4.7 + float(row) * 2.35 + randf_range(-0.34, 0.34)
+				var z: float = float(lane_z) - 4.7 + float(row) * 2.35 + randf_range(-0.34, 0.34)
 				var stone := MeshInstance3D.new()
 				var stone_mesh := SphereMesh.new()
 				stone_mesh.radius = 0.5
