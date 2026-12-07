@@ -422,6 +422,8 @@ func _build_biome_landmarks() -> void:
 		var basalt_mesh := SphereMesh.new()
 		basalt_mesh.radius = 1.0
 		basalt_mesh.height = 1.8
+		basalt_mesh.radial_segments = 9
+		basalt_mesh.rings = 5
 		basalt_rock.mesh = basalt_mesh
 		basalt_rock.scale = Vector3(randf_range(0.9, 1.35), randf_range(0.85, 1.2), randf_range(0.8, 1.25))
 		basalt_rock.name = "VolcanicBasaltRock"
@@ -432,6 +434,7 @@ func _build_biome_landmarks() -> void:
 		basalt_rock.material_override = basalt_rock_material
 		add_child(basalt_rock)
 		basalt_rock.position = Vector3(x, y + 0.7, z)
+		basalt_rock.rotation_degrees = Vector3(randf_range(-8.0, 8.0), randf_range(-35.0, 35.0), randf_range(-8.0, 8.0))
 		var basalt_spire := MeshInstance3D.new()
 		var basalt_spire_mesh := CylinderMesh.new()
 		basalt_spire_mesh.top_radius = 0.16
@@ -1164,6 +1167,8 @@ func _build_biome_ground_details() -> void:
 		var boulder_mesh := SphereMesh.new()
 		boulder_mesh.radius = randf_range(0.55, 0.9)
 		boulder_mesh.height = randf_range(0.8, 1.25)
+		boulder_mesh.radial_segments = 9
+		boulder_mesh.rings = 5
 		boulder.mesh = boulder_mesh
 		boulder.scale = Vector3(1.2, 0.82, 1.0)
 		var sandstone := StandardMaterial3D.new()
@@ -1197,6 +1202,8 @@ func _build_biome_ground_details() -> void:
 		var basalt_mesh := SphereMesh.new()
 		basalt_mesh.radius = randf_range(0.5, 0.85)
 		basalt_mesh.height = randf_range(0.65, 1.1)
+		basalt_mesh.radial_segments = 8
+		basalt_mesh.rings = 5
 		basalt.mesh = basalt_mesh
 		basalt.scale = Vector3(1.15, 0.9, 1.0)
 		var basalt_mat := StandardMaterial3D.new()
