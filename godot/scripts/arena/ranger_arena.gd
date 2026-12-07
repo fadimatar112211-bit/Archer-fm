@@ -668,24 +668,28 @@ func _build_biome_landmarks() -> void:
 		cactus.position = Vector3(x + 1.1, y + 0.85, z + 0.6)
 		# Two raised arms make each cactus read clearly at gameplay camera distance.
 		for arm_side in [-1.0, 1.0]:
+			# Vertical elbow joins the trunk; the upper segment grows outward.
+			var elbow := MeshInstance3D.new()
+			var elbow_mesh := CylinderMesh.new()
+			elbow_mesh.top_radius = 0.085
+			elbow_mesh.bottom_radius = 0.105
+			elbow_mesh.height = 0.48
+			elbow.mesh = elbow_mesh
+			elbow.add_to_group("biome_desert")
+			elbow.material_override = cactus_mat
+			add_child(elbow)
+			elbow.position = Vector3(x + 1.1 + arm_side * 0.28, y + 1.12, z + 0.6)
 			var arm := MeshInstance3D.new()
 			var arm_mesh := CylinderMesh.new()
-			arm_mesh.top_radius = 0.10
-			arm_mesh.bottom_radius = 0.13
-			arm_mesh.height = 0.72
+			arm_mesh.top_radius = 0.075
+			arm_mesh.bottom_radius = 0.095
+			arm_mesh.height = 0.62
 			arm.mesh = arm_mesh
 			arm.add_to_group("biome_desert")
 			arm.material_override = cactus_mat
 			add_child(arm)
-			arm.position = Vector3(x + 1.1 + arm_side * 0.36, y + 0.88, z + 0.6)
-			var branch := MeshInstance3D.new()
-			var branch_mesh := BoxMesh.new()
-			branch_mesh.size = Vector3(0.52, 0.17, 0.18)
-			branch.mesh = branch_mesh
-			branch.add_to_group("biome_desert")
-			branch.material_override = cactus_mat
-			add_child(branch)
-			branch.position = Vector3(x + 1.1 + arm_side * 0.20, y + 0.48, z + 0.6)
+			arm.position = Vector3(x + 1.1 + arm_side * 0.55, y + 1.34, z + 0.6)
+			arm.rotation_degrees.z = 90.0
 
 	_build_lava_fissures()
 
@@ -949,28 +953,45 @@ func _build_ruins_and_biome_frames() -> void:
 		_box("ForestRuinBase", Vector3(x, y + 0.28, z), Vector3(2.0, 0.56, 0.72), Color(0.28, 0.34, 0.29), false)
 		_box("ForestRuinBrokenWall", Vector3(x + 0.18, y + 0.92, z), Vector3(1.45, 0.82, 0.38), Color(0.35, 0.39, 0.34), false)
 
-	# Faceted ice monoliths.
+	# Wind-cut ice outcrops: varied tapered shards replace identical prism monoliths.
 	for point in [Vector2(7, -18), Vector2(17, -14), Vector2(19, -6)]:
 		var x: float = point.x
 		var z: float = point.y
 		var y := _terrain_height(x, z)
 		var crystal := MeshInstance3D.new()
-		var crystal_mesh := PrismMesh.new()
-		crystal_mesh.size = Vector3(0.72, 2.25, 0.62)
+		var crystal_mesh := CylinderMesh.new()
+		crystal_mesh.top_radius = randf_range(0.08, 0.18)
+		crystal_mesh.bottom_radius = randf_range(0.32, 0.48)
+		crystal_mesh.height = randf_range(1.65, 2.35)
+		crystal_mesh.radial_segments = 5
 		crystal.mesh = crystal_mesh
 		crystal.material_override = ice
 		crystal.add_to_group("biome_snow")
-		crystal.position = Vector3(x, y + 1.12, z)
-		crystal.rotation_degrees.y = randf_range(-24.0, 24.0)
+		crystal.position = Vector3(x, y + crystal_mesh.height * 0.5, z)
+		crystal.rotation_degrees = Vector3(randf_range(-7.0, 7.0), randf_range(-24.0, 24.0), randf_range(-7.0, 7.0))
 		add_child(crystal)
 
-	# Eroded sandstone columns and collapsed lintels.
+	# Eroded sandstone columns use tapered, weathered profiles rather than square posts.
 	for point in [Vector2(7, 17), Vector2(18, 18), Vector2(19, 5)]:
 		var x: float = point.x
 		var z: float = point.y
 		var y := _terrain_height(x, z)
-		_box("DesertRuinedColumn", Vector3(x, y + 0.78, z), Vector3(0.52, 1.56, 0.52), Color(0.62, 0.43, 0.25), false)
-		_box("DesertBrokenLintel", Vector3(x + 0.62, y + 1.42, z), Vector3(1.42, 0.28, 0.52), Color(0.69, 0.49, 0.29), false)
+		var column := MeshInstance3D.new()
+		var column_mesh := CylinderMesh.new()
+		column_mesh.top_radius = 0.19
+		column_mesh.bottom_radius = 0.34
+		column_mesh.height = 1.48
+		column_mesh.radial_segments = 7
+		column.mesh = column_mesh
+		var sandstone := StandardMaterial3D.new()
+		sandstone.albedo_color = Color(0.62, 0.43, 0.25)
+		sandstone.roughness = 1.0
+		column.material_override = sandstone
+		column.add_to_group("biome_desert")
+		add_child(column)
+		column.position = Vector3(x, y + 0.74, z)
+		column.rotation_degrees = Vector3(randf_range(-3.0, 3.0), randf_range(-18.0, 18.0), randf_range(-3.0, 3.0))
+		_box("DesertBrokenLintel", Vector3(x + 0.62, y + 1.42, z), Vector3(1.15, 0.22, 0.42), Color(0.69, 0.49, 0.29), false)
 
 	# Basalt pillars and glowing fissures.
 	for point in [Vector2(-19, -18), Vector2(-8, -18), Vector2(-19, -7)]:
