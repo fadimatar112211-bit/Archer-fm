@@ -24,41 +24,55 @@ void vertex() {
 
 void fragment() {
 	vec2 p = world_position.xz;
-	float broad = value_noise(p * 0.18);
-	float medium = value_noise(p * 1.35);
-	float fine = value_noise(p * 6.5);
-	float grain = value_noise(p * 18.0);
+	float broad = value_noise(p * 0.12);
+	float medium = value_noise(p * 0.72);
+	float fine = value_noise(p * 4.2);
+	float grain = value_noise(p * 15.0);
 
-	// Use the terrain mesh's authored four-channel splat map so the rendered
-	// biome seams match the sculpted terrain data exactly.
+	// Four-channel terrain splat weights are authored by ranger_arena.gd.
 	vec4 weights = max(COLOR, vec4(0.0));
 	weights /= max(dot(weights, vec4(1.0)), 0.0001);
 
-	float grass_fleck = smoothstep(0.64, 0.92, grain);
-	float grass_shade = 0.72 + broad * 0.24 + medium * 0.14;
-	vec3 grass = vec3(0.045, 0.145, 0.028) * grass_shade;
-	grass = mix(grass, vec3(0.16, 0.31, 0.055), grass_fleck * 0.48);
-	grass = mix(grass, vec3(0.23, 0.30, 0.12), smoothstep(0.72, 0.88, fine) * 0.13);
+	// FOREST: dark fertile earth, moss pockets and broken leaf litter.
+	float moss_patches = smoothstep(0.48, 0.78, value_noise(p * 0.34 + vec2(8.1, 3.7)));
+	float leaf_litter = smoothstep(0.72, 0.94, grain);
+	float forest_var = 0.68 + broad * 0.34 + medium * 0.18;
+	vec3 forest_soil = vec3(0.035, 0.095, 0.025) * forest_var;
+	forest_soil = mix(forest_soil, vec3(0.095, 0.17, 0.045), moss_patches * 0.42);
+	forest_soil = mix(forest_soil, vec3(0.19, 0.145, 0.075), leaf_litter * 0.16);
+	float forest_grain = smoothstep(0.58, 0.88, fine);
+	forest_soil *= 0.91 + forest_grain * 0.13;
 
-	float dune_wave = sin(p.x * 0.58 + p.y * 0.31 + medium * 1.8);
-	float sand_ripple = smoothstep(-0.5, 0.72, dune_wave);
-	vec3 sand = mix(vec3(0.31, 0.19, 0.09), vec3(0.58, 0.39, 0.20), sand_ripple);
-	sand *= 0.88 + broad * 0.14 + fine * 0.05;
-	float sand_grit = smoothstep(0.68, 0.92, grain);
-	sand = mix(sand, vec3(0.28, 0.22, 0.15), sand_grit * 0.10);
+	// DESERT: muted ochre sand with wind-carved, irregular dune striations.
+	float dune_phase = p.x * 0.39 + p.y * 0.22 + (medium - 0.5) * 2.8;
+	float dune_ridges = sin(dune_phase + sin(p.y * 0.17 + broad * 2.0) * 1.25);
+	float dune_bands = smoothstep(-0.42, 0.72, dune_ridges);
+	float wind_ripple = smoothstep(0.60, 0.88, value_noise(p * vec2(2.4, 8.5)));
+	vec3 sand = mix(vec3(0.25, 0.155, 0.075), vec3(0.43, 0.285, 0.145), dune_bands);
+	sand *= 0.82 + broad * 0.22 + fine * 0.07;
+	sand = mix(sand, vec3(0.34, 0.245, 0.145), wind_ripple * 0.20);
+	sand = mix(sand, vec3(0.19, 0.145, 0.095), smoothstep(0.78, 0.96, grain) * 0.09);
 
-	float snow_sheen = smoothstep(0.72, 0.96, grain);
-	vec3 snow = mix(vec3(0.31, 0.43, 0.52), vec3(0.58, 0.71, 0.79), 0.34 + medium * 0.28);
-	snow += vec3(0.025, 0.04, 0.055) * snow_sheen;
+	// SNOW: cool blue shadowing, wind-packed drifts and fine icy sparkle.
+	float snow_drift_noise = value_noise(p * vec2(0.22, 0.48) + vec2(4.0, 11.0));
+	float snow_drift = smoothstep(0.34, 0.76, snow_drift_noise);
+	float snow_wind = smoothstep(0.60, 0.88, value_noise(p * vec2(1.1, 5.2)));
+	float snow_sparkle = smoothstep(0.82, 0.97, grain);
+	vec3 snow = mix(vec3(0.245, 0.34, 0.42), vec3(0.49, 0.62, 0.70), snow_drift);
+	snow = mix(snow, vec3(0.61, 0.70, 0.73), snow_wind * 0.14);
+	snow += vec3(0.045, 0.055, 0.06) * snow_sparkle;
 
-	vec2 ash_warp = p + vec2((broad - 0.5) * 2.8, (medium - 0.5) * 2.4);
-	float crack_field = abs(sin(ash_warp.x * 1.18 + sin(ash_warp.y * 0.63) * 1.4) * cos(ash_warp.y * 1.05 + medium * 1.3));
-	float lava_crack = 1.0 - smoothstep(0.0, 0.045 + fine * 0.02, crack_field);
-	vec3 ash = vec3(0.055, 0.043, 0.04) * (0.72 + broad * 0.34 + fine * 0.12);
-	ash = mix(ash, vec3(0.95, 0.12, 0.012), lava_crack * 0.68);
+	// VOLCANO: layered charcoal basalt with sparse, branching molten seams.
+	vec2 ash_warp = p + vec2((broad - 0.5) * 3.2, (medium - 0.5) * 2.7);
+	float crack_field = abs(sin(ash_warp.x * 0.92 + sin(ash_warp.y * 0.48) * 1.25) * cos(ash_warp.y * 0.82 + medium * 1.1));
+	float lava_crack = 1.0 - smoothstep(0.0, 0.026 + fine * 0.014, crack_field);
+	float basalt_grain = value_noise(p * 3.1);
+	vec3 ash = vec3(0.035, 0.029, 0.027) * (0.66 + broad * 0.38 + basalt_grain * 0.18);
+	ash = mix(ash, vec3(0.19, 0.055, 0.025), smoothstep(0.72, 0.91, fine) * 0.13);
+	ash = mix(ash, vec3(0.78, 0.105, 0.012), lava_crack * 0.56);
 
-	vec3 base = grass * weights.b + sand * weights.a + snow * weights.g + ash * weights.r;
+	vec3 base = forest_soil * weights.b + sand * weights.a + snow * weights.g + ash * weights.r;
 	ALBEDO = base;
-	ROUGHNESS = 0.96;
-	SPECULAR = 0.06;
+	ROUGHNESS = 0.94;
+	SPECULAR = 0.045;
 }
