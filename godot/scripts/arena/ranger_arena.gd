@@ -837,24 +837,25 @@ void fragment() {
 	_build_desert_dune_ridges()
 
 func _build_snow_drifts() -> void:
-	# Wind-shaped snow mounds, kept inside the north-east biome.
-	for index in range(14):
-		var x := randf_range(4.5, 20.0)
-		var z := randf_range(-20.0, -4.5)
-		var mound := MeshInstance3D.new()
-		var mound_mesh := SphereMesh.new()
-		mound_mesh.radius = randf_range(0.34, 0.62)
-		mound_mesh.height = randf_range(0.62, 0.88)
-		mound.mesh = mound_mesh
-		mound.scale = Vector3(randf_range(0.95, 1.25), 0.72, randf_range(0.75, 1.05))
-		mound.add_to_group("biome_snow")
+	# Low, wind-stretched snow banks; avoid repeated round blobs that read as
+	# scattered stones from the elevated camera.
+	for index in range(10):
+		var x := randf_range(5.0, 20.0)
+		var z := randf_range(-20.0, -5.0)
+		var drift := MeshInstance3D.new()
+		var drift_mesh := SphereMesh.new()
+		drift_mesh.radius = randf_range(0.62, 0.92)
+		drift_mesh.height = randf_range(0.48, 0.68)
+		drift.mesh = drift_mesh
+		drift.scale = Vector3(randf_range(1.25, 1.8), 0.48, randf_range(0.72, 1.05))
+		drift.rotation.y = randf_range(-0.45, 0.45)
+		drift.add_to_group("biome_snow")
 		var snow := StandardMaterial3D.new()
-		snow.albedo_color = Color(0.32, 0.45, 0.54)
-		snow.roughness = 0.94
-		snow.metallic = 0.04
-		mound.material_override = snow
-		add_child(mound)
-		mound.position = Vector3(x, _terrain_height(x, z) + mound_mesh.height * mound.scale.y * 0.5, z)
+		snow.albedo_color = Color(0.53, 0.67, 0.74)
+		snow.roughness = 0.98
+		drift.material_override = snow
+		add_child(drift)
+		drift.position = Vector3(x, _terrain_height(x, z) + drift_mesh.height * drift.scale.y * 0.5, z)
 
 func _build_desert_dune_ridges() -> void:
 	# Continuous sculpted dune crests replace the old round mound blobs.
@@ -956,7 +957,21 @@ func _build_ruins_and_biome_frames() -> void:
 		var x: float = point.x
 		var z: float = point.y
 		var y := _terrain_height(x, z)
-		_box("VolcanicBasaltPillar", Vector3(x, y + 0.92, z), Vector3(0.82, 1.84, 0.78), Color(0.12, 0.10, 0.095), false)
+		var pillar := MeshInstance3D.new()
+		var pillar_mesh := CylinderMesh.new()
+		pillar_mesh.top_radius = 0.24
+		pillar_mesh.bottom_radius = 0.58
+		pillar_mesh.height = 1.9
+		pillar.mesh = pillar_mesh
+		pillar.name = "VolcanicBasaltPillar"
+		pillar.add_to_group("biome_volcano")
+		var basalt_material := StandardMaterial3D.new()
+		basalt_material.albedo_color = Color(0.12, 0.10, 0.095)
+		basalt_material.roughness = 1.0
+		pillar.material_override = basalt_material
+		pillar.position = Vector3(x, y + 0.95, z)
+		pillar.rotation_degrees.y = randf_range(-18.0, 18.0)
+		add_child(pillar)
 		var lava_line := MeshInstance3D.new()
 		var lava_mesh := BoxMesh.new()
 		lava_mesh.size = Vector3(0.055, 0.025, 1.2)
