@@ -585,8 +585,10 @@ func _build_biome_landmarks() -> void:
 	for point in [Vector2(7, 15), Vector2(19, 8), Vector2(11, 19)]:
 		var pillar_y := _terrain_height(point.x, point.y)
 		var pillar := MeshInstance3D.new()
-		var pillar_mesh := BoxMesh.new()
-		pillar_mesh.size = Vector3(0.65, 2.6, 0.65)
+		var pillar_mesh := CylinderMesh.new()
+		pillar_mesh.top_radius = 0.24
+		pillar_mesh.bottom_radius = 0.38
+		pillar_mesh.height = 2.6
 		pillar.mesh = pillar_mesh
 		pillar.add_to_group("biome_desert")
 		var sandstone := StandardMaterial3D.new()
@@ -594,6 +596,7 @@ func _build_biome_landmarks() -> void:
 		pillar.material_override = sandstone
 		add_child(pillar)
 		pillar.position = Vector3(point.x, pillar_y + 1.3, point.y)
+		pillar.rotation_degrees.y = randf_range(-16.0, 16.0)
 	# Small oasis pool gives the desert quadrant a clear cool-water landmark.
 	var oasis_x := 8.5
 	var oasis_z := 7.5
@@ -633,7 +636,21 @@ func _build_biome_landmarks() -> void:
 		var x: float = point.x
 		var z: float = point.y
 		var y := _terrain_height(x, z)
-		_box("DesertRuins", Vector3(x, y + 0.65, z), Vector3(1.7, 1.3, 0.65), Color(0.58, 0.39, 0.2), false)
+		var ruin := MeshInstance3D.new()
+		var ruin_mesh := CylinderMesh.new()
+		ruin_mesh.top_radius = 0.48
+		ruin_mesh.bottom_radius = 0.82
+		ruin_mesh.height = 1.3
+		ruin.mesh = ruin_mesh
+		ruin.name = "DesertRuins"
+		ruin.add_to_group("biome_desert")
+		var ruin_mat := StandardMaterial3D.new()
+		ruin_mat.albedo_color = Color(0.58, 0.39, 0.2)
+		ruin_mat.roughness = 1.0
+		ruin.material_override = ruin_mat
+		add_child(ruin)
+		ruin.position = Vector3(x, y + 0.65, z)
+		ruin.rotation_degrees.y = randf_range(-18.0, 18.0)
 		var cactus := MeshInstance3D.new()
 		var cactus_mesh := CylinderMesh.new()
 		cactus_mesh.top_radius = 0.13
@@ -1120,22 +1137,9 @@ func _build_biome_ground_details() -> void:
 	]
 	for point in snow_points:
 		var y := _terrain_height(point.x, point.y)
-		var drift := MeshInstance3D.new()
-		var drift_mesh := SphereMesh.new()
-		drift_mesh.radius = randf_range(0.52, 0.82)
-		drift_mesh.height = randf_range(0.72, 1.05)
-		drift.mesh = drift_mesh
-		drift.scale = Vector3(1.05, 0.68, 0.82)
-		var snow_mat := StandardMaterial3D.new()
-		snow_mat.albedo_color = Color(0.43, 0.58, 0.67)
-		snow_mat.roughness = 0.88
-		drift.material_override = snow_mat
-		drift.add_to_group("biome_snow")
-		add_child(drift)
-		drift.position = Vector3(point.x, y + drift_mesh.height * drift.scale.y * 0.5, point.y)
 		var shard := MeshInstance3D.new()
 		var shard_mesh := PrismMesh.new()
-		shard_mesh.size = Vector3(0.42, randf_range(0.8, 1.35), 0.38)
+		shard_mesh.size = Vector3(randf_range(0.28, 0.38), randf_range(0.62, 1.0), randf_range(0.26, 0.34))
 		shard.mesh = shard_mesh
 		var ice_mat := StandardMaterial3D.new()
 		ice_mat.albedo_color = Color(0.35, 0.68, 0.82)
@@ -1148,6 +1152,7 @@ func _build_biome_ground_details() -> void:
 		shard.add_to_group("biome_snow")
 		add_child(shard)
 		shard.position = Vector3(point.x + 0.7, y + shard_mesh.size.y * 0.5, point.y + 0.35)
+		shard.rotation_degrees = Vector3(randf_range(-8.0, 8.0), randf_range(-25.0, 25.0), randf_range(-8.0, 8.0))
 	# DESERT: warm sandstone boulders and dry scrub provide scale against the dunes.
 	var desert_points := [
 		Vector2(6, 6), Vector2(13, 10), Vector2(19, 15), Vector2(9, 19),
