@@ -1,0 +1,113 @@
+name: MATAR Ranger original GLB validation
+
+on:
+  push:
+    branches:
+      - migration/godot4
+    paths:
+      - "godot/assets/heroes/ranger/ranger_animated.glb"
+      - "godot/scripts/heroes/ranger_player.gd"
+      - "godot/scripts/heroes/ranger_preview.gd"
+      - "godot/scripts/tests/ranger_combat_smoke.gd"
+      - "godot/scripts/tests/ranger_studio_capture.gd"
+      - "godot/scenes/heroes/ranger_preview.tscn"
+      - "tools/godot/prepare_assets.sh"
+      - ".github/workflows/matar-ranger-original-validation.yml"
+  pull_request:
+    paths:
+      - "godot/assets/heroes/ranger/ranger_animated.glb"
+      - "godot/scripts/heroes/ranger_player.gd"
+      - "godot/scripts/heroes/ranger_preview.gd"
+      - "godot/scripts/tests/ranger_combat_smoke.gd"
+      - "godot/scripts/tests/ranger_studio_capture.gd"
+      - "tools/godot/prepare_assets.sh"
+      - ".github/workflows/matar-ranger-original-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ranger-original:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download Godot 4.4.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/godot"
+          curl -L --fail --retry 3 \
+            "https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip" \
+            -o "$RUNNER_TEMP/godot/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v4.4.1-stable_linux.x86_64"
+          echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v4.4.1-stable_linux.x86_64" >> "$GITHUB_ENV"
+
+      - name: Verify exact original Ranger asset
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual="$(stat -c%s godot/assets/heroes/ranger/ranger_animated.glb)"
+          test "$actual" = "27972204"
+          echo "Verified ranger_merged_animated.glb: $actual bytes"
+          git ls-tree HEAD godot/assets/heroes/ranger/ranger_animated.glb
+
+      - name: Stage remaining hero and monster assets
+        run: bash tools/godot/prepare_assets.sh
+
+      - name: Import Godot project
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path godot --editor --quit 2>&1 | tee "$RUNNER_TEMP/ranger_import.log"
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script" "$RUNNER_TEMP/ranger_import.log"; then
+            exit 1
+          fi
+
+      - name: Audit original Ranger rig and eight animations
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path godot res://scenes/heroes/ranger_preview.tscn --quit-after 5 2>&1 | tee "$RUNNER_TEMP/ranger_audit.log"
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script|MATAR_RANGER_AUDIT_FAILED" "$RUNNER_TEMP/ranger_audit.log"; then
+            exit 1
+          fi
+          grep -q "MATAR_RANGER_AUDIT: bones=21" "$RUNNER_TEMP/ranger_audit.log"
+          grep -q "MATAR_RANGER_AUDIT: animation_count=8" "$RUNNER_TEMP/ranger_audit.log"
+
+      - name: Render Ranger studio and animation poses
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1-mesa-dri
+          xvfb-run -a -s "-screen 0 1280x720x24" env LIBGL_ALWAYS_SOFTWARE=1 "$GODOT_BIN" --path godot --rendering-method gl_compatibility --rendering-driver opengl3 --script res://scripts/tests/ranger_studio_capture.gd 2>&1 | tee "$RUNNER_TEMP/ranger_studio.log"
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|MATAR_RANGER_STUDIO_CAPTURE_FAIL:" "$RUNNER_TEMP/ranger_studio.log"; then
+            exit 1
+          fi
+          grep -q "MATAR_RANGER_STUDIO_CAPTURE: PASS" "$RUNNER_TEMP/ranger_studio.log"
+          test -s godot/reports/ranger_visual/ranger_visual_report.txt
+
+      - name: Run Ranger movement, combat and progression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path godot --script res://scripts/tests/ranger_combat_smoke.gd 2>&1 | tee "$RUNNER_TEMP/ranger_combat.log"
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script|MATAR_TEST_FAIL:" "$RUNNER_TEMP/ranger_combat.log"; then
+            exit 1
+          fi
+          grep -q "MATAR_COMBAT_SMOKE: PASS" "$RUNNER_TEMP/ranger_combat.log"
+
+      - name: Upload Ranger evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: matar-ranger-original-glb-evidence
+          path: |
+            godot/reports/ranger_audit.txt
+            godot/reports/ranger_visual/
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,32 @@
+; MATAR — Godot 4 project
+; Mobile-first 3D game foundation. Keep the legacy Flutter project untouched.
+
+config_version=5
+
+[application]
+config/name="MATAR"
+config/description="MATAR — 3D mobile arena game"
+run/main_scene="res://scenes/main/main.tscn"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/handheld/orientation=0
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+anti_aliasing/quality/msaa_3d=1
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=2
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile=1
+textures/default_filters/use_nearest_mipmap_filter=false
+textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.055, 0.075, 0.09, 1)
+
+[physics]
+3d/default_gravity=9.8
+common/physics_interpolation=true
