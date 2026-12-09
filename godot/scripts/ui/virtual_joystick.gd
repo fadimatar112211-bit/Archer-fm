@@ -9,11 +9,11 @@ var _touch_index := -1
 var _mouse_dragging := false
 var _vector := Vector2.ZERO
 var _knob_offset := Vector2.ZERO
-var _travel_radius := 105.0
+var _travel_radius := 126.0
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(320, 320)
-	size = Vector2(320, 320)
+	custom_minimum_size = Vector2(360, 360)
+	size = Vector2(360, 360)
 	_travel_radius = minf(size.x, size.y) * 0.35
 	# Input is tracked at the viewport level so Android touch IDs and drags
 	# remain reliable even when the finger leaves the visible joystick disc.
@@ -90,6 +90,6 @@ func _draw() -> void:
 	draw_arc(center, _travel_radius + 26.0, 0.0, TAU, 64, Color(0.56, 0.76, 0.72, 0.78), 3.0, true)
 	draw_circle(center, _travel_radius + 10.0, Color(0.16, 0.24, 0.25, 0.46))
 	draw_arc(center, _travel_radius + 8.0, 0.0, TAU, 64, Color(0.82, 0.91, 0.86, 0.22), 1.5, true)
-	draw_circle(center + _knob_offset, 48.0, Color(0.74, 0.89, 0.83, 0.96))
-	draw_arc(center + _knob_offset, 42.0, 0.0, TAU, 48, Color(0.96, 1.0, 0.94, 0.95), 2.5, true)
-	draw_circle(center + _knob_offset, 32.0, Color(0.26, 0.48, 0.40, 0.96))
+	draw_circle(center + _knob_offset, 56.0, Color(0.74, 0.89, 0.83, 0.96))
+	draw_arc(center + _knob_offset, 49.0, 0.0, TAU, 48, Color(0.96, 1.0, 0.94, 0.95), 2.5, true)
+	draw_circle(center + _knob_offset, 38.0, Color(0.26, 0.48, 0.40, 0.96))

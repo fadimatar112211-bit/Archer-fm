@@ -50,3 +50,24 @@ for monster in "${monsters[@]}"; do
   cp "$source_model" "$target_model"
   echo "Staged $monster GLB for Godot: $target_model"
 done
+
+# Stage a small, mobile-friendly subset of Quaternius' CC0 Stylized Nature models.
+# The source collection and license are documented in godot/assets/environment/ASSET_SOURCES.md.
+NATURE_SOURCE="https://raw.githubusercontent.com/petroulacl/fps-buildings-env-kit/1dd8e932402deb82422920df2e7fd079391e55d3/environment/vegetation/polypizza-stylized-nature-gltf"
+NATURE_TARGET="$ROOT_DIR/godot/assets/environment/vegetation"
+mkdir -p "$NATURE_TARGET"
+nature_models=(
+  "Pine.glb"
+  "Tree.glb"
+  "Bush.glb"
+  "Fern.glb"
+  "Rock Medium.glb"
+  "Grass Wispy.glb"
+  "Dead Tree.glb"
+)
+for model in "${nature_models[@]}"; do
+  encoded_model="${model// /%20}"
+  curl -L --fail --retry 3 "$NATURE_SOURCE/$encoded_model" -o "$NATURE_TARGET/$model"
+  test -s "$NATURE_TARGET/$model"
+  echo "Staged CC0 environment model: $model"
+done

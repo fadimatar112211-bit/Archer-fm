@@ -103,8 +103,8 @@ func _build_ui() -> void:
 
 	joystick = Control.new()
 	joystick.set_script(load("res://scripts/ui/virtual_joystick.gd"))
-	joystick.custom_minimum_size = Vector2(320, 320)
-	joystick.size = Vector2(320, 320)
+	joystick.custom_minimum_size = Vector2(360, 360)
+	joystick.size = Vector2(360, 360)
 	joystick.connect("vector_changed", _on_joystick_changed)
 	root_control.add_child(joystick)
 
