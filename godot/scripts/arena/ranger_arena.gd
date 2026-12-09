@@ -25,7 +25,6 @@ func _ready() -> void:
 	_build_biome_ground_details()
 	_build_biome_landmarks()
 	_build_paths()
-	_build_central_stone_lane()
 	_build_river_and_bridge()
 	_build_boundaries()
 	_build_crystal(Vector3(0, 0, -15))
@@ -136,49 +135,18 @@ func _terrain_height(x: float, z: float) -> float:
 	var river_profile := clampf(1.0 - absf(z + 3.0) / 1.95, 0.0, 1.0)
 	return rolling_ground - river_profile * 0.42
 
-func _build_central_stone_lane() -> void:
-	# A broken, organic stone track preserves the readable central route without
-	# returning to the old grid of oversized rectangular paving slabs.
-	var stone_tones := [
-		Color(0.31, 0.34, 0.32), Color(0.38, 0.39, 0.35),
-		Color(0.43, 0.42, 0.37), Color(0.34, 0.36, 0.34)
-	]
-	for lane_z in [7.0, -11.0]:
-		for row in range(5):
-			for column in range(3):
-				var x := -1.72 + float(column) * 1.68 + (0.42 if row % 2 == 1 else 0.0)
-				var z: float = float(lane_z) - 4.7 + float(row) * 2.35 + randf_range(-0.34, 0.34)
-				var stone := MeshInstance3D.new()
-				var stone_mesh := CylinderMesh.new()
-				stone_mesh.top_radius = randf_range(0.19, 0.27)
-				stone_mesh.bottom_radius = randf_range(0.28, 0.36)
-				stone_mesh.height = randf_range(0.24, 0.34)
-				stone_mesh.radial_segments = 7
-				stone.mesh = stone_mesh
-				stone.name = "CentralStonePaver"
-				stone.add_to_group("arena_central_pavers")
-				stone.scale = Vector3(randf_range(0.92, 1.16), randf_range(0.76, 0.92), randf_range(0.90, 1.14))
-				stone.rotation_degrees = Vector3(randf_range(-5.0, 5.0), randf_range(-32.0, 32.0), randf_range(-5.0, 5.0))
-				var material := StandardMaterial3D.new()
-				material.albedo_color = stone_tones[randi_range(0, stone_tones.size() - 1)].darkened(0.24)
-				material.roughness = 1.0
-				stone.material_override = material
-				add_child(stone)
-				stone.position = Vector3(x, _terrain_height(x, z) + stone_mesh.height * stone.scale.y * 0.48, z)
-
-
 func _build_paths() -> void:
 	# Short, chunky, low-poly stepping stones read as worn rock rather than flat discs.
 	for side in [-1.0, 1.0]:
 		for row in range(4):
 			var z := -9.5 + float(row) * 6.3
-			for stone_index in range(3):
-				var x := float(side) * (6.8 + float(stone_index) * 0.92) + (0.28 if row % 2 == 1 else 0.0)
+			for stone_index in range(2):
+				var x := float(side) * (6.8 + float(stone_index) * 1.38) + (0.28 if row % 2 == 1 else 0.0)
 				var stone := MeshInstance3D.new()
 				var stone_mesh := CylinderMesh.new()
 				stone_mesh.top_radius = randf_range(0.16, 0.23)
 				stone_mesh.bottom_radius = randf_range(0.25, 0.33)
-				stone_mesh.height = randf_range(0.20, 0.30)
+				stone_mesh.height = randf_range(0.12, 0.19)
 				stone_mesh.radial_segments = 7
 				stone.mesh = stone_mesh
 				stone.scale = Vector3(randf_range(0.88, 1.18), randf_range(0.82, 1.0), randf_range(0.86, 1.16))
@@ -188,7 +156,7 @@ func _build_paths() -> void:
 				material.albedo_color = path_tint.lerp(Color(0.24, 0.24, 0.22), randf() * 0.22)
 				material.roughness = 1.0
 				stone.material_override = material
-				stone.position = Vector3(x, _terrain_height(x, z) + stone_mesh.height * stone.scale.y * 0.38, z + randf_range(-0.4, 0.4))
+				stone.position = Vector3(x, _terrain_height(x, z) + stone_mesh.height * stone.scale.y * 0.24, z + randf_range(-0.4, 0.4))
 				stone.add_to_group("arena_path_stones")
 				add_child(stone)
 		for row in range(4):
@@ -201,19 +169,19 @@ func _build_paths() -> void:
 func _build_river_and_bridge() -> void:
 	_build_water_surface()
 	# Small, irregular shoreline stones replace the repeated rectangular bank slabs.
-	for index in range(20):
+	for index in range(12):
 		var shore_x := randf_range(-20.0, 20.0)
 		var shore_z := -4.28 if index % 2 == 0 else -1.72
 		var stone := MeshInstance3D.new()
 		var stone_mesh := CylinderMesh.new()
-		stone_mesh.top_radius = randf_range(0.15, 0.22)
-		stone_mesh.bottom_radius = randf_range(0.23, 0.31)
-		stone_mesh.height = randf_range(0.12, 0.19)
+		stone_mesh.top_radius = randf_range(0.12, 0.18)
+		stone_mesh.bottom_radius = randf_range(0.19, 0.26)
+		stone_mesh.height = randf_range(0.09, 0.14)
 		stone_mesh.radial_segments = 7
 		stone.mesh = stone_mesh
 		stone.scale = Vector3(randf_range(0.9, 1.22), randf_range(0.82, 1.0), randf_range(0.88, 1.18))
 		stone.rotation.y = randf_range(-0.65, 0.65)
-		stone.position = Vector3(shore_x, _terrain_height(shore_x, shore_z) + stone_mesh.height * stone.scale.y * 0.42, shore_z)
+		stone.position = Vector3(shore_x, _terrain_height(shore_x, shore_z) + stone_mesh.height * stone.scale.y * 0.24, shore_z)
 		var stone_material := StandardMaterial3D.new()
 		var shore_tint := Color(0.13, 0.12, 0.12) if shore_x < 0.0 and shore_z < -3.0 else Color(0.32, 0.40, 0.44) if shore_x >= 0.0 and shore_z < -3.0 else Color(0.15, 0.23, 0.15) if shore_x < 0.0 else Color(0.35, 0.26, 0.17)
 		stone_material.albedo_color = shore_tint.lerp(Color(0.23, 0.23, 0.21), randf() * 0.18)
