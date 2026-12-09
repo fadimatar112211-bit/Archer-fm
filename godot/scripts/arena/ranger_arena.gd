@@ -101,11 +101,11 @@ func _build_ground() -> void:
 
 func _terrain_color(point: Vector3) -> Color:
 	# Four-channel vertex splat map. A small organic warp prevents ruler-straight biome borders.
-	var seam_warp := sin(point.x * 0.43 + point.z * 0.28) * 0.48 + cos(point.z * 0.67 - point.x * 0.19) * 0.32
+	var seam_warp := sin(point.x * 0.43 + point.z * 0.28) * 0.72 + cos(point.z * 0.67 - point.x * 0.19) * 0.48
 	var warped_x := point.x + seam_warp
-	var warped_z := point.z + sin(point.x * 0.31 - point.z * 0.22) * 0.38
-	var east_blend := _smooth_biome_blend(-2.2, 2.2, warped_x)
-	var south_blend := _smooth_biome_blend(-5.0, -1.0, warped_z)
+	var warped_z := point.z + sin(point.x * 0.31 - point.z * 0.22) * 0.58
+	var east_blend := _smooth_biome_blend(-3.4, 3.4, warped_x)
+	var south_blend := _smooth_biome_blend(-6.0, 0.0, warped_z)
 
 	# RGBA channels encode volcano, snow, forest and desert respectively.
 	var volcano_weight := (1.0 - east_blend) * (1.0 - south_blend)
@@ -320,46 +320,8 @@ func _build_boundaries() -> void:
 		_box("ArenaWall", Vector3(x, 1.0, 0), Vector3(1.0, 2.0, 44.0), Color(0.26, 0.29, 0.27), true)
 	for z in [-22.0, 22.0]:
 		_box("ArenaWall", Vector3(0, 1.0, z), Vector3(44.0, 2.0, 1.0), Color(0.26, 0.29, 0.27), true)
-	for i in range(18):
-		var x := randf_range(-19.0, 19.0)
-		var z := randf_range(-19.0, 19.0)
-		# Keep the playable combat lane and immediate camera foreground clear.
-		if absf(x) < 8.0 and absf(z) < 13.0:
-			continue
-		var rock_size := Vector3(randf_range(0.42, 0.86), randf_range(0.34, 0.66), randf_range(0.42, 0.84))
-		var rock := MeshInstance3D.new()
-		var rock_mesh := SphereMesh.new()
-		rock_mesh.radius = 0.5
-		rock_mesh.height = 1.0
-		rock.mesh = rock_mesh
-		rock.scale = rock_size
-		rock.rotation_degrees = Vector3(randf_range(-12.0, 12.0), randf_range(0.0, 360.0), randf_range(-12.0, 12.0))
-		var rock_material := StandardMaterial3D.new()
-		rock_material.albedo_color = Color(0.29, 0.32, 0.27)
-		rock_material.roughness = 1.0
-		rock.material_override = rock_material
-		rock.position = Vector3(x, _terrain_height(x, z) + rock_size.y * 0.5, z)
-		add_child(rock)
-		var rock_body := StaticBody3D.new()
-		rock_body.position = rock.position
-		add_child(rock_body)
-		var rock_collision := CollisionShape3D.new()
-		var rock_shape := BoxShape3D.new()
-		rock_shape.size = rock_size
-		rock_collision.shape = rock_shape
-		rock_body.add_child(rock_collision)
-		# Smaller broken fragments make the boulders read as natural rock clusters.
-		for fragment_index in range(2):
-			var fragment := MeshInstance3D.new()
-			var fragment_mesh := SphereMesh.new()
-			fragment_mesh.radius = randf_range(0.12, 0.24)
-			fragment_mesh.height = fragment_mesh.radius * 1.45
-			fragment.mesh = fragment_mesh
-			fragment.scale = Vector3(randf_range(1.0, 1.6), 0.75, randf_range(0.9, 1.4))
-			fragment.material_override = rock_material
-			add_child(fragment)
-			var fragment_side := -1.0 if fragment_index == 0 else 1.0
-			fragment.position = rock.position + Vector3(fragment_side * rock_size.x * 0.48, -rock_size.y * 0.2, randf_range(-0.35, 0.35))
+	# Biome landmarks provide the environmental silhouettes; avoid a generic
+	# random boulder field that scatters identical grey props across all lanes.
 	_build_ruins_and_biome_frames()
 
 
@@ -465,25 +427,8 @@ func _build_biome_landmarks() -> void:
 		lava.material_override = lava_mat
 		add_child(lava)
 		lava.position = Vector3(x, y + 1.1, z + 0.82)
-	# SNOW — ice monoliths and frosted pines in the north-east.
-	for point in [Vector2(8, -13), Vector2(15, -17), Vector2(18, -7), Vector2(7, -19)]:
-		var x: float = point.x
-		var z: float = point.y
-		var y := _terrain_height(x, z)
-		var ice := MeshInstance3D.new()
-		var ice_mesh := PrismMesh.new()
-		ice_mesh.size = Vector3(1.25, 3.0, 1.1)
-		ice.mesh = ice_mesh
-		ice.add_to_group("biome_snow")
-		var ice_mat := StandardMaterial3D.new()
-		ice_mat.albedo_color = Color(0.28, 0.62, 0.78)
-		ice_mat.metallic = 0.12
-		ice_mat.roughness = 0.2
-		ice_mat.emission_enabled = true
-		ice_mat.emission = Color(0.035, 0.12, 0.2)
-		ice.material_override = ice_mat
-		add_child(ice)
-		ice.position = Vector3(x, y + 1.5, z)
+	# Snow crystal clusters are placed in _build_ruins_and_biome_frames();
+	# avoid a second row of oversized monolith prisms.
 	# Frosted pine forest edge: layered conifers make the snow biome read as a cold forest, not only ice pillars.
 	for point in [Vector2(7, -7), Vector2(12, -10), Vector2(18, -4), Vector2(19, -19), Vector2(5, -18)]:
 		var px: float = point.x
@@ -500,20 +445,24 @@ func _build_biome_landmarks() -> void:
 		trunk.material_override = bark
 		add_child(trunk)
 		trunk.position = Vector3(px, py + 0.85, pz)
-		for tier in range(2):
+		var foliage_radii := [0.82, 0.57, 0.34]
+		var foliage_heights := [1.85, 1.55, 1.25]
+		var foliage_colors := [Color(0.07, 0.18, 0.22), Color(0.13, 0.29, 0.34), Color(0.48, 0.64, 0.70)]
+		for tier in range(3):
 			var foliage := MeshInstance3D.new()
 			var foliage_mesh := CylinderMesh.new()
-			foliage_mesh.top_radius = 0.02
-			foliage_mesh.bottom_radius = 1.02 - float(tier) * 0.30
-			foliage_mesh.height = 2.35 - float(tier) * 0.25
+			foliage_mesh.top_radius = 0.025
+			foliage_mesh.bottom_radius = foliage_radii[tier]
+			foliage_mesh.height = foliage_heights[tier]
+			foliage_mesh.radial_segments = 7
 			foliage.mesh = foliage_mesh
 			foliage.add_to_group("biome_snow")
 			var needles := StandardMaterial3D.new()
-			needles.albedo_color = Color(0.09, 0.23, 0.27) if tier == 0 else Color(0.48, 0.66, 0.73)
-			needles.roughness = 0.9
+			needles.albedo_color = foliage_colors[tier]
+			needles.roughness = 0.94
 			foliage.material_override = needles
 			add_child(foliage)
-			foliage.position = Vector3(px, py + 1.35 + float(tier) * 0.72, pz)
+			foliage.position = Vector3(px, py + 1.18 + float(tier) * 0.55, pz)
 	# Volcano vents and a molten crater pool reinforce the volcanic quadrant silhouette.
 	for point in [Vector2(-19, -19), Vector2(-7, -14), Vector2(-18, -4)]:
 		var vx: float = point.x
@@ -990,23 +939,26 @@ func _build_ruins_and_biome_frames() -> void:
 		_box("ForestRuinBase", Vector3(x, y + 0.28, z), Vector3(2.0, 0.56, 0.72), Color(0.28, 0.34, 0.29), false)
 		_box("ForestRuinBrokenWall", Vector3(x + 0.18, y + 0.92, z), Vector3(1.45, 0.82, 0.38), Color(0.35, 0.39, 0.34), false)
 
-	# Wind-cut ice outcrops: varied tapered shards replace identical prism monoliths.
+	# Wind-cut ice shards form compact clusters rather than oversized cones.
 	for point in [Vector2(7, -18), Vector2(17, -14), Vector2(19, -6)]:
 		var x: float = point.x
 		var z: float = point.y
 		var y := _terrain_height(x, z)
-		var crystal := MeshInstance3D.new()
-		var crystal_mesh := CylinderMesh.new()
-		crystal_mesh.top_radius = randf_range(0.08, 0.18)
-		crystal_mesh.bottom_radius = randf_range(0.32, 0.48)
-		crystal_mesh.height = randf_range(1.65, 2.35)
-		crystal_mesh.radial_segments = 5
-		crystal.mesh = crystal_mesh
-		crystal.material_override = ice
-		crystal.add_to_group("biome_snow")
-		crystal.position = Vector3(x, y + crystal_mesh.height * 0.5, z)
-		crystal.rotation_degrees = Vector3(randf_range(-7.0, 7.0), randf_range(-24.0, 24.0), randf_range(-7.0, 7.0))
-		add_child(crystal)
+		for shard_index in range(3):
+			var shard_scale := 1.0 if shard_index == 0 else randf_range(0.48, 0.66)
+			var angle := float(shard_index) * TAU / 3.0 + randf_range(-0.18, 0.18)
+			var shard := MeshInstance3D.new()
+			var shard_mesh := CylinderMesh.new()
+			shard_mesh.top_radius = randf_range(0.045, 0.10) * shard_scale
+			shard_mesh.bottom_radius = randf_range(0.22, 0.31) * shard_scale
+			shard_mesh.height = randf_range(1.18, 1.58) * shard_scale
+			shard_mesh.radial_segments = 5
+			shard.mesh = shard_mesh
+			shard.material_override = ice
+			shard.add_to_group("biome_snow")
+			shard.position = Vector3(x + cos(angle) * 0.28 * shard_scale, y + shard_mesh.height * 0.5, z + sin(angle) * 0.28 * shard_scale)
+			shard.rotation_degrees = Vector3(randf_range(-12.0, 12.0), randf_range(-35.0, 35.0), randf_range(-12.0, 12.0))
+			add_child(shard)
 
 	# Basalt pillars and glowing fissures.
 	for point in [Vector2(-19, -18), Vector2(-8, -18), Vector2(-19, -7)]:
