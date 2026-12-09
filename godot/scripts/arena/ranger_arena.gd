@@ -149,20 +149,22 @@ func _build_central_stone_lane() -> void:
 				var x := -1.72 + float(column) * 1.68 + (0.42 if row % 2 == 1 else 0.0)
 				var z: float = float(lane_z) - 4.7 + float(row) * 2.35 + randf_range(-0.34, 0.34)
 				var stone := MeshInstance3D.new()
-				var stone_mesh := SphereMesh.new()
-				stone_mesh.radius = 0.5
-				stone_mesh.height = 0.72
+				var stone_mesh := CylinderMesh.new()
+				stone_mesh.top_radius = randf_range(0.30, 0.39)
+				stone_mesh.bottom_radius = randf_range(0.42, 0.50)
+				stone_mesh.height = randf_range(0.42, 0.58)
+				stone_mesh.radial_segments = 7
 				stone.mesh = stone_mesh
 				stone.name = "CentralStonePaver"
 				stone.add_to_group("arena_central_pavers")
-				stone.scale = Vector3(randf_range(1.25, 1.65), randf_range(0.68, 0.82), randf_range(1.15, 1.55))
+				stone.scale = Vector3(randf_range(0.95, 1.22), randf_range(0.82, 1.0), randf_range(0.90, 1.18))
 				stone.rotation_degrees = Vector3(randf_range(-5.0, 5.0), randf_range(-32.0, 32.0), randf_range(-5.0, 5.0))
 				var material := StandardMaterial3D.new()
-				material.albedo_color = stone_tones[randi_range(0, stone_tones.size() - 1)]
-				material.roughness = 0.99
+				material.albedo_color = stone_tones[randi_range(0, stone_tones.size() - 1)].darkened(0.12)
+				material.roughness = 1.0
 				stone.material_override = material
 				add_child(stone)
-				stone.position = Vector3(x, _terrain_height(x, z) + 0.035, z)
+				stone.position = Vector3(x, _terrain_height(x, z) + stone_mesh.height * stone.scale.y * 0.48, z)
 
 
 func _build_paths() -> void:
@@ -231,7 +233,7 @@ func _build_river_and_bridge() -> void:
 		reed.material_override = reed_material
 		add_child(reed)
 	# Compact timber crossing: maintain clearance and collision while reducing its visual footprint.
-	_box("BridgeDeck", Vector3(0, 0.13, -3.0), Vector3(4.6, 0.32, 3.1), Color(0.16, 0.19, 0.19), true)
+	_box("BridgeDeck", Vector3(0, 0.13, -3.0), Vector3(5.8, 0.32, 3.1), Color(0.16, 0.19, 0.19), true)
 	var timber_tones := [
 		Color(0.30, 0.19, 0.105), Color(0.36, 0.23, 0.125),
 		Color(0.27, 0.17, 0.095), Color(0.40, 0.27, 0.15)
@@ -239,10 +241,10 @@ func _build_river_and_bridge() -> void:
 	for plank in range(18):
 		var plank_z := -4.34 + float(plank) * 0.158
 		var plank_y := 0.34 + randf_range(-0.008, 0.008)
-		_box("BridgePlank", Vector3(randf_range(-0.02, 0.02), plank_y, plank_z), Vector3(randf_range(4.88, 5.02), 0.075, 0.15), timber_tones[plank % timber_tones.size()], false)
+		_box("BridgePlank", Vector3(randf_range(-0.02, 0.02), plank_y, plank_z), Vector3(randf_range(5.95, 6.08), 0.075, 0.15), timber_tones[plank % timber_tones.size()], false)
 	for beam_z in [-4.32, -3.0, -1.68]:
-		_box("BridgeCrossBeam", Vector3(0, 0.22, beam_z), Vector3(5.05, 0.18, 0.18), Color(0.20, 0.15, 0.10), false)
-	for x in [-2.12, 2.12]:
+		_box("BridgeCrossBeam", Vector3(0, 0.22, beam_z), Vector3(6.0, 0.18, 0.18), Color(0.20, 0.15, 0.10), false)
+	for x in [-2.72, 2.72]:
 		for plank in range(16):
 			var bolt := MeshInstance3D.new()
 			var bolt_mesh := SphereMesh.new()
@@ -256,14 +258,14 @@ func _build_river_and_bridge() -> void:
 			bolt.material_override = iron
 			add_child(bolt)
 			bolt.position = Vector3(x, 0.385, -4.31 + float(plank) * 0.174)
-	for x in [-2.13, 2.13]:
+	for x in [-2.72, 2.72]:
 		_box("BridgeRail", Vector3(x, 0.58, -3.0), Vector3(0.18, 0.48, 3.18), Color(0.20, 0.23, 0.23), true)
 		for z in [-4.35, -3.0, -1.65]:
 			_box("BridgeRailPost", Vector3(x, 0.89, z), Vector3(0.25, 0.78, 0.25), Color(0.28, 0.19, 0.11), true)
 		_box("BridgeHandrail", Vector3(x, 1.24, -3.0), Vector3(0.25, 0.14, 3.38), Color(0.38, 0.24, 0.12), true)
-	for x in [-2.05, 2.05]:
+	for x in [-2.64, 2.64]:
 		for z in [-4.42, -1.58]:
-			_box("BridgeStoneFooting", Vector3(x, -0.02, z), Vector3(0.66, 0.38, 0.56), Color(0.31, 0.33, 0.31), true)
+			_box("BridgeStoneFooting", Vector3(x, -0.02, z), Vector3(0.72, 0.40, 0.62), Color(0.31, 0.33, 0.31), true)
 
 
 func _build_water_surface() -> void:

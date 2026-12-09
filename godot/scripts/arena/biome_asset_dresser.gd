@@ -13,7 +13,7 @@ func _populate_environment() -> void:
 		return
 
 	var assets: Dictionary = {}
-	var model_names := ["Pine", "Tree", "Bush", "Fern", "Rock Medium", "Grass Wispy", "Dead Tree"]
+	var model_names := ["Pine", "Tree", "Bush", "Fern", "Grass Wispy", "Dead Tree"]
 	for model_name in model_names:
 		var model_path: String = ASSET_ROOT + String(model_name) + ".glb"
 		if ResourceLoader.exists(model_path):
@@ -42,20 +42,11 @@ func _populate_environment() -> void:
 		# SNOW — tall conifers, wind-exposed rock and sparse low cover.
 		["Pine", 7.0, -18.0, 1.08], ["Pine", 13.0, -19.0, 1.16],
 		["Pine", 19.0, -14.0, 0.98], ["Pine", 7.0, -8.0, 0.92],
-		["Pine", 18.0, -6.0, 1.04], ["Rock Medium", 5.5, -19.0, 1.00],
-		["Rock Medium", 11.0, -15.0, 0.92], ["Rock Medium", 20.0, -19.0, 1.10],
-		["Rock Medium", 18.0, -10.0, 0.88], ["Rock Medium", 5.0, -6.0, 0.82],
 		# DESERT — widely spaced dead trees and weathered rock outcrops.
 		["Dead Tree", 7.0, 18.0, 1.10], ["Dead Tree", 18.0, 18.0, 0.96],
-		["Dead Tree", 20.0, 7.0, 0.88], ["Rock Medium", 6.0, 8.0, 0.94],
-		["Rock Medium", 13.0, 12.0, 1.10], ["Rock Medium", 19.0, 14.0, 1.02],
-		["Rock Medium", 9.0, 20.0, 0.86], ["Rock Medium", 17.0, 3.0, 0.90],
 		["Bush", 5.5, 15.0, 0.62], ["Bush", 15.0, 6.0, 0.58],
 		# VOLCANO — burnt silhouettes and broken volcanic rock fields.
 		["Dead Tree", -19.0, -17.0, 1.08], ["Dead Tree", -8.0, -18.0, 0.96],
-		["Dead Tree", -19.0, -7.0, 0.90], ["Rock Medium", -20.0, -12.0, 1.12],
-		["Rock Medium", -14.0, -19.0, 1.04], ["Rock Medium", -8.0, -14.0, 1.08],
-		["Rock Medium", -19.0, -4.5, 0.92], ["Rock Medium", -5.5, -7.0, 0.88]
 	]
 
 	var placed := 0
@@ -119,8 +110,6 @@ func _populate_environment() -> void:
 				target_height = 0.9
 			"Grass Wispy":
 				target_height = 0.55
-			"Rock Medium":
-				target_height = 1.25
 
 		var normalized_scale := target_height / model_bounds.size.y * scale_factor
 		instance.name = "CC0_" + model_name.replace(" ", "") + "_" + str(placed)
@@ -144,4 +133,4 @@ func _populate_environment() -> void:
 		arena.add_child(instance)
 		placed += 1
 
-	print("MATAR_ENVIRONMENT_ASSETS: placed=", placed, " loaded_models=", assets.size(), " removed_ground_discs=", rejected_ground_discs)
+	print("MATAR_ENVIRONMENT_ASSETS: placed=", placed, " loaded_models=", assets.size(), " excluded_pale_rock_asset=true")
