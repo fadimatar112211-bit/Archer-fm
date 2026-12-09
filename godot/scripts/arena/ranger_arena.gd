@@ -133,8 +133,8 @@ func _terrain_height(x: float, z: float) -> float:
 		rolling_ground += dune_bands + cross_wind + sin(x * 0.24 + z * 0.12) * 0.08 + cos(z * 0.31) * 0.06
 	# Carve a shallow, sloped river channel into the terrain instead of laying
 	# the water plane over the unmodified ground.
-	var river_profile := clampf(1.0 - absf(z + 3.0) / 2.5, 0.0, 1.0)
-	return rolling_ground - river_profile * 0.55
+	var river_profile := clampf(1.0 - absf(z + 3.0) / 1.95, 0.0, 1.0)
+	return rolling_ground - river_profile * 0.42
 
 func _build_central_stone_lane() -> void:
 	# A broken, organic stone track preserves the readable central route without
@@ -166,24 +166,26 @@ func _build_central_stone_lane() -> void:
 
 
 func _build_paths() -> void:
-	# Small, irregular stepping stones sit flush with the terrain instead of large concrete slabs.
+	# Short, chunky, low-poly stepping stones read as worn rock rather than flat discs.
 	for side in [-1.0, 1.0]:
-		for row in range(5):
-			var z := -12.0 + float(row) * 6.0
+		for row in range(4):
+			var z := -9.5 + float(row) * 6.3
 			for stone_index in range(3):
-				var x := float(side) * (7.0 + float(stone_index) * 1.05) + (0.35 if row % 2 == 1 else 0.0)
+				var x := float(side) * (6.8 + float(stone_index) * 0.92) + (0.28 if row % 2 == 1 else 0.0)
 				var stone := MeshInstance3D.new()
 				var stone_mesh := SphereMesh.new()
 				stone_mesh.radius = 0.5
-				stone_mesh.height = 0.16
+				stone_mesh.height = 0.42
+				stone_mesh.radial_segments = 9
+				stone_mesh.rings = 5
 				stone.mesh = stone_mesh
-				stone.scale = Vector3(randf_range(1.15, 1.65), 1.0, randf_range(0.72, 1.08))
-				stone.rotation.y = randf_range(-0.35, 0.35)
+				stone.scale = Vector3(randf_range(1.02, 1.25), randf_range(0.72, 0.88), randf_range(0.82, 1.02))
+				stone.rotation_degrees = Vector3(randf_range(-4.0, 4.0), randf_range(-28.0, 28.0), randf_range(-4.0, 4.0))
 				var material := StandardMaterial3D.new()
-				material.albedo_color = Color(0.36, 0.38, 0.35).lerp(Color(0.46, 0.43, 0.36), randf())
+				material.albedo_color = Color(0.27, 0.30, 0.28).lerp(Color(0.37, 0.34, 0.29), randf() * 0.7)
 				material.roughness = 1.0
 				stone.material_override = material
-				stone.position = Vector3(x, _terrain_height(x, z) + 0.035, z + randf_range(-0.55, 0.55))
+				stone.position = Vector3(x, _terrain_height(x, z) + 0.045, z + randf_range(-0.4, 0.4))
 				stone.add_to_group("arena_path_stones")
 				add_child(stone)
 		for row in range(4):
@@ -194,59 +196,58 @@ func _build_paths() -> void:
 
 func _build_river_and_bridge() -> void:
 	_build_water_surface()
-	for x in range(-18, 19, 4):
-		_box("RiverBank", Vector3(float(x), _terrain_height(float(x), -4.95) + 0.04, -4.95), Vector3(2.65, 0.14, 0.30), Color(0.37, 0.40, 0.36), false)
-		_box("RiverBank", Vector3(float(x), _terrain_height(float(x), -1.05) + 0.04, -1.05), Vector3(2.65, 0.14, 0.30), Color(0.37, 0.40, 0.36), false)
-	# Uneven shoreline stones and reeds make the river edge read as a carved channel.
-	for index in range(30):
+	# Small, irregular shoreline stones replace the repeated rectangular bank slabs.
+	for index in range(20):
 		var shore_x := randf_range(-20.0, 20.0)
-		var shore_z := -4.85 if index % 2 == 0 else -1.15
+		var shore_z := -4.28 if index % 2 == 0 else -1.72
 		var stone := MeshInstance3D.new()
-		var stone_mesh := BoxMesh.new()
-		stone_mesh.size = Vector3(randf_range(0.42, 0.88), 0.14, randf_range(0.24, 0.48))
+		var stone_mesh := SphereMesh.new()
+		stone_mesh.radius = 0.5
+		stone_mesh.height = randf_range(0.44, 0.68)
+		stone_mesh.radial_segments = 7
+		stone_mesh.rings = 4
 		stone.mesh = stone_mesh
-		stone.rotation.y = randf_range(-0.55, 0.55)
-		stone.position = Vector3(shore_x, _terrain_height(shore_x, shore_z) + 0.12, shore_z)
+		stone.scale = Vector3(randf_range(0.55, 0.92), randf_range(0.38, 0.58), randf_range(0.48, 0.78))
+		stone.rotation.y = randf_range(-0.65, 0.65)
+		stone.position = Vector3(shore_x, _terrain_height(shore_x, shore_z) + 0.08, shore_z)
 		var stone_material := StandardMaterial3D.new()
-		stone_material.albedo_color = Color(0.31, 0.35, 0.32)
+		stone_material.albedo_color = Color(0.22, 0.27, 0.25).lerp(Color(0.36, 0.34, 0.29), randf() * 0.55)
 		stone_material.roughness = 1.0
 		stone.material_override = stone_material
 		add_child(stone)
-	for index in range(18):
+	for index in range(16):
 		var reed_x := randf_range(-19.0, 19.0)
-		var reed_z := -5.55 if index % 2 == 0 else -0.35
+		var reed_z := -4.62 if index % 2 == 0 else -1.38
 		var reed := MeshInstance3D.new()
 		var reed_mesh := CylinderMesh.new()
 		reed_mesh.top_radius = 0.025
 		reed_mesh.bottom_radius = 0.045
-		reed_mesh.height = randf_range(0.55, 1.0)
+		reed_mesh.height = randf_range(0.45, 0.82)
 		reed.mesh = reed_mesh
 		reed.position = Vector3(reed_x, _terrain_height(reed_x, reed_z) + reed_mesh.height * 0.5, reed_z)
 		reed.rotation_degrees.z = randf_range(-12.0, 12.0)
 		var reed_material := StandardMaterial3D.new()
-		reed_material.albedo_color = Color(0.35, 0.43, 0.2)
+		reed_material.albedo_color = Color(0.30, 0.39, 0.18)
 		reed.material_override = reed_material
 		add_child(reed)
-	# Dark stone foundation remains the collision deck; visible timber is built
-	# from separate boards with natural spacing and varied warm wood tones.
-	_box("BridgeDeck", Vector3(0, 0.18, -3.0), Vector3(5.8, 0.42, 3.8), Color(0.19, 0.22, 0.22), true)
+	# Compact timber crossing: maintain clearance and collision while reducing its visual footprint.
+	_box("BridgeDeck", Vector3(0, 0.13, -3.0), Vector3(4.6, 0.32, 3.1), Color(0.16, 0.19, 0.19), true)
 	var timber_tones := [
 		Color(0.30, 0.19, 0.105), Color(0.36, 0.23, 0.125),
 		Color(0.27, 0.17, 0.095), Color(0.40, 0.27, 0.15)
 	]
 	for plank in range(18):
-		var plank_z := -4.98 + float(plank) * 0.23
-		var plank_y := 0.405 + randf_range(-0.012, 0.012)
-		_box("BridgePlank", Vector3(randf_range(-0.025, 0.025), plank_y, plank_z), Vector3(randf_range(6.22, 6.38), 0.085, 0.205), timber_tones[plank % timber_tones.size()], false)
-	# Heavy cross-beams and iron fasteners give the bridge a readable built structure.
-	for beam_z in [-4.9, -3.0, -1.1]:
-		_box("BridgeCrossBeam", Vector3(0, 0.30, beam_z), Vector3(7.05, 0.22, 0.24), Color(0.20, 0.15, 0.10), false)
-	for x in [-2.85, 2.85]:
-		for plank in range(18):
+		var plank_z := -4.34 + float(plank) * 0.158
+		var plank_y := 0.34 + randf_range(-0.008, 0.008)
+		_box("BridgePlank", Vector3(randf_range(-0.02, 0.02), plank_y, plank_z), Vector3(randf_range(4.88, 5.02), 0.075, 0.15), timber_tones[plank % timber_tones.size()], false)
+	for beam_z in [-4.32, -3.0, -1.68]:
+		_box("BridgeCrossBeam", Vector3(0, 0.22, beam_z), Vector3(5.05, 0.18, 0.18), Color(0.20, 0.15, 0.10), false)
+	for x in [-2.12, 2.12]:
+		for plank in range(16):
 			var bolt := MeshInstance3D.new()
 			var bolt_mesh := SphereMesh.new()
-			bolt_mesh.radius = 0.055
-			bolt_mesh.height = 0.035
+			bolt_mesh.radius = 0.042
+			bolt_mesh.height = 0.032
 			bolt.mesh = bolt_mesh
 			var iron := StandardMaterial3D.new()
 			iron.albedo_color = Color(0.13, 0.16, 0.17)
@@ -254,20 +255,21 @@ func _build_river_and_bridge() -> void:
 			iron.roughness = 0.38
 			bolt.material_override = iron
 			add_child(bolt)
-			bolt.position = Vector3(x, 0.46, -5.62 + float(plank) * 0.31)
-	for x in [-3.3, 3.3]:
-		_box("BridgeRail", Vector3(x, 0.68, -3.0), Vector3(0.25, 0.7, 4.2), Color(0.20, 0.23, 0.23), true)
-		for z in [-4.85, -3.0, -1.15]:
-			_box("BridgeRailPost", Vector3(x, 0.92, z), Vector3(0.34, 1.15, 0.34), Color(0.28, 0.19, 0.11), true)
-		_box("BridgeHandrail", Vector3(x, 1.42, -3.0), Vector3(0.34, 0.18, 4.5), Color(0.38, 0.24, 0.12), true)
-	for x in [-3.15, 3.15]:
-		for z in [-5.1, -0.9]:
-			_box("BridgeStoneFooting", Vector3(x, -0.05, z), Vector3(1.0, 0.65, 0.9), Color(0.35, 0.37, 0.34), true)
+			bolt.position = Vector3(x, 0.385, -4.31 + float(plank) * 0.174)
+	for x in [-2.13, 2.13]:
+		_box("BridgeRail", Vector3(x, 0.58, -3.0), Vector3(0.18, 0.48, 3.18), Color(0.20, 0.23, 0.23), true)
+		for z in [-4.35, -3.0, -1.65]:
+			_box("BridgeRailPost", Vector3(x, 0.89, z), Vector3(0.25, 0.78, 0.25), Color(0.28, 0.19, 0.11), true)
+		_box("BridgeHandrail", Vector3(x, 1.24, -3.0), Vector3(0.25, 0.14, 3.38), Color(0.38, 0.24, 0.12), true)
+	for x in [-2.05, 2.05]:
+		for z in [-4.42, -1.58]:
+			_box("BridgeStoneFooting", Vector3(x, -0.02, z), Vector3(0.66, 0.38, 0.56), Color(0.31, 0.33, 0.31), true)
+
 
 func _build_water_surface() -> void:
 	var water := MeshInstance3D.new()
 	var water_mesh := PlaneMesh.new()
-	water_mesh.size = Vector2(ARENA_SIZE, 2.8)
+	water_mesh.size = Vector2(ARENA_SIZE, 2.45)
 	water.mesh = water_mesh
 	water.name = "RiverWaterSurface"
 	water.position = Vector3(0, -0.19, -3.0)
@@ -299,7 +301,7 @@ void fragment() {
 		streak_mesh.size = Vector3(randf_range(0.65, 2.2), 0.016, randf_range(0.025, 0.055))
 		streak.mesh = streak_mesh
 		streak.add_to_group("river_current_glints")
-		streak.position = Vector3(randf_range(-19.0, 19.0), -0.145, randf_range(-4.65, -1.35))
+		streak.position = Vector3(randf_range(-19.0, 19.0), -0.145, randf_range(-4.18, -1.82))
 		streak.rotation.y = randf_range(-0.12, 0.12)
 		var streak_material := StandardMaterial3D.new()
 		streak_material.albedo_color = Color(0.62, 0.84, 0.88, 0.34)
@@ -861,21 +863,22 @@ void fragment() {
 	_build_desert_dune_ridges()
 
 func _build_snow_drifts() -> void:
-	# Low, wind-stretched snow banks; avoid repeated round blobs that read as
-	# scattered stones from the elevated camera.
-	for index in range(10):
+	# Wind-shaped snow mounds have a real rounded profile instead of flat coin-like blobs.
+	for index in range(7):
 		var x := randf_range(5.0, 20.0)
 		var z := randf_range(-20.0, -5.0)
 		var drift := MeshInstance3D.new()
 		var drift_mesh := SphereMesh.new()
-		drift_mesh.radius = randf_range(0.62, 0.92)
-		drift_mesh.height = randf_range(0.48, 0.68)
+		drift_mesh.radius = randf_range(0.58, 0.78)
+		drift_mesh.height = randf_range(0.96, 1.28)
+		drift_mesh.radial_segments = 10
+		drift_mesh.rings = 5
 		drift.mesh = drift_mesh
-		drift.scale = Vector3(randf_range(1.25, 1.8), 0.48, randf_range(0.72, 1.05))
-		drift.rotation.y = randf_range(-0.45, 0.45)
+		drift.scale = Vector3(randf_range(1.08, 1.42), randf_range(0.62, 0.78), randf_range(0.86, 1.18))
+		drift.rotation.y = randf_range(-0.5, 0.5)
 		drift.add_to_group("biome_snow")
 		var snow := StandardMaterial3D.new()
-		snow.albedo_color = Color(0.53, 0.67, 0.74)
+		snow.albedo_color = Color(0.42, 0.57, 0.65)
 		snow.roughness = 0.98
 		drift.material_override = snow
 		add_child(drift)
@@ -883,10 +886,10 @@ func _build_snow_drifts() -> void:
 
 func _build_desert_dune_ridges() -> void:
 	# Continuous sculpted dune crests replace the old round mound blobs.
-	for ridge_index in range(10):
-		var center_z := 4.8 + float(ridge_index) * 1.9
+	for ridge_index in range(6):
+		var center_z := 5.2 + float(ridge_index) * 2.75
 		var center_x := 11.5 + sin(float(ridge_index) * 0.9) * 2.8
-		var ridge_width := 1.85 + float(ridge_index % 3) * 0.42
+		var ridge_width := 1.28 + float(ridge_index % 2) * 0.26
 		var surface := SurfaceTool.new()
 		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var longitudinal_segments := 18
@@ -901,8 +904,8 @@ func _build_desert_dune_ridges() -> void:
 				var p10 := _dune_point(center_x, center_z, ridge_width, t1, v0)
 				var p01 := _dune_point(center_x, center_z, ridge_width, t0, v1)
 				var p11 := _dune_point(center_x, center_z, ridge_width, t1, v1)
-				var shade := 0.82 + (1.0 - absf(v0)) * 0.28 + sin(t0 * PI) * 0.08
-				var dune_tint := Color(0.72 * shade, 0.53 * shade, 0.30 * shade)
+				var shade := 0.88 + (1.0 - absf(v0)) * 0.16 + sin(t0 * PI) * 0.05
+				var dune_tint := Color(0.47 * shade, 0.34 * shade, 0.20 * shade)
 				surface.set_color(dune_tint)
 				surface.add_vertex(p00)
 				surface.set_color(dune_tint.lightened(0.04))
@@ -932,7 +935,7 @@ func _dune_point(center_x: float, center_z: float, width: float, along: float, a
 	var x := center_x - 7.5 + along * 15.0
 	var z := center_z + across * width + sin(along * PI * 1.8) * 0.55
 	var crest := pow(maxf(sin(along * PI), 0.0), 0.72) * pow(maxf(cos(across * PI * 0.5), 0.0), 1.35)
-	var y := _terrain_height(x, z) + maxf(crest, 0.0) * 1.2
+	var y := _terrain_height(x, z) + maxf(crest, 0.0) * 0.72
 	return Vector3(x, y + 0.035, z)
 
 

@@ -59,6 +59,7 @@ func _populate_environment() -> void:
 	]
 
 	var placed := 0
+	var rejected_ground_discs := 0
 	for placement in placements:
 		var model_name: String = placement[0]
 		if not assets.has(model_name):
@@ -84,18 +85,15 @@ func _populate_environment() -> void:
 				if transform_node == null:
 					break
 			var mesh_bounds: AABB = mesh_instance.get_aabb() * mesh_relative_transform
-			# Some staged environment packs include oversized, nearly-flat ground
-			# discs beneath the actual prop. They render as pale floating plates in
-			# the arena camera, so discard only broad, paper-thin meshes.
+			# Reject oversized decorative ground bases from the imported Rock Medium
+			# GLB. The old ratio-only filter let thicker oval plates through, which
+			# appeared as pale floating discs across every biome in the arena render.
 			var horizontal_span := maxf(mesh_bounds.size.x, mesh_bounds.size.z)
 			var horizontal_depth := minf(mesh_bounds.size.x, mesh_bounds.size.z)
 			var vertical_ratio := mesh_bounds.size.y / maxf(horizontal_span, 0.001)
-			# Reject broad shallow bases and decorative ground discs. The CI arena
-			# preview still shows pale plate-like meshes because some pack bases are
-			# thicker and narrower than the original filter allowed. Narrow foliage
-			# cards remain valid because their smaller horizontal axis stays below
-			# this threshold.
-			if horizontal_span > 0.85 and horizontal_depth > 0.45 and vertical_ratio < 0.30:
+			var is_rock_base := model_name == "Rock Medium" and horizontal_span > 0.9 and horizontal_depth > 0.52 and mesh_bounds.size.y < 0.58 and vertical_ratio < 0.46
+			if is_rock_base:
+				rejected_ground_discs += 1
 				mesh_instance.free()
 				continue
 			if not has_model_bounds:
@@ -146,4 +144,4 @@ func _populate_environment() -> void:
 		arena.add_child(instance)
 		placed += 1
 
-	print("MATAR_ENVIRONMENT_ASSETS: placed=", placed, " loaded_models=", assets.size())
+	print("MATAR_ENVIRONMENT_ASSETS: placed=", placed, " loaded_models=", assets.size(), " removed_ground_discs=", rejected_ground_discs)
