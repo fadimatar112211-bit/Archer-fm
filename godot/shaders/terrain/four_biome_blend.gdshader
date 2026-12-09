@@ -33,13 +33,14 @@ void fragment() {
 	vec4 weights = max(COLOR, vec4(0.0));
 	weights /= max(dot(weights, vec4(1.0)), 0.0001);
 
-	// FOREST: dark fertile earth, moss pockets and broken leaf litter.
-	float moss_patches = smoothstep(0.48, 0.78, value_noise(p * 0.34 + vec2(8.1, 3.7)));
-	float leaf_litter = smoothstep(0.72, 0.94, grain);
-	float forest_var = 0.68 + broad * 0.34 + medium * 0.18;
-	vec3 forest_soil = vec3(0.035, 0.095, 0.025) * forest_var;
-	forest_soil = mix(forest_soil, vec3(0.095, 0.17, 0.045), moss_patches * 0.42);
-	forest_soil = mix(forest_soil, vec3(0.19, 0.145, 0.075), leaf_litter * 0.16);
+	// FOREST: fertile earth with readable moss and leaf litter, kept bright enough
+	// to retain detail beneath the mobile renderer's soft shadows.
+	float moss_patches = smoothstep(0.46, 0.76, value_noise(p * 0.34 + vec2(8.1, 3.7)));
+	float leaf_litter = smoothstep(0.70, 0.93, grain);
+	float forest_var = 0.76 + broad * 0.28 + medium * 0.16;
+	vec3 forest_soil = vec3(0.055, 0.135, 0.040) * forest_var;
+	forest_soil = mix(forest_soil, vec3(0.12, 0.22, 0.065), moss_patches * 0.46);
+	forest_soil = mix(forest_soil, vec3(0.22, 0.17, 0.09), leaf_litter * 0.20);
 	float forest_grain = smoothstep(0.58, 0.88, fine);
 	forest_soil *= 0.91 + forest_grain * 0.13;
 
@@ -65,11 +66,11 @@ void fragment() {
 	// VOLCANO: layered charcoal basalt with sparse, branching molten seams.
 	vec2 ash_warp = p + vec2((broad - 0.5) * 3.2, (medium - 0.5) * 2.7);
 	float crack_field = abs(sin(ash_warp.x * 0.92 + sin(ash_warp.y * 0.48) * 1.25) * cos(ash_warp.y * 0.82 + medium * 1.1));
-	float lava_crack = 1.0 - smoothstep(0.0, 0.026 + fine * 0.014, crack_field);
+	float lava_crack = 1.0 - smoothstep(0.0, 0.010 + fine * 0.005, crack_field);
 	float basalt_grain = value_noise(p * 3.1);
-	vec3 ash = vec3(0.035, 0.029, 0.027) * (0.66 + broad * 0.38 + basalt_grain * 0.18);
+	vec3 ash = vec3(0.055, 0.046, 0.042) * (0.72 + broad * 0.34 + basalt_grain * 0.16);
 	ash = mix(ash, vec3(0.19, 0.055, 0.025), smoothstep(0.72, 0.91, fine) * 0.13);
-	ash = mix(ash, vec3(0.78, 0.105, 0.012), lava_crack * 0.56);
+	ash = mix(ash, vec3(0.62, 0.085, 0.009), lava_crack * 0.38);
 
 	vec3 base = forest_soil * weights.b + sand * weights.a + snow * weights.g + ash * weights.r;
 	ALBEDO = base;
