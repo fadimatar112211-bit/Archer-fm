@@ -73,6 +73,23 @@ void fragment() {
 	ash = mix(ash, vec3(0.62, 0.085, 0.009), lava_crack * 0.38);
 
 	vec3 base = forest_soil * weights.b + sand * weights.a + snow * weights.g + ash * weights.r;
+
+	// Two continuous, gently wandering lanes connect each side of the river.
+	// Their surface tint follows the active biome instead of using loose grey pavers.
+	float lane_wander = sin(p.y * 0.29) * 0.24 + (value_noise(vec2(1.8, p.y * 0.18)) - 0.5) * 0.65;
+	float lane_width = 2.0 + value_noise(vec2(4.2, p.y * 0.34)) * 0.35;
+	float lane_core = 1.0 - smoothstep(lane_width, lane_width + 0.55, abs(p.x - lane_wander));
+	float northern_lane = smoothstep(-17.2, -15.8, p.y) * (1.0 - smoothstep(-5.8, -4.2, p.y));
+	float southern_lane = smoothstep(0.7, 2.0, p.y) * (1.0 - smoothstep(11.0, 12.4, p.y));
+	float lane_mask = lane_core * max(northern_lane, southern_lane);
+	vec3 lane_palette = weights.r * vec3(0.10, 0.095, 0.09)
+		+ weights.g * vec3(0.22, 0.30, 0.35)
+		+ weights.b * vec3(0.14, 0.19, 0.12)
+		+ weights.a * vec3(0.31, 0.22, 0.13);
+	float lane_grain = 0.88 + medium * 0.10 + fine * 0.07;
+	vec3 worn_lane = lane_palette * lane_grain;
+	base = mix(base, worn_lane, lane_mask * 0.68);
+
 	ALBEDO = base;
 	ROUGHNESS = 0.94;
 	SPECULAR = 0.045;
